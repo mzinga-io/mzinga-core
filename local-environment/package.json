@@ -29,7 +29,7 @@
     "slate-history": "0.86.0",
     "slate-hyperscript": "0.81.3",
     "slate-react": "0.92.0",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^10.1.4",
     "@opentelemetry/api": "1.9.0",
     "@opentelemetry/auto-instrumentations-node": "^0.67.0",
     "@opentelemetry/core": "2.2.0",
