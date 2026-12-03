@@ -2,6 +2,7 @@ import * as AWS from '@aws-sdk/client-s3'
 
 import type { Adapter, GeneratedAdapter } from '../../types'
 
+import { getGenerateSignedURL } from './generateSignedURL'
 import { getGenerateURL } from './generateURL'
 import { getHandleDelete } from './handleDelete'
 import { getHandleUpload } from './handleUpload'
@@ -35,6 +36,7 @@ export const s3Adapter =
     }
 
     return {
+      generateSignedURL: getGenerateSignedURL({ bucket, getStorageClient }),
       generateURL: getGenerateURL({ bucket, config }),
       handleDelete: getHandleDelete({ bucket, getStorageClient }),
       handleUpload: getHandleUpload({

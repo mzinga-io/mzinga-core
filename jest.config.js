@@ -6,7 +6,11 @@ module.exports = {
       '<rootDir>/packages/mzinga/src/bundlers/mocks/fileMock.js',
   },
   testEnvironment: 'node',
-  testMatch: ['<rootDir>/packages/mzinga/src/**/*.spec.ts', '<rootDir>/test/**/*int.spec.ts'],
+  testMatch: [
+    '<rootDir>/packages/mzinga/src/**/*.spec.ts',
+    '<rootDir>/packages/plugin-cloud-storage/src/**/*.spec.ts',
+    '<rootDir>/test/**/*int.spec.ts',
+  ],
   testTimeout: 90000,
   transform: {
     '^.+\\.(t|j)sx?$': ['@swc/jest'],

@@ -4,6 +4,7 @@ import { Storage } from '@google-cloud/storage'
 
 import type { Adapter, GeneratedAdapter } from '../../types'
 
+import { getGenerateSignedURL } from './generateSignedURL'
 import { getGenerateURL } from './generateURL'
 import { getHandleDelete } from './handleDelete'
 import { getHandleUpload } from './handleUpload'
@@ -28,6 +29,7 @@ export const gcsAdapter =
     }
 
     return {
+      generateSignedURL: getGenerateSignedURL({ bucket, getStorageClient }),
       generateURL: getGenerateURL({ bucket, getStorageClient }),
       handleDelete: getHandleDelete({ bucket, getStorageClient }),
       handleUpload: getHandleUpload({
