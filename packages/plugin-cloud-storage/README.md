@@ -86,6 +86,7 @@ This plugin is configurable to work across many different Payload collections. A
 | `disablePayloadAccessControl` | `true`                                                                                             | Set to `true` to disable Payload's access control. [More](#payload-access-control)                                                                                                                            |
 | `prefix`                      | `string`                                                                                           | Set to `media/images` to upload files inside `media/images` folder in the bucket.                                                                                                                             |
 | `generateFileURL`             | [GenerateFileURL](https://github.com/payloadcms/plugin-cloud-storage/blob/master/src/types.ts#L53) | Override the generated file URL with one that you create.                                                                                                                                                     |
+| `signedURLs`                  | `boolean \| SignedURLOptions`                                                                       | Adds an endpoint that returns short-lived signed URLs for direct downloads from storage. [More](#signed-urls)                                                                                                 |
 
 ### Azure Blob Storage Adapter
 
@@ -196,6 +197,61 @@ To preserve this feature, by default, this plugin _keeps all file URLs exactly t
 Instead, all uploads will still be reached from the default `/collectionSlug/staticURL/filename` path. This plugin will "pass through" all files that are hosted on your third-party cloud service—with the added benefit of keeping your existing access control in place.
 
 If this does not apply to you (your upload collection has `read: () => true` or similar) you can disable this functionality by setting `disablePayloadAccessControl` to `true`. When this setting is in place, this plugin will update your file URLs to point directly to your cloud host.
+
+### Signed URLs
+
+Signed URLs give you a third option: keep the files private **and** keep access control, but let clients download straight from the storage service instead of through the server. This helps with large files and with offloading download traffic.
+
+Turn them on per collection:
+
+```ts
+cloudStorage({
+  collections: {
+    files: {
+      adapter,
+      signedURLs: true, // or { expiresIn: 300, maxExpiresIn: 3600 }
+    },
+  },
+})
+```
+
+This adds `GET /api/{collection}/:id/signed-url`. The endpoint loads the document with the caller's own `read` access control. If the caller can read the document, it returns a short-lived, read-only URL for the file. If not, it answers like `findByID` does (404 or 403) and nothing is signed.
+
+| Query parameter | Description |
+| --- | --- |
+| `expiresIn` | Lifetime in seconds, from 1 to `maxExpiresIn`. Defaults to `expiresIn` from the options. |
+| `size` | Name of an image size, to sign that size instead of the original file. |
+| `disposition` | `attachment` or `inline`. The storage service then sends a matching `Content-Disposition` header with the file name. |
+| `redirect` | `true` answers `302` to the signed URL instead of returning JSON, so the endpoint can be used directly in a link. |
+
+Response:
+
+```json
+{
+  "url": "https://bucket.s3.eu-west-1.amazonaws.com/files/report.pdf?X-Amz-Algorithm=...",
+  "expiresAt": "2026-12-03T10:15:00.000Z",
+  "expiresIn": 900,
+  "filename": "report.pdf"
+}
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `expiresIn` | `900` | Default lifetime in seconds. |
+| `maxExpiresIn` | `3600` | Largest lifetime a caller may ask for. Capped at 604800 (7 days), the limit of S3, GCS and Azure user delegation keys. |
+
+Things to know:
+
+- A signed URL is a bearer credential: anyone holding it can download the file until it expires. Keep lifetimes short. The endpoint sends `Cache-Control: no-store`.
+- Revoking a user's access does not revoke URLs already issued to them.
+- **S3:** signed locally. With temporary credentials (IAM role, IRSA, SSO), a URL also stops working when those credentials expire.
+- **Azure:** with an account key (a connection string containing `AccountKey`, or a `StorageSharedKeyCredential`) the adapter creates a service SAS locally. With a `TokenCredential` (managed or workload identity) it creates a user delegation SAS, and the identity needs the *Storage Blob Delegator* role (or *Storage Blob Data Reader/Contributor*). SAS-only connection strings cannot sign new URLs.
+- **GCS:** with a service account key, signing is local. With Application Default Credentials (for example GKE Workload Identity) the client calls the IAM `signBlob` API, so the service account needs `roles/iam.serviceAccountTokenCreator` on itself. With `@google-cloud/storage` v7, signed URLs use the client's `apiEndpoint`; v6 always signs for `https://storage.googleapis.com`, so use v7 with a custom endpoint.
+- The adapter's `generateSignedURL` is optional. Enabling `signedURLs` with an adapter that lacks it fails at startup.
+
+### Azure container access
+
+When `allowContainerCreate` is `true`, the Azure adapter creates the container with the `containerAccess` level: `blob` (default, kept for backward compatibility, allows anonymous reads), `container`, or `private`. Use `private` when files should only be reachable through Payload or signed URLs.
 
 ## Local development
 

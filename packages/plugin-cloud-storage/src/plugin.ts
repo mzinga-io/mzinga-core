@@ -2,6 +2,7 @@ import type { Config } from 'mzinga/config'
 
 import type { PluginOptions } from './types'
 
+import { getSignedURLEndpoint, resolveSignedURLOptions } from './endpoints/signedURL'
 import { getFields } from './fields/getFields'
 import { getAfterDeleteHook } from './hooks/afterDelete'
 import { getBeforeChangeHook } from './hooks/beforeChange'
@@ -13,6 +14,7 @@ import { extendWebpackConfig } from './webpack'
 // It is based on an adapter approach, where adapters can be written for any cloud provider.
 // Adapters are responsible for providing four actions that this plugin will use:
 // 1. handleUpload, 2. handleDelete, 3. generateURL, 4. staticHandler
+// Adapters can also provide generateSignedURL, which the optional signed-url endpoint uses.
 
 // Optionally, the adapter can specify any Webpack config overrides if they are necessary.
 
@@ -68,8 +70,30 @@ export const cloudStorage =
             handlers.push(adapter.staticHandler)
           }
 
+          const signedURLOptions = resolveSignedURLOptions(options.signedURLs)
+
+          if (signedURLOptions && !adapter.generateSignedURL) {
+            throw new Error(
+              `plugin-cloud-storage: signedURLs is enabled for collection "${existingCollection.slug}", but its adapter does not support signed URLs.`,
+            )
+          }
+
+          // `endpoints: false` disables all REST endpoints for the collection; respect it.
+          const endpoints =
+            signedURLOptions && existingCollection.endpoints !== false
+              ? [
+                  getSignedURLEndpoint({
+                    adapter,
+                    collection: existingCollection,
+                    options: signedURLOptions,
+                  }),
+                  ...(existingCollection.endpoints || []),
+                ]
+              : existingCollection.endpoints
+
           return {
             ...existingCollection,
+            endpoints,
             fields,
             hooks: {
               ...(existingCollection.hooks || {}),
