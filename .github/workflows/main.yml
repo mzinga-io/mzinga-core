@@ -540,11 +540,11 @@ jobs:
     if: ${{ needs.release-new-version.outputs.created == 'true' }}
     permissions:
       contents: read
+      id-token: write # npm Trusted Publishing (OIDC) in publish.yml
     uses: ./.github/workflows/publish.yml
     with:
       tag: ${{ needs.release-new-version.outputs.version }}
       npm_tag: ${{ needs.release-new-version.outputs.prerelease == 'true' && 'rc' || 'latest' }}
-    secrets: inherit
 
   post-release:
     needs: [release-new-version, publish]
