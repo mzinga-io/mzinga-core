@@ -5,8 +5,14 @@
 #
 # Prerequisites (see `npm help trust`):
 #   - npm >= 11.15.0
-#   - logged in (`npm login`) with an account that has write access to the
-#     packages and 2FA enabled at account level
+#   - logged in with an interactive session (`npm login`) by an account that
+#     has write access to the packages and 2FA enabled at account level.
+#     Granular access tokens with "bypass 2FA" are NOT accepted by
+#     `npm trust` (the registry answers 403). If ~/.npmrc holds such a token,
+#     log in into a separate config instead of overwriting it:
+#       export NPM_CONFIG_USERCONFIG="$(mktemp)"
+#       npm login
+#       scripts/npm-trust.sh
 #   - the packages must already exist on the registry
 #
 # 2FA: the first call asks for two-factor authentication. On the npm web page,
@@ -31,6 +37,7 @@ REPO="mzinga-io/mzinga-core"
 REGISTRY="https://registry.npmjs.org/"
 DRY_RUN=false
 FILES=()
+ORIG_ARGS="$*"
 SLEEP_SECONDS=2 # npm recommends ~2s between calls to avoid rate limiting
 
 while [[ $# -gt 0 ]]; do
@@ -75,12 +82,38 @@ for manifest in "$ROOT"/packages/*/package.json; do
   packages+=("$name")
 done
 
+if [[ ${#packages[@]} -eq 0 ]]; then
+  echo "No public packages found under $ROOT/packages" >&2
+  exit 1
+fi
+
 echo "npm user:  $user"
 echo "repo:      $REPO"
 echo "workflows: ${FILES[*]}"
 echo "packages:  ${#packages[@]}"
 $DRY_RUN && echo "mode:      DRY RUN (no changes)"
 echo
+
+# --- auth probe: fail fast instead of producing one 403 per package -------------
+probe="$(npm trust list "${packages[0]}" --json --registry "$REGISTRY" 2>&1 || true)"
+if grep -qE '"code": "E40[13]"|E40[13]' <<<"$probe"; then
+  cat >&2 <<EOF
+The registry rejected 'npm trust list ${packages[0]}' (401/403).
+
+Most likely you are authenticated with a granular access token that has
+"bypass 2FA" enabled (e.g. an automation/publish token in ~/.npmrc).
+npm trust only accepts an interactive login session. Without touching the
+token in ~/.npmrc (do NOT run 'npm logout': it revokes that token), run:
+
+  export NPM_CONFIG_USERCONFIG="\$(mktemp)"
+  npm login
+  $0 $ORIG_ARGS
+
+Other causes: '$user' has no write access to the package, or 2FA is not
+enabled on the account.
+EOF
+  exit 1
+fi
 
 # --- configure trust -----------------------------------------------------------
 ok=(); skipped=(); failed=()
