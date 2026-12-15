@@ -323,7 +323,7 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    */
   async init(options: InitOptions): Promise<Payload> {
     this.logger =
-      options.logger ?? Logger('payload', options.loggerOptions, options.loggerDestination)
+      options.logger ?? Logger('mzinga', options.loggerOptions, options.loggerDestination)
 
     if (!options.secret) {
       throw new Error('Error: missing secret key. A secret key is needed to secure Mzinga.')

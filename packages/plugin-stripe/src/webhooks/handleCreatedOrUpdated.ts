@@ -40,7 +40,7 @@ export const handleCreatedOrUpdated: HandleCreatedOrUpdated = async (args) => {
   if (!isNestedChange) {
     if (logs)
       payload.logger.info(
-        `- A new document was created or updated in Stripe, now syncing to Payload...`,
+        `- A new document was created or updated in Stripe, now syncing to Mzinga...`,
       )
 
     const collectionSlug = syncConfig?.collection
@@ -49,7 +49,7 @@ export const handleCreatedOrUpdated: HandleCreatedOrUpdated = async (args) => {
       mzingaConfig?.collections?.find((collection) => collection.slug === collectionSlug)?.auth,
     )
 
-    // First, search for an existing document in Payload
+    // First, search for an existing document in Mzinga
     const payloadQuery = await payload.find({
       collection: collectionSlug,
       where: {
@@ -117,7 +117,7 @@ export const handleCreatedOrUpdated: HandleCreatedOrUpdated = async (args) => {
 
                 if (logs)
                   payload.logger.info(
-                    `✅ Successfully updated '${collectionSlug}' document in Payload with ID: '${authDoc.id}.'`,
+                    `✅ Successfully updated '${collectionSlug}' document in Mzinga with ID: '${authDoc.id}.'`,
                   )
               } catch (err: unknown) {
                 const msg = err instanceof Error ? err.message : err
@@ -136,7 +136,7 @@ export const handleCreatedOrUpdated: HandleCreatedOrUpdated = async (args) => {
         } catch (error: unknown) {
           const msg = error instanceof Error ? error.message : error
           if (logs)
-            payload.logger.error(`Error looking up '${collectionSlug}' document in Payload: ${msg}`)
+            payload.logger.error(`Error looking up '${collectionSlug}' document in Mzinga: ${msg}`)
         }
       }
 
@@ -144,7 +144,7 @@ export const handleCreatedOrUpdated: HandleCreatedOrUpdated = async (args) => {
         try {
           if (logs)
             payload.logger.info(
-              `- Creating new '${collectionSlug}' document in Payload with Stripe ID: '${stripeID}'.`,
+              `- Creating new '${collectionSlug}' document in Mzinga with Stripe ID: '${stripeID}'.`,
             )
 
           // generate a strong, unique password for the new user
@@ -162,17 +162,17 @@ export const handleCreatedOrUpdated: HandleCreatedOrUpdated = async (args) => {
 
           if (logs)
             payload.logger.info(
-              `✅ Successfully created new '${collectionSlug}' document in Payload with Stripe ID: '${stripeID}'.`,
+              `✅ Successfully created new '${collectionSlug}' document in Mzinga with Stripe ID: '${stripeID}'.`,
             )
         } catch (error: unknown) {
           const msg = error instanceof Error ? error.message : error
-          if (logs) payload.logger.error(`Error creating new document in Payload: ${msg}`)
+          if (logs) payload.logger.error(`Error creating new document in Mzinga: ${msg}`)
         }
       }
     } else {
       if (logs)
         payload.logger.info(
-          `- Existing '${collectionSlug}' document found in Payload with Stripe ID: '${stripeID}', updating now...`,
+          `- Existing '${collectionSlug}' document found in Mzinga with Stripe ID: '${stripeID}', updating now...`,
         )
 
       try {
@@ -184,12 +184,12 @@ export const handleCreatedOrUpdated: HandleCreatedOrUpdated = async (args) => {
 
         if (logs)
           payload.logger.info(
-            `✅ Successfully updated '${collectionSlug}' document in Payload from Stripe ID: '${stripeID}'.`,
+            `✅ Successfully updated '${collectionSlug}' document in Mzinga from Stripe ID: '${stripeID}'.`,
           )
       } catch (error: unknown) {
         const msg = error instanceof Error ? error.message : error
         if (logs)
-          payload.logger.error(`Error updating '${collectionSlug}' document in Payload: ${msg}`)
+          payload.logger.error(`Error updating '${collectionSlug}' document in Mzinga: ${msg}`)
       }
     }
   }

@@ -32,7 +32,7 @@ export const handleDeleted: HandleDeleted = async (args) => {
   if (!isNestedDelete) {
     if (logs)
       payload.logger.info(
-        `- A '${resourceType}' resource was deleted in Stripe, now deleting '${collectionSlug}' document in Payload with Stripe ID: '${stripeID}'...`,
+        `- A '${resourceType}' resource was deleted in Stripe, now deleting '${collectionSlug}' document in Mzinga with Stripe ID: '${stripeID}'...`,
       )
 
     try {
@@ -55,7 +55,7 @@ export const handleDeleted: HandleDeleted = async (args) => {
       }
 
       if (foundDoc) {
-        if (logs) payload.logger.info(`- Deleting Payload document with ID: '${foundDoc.id}'...`)
+        if (logs) payload.logger.info(`- Deleting Mzinga document with ID: '${foundDoc.id}'...`)
 
         try {
           payload.delete({
@@ -67,7 +67,7 @@ export const handleDeleted: HandleDeleted = async (args) => {
           // There is no known way of preventing this from happening. In other hooks we use the `skipSync` field, but here the document is already deleted.
           if (logs)
             payload.logger.info(
-              `- ✅ Successfully deleted Payload document with ID: '${foundDoc.id}'.`,
+              `- ✅ Successfully deleted Mzinga document with ID: '${foundDoc.id}'.`,
             )
         } catch (error: unknown) {
           const msg = error instanceof Error ? error.message : error

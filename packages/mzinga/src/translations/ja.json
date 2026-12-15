@@ -230,7 +230,7 @@
     "order": "表示順",
     "pageNotFound": "ページが見つかりません",
     "password": "パスワード",
-    "payloadSettings": "Payload 設定",
+    "payloadSettings": "Mzinga 設定",
     "perPage": "表示件数: {{limit}}",
     "remove": "削除",
     "reset": "リセット",

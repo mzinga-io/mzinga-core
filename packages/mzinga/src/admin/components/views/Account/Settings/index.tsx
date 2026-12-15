@@ -8,7 +8,7 @@ import Label from '../../../forms/Label'
 import { ToggleTheme } from '../ToggleTheme'
 import './index.scss'
 
-const baseClass = 'payload-settings'
+const baseClass = 'mzinga-settings'
 
 export const Settings: React.FC<{
   className?: string

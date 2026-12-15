@@ -49,19 +49,22 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
 
       if (syncConfig) {
         // combine all fields of this object and match their respective values within the document
-        let syncedFields = syncConfig.fields.reduce((acc, field) => {
-          const { fieldPath, stripeProperty } = field
+        let syncedFields = syncConfig.fields.reduce(
+          (acc, field) => {
+            const { fieldPath, stripeProperty } = field
 
-          acc[stripeProperty] = dataRef[fieldPath]
-          return acc
-        }, {} as Record<string, any>)
+            acc[stripeProperty] = dataRef[fieldPath]
+            return acc
+          },
+          {} as Record<string, any>,
+        )
 
         syncedFields = deepen(syncedFields)
 
         if (operation === 'update') {
           if (logs)
             payload.logger.info(
-              `A '${collectionSlug}' document has changed in Payload with ID: '${data?.id}', syncing with Stripe...`,
+              `A '${collectionSlug}' document has changed in Mzinga with ID: '${data?.id}', syncing with Stripe...`,
             )
 
           // NOTE: the Stripe document will be created in the "afterChange" hook, so create a new stripe document here if no stripeID exists
@@ -91,7 +94,7 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
         if (operation === 'create') {
           if (logs)
             payload.logger.info(
-              `A new '${collectionSlug}' document was created in Payload with ID: '${data?.id}', syncing with Stripe...`,
+              `A new '${collectionSlug}' document was created in Mzinga with ID: '${data?.id}', syncing with Stripe...`,
             )
 
           try {

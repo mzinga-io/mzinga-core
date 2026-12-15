@@ -230,7 +230,7 @@
     "order": "Order",
     "pageNotFound": "Page not found",
     "password": "Password",
-    "payloadSettings": "Payload Settings",
+    "payloadSettings": "Mzinga Settings",
     "perPage": "Per Page: {{limit}}",
     "remove": "Remove",
     "reset": "Reset",

@@ -96,7 +96,7 @@ const validateSchema = async (
     logger.error(
       `There were ${
         (result.error?.details?.length || 0) + nestedErrors.length
-      } errors validating your Payload config`,
+      } errors validating your Mzinga config`,
     )
 
     let i = 0

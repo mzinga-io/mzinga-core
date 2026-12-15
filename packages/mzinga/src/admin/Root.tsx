@@ -43,7 +43,7 @@ const Root = ({ config: incomingConfig }: { config?: SanitizedConfig }) => {
         >
           <ScrollInfoProvider>
             <Router>
-              <ModalProvider classPrefix="payload" transTime={0} zIndex="var(--z-modal)">
+              <ModalProvider classPrefix="mzinga" transTime={0} zIndex="var(--z-modal)">
                 <AuthProvider>
                   <PreferencesProvider>
                     <ThemeProvider>
