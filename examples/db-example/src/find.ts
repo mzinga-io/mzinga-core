@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { Find, PaginatedDocs } from 'mzinga/database'
-import type { PayloadRequest, Where } from 'mzinga/types'
+import type { MzingaRequest, Where } from 'mzinga/types'
 
 import type { ExampleAdapter } from '.'
 
@@ -14,14 +14,14 @@ import type { ExampleAdapter } from '.'
  * @param {string} locale - The locale being used - can be one locale or "all" (locale="all").
  * @param {number} page - The page number of the results to return.
  * @param {boolean} pagination - Determines whether pagination is enabled.
- * @param {PayloadRequest} req - The Express request object containing the currently authenticated user.
+ * @param {MzingaRequest} req - The Express request object containing the currently authenticated user.
  * @param {string} sort - The top-level field to sort the results by.
  * @param {Where} where - The specific query used to filter documents.
  * @returns {Promise<PaginatedDocs<T>>} A promise resolving to the paginated documents matching the query criteria.
  */
 export const find: Find = async function find(
   this: ExampleAdapter,
-  { collection, limit, locale, page, pagination, req = {} as PayloadRequest, sort: sortArg, where },
+  { collection, limit, locale, page, pagination, req = {} as MzingaRequest, sort: sortArg, where },
 ) {
   let result
   /**

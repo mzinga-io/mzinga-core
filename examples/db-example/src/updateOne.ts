@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { UpdateOne } from 'mzinga/database'
-import type { PayloadRequest, Where } from 'mzinga/types'
+import type { MzingaRequest, Where } from 'mzinga/types'
 
 import type { ExampleAdapter } from '.'
 
@@ -13,13 +13,13 @@ import type { ExampleAdapter } from '.'
  * @param {string} collection - The name of the collection to reference for updating one.
  * @param {object} data - The full data passed to create (data will have all locales and depth 0).
  * @param {string} locale - The locale being used - can be one locale or "all" (locale="all").
- * @param {PayloadRequest} req - The Express request object containing the currently authenticated user.
+ * @param {MzingaRequest} req - The Express request object containing the currently authenticated user.
  * @param {Where} where - The specific query used to find the documents for updating.
  * @returns {Promise<Document>} A promise resolving to the updated document.
  */
 export const updateOne: UpdateOne = async function updateOne(
   this: ExampleAdapter,
-  { id, collection, data, locale, req = {} as PayloadRequest, where },
+  { id, collection, data, locale, req = {} as MzingaRequest, where },
 ) {
   let result
   /**

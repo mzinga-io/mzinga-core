@@ -1,10 +1,10 @@
-import type { PayloadRequest } from 'mzinga/dist/types'
+import type { MzingaRequest } from 'mzinga/dist/types'
 
 import { isSuperAdmin } from '../../../utilities/isSuperAdmin'
 
 const logs = false
 
-export const isSuperOrTenantAdmin = async (args: { req: PayloadRequest }): Promise<boolean> => {
+export const isSuperOrTenantAdmin = async (args: { req: MzingaRequest }): Promise<boolean> => {
   const {
     req,
     req: { user, payload },

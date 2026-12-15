@@ -5,7 +5,7 @@ import { v4 as uuid } from 'uuid'
 
 import type { MongooseAdapter } from '../../packages/db-mongodb/src'
 import type { TypeWithID } from '../../packages/mzinga/src/collections/config/types'
-import type { PayloadRequest } from '../../packages/mzinga/src/express/types'
+import type { MzingaRequest } from '../../packages/mzinga/src/express/types'
 import type { CustomSchema } from './payload-types'
 
 import payload from '../../packages/mzinga/src'
@@ -147,7 +147,7 @@ describe('database', () => {
         const req = {
           payload,
           user,
-        } as PayloadRequest
+        } as MzingaRequest
 
         await initTransaction(req)
 
@@ -197,7 +197,7 @@ describe('database', () => {
         const req = {
           payload,
           user,
-        } as PayloadRequest
+        } as MzingaRequest
 
         let first
         let second
@@ -250,7 +250,7 @@ describe('database', () => {
         const req = {
           payload,
           user,
-        } as PayloadRequest
+        } as MzingaRequest
 
         await initTransaction(req)
 

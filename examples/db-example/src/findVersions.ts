@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { FindVersions, PaginatedDocs } from 'mzinga/database'
-import type { PayloadRequest, Where } from 'mzinga/types'
+import type { MzingaRequest, Where } from 'mzinga/types'
 
 import type { ExampleAdapter } from '.'
 
@@ -14,7 +14,7 @@ import type { ExampleAdapter } from '.'
  * @param {string} locale - The locale being used - can be one locale or "all" (locale="all").
  * @param {number} page - The page number of the results to return.
  * @param {boolean} pagination - Determines whether pagination is enabled.
- * @param {PayloadRequest} req - The Express request object containing the currently authenticated user.
+ * @param {MzingaRequest} req - The Express request object containing the currently authenticated user.
  * @param {boolean} skip - Middleware function that can bypass the limit if it returns true.
  * @param {string} sort - The top-level field to sort the results by.
  * @param {Where} where - The specific query used to filter document versions.
@@ -28,7 +28,7 @@ export const findVersions: FindVersions = async function findVersions(
     locale,
     page,
     pagination,
-    req = {} as PayloadRequest,
+    req = {} as MzingaRequest,
     skip,
     sort: sortArg,
     where,

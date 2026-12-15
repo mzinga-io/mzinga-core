@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { Count } from 'mzinga/database'
-import type { PayloadRequest, Where } from 'mzinga/types'
+import type { MzingaRequest, Where } from 'mzinga/types'
 
 import type { ExampleAdapter } from '.'
 
@@ -10,7 +10,7 @@ import type { ExampleAdapter } from '.'
  * @param {ExampleAdapter} this - The ExampleAdapter instance.
  * @param {string} collection - The name of the collection to reference for counting documents.
  * @param {string} locale - The locale being used - can be one locale or "all" (locale="all").
- * @param {PayloadRequest} req - The Express request object containing the currently authenticated user.
+ * @param {MzingaRequest} req - The Express request object containing the currently authenticated user.
  * @param {Where} where - The specific query used to find the documents for counting.
  * @returns {Promise<{ totalDocs: number }>} A promise resolving to an object containing the total number of documents.
  *
@@ -18,7 +18,7 @@ import type { ExampleAdapter } from '.'
  */
 export const count: Count = async function count(
   this: ExampleAdapter,
-  { collection, locale, req = {} as PayloadRequest, where },
+  { collection, locale, req = {} as MzingaRequest, where },
 ): Promise<{ totalDocs: number }> {
   return {
     totalDocs: 0,
