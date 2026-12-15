@@ -3,7 +3,7 @@ import type { Response } from 'express'
 import jwt from 'jsonwebtoken'
 
 import type { Collection } from '../../collections/config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 
 import { APIError } from '../../errors'
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -27,7 +27,7 @@ export type Arguments = {
   }
   depth?: number
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   res?: Response
 }
 

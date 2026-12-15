@@ -1,6 +1,6 @@
 import type { Response } from 'express'
 
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Document, Where } from '../../../types'
 import type { SanitizedGlobalConfig } from '../../config/types'
 
@@ -18,7 +18,7 @@ export type Resolver = (
     where: Where
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
 ) => Promise<Document>
@@ -30,7 +30,7 @@ export default function findVersionsResolver(globalConfig: SanitizedGlobalConfig
       globalConfig,
       limit: args.limit,
       page: args.page,
-      req: isolateObjectProperty<PayloadRequest>(context.req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(context.req, 'transactionID'),
       sort: args.sort,
       where: args.where,
     }

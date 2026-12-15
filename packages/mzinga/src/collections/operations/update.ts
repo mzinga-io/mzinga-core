@@ -4,7 +4,7 @@ import httpStatus from 'http-status'
 
 import type { GeneratedTypes } from '../..'
 import type { AccessResult } from '../../config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
 import type { BulkOperationResult, Collection } from '../config/types'
 import type { CreateUpdateType } from './create'
@@ -37,7 +37,7 @@ export type Arguments<T extends CreateUpdateType> = {
   draft?: boolean
   overrideAccess?: boolean
   overwriteExistingFiles?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
   where: Where
 }

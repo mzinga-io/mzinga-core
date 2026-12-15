@@ -3,7 +3,7 @@ import type { DeepPartial } from 'ts-essentials'
 import httpStatus from 'http-status'
 
 import type { FindOneArgs } from '../../database/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { GeneratedTypes } from '../../index'
 import type { Collection } from '../config/types'
 
@@ -37,7 +37,7 @@ export type Arguments<T extends { [field: number | string | symbol]: unknown }> 
   id: number | string
   overrideAccess?: boolean
   overwriteExistingFiles?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
 }
 

@@ -1,5 +1,5 @@
 import type { PaginatedDocs } from '../../database/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
 import type { TypeWithVersion } from '../../versions/types'
 import type { SanitizedGlobalConfig } from '../config/types'
@@ -20,7 +20,7 @@ export type Arguments = {
   limit?: number
   overrideAccess?: boolean
   page?: number
-  req?: PayloadRequest
+  req?: MzingaRequest
   showHiddenFields?: boolean
   sort?: string
   where?: Where

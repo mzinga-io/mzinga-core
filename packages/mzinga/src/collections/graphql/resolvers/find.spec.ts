@@ -1,4 +1,4 @@
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Collection } from '../../config/types'
 
 import find from '../../operations/find'
@@ -17,7 +17,7 @@ describe('GraphQL find resolver', () => {
 
   it('does not hand one query’s transaction to a parallel query of the same request', async () => {
     const seen: unknown[] = []
-    findMock.mockImplementation(async ({ req }: { req: PayloadRequest }) => {
+    findMock.mockImplementation(async ({ req }: { req: MzingaRequest }) => {
       seen.push(req.transactionID)
       // The operation starts its own transaction, as initTransaction does.
       req.transactionID = `tx-${seen.length}`
@@ -25,7 +25,7 @@ describe('GraphQL find resolver', () => {
     })
 
     const resolver = findResolver({ config: { slug: 'posts' } } as unknown as Collection)
-    const context = { req: { locale: 'en', query: {} } as unknown as PayloadRequest, res: {} }
+    const context = { req: { locale: 'en', query: {} } as unknown as MzingaRequest, res: {} }
 
     // GraphQL runs the queries of one request against the same context object.
     await resolver(undefined, {} as never, context as never)

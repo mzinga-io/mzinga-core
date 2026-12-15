@@ -2,7 +2,7 @@
 import type { DeepPartial } from 'ts-essentials'
 
 import type { GeneratedTypes } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { SanitizedGlobalConfig } from '../../config/types'
 
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
@@ -17,7 +17,7 @@ type Resolver<TSlug extends keyof GeneratedTypes['globals']> = (
     locale?: string
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
 ) => Promise<GeneratedTypes['globals'][TSlug]>
@@ -29,8 +29,8 @@ export default function updateResolver<TSlug extends keyof GeneratedTypes['globa
     let { req } = context
     const locale = req.locale
     const fallbackLocale = req.fallbackLocale
-    req = isolateObjectProperty<PayloadRequest>(req, 'locale')
-    req = isolateObjectProperty<PayloadRequest>(req, 'fallbackLocale')
+    req = isolateObjectProperty<MzingaRequest>(req, 'locale')
+    req = isolateObjectProperty<MzingaRequest>(req, 'fallbackLocale')
     req.locale = args.locale || locale
     req.fallbackLocale = args.fallbackLocale || fallbackLocale
     if (!req.query) req.query = {}
@@ -51,7 +51,7 @@ export default function updateResolver<TSlug extends keyof GeneratedTypes['globa
       depth: 0,
       draft: args.draft,
       globalConfig,
-      req: isolateObjectProperty<PayloadRequest>(req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(req, 'transactionID'),
     }
 
     const result = await update<TSlug>(options)

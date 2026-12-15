@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { IndexProps } from './types'
 
 import { getTranslation } from '../../../../utilities/getTranslation'
-import usePayloadAPI from '../../../hooks/usePayloadAPI'
+import useMzingaAPI from '../../../hooks/useMzingaAPI'
 import { useActions } from '../../utilities/ActionsProvider'
 import { useAuth } from '../../utilities/Auth'
 import { useConfig } from '../../utilities/Config'
@@ -90,9 +90,9 @@ const VersionsView: React.FC<IndexProps> = (props) => {
     }
   }
 
-  const [{ data, isLoading }] = usePayloadAPI(docURL, { initialParams: { draft: 'true' } })
+  const [{ data, isLoading }] = useMzingaAPI(docURL, { initialParams: { draft: 'true' } })
   const [{ data: versionsData, isLoading: isLoadingVersions }, { setParams }] =
-    usePayloadAPI(fetchURL)
+    useMzingaAPI(fetchURL)
 
   const hasDraftsEnabled = collection?.versions?.drafts || global?.versions?.drafts
 
@@ -109,11 +109,11 @@ const VersionsView: React.FC<IndexProps> = (props) => {
     }
   }
 
-  const [{ data: draft }] = usePayloadAPI(fetchURL, {
+  const [{ data: draft }] = useMzingaAPI(fetchURL, {
     initialParams: hasDraftsEnabled ? { ...sharedParams('draft') } : {},
   })
 
-  const [{ data: published }] = usePayloadAPI(fetchURL, {
+  const [{ data: published }] = useMzingaAPI(fetchURL, {
     initialParams: hasDraftsEnabled ? { ...sharedParams('published') } : {},
   })
 

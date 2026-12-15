@@ -1,7 +1,7 @@
 import type { JSONSchema4 } from 'json-schema'
 import type { SanitizedConfig } from 'mzinga/config'
 
-import type { PayloadRequest, RequestContext } from '../../../../../express/types'
+import type { MzingaRequest, RequestContext } from '../../../../../express/types'
 import type { RichTextField, Validate } from '../../../../../fields/config/types'
 import type { Payload } from '../../../../../mzinga'
 import type { CellComponentProps } from '../../../views/collections/List/Cell/types'
@@ -52,7 +52,7 @@ type RichTextAdapterBase<
     flattenLocales: boolean
     overrideAccess?: boolean
     populationPromises: Promise<void>[]
-    req: PayloadRequest
+    req: MzingaRequest
     showHiddenFields: boolean
     siblingDoc: Record<string, unknown>
   }) => Promise<void> | null

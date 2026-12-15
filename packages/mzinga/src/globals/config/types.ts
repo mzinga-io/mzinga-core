@@ -18,7 +18,7 @@ import type {
   LivePreviewConfig,
 } from '../../config/types'
 import type { DBIdentifierName } from '../../database/types'
-import type { PayloadRequest, RequestContext } from '../../express/types'
+import type { MzingaRequest, RequestContext } from '../../express/types'
 import type { Field } from '../../fields/config/types'
 import type { Where } from '../../types'
 import type { IncomingGlobalVersions, SanitizedGlobalVersions } from '../../versions/types'
@@ -33,7 +33,7 @@ export type BeforeValidateHook = (args: {
   /** The global which this hook is being run on */
   global: SanitizedGlobalConfig
   originalDoc?: any
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type BeforeChangeHook = (args: {
@@ -42,7 +42,7 @@ export type BeforeChangeHook = (args: {
   /** The global which this hook is being run on */
   global: SanitizedGlobalConfig
   originalDoc?: any
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type AfterChangeHook = (args: {
@@ -51,7 +51,7 @@ export type AfterChangeHook = (args: {
   /** The global which this hook is being run on */
   global: SanitizedGlobalConfig
   previousDoc: any
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type BeforeReadHook = (args: {
@@ -59,7 +59,7 @@ export type BeforeReadHook = (args: {
   doc: any
   /** The global which this hook is being run on */
   global: SanitizedGlobalConfig
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type AfterReadHook = (args: {
@@ -69,7 +69,7 @@ export type AfterReadHook = (args: {
   /** The global which this hook is being run on */
   global: SanitizedGlobalConfig
   query?: Where
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type GlobalAdminOptions = {

@@ -3,7 +3,7 @@ import type { Response } from 'express'
 import type { MarkOptional } from 'ts-essentials'
 
 import type { GeneratedTypes } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Collection } from '../../config/types'
 
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
@@ -20,7 +20,7 @@ export type Resolver<TSlug extends keyof GeneratedTypes['collections']> = (
     locale?: string
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
 ) => Promise<GeneratedTypes['collections'][TSlug]>
@@ -50,7 +50,7 @@ export default function createResolver<TSlug extends keyof GeneratedTypes['colle
       data: args.data,
       depth: 0,
       draft: args.draft,
-      req: isolateObjectProperty<PayloadRequest>(req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(req, 'transactionID'),
     }
 
     const result = await create(options)

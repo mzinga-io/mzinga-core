@@ -1,5 +1,5 @@
 import type { AccessResult } from '../../config/types'
-import type { PayloadRequest, Where } from '../../types/index'
+import type { MzingaRequest, Where } from '../../types/index'
 import type { Collection, TypeWithID } from '../config/types'
 
 import executeAccess from '../../auth/executeAccess'
@@ -14,7 +14,7 @@ export type Arguments = {
   collection: Collection
   disableErrors?: boolean
   overrideAccess?: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
   where?: Where
 }
 

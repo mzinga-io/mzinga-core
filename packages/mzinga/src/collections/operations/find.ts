@@ -1,6 +1,6 @@
 import type { AccessResult } from '../../config/types'
 import type { PaginatedDocs } from '../../database/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Select, Where } from '../../types'
 import type { Collection, TypeWithID } from '../config/types'
 
@@ -26,7 +26,7 @@ export type Arguments = {
   overrideAccess?: boolean
   page?: number
   pagination?: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
   showHiddenFields?: boolean
   sort?: string
   where?: Where

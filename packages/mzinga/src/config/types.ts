@@ -15,18 +15,18 @@ import type { DocumentTab } from '../admin/components/elements/DocumentHeader/Ta
 import type { RichTextAdapter } from '../admin/components/forms/field-types/RichText/types'
 import type { ContextType } from '../admin/components/utilities/DocumentInfo/types'
 import type { User } from '../auth/types'
-import type { PayloadBundler } from '../bundlers/types'
+import type { MzingaBundler } from '../bundlers/types'
 import type {
   AfterErrorHook,
   CollectionConfig,
   SanitizedCollectionConfig,
 } from '../collections/config/types'
 import type { BaseDatabaseAdapter } from '../database/types'
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type { GlobalConfig, SanitizedGlobalConfig } from '../globals/config/types'
 import type { Payload } from '../mzinga'
 import type { Where } from '../types'
-import type { PayloadLogger } from '../utilities/logger'
+import type { MzingaLogger } from '../utilities/logger'
 
 type Prettify<T> = {
   [K in keyof T]: T[K]
@@ -150,10 +150,10 @@ export type InitOptions = {
   local?: boolean
 
   /**
-   * A previously instantiated logger instance. Must conform to the PayloadLogger interface which uses Pino
+   * A previously instantiated logger instance. Must conform to the MzingaLogger interface which uses Pino
    * This allows you to bring your own logger instance and let payload use it
    */
-  logger?: PayloadLogger
+  logger?: MzingaLogger
   loggerDestination?: DestinationStream
   /**
    * Specify options for the built-in Pino logger that Payload uses for internal logging.
@@ -196,7 +196,7 @@ export type AccessArgs<T = any, U = any> = {
   /** ID of the resource being accessed */
   id?: number | string
   /** The original request that requires an access check */
-  req: PayloadRequest<U>
+  req: MzingaRequest<U>
 }
 
 /**
@@ -210,9 +210,12 @@ export type Access<T = any, U = any> = (
 ) => AccessResult | Promise<AccessResult>
 
 /** Equivalent to express middleware, but with an enhanced request object */
-export interface PayloadHandler {
-  (req: PayloadRequest, res: Response, next: NextFunction): void
+export interface MzingaHandler {
+  (req: MzingaRequest, res: Response, next: NextFunction): void
 }
+
+/** @deprecated Use `MzingaHandler`. The `Payload*` name will be removed in Mzinga 3.0. */
+export type PayloadHandler = MzingaHandler
 
 /**
  * Docs: https://payloadcms.com/docs/rest-api/overview#custom-endpoints
@@ -225,7 +228,7 @@ export type Endpoint = {
    *
    * Compatible with Express middleware
    */
-  handler: PayloadHandler | PayloadHandler[]
+  handler: MzingaHandler | MzingaHandler[]
   /** HTTP method (or "all") */
   method: 'connect' | 'delete' | 'get' | 'head' | 'options' | 'patch' | 'post' | 'put'
   /**
@@ -395,7 +398,7 @@ export type Config = {
      * */
     buildPath?: string
     /** Customize the bundler used to run your admin panel. */
-    bundler?: PayloadBundler
+    bundler?: MzingaBundler
     /**
      * Add extra and/or replace built-in components with custom components
      *
@@ -674,7 +677,7 @@ export type Config = {
    */
   rateLimit?: {
     max?: number
-    skip?: (req: PayloadRequest) => boolean
+    skip?: (req: MzingaRequest) => boolean
     trustProxy?: boolean
     window?: number
   }

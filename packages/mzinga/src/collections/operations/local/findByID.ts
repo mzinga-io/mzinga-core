@@ -1,5 +1,5 @@
 import type { GeneratedTypes } from '../../..'
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Document, Select } from '../../../types'
 
@@ -21,7 +21,7 @@ export type Options<T extends keyof GeneratedTypes['collections']> = {
   id: number | string
   locale?: string
   overrideAccess?: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
   showHiddenFields?: boolean
   user?: Document
   select?: Select

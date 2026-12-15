@@ -1,5 +1,5 @@
 import type { GlobalPermission } from '../../auth'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { AllOperations } from '../../types'
 import type { SanitizedGlobalConfig } from '../config/types'
 
@@ -10,7 +10,7 @@ import { killTransaction } from '../../utilities/killTransaction'
 
 type Arguments = {
   globalConfig: SanitizedGlobalConfig
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 export async function docAccess(args: Arguments): Promise<GlobalPermission> {

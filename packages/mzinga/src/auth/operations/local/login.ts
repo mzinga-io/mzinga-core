@@ -1,6 +1,6 @@
 import type { Response } from 'express'
 
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { GeneratedTypes } from '../../../index'
 import type { Payload } from '../../../mzinga'
 import type { Result } from '../login'
@@ -20,7 +20,7 @@ export type Options<TSlug extends keyof GeneratedTypes['collections']> = {
   fallbackLocale?: string
   locale?: string
   overrideAccess?: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
   res?: Response
   showHiddenFields?: boolean
 }

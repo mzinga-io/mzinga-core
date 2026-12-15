@@ -1,5 +1,5 @@
 import type { GeneratedTypes } from '../..'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 import type { BeforeOperationHook, Collection } from '../config/types'
 
@@ -21,7 +21,7 @@ export type Arguments = {
   depth?: number
   id: number | string
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
 }
 

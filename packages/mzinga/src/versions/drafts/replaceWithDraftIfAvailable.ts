@@ -2,7 +2,7 @@ import type { SanitizedCollectionConfig, TypeWithID } from '../../collections/co
 import type { AccessResult } from '../../config/types'
 import type { FindGlobalVersionsArgs, FindVersionsArgs } from '../../database/types'
 import type { SanitizedGlobalConfig } from '../../globals/config/types'
-import type { PayloadRequest, Where } from '../../types'
+import type { MzingaRequest, Where } from '../../types'
 
 import { hasWhereAccessResult } from '../../auth'
 import { combineQueries } from '../../database/combineQueries'
@@ -16,7 +16,7 @@ type Arguments<T> = {
   entity: SanitizedCollectionConfig | SanitizedGlobalConfig
   entityType: 'collection' | 'global'
   overrideAccess: boolean
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 const replaceWithDraftIfAvailable = async <T extends TypeWithID>({

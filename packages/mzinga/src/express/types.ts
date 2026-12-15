@@ -8,8 +8,8 @@ import type { Collection, TypeWithID } from '../collections/config/types'
 import type { FindOneArgs } from '../database/types'
 import type { Payload } from '../mzinga'
 
-/** Express request with some Payload related context added */
-export declare type PayloadRequest<U = any> = {
+/** Express request with some Mzinga related context added */
+export declare type MzingaRequest<U = any> = {
   /** Information about the collection that is being accessed
    * - Configuration from mzinga-config.ts
    * - MongoDB model for this collection
@@ -63,6 +63,9 @@ export declare type PayloadRequest<U = any> = {
   /** The signed in user */
   user: (U & User) | null
 } & Request
+
+/** @deprecated Use `MzingaRequest`. The `Payload*` name will be removed in Mzinga 3.0. */
+export declare type PayloadRequest<U = any> = MzingaRequest<U>
 
 export interface RequestContext {
   [key: string]: unknown

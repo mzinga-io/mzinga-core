@@ -1,4 +1,4 @@
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 
 import { sendEvent } from '..'
 import { oneWayHash } from '../oneWayHash'
@@ -9,7 +9,7 @@ export type AdminInitEvent = {
   userID?: string
 }
 
-export const adminInit = (req: PayloadRequest): void => {
+export const adminInit = (req: MzingaRequest): void => {
   const { payload, user } = req
   const { host } = req.headers
 

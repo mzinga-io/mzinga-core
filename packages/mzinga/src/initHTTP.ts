@@ -4,7 +4,7 @@ import type { NextFunction, Response } from 'express'
 import express from 'express'
 
 import type { InitOptions } from './config/types'
-import type { PayloadRequest } from './express/types'
+import type { MzingaRequest } from './express/types'
 import type { Payload } from './mzinga'
 
 import initAuth from './auth/init'
@@ -40,12 +40,12 @@ export const initHTTP = async (incomingOptions: InitOptions): Promise<Payload> =
     initCollectionsHTTP(payload)
     initGlobalsHTTP(payload)
 
-    options.express.use((req: PayloadRequest, res, next) => {
+    options.express.use((req: MzingaRequest, res, next) => {
       req.payload = payload
       next()
     })
 
-    options.express.use((req: PayloadRequest, res: Response, next: NextFunction): void => {
+    options.express.use((req: MzingaRequest, res: Response, next: NextFunction): void => {
       req.payloadDataLoader = getDataLoader(req)
       return next()
     })
@@ -71,7 +71,7 @@ export const initHTTP = async (incomingOptions: InitOptions): Promise<Payload> =
           }
         },
         identifyAPI('GraphQL'),
-        (req: PayloadRequest, res: Response, next) => graphQLHandler(req, res)(req, res, next),
+        (req: MzingaRequest, res: Response, next) => graphQLHandler(req, res)(req, res, next),
       )
       initGraphQLPlayground(payload)
     }

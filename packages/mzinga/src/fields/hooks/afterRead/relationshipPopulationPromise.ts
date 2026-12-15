@@ -1,4 +1,4 @@
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { RelationshipField, UploadField } from '../../config/types'
 
 import { fieldHasMaxDepth, fieldSupportsMany } from '../../config/types'
@@ -15,7 +15,7 @@ type PopulateArgs = {
   key?: string
   locale: null | string
   overrideAccess: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields: boolean
 }
 
@@ -102,7 +102,7 @@ type PromiseArgs = {
   field: RelationshipField | UploadField
   locale: null | string
   overrideAccess: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields: boolean
   siblingDoc: Record<string, any>
 }

@@ -1,5 +1,5 @@
 import type { GeneratedTypes, RequestContext } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Result } from '../forgotPassword'
 
@@ -15,7 +15,7 @@ export type Options<T extends keyof GeneratedTypes['collections']> = {
   }
   disableEmail?: boolean
   expiration?: number
-  req?: PayloadRequest
+  req?: MzingaRequest
 }
 
 async function localForgotPassword<T extends keyof GeneratedTypes['collections']>(

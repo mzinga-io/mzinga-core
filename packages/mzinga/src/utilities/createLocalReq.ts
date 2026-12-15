@@ -1,12 +1,12 @@
 import type { Payload, RequestContext } from '..'
-import type { PayloadRequest } from '../exports/types'
+import type { MzingaRequest } from '../exports/types'
 
 import { getDataLoader } from '../collections/dataloader'
 import { i18nInit } from '../translations/init'
 import isolateObjectProperty from './isolateObjectProperty'
 
 function getRequestContext(
-  req: PayloadRequest = { context: null } as PayloadRequest,
+  req: MzingaRequest = { context: null } as MzingaRequest,
   context: RequestContext = {},
 ): RequestContext {
   if (req.context) {
@@ -27,13 +27,13 @@ type CreateLocalReq = (
     context?: RequestContext
     fallbackLocale?: string
     locale?: string
-    req?: PayloadRequest
+    req?: MzingaRequest
     user?: Document
   },
   payload: Payload,
-) => PayloadRequest
+) => MzingaRequest
 export const createLocalReq: CreateLocalReq = (
-  { collection, context, fallbackLocale, locale, req = {} as PayloadRequest, user },
+  { collection, context, fallbackLocale, locale, req = {} as MzingaRequest, user },
   payload,
 ) => {
   const i18n = req?.i18n || i18nInit(payload.config?.i18n)

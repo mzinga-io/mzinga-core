@@ -2,7 +2,7 @@ import type { NextFunction, Response } from 'express'
 
 import httpStatus from 'http-status'
 
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 import type { SanitizedGlobalConfig } from '../config/types'
 
@@ -11,7 +11,7 @@ import restoreVersion from '../operations/restoreVersion'
 
 export default function restoreVersionHandler(globalConfig: SanitizedGlobalConfig) {
   return async function handler(
-    req: PayloadRequest,
+    req: MzingaRequest,
     res: Response,
     next: NextFunction,
   ): Promise<Response<Document> | void> {

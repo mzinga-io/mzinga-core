@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import type { PaginatedDocs } from '../../../database/types'
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Select, Where } from '../../../types'
 import type { Collection } from '../../config/types'
 
@@ -22,7 +22,7 @@ export type Resolver = (
     where?: Where
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
   info?: GraphQLResolveInfo,
@@ -67,7 +67,7 @@ export default function findResolver(collection: Collection): Resolver {
       page: args.page,
       // Isolated here, not in context.req: parallel queries of one request must not
       // share (and commit) each other's transaction.
-      req: isolateObjectProperty<PayloadRequest>(req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(req, 'transactionID'),
       sort: args.sort,
       where: args.where,
       select,

@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-syntax, no-await-in-loop */
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { BaseDatabaseAdapter } from '../types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -19,7 +19,7 @@ export async function migrateReset(this: BaseDatabaseAdapter): Promise<void> {
     return
   }
 
-  const req = { payload } as PayloadRequest
+  const req = { payload } as MzingaRequest
 
   // Rollback all migrations in order
   for (const migration of migrationFiles) {

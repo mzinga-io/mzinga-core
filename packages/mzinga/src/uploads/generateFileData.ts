@@ -10,7 +10,7 @@ import sharp from 'sharp'
 
 import type { Collection } from '../collections/config/types'
 import type { SanitizedConfig } from '../config/types'
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type { FileData, FileToSave, ProbedImageSize, UploadEdits } from './types'
 
 import { FileUploadError, MissingFile } from '../errors'
@@ -32,7 +32,7 @@ type Args<T> = {
   operation: 'create' | 'update'
   originalDoc?: T
   overwriteExistingFiles?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   throwOnMissingFile?: boolean
 }
 
@@ -355,7 +355,7 @@ function parseUploadEditsFromReqOrIncomingData(args: {
   data: unknown
   operation: 'create' | 'update'
   originalDoc: unknown
-  req: PayloadRequest
+  req: MzingaRequest
 }): UploadEdits {
   const { data, operation, originalDoc, req } = args
 

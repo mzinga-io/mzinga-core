@@ -7,7 +7,7 @@ import sanitize from 'sanitize-filename'
 import sharp from 'sharp'
 
 import type { SanitizedCollectionConfig } from '../collections/config/types'
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type {
   FileSize,
   FileSizes,
@@ -26,7 +26,7 @@ type ResizeArgs = {
   dimensions: ProbedImageSize
   file: UploadedFile
   mimeType: string
-  req: PayloadRequest
+  req: MzingaRequest
   savedFilename: string
   staticPath: string
   uploadEdits?: UploadEdits

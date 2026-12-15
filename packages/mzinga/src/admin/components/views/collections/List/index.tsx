@@ -8,7 +8,7 @@ import type { Where } from '../../../../../exports/types'
 import type { ListIndexProps, ListPreferences, Props } from './types'
 
 import { type Field } from '../../../../../fields/config/types'
-import usePayloadAPI from '../../../../hooks/usePayloadAPI'
+import useMzingaAPI from '../../../../hooks/useMzingaAPI'
 import { useUseTitleField } from '../../../../hooks/useUseAsTitle'
 import { useStepNav } from '../../../elements/StepNav'
 import { TableColumnsProvider } from '../../../elements/TableColumns'
@@ -76,7 +76,7 @@ const ListView: React.FC<ListIndexProps> = (props) => {
   const collectionPermissions = permissions?.collections?.[slug]
   const hasCreatePermission = collectionPermissions?.create?.permission
   const newDocumentURL = `${admin}/collections/${slug}/create`
-  const [{ data }, { setParams }] = usePayloadAPI(fetchURL, { initialParams: { page: 1 } })
+  const [{ data }, { setParams }] = useMzingaAPI(fetchURL, { initialParams: { page: 1 } })
   const titleField = useUseTitleField(collection)
 
   useEffect(() => {

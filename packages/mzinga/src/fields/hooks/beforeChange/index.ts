@@ -1,5 +1,5 @@
 import type { SanitizedCollectionConfig } from '../../../collections/config/types'
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { SanitizedGlobalConfig } from '../../../globals/config/types'
 import type { Operation } from '../../../types'
 
@@ -16,7 +16,7 @@ type Args<T> = {
   global: SanitizedGlobalConfig | null
   id?: number | string
   operation: Operation
-  req: PayloadRequest
+  req: MzingaRequest
   skipValidation?: boolean
 }
 

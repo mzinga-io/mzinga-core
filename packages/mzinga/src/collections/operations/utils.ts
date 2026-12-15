@@ -1,7 +1,7 @@
 import type forgotPassword from '../../auth/operations/forgotPassword'
 import type login from '../../auth/operations/login'
 import type refresh from '../../auth/operations/refresh'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { AfterOperationHook, SanitizedCollectionConfig, TypeWithID } from '../config/types'
 import type countOperation from './count'
 import type create from './create'
@@ -28,7 +28,7 @@ export type AfterOperationMap<T extends TypeWithID> = {
 export type AfterOperationArg<T extends TypeWithID> = {
   /** The collection which this hook is being run on */
   collection: SanitizedCollectionConfig
-  req: PayloadRequest
+  req: MzingaRequest
 } & (
   | {
       args: Parameters<AfterOperationMap<T>['count']>[0]

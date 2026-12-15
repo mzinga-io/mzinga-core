@@ -1,7 +1,7 @@
 import type { TypeWithID } from '../collections/config/types'
 import type { TypeWithID as GlobalsTypeWithID } from '../globals/config/types'
 import type { Payload } from '../mzinga'
-import type { Document, PayloadRequest, Select, Where } from '../types'
+import type { Document, MzingaRequest, Select, Where } from '../types'
 import type { TypeWithVersion } from '../versions/types'
 
 export type { TypeWithVersion }
@@ -167,7 +167,7 @@ export type QueryDraftsArgs = {
   locale?: string
   page?: number
   pagination?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   sort?: string
   where?: Where
   select?: Select
@@ -178,7 +178,7 @@ export type QueryDrafts = <T = TypeWithID>(args: QueryDraftsArgs) => Promise<Pag
 export type FindOneArgs = {
   collection: string
   locale?: string
-  req: PayloadRequest
+  req: MzingaRequest
   where?: Where
   select?: Select
 }
@@ -192,7 +192,7 @@ export type FindArgs = {
   locale?: string
   page?: number
   pagination?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   skip?: number
   sort?: string
   versions?: boolean
@@ -205,7 +205,7 @@ export type Find = <T = TypeWithID>(args: FindArgs) => Promise<PaginatedDocs<T>>
 export type CountArgs = {
   collection: string
   locale?: string
-  req: PayloadRequest
+  req: MzingaRequest
   where?: Where
 }
 
@@ -216,7 +216,7 @@ type BaseVersionArgs = {
   locale?: string
   page?: number
   pagination?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   skip?: number
   sort?: string
   versions?: boolean
@@ -238,7 +238,7 @@ export type FindGlobalVersionsArgs = {
 
 export type FindGlobalArgs = {
   locale?: string
-  req: PayloadRequest
+  req: MzingaRequest
   slug: string
   where?: Where
   select?: Select
@@ -247,7 +247,7 @@ export type FindGlobalArgs = {
 export type UpdateGlobalVersionArgs<T = TypeWithID> = {
   global: string
   locale?: string
-  req: PayloadRequest
+  req: MzingaRequest
   versionData: T
 } & (
   | {
@@ -268,7 +268,7 @@ export type FindGlobal = <T extends GlobalsTypeWithID = any>(args: FindGlobalArg
 
 export type CreateGlobalArgs<T extends GlobalsTypeWithID = any> = {
   data: T
-  req: PayloadRequest
+  req: MzingaRequest
   slug: string
 }
 export type CreateGlobal = <T extends GlobalsTypeWithID = any>(
@@ -277,7 +277,7 @@ export type CreateGlobal = <T extends GlobalsTypeWithID = any>(
 
 export type UpdateGlobalArgs<T extends GlobalsTypeWithID = any> = {
   data: T
-  req: PayloadRequest
+  req: MzingaRequest
   slug: string
 }
 export type UpdateGlobal = <T extends GlobalsTypeWithID = any>(
@@ -292,7 +292,7 @@ export type FindGlobalVersions = <T = TypeWithID>(
 export type DeleteVersionsArgs = {
   collection: string
   locale?: string
-  req: PayloadRequest
+  req: MzingaRequest
   sort?: {
     [key: string]: string
   }
@@ -305,7 +305,7 @@ export type CreateVersionArgs<T = TypeWithID> = {
   createdAt: string
   /** ID of the parent document for which the version should be created for */
   parent: number | string
-  req: PayloadRequest
+  req: MzingaRequest
   updatedAt: string
   versionData: T
 }
@@ -320,7 +320,7 @@ export type CreateGlobalVersionArgs<T = TypeWithID> = {
   globalSlug: string
   /** ID of the parent document for which the version should be created for */
   parent: number | string
-  req: PayloadRequest
+  req: MzingaRequest
   updatedAt: string
   versionData: T
 }
@@ -334,7 +334,7 @@ export type DeleteVersions = (args: DeleteVersionsArgs) => Promise<void>
 export type UpdateVersionArgs<T = TypeWithID> = {
   collection: string
   locale?: string
-  req: PayloadRequest
+  req: MzingaRequest
   versionData: T
 } & (
   | {
@@ -356,7 +356,7 @@ export type CreateArgs = {
   data: Record<string, unknown>
   draft?: boolean
   locale?: string
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 export type Create = (args: CreateArgs) => Promise<Document>
@@ -366,7 +366,7 @@ export type UpdateOneArgs = {
   data: Record<string, unknown>
   draft?: boolean
   locale?: string
-  req: PayloadRequest
+  req: MzingaRequest
 } & (
   | {
       id: number | string
@@ -382,7 +382,7 @@ export type UpdateOne = (args: UpdateOneArgs) => Promise<Document>
 
 export type DeleteOneArgs = {
   collection: string
-  req: PayloadRequest
+  req: MzingaRequest
   where: Where
 }
 
@@ -390,15 +390,15 @@ export type DeleteOne = (args: DeleteOneArgs) => Promise<Document>
 
 export type DeleteManyArgs = {
   collection: string
-  req: PayloadRequest
+  req: MzingaRequest
   where: Where
 }
 
 export type DeleteMany = (args: DeleteManyArgs) => Promise<void>
 
 export type Migration = {
-  down: ({ payload, req }: { payload: Payload; req: PayloadRequest }) => Promise<boolean>
-  up: ({ payload, req }: { payload: Payload; req: PayloadRequest }) => Promise<boolean>
+  down: ({ payload, req }: { payload: Payload; req: MzingaRequest }) => Promise<boolean>
+  up: ({ payload, req }: { payload: Payload; req: MzingaRequest }) => Promise<boolean>
 } & MigrationData
 
 export type MigrationData = {

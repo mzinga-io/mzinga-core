@@ -1,7 +1,7 @@
 import type { SanitizedCollectionConfig, TypeWithID } from '../collections/config/types'
 import type { FindOneArgs } from '../database/types'
 import type { Payload } from '../mzinga'
-import type { PayloadRequest } from '../types'
+import type { MzingaRequest } from '../types'
 import type { TypeWithVersion } from './types'
 
 import { combineQueries } from '../database/combineQueries'
@@ -13,7 +13,7 @@ type Args = {
   id: number | string
   payload: Payload
   query: FindOneArgs
-  req?: PayloadRequest
+  req?: MzingaRequest
 }
 
 export const getLatestCollectionVersion = async <T extends TypeWithID = any>({

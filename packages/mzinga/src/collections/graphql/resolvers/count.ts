@@ -1,4 +1,4 @@
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Where } from '../../../types'
 import type { Collection } from '../../config/types'
 
@@ -13,7 +13,7 @@ export type Resolver = (
     where?: Where
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
 ) => Promise<{ totalDocs: number }>
@@ -32,7 +32,7 @@ export default function findResolver(collection: Collection): Resolver {
 
     const options = {
       collection,
-      req: isolateObjectProperty<PayloadRequest>(req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(req, 'transactionID'),
       where: args.where,
     }
 

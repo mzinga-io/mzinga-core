@@ -1,6 +1,6 @@
 import sanitize from 'sanitize-filename'
 
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 
 import docWithFilenameExists from './docWithFilenameExists'
 import fileExists from './fileExists'
@@ -25,7 +25,7 @@ const incrementName = (name: string) => {
 type Args = {
   collectionSlug: string
   desiredFilename: string
-  req: PayloadRequest
+  req: MzingaRequest
   staticPath: string
 }
 

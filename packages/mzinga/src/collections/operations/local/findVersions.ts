@@ -1,6 +1,6 @@
 import type { GeneratedTypes } from '../../..'
 import type { PaginatedDocs } from '../../../database/types'
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Document, Select, Where } from '../../../types'
 import type { TypeWithVersion } from '../../../versions/types'
@@ -22,7 +22,7 @@ export type Options<T extends keyof GeneratedTypes['collections']> = {
   locale?: string
   overrideAccess?: boolean
   page?: number
-  req?: PayloadRequest
+  req?: MzingaRequest
   showHiddenFields?: boolean
   sort?: string
   user?: Document

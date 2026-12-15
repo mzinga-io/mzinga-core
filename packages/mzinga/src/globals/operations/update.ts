@@ -1,7 +1,7 @@
 import type { DeepPartial } from 'ts-essentials'
 
 import type { GeneratedTypes } from '../..'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
 import type { SanitizedGlobalConfig } from '../config/types'
 
@@ -23,7 +23,7 @@ type Args<T extends { [field: number | string | symbol]: unknown }> = {
   draft?: boolean
   globalConfig: SanitizedGlobalConfig
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
   slug: string
 }

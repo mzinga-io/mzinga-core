@@ -1,10 +1,10 @@
 import type { NextFunction, Response } from 'express'
 
-import type { PayloadRequest } from '../types'
+import type { MzingaRequest } from '../types'
 
 import { setRequestContext } from '../setRequestContext'
 
-function defaultPayload(req: PayloadRequest, res: Response, next: NextFunction) {
+function defaultPayload(req: MzingaRequest, res: Response, next: NextFunction) {
   setRequestContext(req)
   next()
 }

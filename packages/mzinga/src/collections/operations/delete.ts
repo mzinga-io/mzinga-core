@@ -2,7 +2,7 @@ import httpStatus from 'http-status'
 
 import type { GeneratedTypes } from '../..'
 import type { AccessResult } from '../../config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
 import type { BeforeOperationHook, Collection } from '../config/types'
 
@@ -23,7 +23,7 @@ export type Arguments = {
   collection: Collection
   depth?: number
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
   where: Where
 }
