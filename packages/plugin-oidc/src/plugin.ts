@@ -4,11 +4,13 @@ import type { Config, Plugin } from 'mzinga/config'
 import type { LoginButtonProps } from './components/LoginButton'
 import type { RolesSourceConfig } from './roles'
 import type { OIDCProvider, OIDCSettings } from './settings'
-import type { FieldMapping, MissingRolesPolicy } from './userSync'
+import type { ServiceAccountOptions } from './bearer'
+import type { FieldMapping, MissingRolesPolicy, OIDCClaims } from './userSync'
 
+import { OIDCBearerStrategy } from './bearer'
 import { OIDCLoginButton } from './components/LoginButton'
 import { loginUrlFor } from './loginUrl'
-import { readProvider } from './settings'
+import { readProvider, readSettings } from './settings'
 import { OIDCStrategy } from './strategy'
 
 export type BeforeOrAfterLogin = 'after' | 'before'
@@ -24,7 +26,16 @@ export type OIDCUIConfig = {
 export type OIDCAuthConfig = Partial<
   Pick<
     OIDCSettings,
-    'authorizeEndpoint' | 'clientID' | 'issuer' | 'organizationId' | 'redirectUri' | 'scope'
+    | 'audience'
+    | 'authorizeEndpoint'
+    | 'clientID'
+    | 'introspection'
+    | 'introspectionEndpoint'
+    | 'issuer'
+    | 'jwksUri'
+    | 'organizationId'
+    | 'redirectUri'
+    | 'scope'
   >
 >
 
@@ -40,8 +51,15 @@ export type OIDCStrategyPluginConfig = {
    * defaultValue. Falls back to `OIDC_MISSING_ROLES_POLICY`.
    */
   missingRolesPolicy?: MissingRolesPolicy
+  /**
+   * Maps provider roles to Mzinga roles after `OIDC_ROLES_MAPPING`, for example
+   * through role aliases. Applies to the login and to bearer tokens.
+   */
+  resolveRoles?: (args: { claims: OIDCClaims; payload: any; roles: string[] }) => Promise<string[]>
   /** Where roles come from; falls back to the `OIDC_ROLES_*` variables, then the provider preset. */
   roles?: Partial<RolesSourceConfig>
+  /** Bearer tokens of service accounts (client credentials); refused unless `resolve` is set. */
+  serviceAccounts?: ServiceAccountOptions
   ui?: OIDCUIConfig
 }
 
@@ -109,8 +127,9 @@ const identityFields: CollectionConfig['fields'] = [
 
 /**
  * Adds OpenID Connect login to the admin user collection: a login button, the
- * `OIDCStrategy` for the session cookie set by `OIDCRoutes`, and the
- * `sub`, `oidcIssuer` and `oidcLastSync` fields.
+ * `OIDCStrategy` for the session cookie set by `OIDCRoutes`, the
+ * `OIDCBearerStrategy` for provider access tokens (when an audience is set),
+ * and the `sub`, `oidcIssuer` and `oidcLastSync` fields.
  */
 export const OIDCStrategyPlugin =
   (pluginConfig: OIDCStrategyPluginConfig = {}): Plugin =>
@@ -149,6 +168,29 @@ export const OIDCStrategyPlugin =
       (userCollection.fields || []).map((field) => ('name' in field ? field.name : undefined)),
     )
     const auth = typeof userCollection.auth === 'object' ? userCollection.auth : {}
+    const strategyOptions = {
+      fieldsMappings: pluginConfig.fieldsMappings,
+      loggerOptions: pluginConfig.loggerOptions,
+      missingRolesPolicy: pluginConfig.missingRolesPolicy,
+      resolveRoles: pluginConfig.resolveRoles,
+      roles: pluginConfig.roles,
+      settings: settingsOverrides,
+    }
+    // Bearer tokens need the issuer and an audience to check them against (J1).
+    const bearerSettings = { ...readSettings(process.env), ...settingsOverrides }
+    const bearerStrategies =
+      bearerSettings.issuer && bearerSettings.audience
+        ? [
+            {
+              name: 'oidc-bearer',
+              strategy: (ctx) =>
+                new OIDCBearerStrategy(ctx, userSlug, {
+                  ...strategyOptions,
+                  serviceAccounts: pluginConfig.serviceAccounts,
+                }),
+            },
+          ]
+        : []
 
     const collection: CollectionConfig = {
       ...userCollection,
@@ -158,15 +200,9 @@ export const OIDCStrategyPlugin =
           ...(auth.strategies || []),
           {
             name: 'oidc',
-            strategy: (ctx) =>
-              new OIDCStrategy(ctx, userSlug, {
-                fieldsMappings: pluginConfig.fieldsMappings,
-                loggerOptions: pluginConfig.loggerOptions,
-                missingRolesPolicy: pluginConfig.missingRolesPolicy,
-                roles: pluginConfig.roles,
-                settings: settingsOverrides,
-              }),
+            strategy: (ctx) => new OIDCStrategy(ctx, userSlug, strategyOptions),
           },
+          ...bearerStrategies,
         ],
       },
       fields: [
@@ -198,7 +234,10 @@ export const OIDCStrategyPlugin =
       },
     }
 
-    const resources = incomingConfig.i18n?.resources || {}
+    const resources = (incomingConfig.i18n?.resources || {}) as Record<
+      string,
+      Record<string, Record<string, string>>
+    >
     return {
       ...incomingConfig,
       admin: {

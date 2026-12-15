@@ -7,6 +7,8 @@ module.exports = {
   setupFilesAfterEnv: ['./test/componentsSetup.js'],
   testEnvironment: 'jsdom',
   testPathIgnorePatterns: ['node_modules', 'dist'],
+  // jose is ESM-only: transform it like the sources.
+  transformIgnorePatterns: ['/node_modules/(?!(\\.pnpm/jose@[^/]+/node_modules/)?jose/)'],
   testRegex:
     '(/src/admin/.*|/plugin-export-collections/src/.*|/plugin-oidc/src/.*)\\.(test|spec)\\.[jt]sx?$',
   testTimeout: 15000,

@@ -30,8 +30,12 @@
     "keycloak"
   ],
   "author": "Newesis Srl",
+  "engines": {
+    "node": ">=20.19"
+  },
   "license": "Apache-2.0",
   "dependencies": {
+    "jose": "^6.3.1",
     "passport": "0.6.0",
     "pino": "8.15.0"
   },

@@ -27,6 +27,12 @@ export type UserSyncOptions = {
   issuer?: string
   logger: UserSyncLogger
   missingRolesPolicy?: MissingRolesPolicy
+  /**
+   * Maps provider roles (after `OIDC_ROLES_MAPPING`) to Mzinga roles, for
+   * example through the `oidcAliases` of role records. Runs before unknown
+   * roles are dropped.
+   */
+  resolveRoles?: (roles: string[], claims: OIDCClaims) => Promise<string[]> | string[]
   rolesConfig: RolesSourceConfig
   /** Name of the passport strategy, stored in `user._strategy` as `<collection>-<name>`. */
   strategyName: string
@@ -140,8 +146,11 @@ export class OIDCUserSync {
    * they are. Unknown roles are dropped with a warning instead of failing the
    * login.
    */
-  extractRoles(claims: OIDCClaims): string[] | undefined {
+  async rolesFor(claims: OIDCClaims): Promise<string[] | undefined> {
     let roles = extractProviderRoles(claims, this.options.rolesConfig, this.logger)
+    if (this.options.resolveRoles && roles.length) {
+      roles = Array.from(new Set(await this.options.resolveRoles(roles, claims)))
+    }
     const allowedRoles = this.getAllowedRoles()
     if (allowedRoles && roles.length) {
       const unknownRoles = roles.filter((r) => !allowedRoles.includes(r))
@@ -260,7 +269,7 @@ export class OIDCUserSync {
       this.logger.error(`Found ${docs.length} users for sub = ${claims.sub}: refusing to log in`)
       return null
     }
-    const roles = this.extractRoles(claims)
+    const roles = await this.rolesFor(claims)
     if (docs.length) {
       const existing = docs[0]
       if (this.isFresh(existing, claims)) {

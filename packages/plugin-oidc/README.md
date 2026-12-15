@@ -6,6 +6,7 @@ OpenID Connect login for the Mzinga admin panel. Works with Zitadel, Keycloak an
 - The access token is kept in an httpOnly cookie; each request loads the userinfo and logs the matching Mzinga user in.
 - Users are found by issuer and `sub`, created on first login, and their profile and roles are kept in sync.
 - Roles come from the Zitadel `roles` metadata or from any claim (Keycloak realm or client roles, groups), with an optional mapping.
+- API clients can call the REST and GraphQL APIs with an access token from the provider (`Authorization: Bearer`), including service accounts.
 
 This package replaces `@newesissrl/payload-zitadel-plugin` (see [Migrating](#migrating-from-newesissrlpayload-zitadel-plugin)).
 
@@ -44,7 +45,7 @@ The login route is the sibling `login` path of the redirect URI: with `https://a
 
 ## Configuration
 
-Settings are read from environment variables; the plugin options (`auth`, `roles`, `fieldsMappings`, `missingRolesPolicy`) override them. `MZINGA_PUBLIC_OIDC_*` is accepted as well as `PAYLOAD_PUBLIC_OIDC_*`.
+Settings are read from environment variables; the plugin options (`auth`, `roles`, `fieldsMappings`, `missingRolesPolicy`, `resolveRoles`, `serviceAccounts`) override them. `MZINGA_PUBLIC_OIDC_*` is accepted as well as `PAYLOAD_PUBLIC_OIDC_*`.
 
 | Variable | Description |
 | --- | --- |
@@ -76,6 +77,16 @@ Settings are read from environment variables; the plugin options (`auth`, `roles
 - A claim value can be an array, a comma-separated string, a JSON array in a string, or an object whose keys are the roles (Zitadel project roles).
 - Roles that aren't options of the user collection's `roles` field are dropped with a warning; the login continues.
 - With the generic preset and no `OIDC_ROLES_*` settings, no roles are read and users keep the roles they have.
+- `resolveRoles` maps roles in code after `OIDC_ROLES_MAPPING`, for example to apply role aliases stored in a collection. It applies to logins and to bearer tokens:
+
+```ts
+OIDCStrategyPlugin({
+  resolveRoles: async ({ payload, roles }) => {
+    const { docs } = await payload.find({ collection: 'role-aliases', limit: 100 })
+    return roles.map((role) => docs.find((alias) => alias.name === role)?.role ?? role)
+  },
+})
+```
 
 ### Users and identities
 
@@ -84,6 +95,40 @@ Settings are read from environment variables; the plugin options (`auth`, `roles
 - An existing account is linked by email only when the provider marks the email as verified, and never when that account already belongs to another issuer.
 - Logins are refused when several users match the same identity, and when a new user's email is already taken by an unlinked account.
 - Claims never overwrite protected fields (`id`, `password`, `roles`, `sub`, API keys, login attempts and similar).
+
+### Bearer tokens
+
+API clients can send an access token issued by the provider: `Authorization: Bearer <token>`. The bearer strategy is added when both the issuer and an audience are configured.
+
+| Variable | Description |
+| --- | --- |
+| `OIDC_AUDIENCE` | Required. The audience the access tokens must carry (Keycloak: add an audience mapper to the client; Zitadel: the project ID). Tokens for another audience are refused. |
+| `OIDC_JWKS_URI` | Keys used to verify JWT access tokens. Default: `jwks_uri` from discovery. |
+| `OIDC_INTROSPECTION` | `true` to accept opaque (non-JWT) tokens through the introspection endpoint. |
+| `OIDC_INTROSPECTION_ENDPOINT` | Default: `introspection_endpoint` from discovery. |
+| `OIDC_CLIENT_SECRET` | Client secret used to call the introspection endpoint, with `PAYLOAD_PUBLIC_OIDC_CLIENT_ID`. Keep it in a secret. |
+
+- JWT access tokens are verified locally: signature with an asymmetric algorithm (RS, PS, ES or EdDSA; `none` and HMAC are refused), issuer, audience, expiry and not-before, with 30 seconds of clock tolerance.
+- Opaque tokens are introspected with the client credentials; results are cached for up to 60 seconds, never beyond the token's expiry.
+- A token from the configured issuer that fails a check ends the request unauthenticated. Tokens from other issuers, Mzinga's own tokens and API keys are left to the other strategies.
+- The token's claims find, create and sync the user as a login does, with the same rules for identities and roles. When the token has no `email` claim (Zitadel access tokens never do), the profile is read from the userinfo endpoint with the same token, at most once a minute per token.
+- A token that still has no email, or has a Keycloak `service-account-` username, belongs to a service account (client credentials). Service accounts never create users, and are refused unless `serviceAccounts.resolve` returns a principal:
+
+```ts
+OIDCStrategyPlugin({
+  serviceAccounts: {
+    // Optional: replaces the default test described above.
+    isServiceAccount: (claims) => claims.client_id === 'reporting',
+    resolve: async ({ claims, payload, roles }) => {
+      const { docs } = await payload.find({
+        collection: 'api-clients',
+        where: { clientId: { equals: claims.client_id ?? claims.sub } },
+      })
+      return docs[0] ? { ...docs[0], collection: 'api-clients', roles } : null
+    },
+  },
+})
+```
 
 ## Migrating from `@newesissrl/payload-zitadel-plugin`
 

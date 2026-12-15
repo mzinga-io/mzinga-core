@@ -48,6 +48,24 @@ describe('OIDCStrategyPlugin', () => {
     expect(config.collections.find((c) => c.slug === 'posts').fields).toEqual([])
   })
 
+  it('adds the bearer strategy when the issuer and an audience are set', () => {
+    process.env.PAYLOAD_PUBLIC_OIDC_ISSUER = 'https://sso.example.test'
+    const withoutAudience = OIDCStrategyPlugin()(baseConfig()) as Config
+    const fromEnv =
+      (process.env.OIDC_AUDIENCE = 'mzinga-api') && (OIDCStrategyPlugin()(baseConfig()) as Config)
+    delete process.env.OIDC_AUDIENCE
+    const fromOptions = OIDCStrategyPlugin({ auth: { audience: 'mzinga-api' } })(
+      baseConfig(),
+    ) as Config
+    const names = (config: Config) => {
+      const users = config.collections.find((c) => c.slug === 'users')
+      return typeof users.auth === 'object' && users.auth.strategies.map((s) => s.name)
+    }
+    expect(names(withoutAudience)).toEqual(['oidc'])
+    expect(names(fromEnv)).toEqual(['oidc', 'oidc-bearer'])
+    expect(names(fromOptions)).toEqual(['oidc', 'oidc-bearer'])
+  })
+
   it('keeps the other i18n settings and lets the config override the labels', () => {
     const config = OIDCStrategyPlugin()(baseConfig()) as Config
     expect(config.i18n.fallbackLng).toBe('en')

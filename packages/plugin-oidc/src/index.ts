@@ -1,3 +1,5 @@
+export { ALLOWED_ALGORITHMS, isServiceAccountToken, OIDCBearerStrategy } from './bearer'
+export type { OIDCBearerStrategyOptions, ServiceAccountOptions } from './bearer'
 export { OIDCLoginButton } from './components/LoginButton'
 export type { LoginButtonProps } from './components/LoginButton'
 export { loginUrlFor, safeReturnTo } from './loginUrl'

@@ -44,8 +44,10 @@ const cookieReq = (token = 'access-token', url = '/users/me') => ({
   url,
 })
 
+// Userinfo answers, in order; discovery is answered separately (see beforeEach).
+let userinfoResponses: { json: () => Promise<unknown>; ok: boolean; status: number }[] = []
 const userinfo = (claims: Record<string, unknown>, ok = true, status = 200) =>
-  fetchMock.mockResolvedValueOnce({ json: async () => claims, ok, status })
+  userinfoResponses.push({ json: async () => claims, ok, status })
 
 const OLD_ENV = process.env
 
@@ -58,6 +60,7 @@ const KEYCLOAK_ENV = {
 describe('OIDCStrategy', () => {
   beforeEach(() => {
     fetchMock.mockReset()
+    userinfoResponses = []
     clearDiscoveryCache()
     // Discovery for the issuer; the explicit userinfo endpoint still wins.
     fetchMock.mockImplementation(async (url: string) => {
@@ -66,6 +69,9 @@ describe('OIDCStrategy', () => {
           json: async () => ({ issuer: ISSUER, userinfo_endpoint: `${ISSUER}/discovered` }),
           ok: true,
         }
+      }
+      if ((url === USERINFO || url === `${ISSUER}/discovered`) && userinfoResponses.length) {
+        return userinfoResponses.shift()
       }
       throw new Error(`unexpected fetch ${url}`)
     })
@@ -186,11 +192,9 @@ describe('OIDCStrategy', () => {
 
   it('never links an account that belongs to another issuer', async () => {
     const payload = makePayload()
-    payload.find
-      .mockResolvedValueOnce({ docs: [] })
-      .mockResolvedValueOnce({
-        docs: [{ email: 'x@example.test', id: 'other', oidcIssuer: 'https://other.test' }],
-      })
+    payload.find.mockResolvedValueOnce({ docs: [] }).mockResolvedValueOnce({
+      docs: [{ email: 'x@example.test', id: 'other', oidcIssuer: 'https://other.test' }],
+    })
     payload.create.mockRejectedValueOnce(
       Object.assign(new Error('taken'), { data: [{ field: 'email' }] }),
     )

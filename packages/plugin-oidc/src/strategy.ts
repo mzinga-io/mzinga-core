@@ -5,7 +5,7 @@ import { pino } from 'pino'
 
 import type { RolesSourceConfig } from './roles'
 import type { OIDCSettings } from './settings'
-import type { FieldMapping, MissingRolesPolicy } from './userSync'
+import type { FieldMapping, MissingRolesPolicy, OIDCClaims } from './userSync'
 
 import { readCookie } from './loginTransaction'
 import { readRolesSourceConfig } from './roles'
@@ -19,6 +19,12 @@ export type OIDCStrategyOptions = {
   fieldsMappings?: FieldMapping[]
   loggerOptions?: pino.LoggerOptions
   missingRolesPolicy?: MissingRolesPolicy
+  /** Maps provider roles to Mzinga roles after `OIDC_ROLES_MAPPING`, for example through role aliases. */
+  resolveRoles?: (args: {
+    claims: OIDCClaims
+    payload: Payload
+    roles: string[]
+  }) => Promise<string[]>
   /** Where roles come from; falls back to the OIDC_ROLES_* variables, then the provider preset. */
   roles?: Partial<RolesSourceConfig>
   /** Overrides of the settings read from the environment. */
@@ -82,6 +88,9 @@ export class OIDCStrategy extends Strategy {
       logger: this.logger,
       missingRolesPolicy:
         options.missingRolesPolicy || (process.env.OIDC_MISSING_ROLES_POLICY as MissingRolesPolicy),
+      resolveRoles: options.resolveRoles
+        ? (roles, claims) => options.resolveRoles({ claims, payload: ctx, roles })
+        : undefined,
       rolesConfig: readRolesSourceConfig(
         options.roles,
         process.env,

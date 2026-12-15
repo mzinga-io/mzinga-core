@@ -14,6 +14,8 @@ module.exports = {
   ],
   // Starting a test server can take over 90 seconds on the shared CI runners.
   testTimeout: 180000,
+  // jose is ESM-only: transform it like the sources.
+  transformIgnorePatterns: ['/node_modules/(?!(\\.pnpm/jose@[^/]+/node_modules/)?jose/)'],
   transform: {
     '^.+\\.(t|j)sx?$': ['@swc/jest'],
   },
