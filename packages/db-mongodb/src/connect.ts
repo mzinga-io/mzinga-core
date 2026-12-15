@@ -32,20 +32,16 @@ export const connect: Connect = async function connect(this: MongooseAdapter, pa
       connectionOptions.dbName = 'payloadmemory'
       connectionOptions.connectTimeoutMS = 1000
       const { MongoMemoryReplSet } = require('mongodb-memory-server')
-      const getPort = require('get-port')
-
-      const port = await getPort()
+      // A single member: transactions work and there is no primary election
+      // to wait for (three members failed writes with "not primary").
       this.mongoMemoryServer = await MongoMemoryReplSet.create({
-        instance: {
-          dbName: 'payloadmemory',
-          port,
-          storageEngine: 'ephemeralForTest',
-        },
         binary: {
           version: process.env.PAYLOAD_TEST_MONGO_VERSION || '6.0.14',
         },
         replSet: {
-          count: 3,
+          count: 1,
+          dbName: 'payloadmemory',
+          storageEngine: 'wiredTiger',
         },
       })
 
