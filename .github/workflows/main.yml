@@ -392,6 +392,7 @@ jobs:
         pkg:
           - create-mzinga-app
           - plugin-cloud-storage
+          - plugin-export-collections
           - plugin-form-builder
           - plugin-nested-docs
           - plugin-search

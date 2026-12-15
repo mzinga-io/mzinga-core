@@ -37,6 +37,7 @@
     { "path": "./packages/live-preview-react" },
     { "path": "./packages/mzinga" },
     { "path": "./packages/plugin-cloud-storage" },
+    { "path": "./packages/plugin-export-collections" },
     { "path": "./packages/plugin-form-builder" },
     { "path": "./packages/plugin-nested-docs" },
     { "path": "./packages/plugin-redirects" },
