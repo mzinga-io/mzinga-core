@@ -1,5 +1,5 @@
 import type { CreateVersion } from 'mzinga/database'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import type { MongooseAdapter } from '.'
 
@@ -13,7 +13,7 @@ export const createVersion: CreateVersion = async function createVersion(
     collectionSlug,
     createdAt,
     parent,
-    req = {} as PayloadRequest,
+    req = {} as MzingaRequest,
     updatedAt,
     versionData,
   },

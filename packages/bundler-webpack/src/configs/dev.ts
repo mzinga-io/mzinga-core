@@ -6,8 +6,8 @@ import webpack from 'webpack'
 
 import { getBaseConfig } from './base'
 
-export const getDevConfig = (payloadConfig: SanitizedConfig): Configuration => {
-  const baseConfig = getBaseConfig(payloadConfig) as any
+export const getDevConfig = (mzingaConfig: SanitizedConfig): Configuration => {
+  const baseConfig = getBaseConfig(mzingaConfig) as any
 
   let webpackConfig: Configuration = {
     ...baseConfig,
@@ -24,7 +24,7 @@ export const getDevConfig = (payloadConfig: SanitizedConfig): Configuration => {
       ...baseConfig.entry,
       main: [
         `${require.resolve('webpack-hot-middleware/client')}?path=${
-          payloadConfig.routes.admin
+          mzingaConfig.routes.admin
         }/__webpack_hmr`,
         ...(baseConfig.entry.main as string[]),
       ],
@@ -68,14 +68,14 @@ export const getDevConfig = (payloadConfig: SanitizedConfig): Configuration => {
     output: {
       filename: '[name].js',
       path: '/',
-      publicPath: `${payloadConfig.routes.admin}/`,
+      publicPath: `${mzingaConfig.routes.admin}/`,
     },
     plugins: [...baseConfig.plugins, new webpack.HotModuleReplacementPlugin()],
     stats: 'errors-warnings',
   }
 
-  if (payloadConfig.admin.webpack && typeof payloadConfig.admin.webpack === 'function') {
-    webpackConfig = payloadConfig.admin.webpack(webpackConfig)
+  if (mzingaConfig.admin.webpack && typeof mzingaConfig.admin.webpack === 'function') {
+    webpackConfig = mzingaConfig.admin.webpack(webpackConfig)
   }
 
   return webpackConfig

@@ -1,5 +1,5 @@
 import type { SerializedEditorState, SerializedLexicalNode } from 'lexical'
-import type { PayloadRequest, RichTextAdapter, RichTextField } from 'mzinga/types'
+import type { MzingaRequest, RichTextAdapter, RichTextField } from 'mzinga/types'
 
 import type { PopulationPromise } from '../field/features/types'
 import type { AdapterProps } from '../types'
@@ -16,7 +16,7 @@ type RecurseRichTextArgs = {
   field: RichTextField<SerializedEditorState, AdapterProps>
   overrideAccess: boolean
   promises: Promise<void>[]
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields: boolean
   siblingDoc?: Record<string, unknown>
 }

@@ -1,5 +1,5 @@
 import type { Payload } from 'mzinga'
-import type { CollectionAfterChangeHook, CollectionConfig, PayloadRequest } from 'mzinga/types'
+import type { CollectionAfterChangeHook, CollectionConfig, MzingaRequest } from 'mzinga/types'
 
 export interface DocToSync {
   [key: string]: any
@@ -15,7 +15,7 @@ export type BeforeSync = (args: {
     [key: string]: any
   }
   payload: Payload
-  req: PayloadRequest
+  req: MzingaRequest
   searchDoc: DocToSync
 }) => DocToSync | Promise<DocToSync>
 

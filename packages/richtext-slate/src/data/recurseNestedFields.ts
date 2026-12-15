@@ -1,4 +1,4 @@
-import type { Field, PayloadRequest } from 'mzinga/types'
+import type { Field, MzingaRequest } from 'mzinga/types'
 
 import { fieldAffectsData, fieldHasSubFields, fieldIsArrayType } from 'mzinga/types'
 
@@ -13,7 +13,7 @@ type NestedRichTextFieldsArgs = {
   fields: Field[]
   overrideAccess: boolean
   promises: Promise<void>[]
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields: boolean
 }
 

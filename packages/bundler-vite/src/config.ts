@@ -12,7 +12,7 @@ import virtual from 'vite-plugin-virtual'
 const mockModulePath = path.resolve(__dirname, './mocks/emptyModule.js')
 const mockDotENVPath = path.resolve(__dirname, './mocks/dotENV.js')
 
-export const getViteConfig = async (payloadConfig: SanitizedConfig): Promise<InlineConfig> => {
+export const getViteConfig = async (mzingaConfig: SanitizedConfig): Promise<InlineConfig> => {
   const { createLogger, searchForWorkspaceRoot } = await import('vite')
 
   const logger = createLogger('warn', { allowClearScreen: false, prefix: '[VITE-WARNING]' })
@@ -31,16 +31,16 @@ export const getViteConfig = async (payloadConfig: SanitizedConfig): Promise<Inl
     { find: '@mzinga/bundler-vite', replacement: path.resolve(__dirname, '../mock.js') },
     { find: '@mzinga/db-mongodb', replacement: path.resolve(__dirname, '../mock.js') },
     { find: 'path', replacement: require.resolve('path-browserify') },
-    { find: 'mzinga-config', replacement: payloadConfig.paths.rawConfig },
+    { find: 'mzinga-config', replacement: mzingaConfig.paths.rawConfig },
     { find: /payload$/, replacement: mockModulePath },
     { find: /mzinga$/, replacement: mockModulePath },
-    { find: '~mzinga-user-css', replacement: payloadConfig.admin.css },
+    { find: '~mzinga-user-css', replacement: mzingaConfig.admin.css },
     { find: '~react-toastify', replacement: 'react-toastify' },
     { find: 'dotenv', replacement: mockDotENVPath },
   ]
 
-  if (payloadConfig.admin.webpack && typeof payloadConfig.admin.webpack === 'function') {
-    const webpackConfig = payloadConfig.admin.webpack({
+  if (mzingaConfig.admin.webpack && typeof mzingaConfig.admin.webpack === 'function') {
+    const webpackConfig = mzingaConfig.admin.webpack({
       resolve: {
         alias: {},
       },
@@ -77,11 +77,11 @@ export const getViteConfig = async (payloadConfig: SanitizedConfig): Promise<Inl
   })
 
   let viteConfig: InlineConfig = {
-    base: payloadConfig.routes.admin,
+    base: mzingaConfig.routes.admin,
     build: {
       chunkSizeWarningLimit: 4000,
       emptyOutDir: true,
-      outDir: payloadConfig.admin.buildPath,
+      outDir: mzingaConfig.admin.buildPath,
       rollupOptions: {
         plugins: [image()],
         treeshake: true,
@@ -148,8 +148,8 @@ export const getViteConfig = async (payloadConfig: SanitizedConfig): Promise<Inl
     },
   }
 
-  if (payloadConfig.admin.vite && typeof payloadConfig.admin.vite === 'function') {
-    viteConfig = payloadConfig.admin.vite(viteConfig)
+  if (mzingaConfig.admin.vite && typeof mzingaConfig.admin.vite === 'function') {
+    viteConfig = mzingaConfig.admin.vite(viteConfig)
   }
 
   return viteConfig

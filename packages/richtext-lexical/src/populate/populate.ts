@@ -1,5 +1,5 @@
 import type { SerializedEditorState } from 'lexical'
-import type { Collection, Field, PayloadRequest, RichTextField } from 'mzinga/types'
+import type { Collection, Field, MzingaRequest, RichTextField } from 'mzinga/types'
 
 import type { AdapterProps } from '../types'
 
@@ -11,7 +11,7 @@ type Arguments = {
   field: RichTextField<SerializedEditorState, AdapterProps>
   key: number | string
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields: boolean
 }
 

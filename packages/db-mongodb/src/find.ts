@@ -1,6 +1,6 @@
 import type { PaginateOptions } from 'mongoose'
 import type { Find } from 'mzinga/database'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import { flattenWhereToOperators } from 'mzinga/database'
 
@@ -18,7 +18,7 @@ export const find: Find = async function find(
     locale,
     page,
     pagination,
-    req = {} as PayloadRequest,
+    req = {} as MzingaRequest,
     sort: sortArg,
     where,
     select,

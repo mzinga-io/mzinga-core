@@ -1,5 +1,5 @@
 import type { UpdateGlobalVersionArgs } from 'mzinga/database'
-import type { PayloadRequest, TypeWithID } from 'mzinga/types'
+import type { MzingaRequest, TypeWithID } from 'mzinga/types'
 
 import type { MongooseAdapter } from '.'
 
@@ -8,14 +8,7 @@ import { withSession } from './withSession'
 
 export async function updateGlobalVersion<T extends TypeWithID>(
   this: MongooseAdapter,
-  {
-    id,
-    global,
-    locale,
-    req = {} as PayloadRequest,
-    versionData,
-    where,
-  }: UpdateGlobalVersionArgs<T>,
+  { id, global, locale, req = {} as MzingaRequest, versionData, where }: UpdateGlobalVersionArgs<T>,
 ) {
   const VersionModel = this.versions[global]
   const whereToUse = where || { id: { equals: id } }

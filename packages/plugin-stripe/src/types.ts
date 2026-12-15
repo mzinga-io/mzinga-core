@@ -1,9 +1,9 @@
 import type { Payload } from 'mzinga'
-import type { Config as PayloadConfig } from 'mzinga/config'
+import type { Config as MzingaConfig } from 'mzinga/config'
 import type Stripe from 'stripe'
 
 export type StripeWebhookHandler<T = any> = (args: {
-  config: PayloadConfig
+  config: MzingaConfig
   event: T
   payload: Payload
   stripe: Stripe

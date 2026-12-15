@@ -5,12 +5,12 @@ import type { InlineConfig } from 'vite'
 import { getViteConfig } from '../config'
 
 type BuildAdminType = (options: {
-  payloadConfig: SanitizedConfig
+  mzingaConfig: SanitizedConfig
   viteConfig: InlineConfig
 }) => Promise<void>
-export const buildAdmin: BuildAdminType = async ({ payloadConfig, viteConfig: viteConfigArg }) => {
+export const buildAdmin: BuildAdminType = async ({ mzingaConfig, viteConfig: viteConfigArg }) => {
   const vite = await import('vite')
-  const viteConfig = await getViteConfig(payloadConfig)
+  const viteConfig = await getViteConfig(mzingaConfig)
 
   try {
     await vite.build(viteConfig)

@@ -12,7 +12,7 @@ type HandleCreatedOrUpdated = (
 ) => void
 
 export const handleCreatedOrUpdated: HandleCreatedOrUpdated = async (args) => {
-  const { config: payloadConfig, event, payload, resourceType, stripeConfig, syncConfig } = args
+  const { config: mzingaConfig, event, payload, resourceType, stripeConfig, syncConfig } = args
 
   const { logs } = stripeConfig || {}
 
@@ -46,7 +46,7 @@ export const handleCreatedOrUpdated: HandleCreatedOrUpdated = async (args) => {
     const collectionSlug = syncConfig?.collection
 
     const isAuthCollection = Boolean(
-      payloadConfig?.collections?.find((collection) => collection.slug === collectionSlug)?.auth,
+      mzingaConfig?.collections?.find((collection) => collection.slug === collectionSlug)?.auth,
     )
 
     // First, search for an existing document in Payload
@@ -62,12 +62,15 @@ export const handleCreatedOrUpdated: HandleCreatedOrUpdated = async (args) => {
     const foundDoc = payloadQuery.docs[0] as any
 
     // combine all properties of the Stripe doc and match their respective fields within the document
-    let syncedData = syncConfig.fields.reduce((acc, field) => {
-      const { fieldPath, stripeProperty } = field
+    let syncedData = syncConfig.fields.reduce(
+      (acc, field) => {
+        const { fieldPath, stripeProperty } = field
 
-      acc[fieldPath] = stripeDoc[stripeProperty]
-      return acc
-    }, {} as Record<string, any>)
+        acc[fieldPath] = stripeDoc[stripeProperty]
+        return acc
+      },
+      {} as Record<string, any>,
+    )
 
     syncedData = deepen({
       ...syncedData,
