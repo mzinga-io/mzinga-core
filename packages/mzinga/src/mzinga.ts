@@ -57,7 +57,6 @@ import sendEmail from './email/sendEmail'
 import localGlobalOperations from './globals/operations/local'
 import registerGraphQLSchema from './graphql/registerSchema'
 import Logger from './utilities/logger'
-import { serverInit as serverInitTelemetry } from './utilities/telemetry/events/serverInit'
 
 /**
  * @description Payload
@@ -327,7 +326,7 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
       options.logger ?? Logger('payload', options.loggerOptions, options.loggerDestination)
 
     if (!options.secret) {
-      throw new Error('Error: missing secret key. A secret key is needed to secure Payload.')
+      throw new Error('Error: missing secret key. A secret key is needed to secure Mzinga.')
     }
 
     this.secret = crypto.createHash('sha256').update(options.secret).digest('hex').slice(0, 32)
@@ -372,7 +371,7 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
       await this.db.connect(this)
     }
 
-    this.logger.info('Starting Payload...')
+    this.logger.info('Starting Mzinga...')
 
     // Configure email service
     const emailOptions = options.email ? { ...options.email } : this.config.email
@@ -389,8 +388,6 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
     if (!this.config.graphQL.disable) {
       registerGraphQLSchema(this)
     }
-
-    serverInitTelemetry(this)
 
     if (!options.disableOnInit) {
       if (typeof options.onInit === 'function') await options.onInit(this)

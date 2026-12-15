@@ -134,7 +134,7 @@ export type InitOptions = {
   /**
    * Configuration for Payload's email functionality
    *
-   * @see https://payloadcms.com/docs/email/overview
+   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/email/overview.mdx
    */
   email?: EmailOptions
 
@@ -182,7 +182,7 @@ export type InitOptions = {
  *
  * @example `{ tenant: { in: tenantIds } }`
  *
- * @see https://payloadcms.com/docs/access-control/overview
+ * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/access-control/overview.mdx
  */
 export type AccessResult = Where | boolean
 
@@ -203,7 +203,7 @@ export type AccessArgs<T = any, U = any> = {
  * Access function runs on the server
  * and is sent to the client allowing the dashboard to show accessible data and actions.
  *
- * @see https://payloadcms.com/docs/access-control/overview
+ * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/access-control/overview.mdx
  */
 export type Access<T = any, U = any> = (
   args: AccessArgs<T, U>,
@@ -218,7 +218,7 @@ export interface MzingaHandler {
 export type PayloadHandler = MzingaHandler
 
 /**
- * Docs: https://payloadcms.com/docs/rest-api/overview#custom-endpoints
+ * Docs: https://github.com/mzinga-io/mzinga-core/blob/main/docs/rest-api/overview.mdx#custom-endpoints
  */
 export type Endpoint = {
   /** Extension point to add your custom data. */
@@ -356,7 +356,7 @@ export type SanitizedLocalizationConfig = Prettify<
 >
 
 /**
- * @see https://payloadcms.com/docs/configuration/localization#localization
+ * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/configuration/localization.mdx#localization
  */
 export type LocalizationConfig = Prettify<
   LocalizationConfigWithLabels | LocalizationConfigWithNoLabels
@@ -365,7 +365,7 @@ export type LocalizationConfig = Prettify<
 /**
  * This is the central configuration
  *
- * @see https://payloadcms.com/docs/configuration/overview
+ * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/configuration/overview.mdx
  */
 export type Config = {
   /** Configure admin dashboard */
@@ -402,7 +402,7 @@ export type Config = {
     /**
      * Add extra and/or replace built-in components with custom components
      *
-     * @see https://payloadcms.com/docs/admin/components
+     * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/admin/components.mdx
      */
     components?: {
       /**
@@ -514,7 +514,7 @@ export type Config = {
   /**
    * Manage the datamodel of your application
    *
-   * @see https://payloadcms.com/docs/configuration/collections#collection-configs
+   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/configuration/collections.mdx#collection-configs
    */
   collections?: CollectionConfig[]
   /**
@@ -542,7 +542,7 @@ export type Config = {
   /**
    * If a user does not specify `depth` while requesting a resource, this depth will be used.
    *
-   * @see https://payloadcms.com/docs/getting-started/concepts#depth
+   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/getting-started/concepts.mdx#depth
    *
    * @default 2
    */
@@ -558,7 +558,7 @@ export type Config = {
   /**
    * Email configuration options. This value is overridden by `email` in Payload.init if passed.
    *
-   * @see https://payloadcms.com/docs/email/overview
+   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/email/overview.mdx
    */
   email?: EmailOptions
   /** Custom REST endpoints */
@@ -566,7 +566,7 @@ export type Config = {
   /**
    * Express-specific middleware options such as compression and JSON parsing.
    *
-   * @see https://payloadcms.com/docs/configuration/express
+   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/configuration/express.mdx
    */
   express?: {
     /** Control the way responses are compressed */
@@ -586,7 +586,7 @@ export type Config = {
     preMiddleware?: any[]
   }
   /**
-   * @see https://payloadcms.com/docs/configuration/globals#global-configs
+   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/configuration/globals.mdx#global-configs
    */
   globals?: GlobalConfig[]
   /**
@@ -594,7 +594,7 @@ export type Config = {
    *
    * You can add your own GraphQL queries and mutations to Payload, making use of all the types that Payload has defined for you.
    *
-   * @see https://payloadcms.com/docs/access-control/overview
+   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/access-control/overview.mdx
    */
   graphQL?: {
     disable?: boolean
@@ -603,13 +603,13 @@ export type Config = {
     /**
      * Function that returns an object containing keys to custom GraphQL mutations
      *
-     * @see https://payloadcms.com/docs/access-control/overview
+     * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/access-control/overview.mdx
      */
     mutations?: GraphQLExtension
     /**
      * Function that returns an object containing keys to custom GraphQL queries
      *
-     * @see https://payloadcms.com/docs/access-control/overview
+     * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/access-control/overview.mdx
      */
     queries?: GraphQLExtension
     schemaOutputFile?: string
@@ -617,7 +617,7 @@ export type Config = {
   /**
    * Tap into Payload-wide hooks.
    *
-   * @see https://payloadcms.com/docs/hooks/overview
+   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/hooks/overview.mdx
    */
   hooks?: {
     afterError?: AfterErrorHook
@@ -653,7 +653,7 @@ export type Config = {
   /**
    * The maximum allowed depth to be permitted application-wide. This setting helps prevent against malicious queries.
    *
-   * @see https://payloadcms.com/docs/getting-started/concepts#depth
+   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/getting-started/concepts.mdx#depth
    *
    * @default 10
    */
@@ -663,7 +663,7 @@ export type Config = {
   /**
    * An array of Payload plugins.
    *
-   * @see https://payloadcms.com/docs/plugins/overview
+   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/plugins/overview.mdx
    */
   plugins?: Plugin[]
   /**
@@ -696,10 +696,12 @@ export type Config = {
    * Define the absolute URL of your app including the protocol, for example `https://example.org`.
    * No paths allowed, only protocol, domain and (optionally) port.
    *
-   * @see https://payloadcms.com/docs/configuration/overview#options
+   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/configuration/overview.mdx#options
    */
   serverURL?: string
-  /** Send anonymous telemetry data about general usage. */
+  /**
+   * @deprecated Ignored. Mzinga sends no telemetry; the option is accepted so existing configs keep working, and will be removed in Mzinga 3.0.
+   */
   telemetry?: boolean
   /** Control how typescript interfaces are generated from your collections. */
   typescript?: {
