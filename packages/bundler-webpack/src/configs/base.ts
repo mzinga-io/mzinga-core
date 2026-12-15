@@ -84,7 +84,6 @@ export const getBaseConfig = (payloadConfig: SanitizedConfig): Configuration => 
       alias: {
         '@mzinga/bundler-webpack': mockModulePath,
         '@mzinga/db-mongodb': mockDBAdapterPath,
-        '@mzinga/db-postgres': mockDBAdapterPath,
         dotenv: mockDotENVPath,
         path: require.resolve('path-browserify'),
         payload$: mockModulePath,

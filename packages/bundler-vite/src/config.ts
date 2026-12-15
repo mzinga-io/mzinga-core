@@ -30,7 +30,6 @@ export const getViteConfig = async (payloadConfig: SanitizedConfig): Promise<Inl
   const alias = [
     { find: '@mzinga/bundler-vite', replacement: path.resolve(__dirname, '../mock.js') },
     { find: '@mzinga/db-mongodb', replacement: path.resolve(__dirname, '../mock.js') },
-    { find: '@mzinga/db-postgres', replacement: path.resolve(__dirname, '../mock.js') },
     { find: 'path', replacement: require.resolve('path-browserify') },
     { find: 'mzinga-config', replacement: payloadConfig.paths.rawConfig },
     { find: /payload$/, replacement: mockModulePath },
@@ -96,7 +95,6 @@ export const getViteConfig = async (payloadConfig: SanitizedConfig): Promise<Inl
         // from pre-bundling
         '@mzinga/bundler-vite',
         '@mzinga/db-mongodb',
-        '@mzinga/db-postgres',
         ...(Object.keys(absoluteAliases) || []),
       ],
       include: ['mzinga/components/root', 'react-dom/client'],
