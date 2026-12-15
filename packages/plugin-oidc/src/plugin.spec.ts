@@ -1,0 +1,91 @@
+/**
+ * @jest-environment node
+ */
+import type { Config } from 'mzinga/config'
+
+import { OIDCStrategyPlugin, ZitadelStrategyPlugin } from './plugin'
+
+const baseConfig = (): Config =>
+  ({
+    admin: { user: 'users' },
+    collections: [
+      {
+        slug: 'users',
+        auth: true,
+        fields: [{ name: 'roles', type: 'select', options: ['admin'] }],
+      },
+      { slug: 'posts', fields: [] },
+    ],
+    i18n: { fallbackLng: 'en', resources: { en: { oidc: { 'login-with-sso': 'Custom label' } } } },
+  }) as unknown as Config
+
+describe('OIDCStrategyPlugin', () => {
+  const OLD_ENV = process.env
+  beforeEach(() => {
+    process.env = {
+      ...OLD_ENV,
+      PAYLOAD_PUBLIC_OIDC_REDIRECT_URI: 'https://bo.example.test/oauth/oidc/callback',
+    }
+  })
+  afterAll(() => {
+    process.env = OLD_ENV
+  })
+
+  it('adds the strategy, the identity fields, the logout hook and the login button', () => {
+    const config = OIDCStrategyPlugin()(baseConfig()) as Config
+    const users = config.collections.find((c) => c.slug === 'users')
+    expect(typeof users.auth === 'object' && users.auth.strategies.map((s) => s.name)).toEqual([
+      'oidc',
+    ])
+    expect(users.fields.map((f) => ('name' in f ? f.name : ''))).toEqual([
+      'roles',
+      'sub',
+      'oidcIssuer',
+      'oidcLastSync',
+    ])
+    expect(users.hooks.afterLogout).toHaveLength(1)
+    expect(config.admin.components.afterLogin).toHaveLength(1)
+    expect(config.collections.find((c) => c.slug === 'posts').fields).toEqual([])
+  })
+
+  it('keeps the other i18n settings and lets the config override the labels', () => {
+    const config = OIDCStrategyPlugin()(baseConfig()) as Config
+    expect(config.i18n.fallbackLng).toBe('en')
+    expect(config.i18n.resources.en.oidc['login-with-sso']).toBe('Custom label')
+    expect(config.i18n.resources.en.oidc['login-with-zitadel']).toBe('Login with Zitadel')
+    expect(config.i18n.resources.it.oidc['login-with-keycloak']).toContain('Keycloak')
+  })
+
+  it("doesn't change the input config or add fields twice", () => {
+    const input = baseConfig()
+    const once = OIDCStrategyPlugin()(input) as Config
+    const twice = OIDCStrategyPlugin()(once) as Config
+    expect(input.collections[0].fields).toHaveLength(1)
+    expect(twice.collections[0].fields).toHaveLength(4)
+  })
+
+  it('passes the login URL and a provider label to the button factory', () => {
+    process.env.OIDC_PROVIDER = 'keycloak'
+    const LoginButton = jest.fn(() => 'button')
+    const config = OIDCStrategyPlugin({ ui: { beforeOrAfterLogin: 'before', LoginButton } })(
+      baseConfig(),
+    ) as Config
+    expect(LoginButton).toHaveBeenCalledWith({
+      loginButtonLabel: 'login-with-keycloak',
+      loginUrl: 'https://bo.example.test/oauth/oidc/login',
+    })
+    expect(config.admin.components.beforeLogin).toEqual(['button'])
+  })
+
+  it('stays inactive without a redirect URI', () => {
+    delete process.env.PAYLOAD_PUBLIC_OIDC_REDIRECT_URI
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const input = baseConfig()
+    expect(OIDCStrategyPlugin()(input)).toBe(input)
+    warn.mockRestore()
+  })
+
+  it('keeps the Zitadel name as an alias', () => {
+    expect(ZitadelStrategyPlugin).toBe(OIDCStrategyPlugin)
+  })
+})

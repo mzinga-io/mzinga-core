@@ -1,0 +1,227 @@
+import type { CollectionConfig } from 'mzinga/types'
+import type { Config, Plugin } from 'mzinga/config'
+
+import type { LoginButtonProps } from './components/LoginButton'
+import type { RolesSourceConfig } from './roles'
+import type { OIDCProvider, OIDCSettings } from './settings'
+import type { FieldMapping, MissingRolesPolicy } from './userSync'
+
+import { OIDCLoginButton } from './components/LoginButton'
+import { loginUrlFor } from './loginUrl'
+import { readProvider } from './settings'
+import { OIDCStrategy } from './strategy'
+
+export type BeforeOrAfterLogin = 'after' | 'before'
+
+export type OIDCUIConfig = {
+  beforeOrAfterLogin?: BeforeOrAfterLogin
+  /** Factory returning the button component; defaults to `OIDCLoginButton`. */
+  LoginButton?: (props?: LoginButtonProps) => unknown
+  /** Translation key (namespace `oidc`) or plain text. Defaults to a label for the provider. */
+  loginButtonLabel?: string
+}
+
+export type OIDCAuthConfig = Partial<
+  Pick<
+    OIDCSettings,
+    'authorizeEndpoint' | 'clientID' | 'issuer' | 'organizationId' | 'redirectUri' | 'scope'
+  >
+>
+
+export type OIDCStrategyPluginConfig = {
+  /** Overrides of the `PAYLOAD_PUBLIC_OIDC_*` settings. */
+  auth?: OIDCAuthConfig
+  /** Copies userinfo claims to user fields; falls back to `OIDC_FIELDS_MAPPINGS`. */
+  fieldsMappings?: FieldMapping[]
+  loggerOptions?: any
+  /**
+   * What to do when the provider sends no known role: `keep` leaves the user's
+   * roles unchanged (default), `default` resets them to the `roles` field's
+   * defaultValue. Falls back to `OIDC_MISSING_ROLES_POLICY`.
+   */
+  missingRolesPolicy?: MissingRolesPolicy
+  /** Where roles come from; falls back to the `OIDC_ROLES_*` variables, then the provider preset. */
+  roles?: Partial<RolesSourceConfig>
+  ui?: OIDCUIConfig
+}
+
+export const LOGIN_BUTTON_LABELS: Record<OIDCProvider, string> = {
+  generic: 'login-with-sso',
+  keycloak: 'login-with-keycloak',
+  zitadel: 'login-with-zitadel',
+}
+
+const TRANSLATIONS = {
+  en: {
+    'login-with-keycloak': 'Login with Keycloak',
+    'login-with-sso': 'Login with single sign-on',
+    'login-with-zitadel': 'Login with Zitadel',
+  },
+  it: {
+    'login-with-keycloak': "Effettua l'accesso con Keycloak",
+    'login-with-sso': "Effettua l'accesso con single sign-on",
+    'login-with-zitadel': "Effettua l'accesso con Zitadel",
+  },
+}
+
+/** Read-only identity fields the strategies write with the Local API. */
+const identityFields: CollectionConfig['fields'] = [
+  {
+    name: 'sub',
+    type: 'text',
+    // Logins look users up by `sub`, so it must never be writable through the API.
+    access: {
+      create: () => false,
+      update: () => false,
+    },
+    admin: {
+      condition: (data) => Boolean(data?.sub),
+      readOnly: true,
+    },
+    index: true,
+  },
+  {
+    name: 'oidcIssuer',
+    type: 'text',
+    access: {
+      create: () => false,
+      update: () => false,
+    },
+    admin: {
+      condition: (data) => Boolean(data?.oidcIssuer),
+      readOnly: true,
+    },
+    index: true,
+  },
+  {
+    name: 'oidcLastSync',
+    type: 'date',
+    access: {
+      create: () => false,
+      update: () => false,
+    },
+    admin: {
+      hidden: true,
+      readOnly: true,
+    },
+  },
+]
+
+/**
+ * Adds OpenID Connect login to the admin user collection: a login button, the
+ * `OIDCStrategy` for the session cookie set by `OIDCRoutes`, and the
+ * `sub`, `oidcIssuer` and `oidcLastSync` fields.
+ */
+export const OIDCStrategyPlugin =
+  (pluginConfig: OIDCStrategyPluginConfig = {}): Plugin =>
+  (incomingConfig: Config): Config => {
+    const userSlug = incomingConfig.admin?.user
+    const userCollection = incomingConfig.collections?.find((c) => c.slug === userSlug)
+    if (!userCollection) {
+      return incomingConfig
+    }
+    const redirectUri =
+      pluginConfig.auth?.redirectUri ||
+      process.env.MZINGA_PUBLIC_OIDC_REDIRECT_URI ||
+      process.env.PAYLOAD_PUBLIC_OIDC_REDIRECT_URI ||
+      process.env.PAYLOAD_PUBLIC_ZITADEL_REDIRECT_URI
+    const loginUrl = redirectUri ? loginUrlFor(redirectUri) : undefined
+    if (!loginUrl) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        'OIDC plugin: no valid redirect URI (PAYLOAD_PUBLIC_OIDC_REDIRECT_URI), the plugin is not active',
+      )
+      return incomingConfig
+    }
+
+    const provider = readProvider(process.env)
+    const createButton = pluginConfig.ui?.LoginButton || OIDCLoginButton
+    const placement = `${pluginConfig.ui?.beforeOrAfterLogin || 'after'}Login`
+    const loginButton = createButton({
+      loginButtonLabel: pluginConfig.ui?.loginButtonLabel || LOGIN_BUTTON_LABELS[provider],
+      loginUrl,
+    })
+    const settingsOverrides: Partial<OIDCSettings> = Object.fromEntries(
+      Object.entries(pluginConfig.auth || {}).filter(([, value]) => value !== undefined),
+    )
+
+    const existingFieldNames = new Set(
+      (userCollection.fields || []).map((field) => ('name' in field ? field.name : undefined)),
+    )
+    const auth = typeof userCollection.auth === 'object' ? userCollection.auth : {}
+
+    const collection: CollectionConfig = {
+      ...userCollection,
+      auth: {
+        ...auth,
+        strategies: [
+          ...(auth.strategies || []),
+          {
+            name: 'oidc',
+            strategy: (ctx) =>
+              new OIDCStrategy(ctx, userSlug, {
+                fieldsMappings: pluginConfig.fieldsMappings,
+                loggerOptions: pluginConfig.loggerOptions,
+                missingRolesPolicy: pluginConfig.missingRolesPolicy,
+                roles: pluginConfig.roles,
+                settings: settingsOverrides,
+              }),
+          },
+        ],
+      },
+      fields: [
+        ...(userCollection.fields || []),
+        ...identityFields.filter(
+          (field) => !existingFieldNames.has('name' in field ? field.name : undefined),
+        ),
+      ],
+      hooks: {
+        ...userCollection.hooks,
+        afterLogout: [
+          ...(userCollection.hooks?.afterLogout || []),
+          async ({ collection: loggedOutCollection, res }) => {
+            const cookies = loggedOutCollection.auth.cookies
+            const cookieName =
+              process.env.MZINGA_PUBLIC_OIDC_COOKIE_NAME ||
+              process.env.PAYLOAD_PUBLIC_OIDC_COOKIE_NAME ||
+              process.env.PAYLOAD_PUBLIC_ZITADEL_COOKIE_NAME ||
+              'idp_token'
+            res.clearCookie(cookieName, {
+              domain: cookies.domain || undefined,
+              httpOnly: true,
+              path: '/',
+              sameSite: cookies.sameSite,
+              secure: cookies.secure,
+            })
+          },
+        ],
+      },
+    }
+
+    const resources = incomingConfig.i18n?.resources || {}
+    return {
+      ...incomingConfig,
+      admin: {
+        ...incomingConfig.admin,
+        components: {
+          ...incomingConfig.admin?.components,
+          [placement]: [...(incomingConfig.admin?.components?.[placement] || []), loginButton],
+        },
+      },
+      collections: incomingConfig.collections.map((c) => (c.slug === userSlug ? collection : c)),
+      i18n: {
+        ...incomingConfig.i18n,
+        resources: {
+          ...resources,
+          en: { ...resources.en, oidc: { ...TRANSLATIONS.en, ...resources.en?.oidc } },
+          it: { ...resources.it, oidc: { ...TRANSLATIONS.it, ...resources.it?.oidc } },
+        },
+      },
+    }
+  }
+
+/** @deprecated Use `OIDCStrategyPlugin`. Will be removed in Mzinga 3.0. */
+export const ZitadelStrategyPlugin = OIDCStrategyPlugin
+
+/** @deprecated Use `OIDCStrategyPluginConfig`. Will be removed in Mzinga 3.0. */
+export type ZitadelStrategyPluginConfig = OIDCStrategyPluginConfig
