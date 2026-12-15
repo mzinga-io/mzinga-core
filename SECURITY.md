@@ -1,5 +1,21 @@
 # Security Policy
 
+## Supported versions
+
+| Version                   | Security fixes                  |
+| ------------------------- | ------------------------------- |
+| 1.x (latest minor)        | Yes                             |
+| Older 1.x minors          | No: upgrade to the latest minor |
+| Payload CMS v2 (upstream) | Not covered by this policy      |
+
+Fixes are released as a new 1.x patch or minor of every affected `mzinga` and `@mzinga/*` package.
+
+## Scope
+
+Mzinga core started as a fork of Payload CMS v2 and is maintained independently. Mzinga handles vulnerability reports for the whole codebase, including the code that comes from Payload v2 and the admin bundle's dependencies. Advisories published for later Payload versions are checked against this code.
+
 ## Reporting a Vulnerability
 
-Please report any security issues or concerns to [contact@mznga.io](mailto:contact@mzinga.io).
+Please report security issues **privately** to [contact@mzinga.io](mailto:contact@mzinga.io), not in public issues or pull requests. Include a description, steps to reproduce and the affected versions if you know them.
+
+We answer within 5 business days and aim to fix valid reports within 30 days, then publish a GitHub security advisory crediting the reporter, with their consent.
