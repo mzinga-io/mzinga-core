@@ -41,7 +41,7 @@ information.
 | `email`               | Base email settings to allow Payload to generate email such as Forgot Password requests and other requirements. [More](/docs/email/overview#configuration)                         |
 | `express`             | Express-specific middleware options such as compression and JSON parsing. [More](/docs/configuration/express)                                                                      |
 | `debug`               | Enable to expose more detailed error information.                                                                                                                                  |
-| `telemetry`           | Disable Payload telemetry by passing `false`. [More](/docs/configuration/overview#telemetry)                                                                                       |
+| `telemetry`           | Deprecated and ignored: Mzinga sends no telemetry. [More](/docs/configuration/overview#telemetry) |
 | `rateLimit`           | Control IP-based rate limiting for all Payload resources. Used to prevent DDoS attacks and [more](/docs/production/preventing-abuse#rate-limiting-requests).                       |
 | `hooks`               | Tap into Payload-wide hooks. [More](/docs/hooks/overview)                                                                                                                          |
 | `plugins`             | An array of Payload plugins. [More](/docs/plugins/overview)                                                                                                                        |
@@ -193,6 +193,4 @@ import { SanitizedConfig } from 'payload/config'
 
 ### Telemetry
 
-Payload collects **completely anonymous** telemetry data about general usage. This data is super important to us and helps us accurately understand how we're growing and what we can do to build the software into everything that it can possibly be. The telemetry that we collect also help us demonstrate our growth in an accurate manner, which helps us as we seek investment to build and scale our team. If we can accurately demonstrate our growth, we can more effectively continue to support Payload as free and open-source software. To opt out of telemetry, you can pass `telemetry: false` within your Payload config.
-
-For more information about what we track, take a look at our [privacy policy](/privacy).
+Mzinga sends no telemetry. The `telemetry` option is still accepted so existing configs keep working, but it has no effect and will be removed in Mzinga 3.0.

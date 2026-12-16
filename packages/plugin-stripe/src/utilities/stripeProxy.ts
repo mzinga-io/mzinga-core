@@ -6,8 +6,8 @@ export const stripeProxy: StripeProxy = async ({ stripeArgs, stripeMethod, strip
   const stripe = new Stripe(stripeSecretKey, {
     apiVersion: '2022-08-01',
     appInfo: {
-      name: 'Stripe Payload Plugin',
-      url: 'https://payloadcms.com',
+      name: 'Mzinga Stripe Plugin',
+      url: 'https://mzinga.io',
     },
   })
 

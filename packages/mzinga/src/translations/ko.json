@@ -230,7 +230,7 @@
     "order": "순서",
     "pageNotFound": "페이지를 찾을 수 없음",
     "password": "비밀번호",
-    "payloadSettings": "Payload 설정",
+    "payloadSettings": "Mzinga 설정",
     "perPage": "페이지당 개수: {{limit}}",
     "remove": "제거",
     "reset": "초기화",

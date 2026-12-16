@@ -331,7 +331,7 @@ jobs:
           path: ./*
           key: ${{ github.sha }}-${{ github.run_number }}
 
-      - name: Generate Payload Types
+      - name: Generate Mzinga Types
         run: pnpm dev:generate-types fields
 
       - name: Generate GraphQL schema file

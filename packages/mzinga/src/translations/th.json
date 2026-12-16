@@ -230,7 +230,7 @@
     "order": "เรียงตาม",
     "pageNotFound": "ไม่พบหน้าที่ต้องการ",
     "password": "รหัสผ่าน",
-    "payloadSettings": "การตั้งค่า Payload",
+    "payloadSettings": "การตั้งค่า Mzinga",
     "perPage": "จำนวนต่อหน้า: {{limit}}",
     "remove": "ลบ",
     "reset": "รีเซ็ต",

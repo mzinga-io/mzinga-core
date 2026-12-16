@@ -11,7 +11,7 @@ const css = `
   }
 
   .graphic-icon path {
-    fill: var(--theme-elevation-1000);
+    stroke: var(--theme-elevation-1000);
   }
 
   @media (max-width: 768px) {
@@ -22,21 +22,26 @@ const css = `
   }
 `
 
-const PayloadIcon: React.FC = () => {
+const MzingaIcon: React.FC = () => {
   const { t } = useTranslation()
 
   return (
     <span title={t('general:dashboard')}>
       <svg
         className="graphic-icon"
+        fill="none"
         height="100%"
         viewBox="0 0 25 25"
         width="100%"
         xmlns="http://www.w3.org/2000/svg"
       >
         <style>{css}</style>
-        <path d="M11.5293 0L23 6.90096V19.9978L14.3608 25V11.9032L2.88452 5.00777L11.5293 0Z" />
-        <path d="M10.6559 24.2727V14.0518L2 19.0651L10.6559 24.2727Z" />
+        <path
+          d="M7.5 6.5 L1.5 12.5 L7.5 18.5 M14.5 4 L10.5 21 M17.5 6.5 L23.5 12.5 L17.5 18.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2.4"
+        />
       </svg>
     </span>
   )
@@ -53,7 +58,7 @@ const Icon: React.FC = () => {
     } = {},
   } = useConfig()
 
-  return <RenderCustomComponent CustomComponent={CustomIcon} DefaultComponent={PayloadIcon} />
+  return <RenderCustomComponent CustomComponent={CustomIcon} DefaultComponent={MzingaIcon} />
 }
 
 export default Icon

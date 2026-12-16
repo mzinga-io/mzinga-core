@@ -27,7 +27,7 @@ export const prettySyncLoggerDestination = prettifier({
 })
 
 const getLogger = (
-  name = 'payload',
+  name = 'mzinga',
   options?: pino.LoggerOptions,
   destination?: pino.DestinationStream,
 ): MzingaLogger =>

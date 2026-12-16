@@ -36,18 +36,21 @@ export const syncExistingWithStripe: CollectionBeforeChangeHookWithArgs = async 
     if (syncConfig) {
       if (operation === 'update') {
         // combine all fields of this object and match their respective values within the document
-        let syncedFields = syncConfig.fields.reduce((acc, field) => {
-          const { fieldPath, stripeProperty } = field
+        let syncedFields = syncConfig.fields.reduce(
+          (acc, field) => {
+            const { fieldPath, stripeProperty } = field
 
-          acc[stripeProperty] = data[fieldPath]
-          return acc
-        }, {} as Record<string, any>)
+            acc[stripeProperty] = data[fieldPath]
+            return acc
+          },
+          {} as Record<string, any>,
+        )
 
         syncedFields = deepen(syncedFields)
 
         if (logs)
           payload.logger.info(
-            `A '${collectionSlug}' document has changed in Payload with ID: '${originalDoc?._id}', syncing with Stripe...`,
+            `A '${collectionSlug}' document has changed in Mzinga with ID: '${originalDoc?._id}', syncing with Stripe...`,
           )
 
         if (!data.stripeID) {

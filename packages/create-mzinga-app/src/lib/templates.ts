@@ -35,7 +35,7 @@ export function getValidTemplates(): ProjectTemplate[] {
     {
       name: 'plugin',
       type: 'plugin',
-      description: 'Template for creating a Payload plugin',
+      description: 'Template for creating a Mzinga plugin',
       url: 'https://github.com/mzinga-io/mzinga-core-plugin-template',
     },
   ]

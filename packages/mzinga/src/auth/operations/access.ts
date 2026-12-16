@@ -6,7 +6,6 @@ import { commitTransaction } from '../../utilities/commitTransaction'
 import { getEntityPolicies } from '../../utilities/getEntityPolicies'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
-import { adminInit as adminInitTelemetry } from '../../utilities/telemetry/events/adminInit'
 
 const allOperations: AllOperations[] = ['create', 'read', 'update', 'delete']
 
@@ -22,8 +21,6 @@ async function accessOperation(args: Arguments): Promise<Permissions> {
       user,
     },
   } = args
-
-  adminInitTelemetry(req)
 
   const results = {} as Permissions
 
