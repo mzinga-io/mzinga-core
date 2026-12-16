@@ -199,6 +199,9 @@ jobs:
     if: ${{ vars.ENABLE_TESTS == '1' || github.ref == 'refs/heads/release/2.0' || github.base_ref == 'release/2.0' }}
     strategy:
       fail-fast: false
+      # Each suite compiles the admin bundle: more than three at once starve
+      # the shared runners and the compile outlasts the test timeout.
+      max-parallel: 3
       matrix:
         # find test -type f -name 'e2e.spec.ts' | sort | xargs dirname | xargs -I {} basename {}
         suite:
