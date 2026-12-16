@@ -51,8 +51,9 @@ async function resetPassword(args: Arguments): Promise<Result> {
     req,
   } = args
 
+  let shouldCommit = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await initTransaction(req)
 
     // /////////////////////////////////////
     // Reset Password
@@ -123,8 +124,6 @@ async function resetPassword(args: Arguments): Promise<Result> {
       overrideAccess,
       req,
     })
-    if (shouldCommit) await commitTransaction(req)
-
     return {
       token: collectionConfig.auth.removeTokenFromResponses ? undefined : token,
       user: fullUser,
@@ -132,6 +131,8 @@ async function resetPassword(args: Arguments): Promise<Result> {
   } catch (error: unknown) {
     await killTransaction(req)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(req)
   }
 }
 

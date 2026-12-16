@@ -46,8 +46,9 @@ async function findVersionByID<T extends TypeWithID = any>(
     throw new APIError('Missing ID of version.', httpStatus.BAD_REQUEST)
   }
 
+  let shouldCommit = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await initTransaction(req)
 
     // /////////////////////////////////////
     // Access
@@ -146,12 +147,12 @@ async function findVersionByID<T extends TypeWithID = any>(
     // Return results
     // /////////////////////////////////////
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
     await killTransaction(req)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(req)
   }
 }
 

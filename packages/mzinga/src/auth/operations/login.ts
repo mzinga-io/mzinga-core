@@ -45,8 +45,9 @@ async function login<TSlug extends keyof GeneratedTypes['collections']>(
 ): Promise<{ user: GeneratedTypes['collections'][TSlug] } & Result> {
   let args = incomingArgs
 
+  let shouldCommit = false
   try {
-    const shouldCommit = await initTransaction(args.req)
+    shouldCommit = await initTransaction(args.req)
 
     // /////////////////////////////////////
     // beforeOperation - Collection
@@ -125,7 +126,9 @@ async function login<TSlug extends keyof GeneratedTypes['collections']>(
         })
       }
 
+      // Keep the failed attempt even though the login fails.
       if (shouldCommit) await commitTransaction(req)
+      shouldCommit = false
 
       throw new AuthenticationError(req.t)
     }
@@ -271,12 +274,12 @@ async function login<TSlug extends keyof GeneratedTypes['collections']>(
     // Return results
     // /////////////////////////////////////
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
     await killTransaction(args.req)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(args.req)
   }
 }
 

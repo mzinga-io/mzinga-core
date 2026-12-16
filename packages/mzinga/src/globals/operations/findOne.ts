@@ -33,8 +33,9 @@ async function findOne<T extends Record<string, unknown>>(args: Args): Promise<T
     showHiddenFields,
   } = args
 
+  let shouldCommit = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await initTransaction(req)
 
     // /////////////////////////////////////
     // Retrieve and execute access
@@ -128,8 +129,6 @@ async function findOne<T extends Record<string, unknown>>(args: Args): Promise<T
     // Return results
     // /////////////////////////////////////
 
-    if (shouldCommit) await commitTransaction(req)
-
     // /////////////////////////////////////
     // Return results
     // /////////////////////////////////////
@@ -138,6 +137,8 @@ async function findOne<T extends Record<string, unknown>>(args: Args): Promise<T
   } catch (error: unknown) {
     await killTransaction(req)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(req)
   }
 }
 

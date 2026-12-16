@@ -39,8 +39,9 @@ async function deleteOperation<TSlug extends keyof GeneratedTypes['collections']
 }> {
   let args = incomingArgs
 
+  let shouldCommit = false
   try {
-    const shouldCommit = await initTransaction(args.req)
+    shouldCommit = await initTransaction(args.req)
     // /////////////////////////////////////
     // beforeOperation - Collection
     // /////////////////////////////////////
@@ -277,12 +278,12 @@ async function deleteOperation<TSlug extends keyof GeneratedTypes['collections']
       result,
     })
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
     await killTransaction(args.req)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(args.req)
   }
 }
 
