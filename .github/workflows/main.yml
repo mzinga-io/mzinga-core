@@ -165,7 +165,7 @@ jobs:
       - name: Start MongoDB (single-node replica set)
         run: |
           docker rm -f mzinga-test-mongo 2>/dev/null || true
-          docker run -d --name mzinga-test-mongo -p 27017:27017 mongo:7.0 --replSet rs0 --bind_ip_all
+          docker run -d --name mzinga-test-mongo -p 27017:27017 mongo:8.0 --replSet rs0 --bind_ip_all
           for i in $(seq 1 30); do
             docker exec mzinga-test-mongo mongosh --quiet --eval "db.adminCommand('ping')" >/dev/null 2>&1 && break
             sleep 2
@@ -276,7 +276,7 @@ jobs:
       - name: Start MongoDB (single-node replica set)
         run: |
           docker rm -f mzinga-test-mongo 2>/dev/null || true
-          docker run -d --name mzinga-test-mongo -p 27017:27017 mongo:7.0 --replSet rs0 --bind_ip_all
+          docker run -d --name mzinga-test-mongo -p 27017:27017 mongo:8.0 --replSet rs0 --bind_ip_all
           for i in $(seq 1 30); do
             docker exec mzinga-test-mongo mongosh --quiet --eval "db.adminCommand('ping')" >/dev/null 2>&1 && break
             sleep 2
