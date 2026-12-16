@@ -7,7 +7,7 @@ module.exports = {
   setupFilesAfterEnv: ['./test/componentsSetup.js'],
   testEnvironment: 'jsdom',
   testPathIgnorePatterns: ['node_modules', 'dist'],
-  testRegex: '(/src/admin/.*\\.(test|spec))\\.[jt]sx?$',
+  testRegex: '(/src/admin/.*|/plugin-export-collections/src/.*)\\.(test|spec)\\.[jt]sx?$',
   testTimeout: 15000,
   transform: {
     '^.+\\.(t|j)sx?$': ['@swc/jest'],
