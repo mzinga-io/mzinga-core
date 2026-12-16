@@ -48,6 +48,29 @@ describe('OIDCStrategyPlugin', () => {
     expect(config.collections.find((c) => c.slug === 'posts').fields).toEqual([])
   })
 
+  it('clears the session cookie on logout with the attributes it was set with', async () => {
+    Object.assign(process.env, {
+      PAYLOAD_PUBLIC_COOKIE_DOMAIN: 'example.test',
+      PAYLOAD_PUBLIC_OIDC_COOKIE_NAME: 'sso_session',
+      PAYLOAD_PUBLIC_OIDC_COOKIE_SAMESITE: 'strict',
+      PAYLOAD_PUBLIC_OIDC_COOKIE_SECURE: 'true',
+    })
+    const config = OIDCStrategyPlugin()(baseConfig()) as Config
+    const users = config.collections.find((c) => c.slug === 'users')
+    const res = { clearCookie: jest.fn() }
+    await users.hooks.afterLogout[0]({
+      collection: { auth: { cookies: { domain: 'other.example.test' } } },
+      res,
+    } as any)
+    expect(res.clearCookie).toHaveBeenCalledWith('sso_session', {
+      domain: 'example.test',
+      httpOnly: true,
+      path: '/',
+      sameSite: 'strict',
+      secure: true,
+    })
+  })
+
   it('adds the bearer strategy when the issuer and an audience are set', () => {
     process.env.PAYLOAD_PUBLIC_OIDC_ISSUER = 'https://sso.example.test'
     const withoutAudience = OIDCStrategyPlugin()(baseConfig()) as Config

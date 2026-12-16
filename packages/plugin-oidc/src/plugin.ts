@@ -215,19 +215,16 @@ export const OIDCStrategyPlugin =
         ...userCollection.hooks,
         afterLogout: [
           ...(userCollection.hooks?.afterLogout || []),
-          async ({ collection: loggedOutCollection, res }) => {
-            const cookies = loggedOutCollection.auth.cookies
-            const cookieName =
-              process.env.MZINGA_PUBLIC_OIDC_COOKIE_NAME ||
-              process.env.PAYLOAD_PUBLIC_OIDC_COOKIE_NAME ||
-              process.env.PAYLOAD_PUBLIC_ZITADEL_COOKIE_NAME ||
-              'idp_token'
-            res.clearCookie(cookieName, {
-              domain: cookies.domain || undefined,
+          async ({ res }) => {
+            // Same name and attributes as the cookie set by `OIDCRoutes`, or
+            // browsers keep it (a cookie is deleted only on a domain match).
+            const settings = { ...readSettings(process.env), ...settingsOverrides }
+            res.clearCookie(settings.cookieName, {
+              domain: settings.cookieDomain,
               httpOnly: true,
               path: '/',
-              sameSite: cookies.sameSite,
-              secure: cookies.secure,
+              sameSite: settings.cookieSameSite,
+              secure: settings.cookieSecure,
             })
           },
         ],
