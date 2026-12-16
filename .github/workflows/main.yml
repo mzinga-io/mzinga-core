@@ -293,7 +293,8 @@ jobs:
         with:
           retry_on: error
           max_attempts: 2
-          timeout_minutes: 15
+          # The webpack dev build alone takes 6-13 minutes on the shared runners.
+          timeout_minutes: 30
           command: pnpm test:e2e ${{ matrix.suite }} --bail
         continue-on-error: ${{ matrix.suite == 'admin' }}
         env:
