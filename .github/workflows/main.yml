@@ -395,6 +395,7 @@ jobs:
           - plugin-export-collections
           - plugin-form-builder
           - plugin-nested-docs
+          - plugin-oidc
           - plugin-search
           - plugin-sentry
           - plugin-seo
