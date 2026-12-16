@@ -5,12 +5,13 @@ import { compile } from 'json-schema-to-typescript'
 import payload from '..'
 import loadConfig from '../config/load'
 import { configToJSONSchema } from '../utilities/configToJSONSchema'
+import { readEnv } from '../utilities/env'
 import Logger from '../utilities/logger'
 
 export async function generateTypes(): Promise<void> {
   const logger = Logger()
   const config = await loadConfig()
-  const outputFile = process.env.PAYLOAD_TS_OUTPUT_PATH || config.typescript.outputFile
+  const outputFile = readEnv('TS_OUTPUT_PATH') || config.typescript.outputFile
 
   await payload.init({
     disableDBConnect: true,

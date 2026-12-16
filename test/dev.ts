@@ -33,13 +33,13 @@ if (!fs.existsSync(configPath)) {
   process.exit(1)
 }
 
-process.env.PAYLOAD_CONFIG_PATH = configPath
+process.env.MZINGA_CONFIG_PATH = configPath
 
 // Default to true unless explicitly set to false
-if (process.env.PAYLOAD_DROP_DATABASE === 'false') {
-  process.env.PAYLOAD_DROP_DATABASE = 'false'
+if (process.env.MZINGA_DROP_DATABASE === 'false') {
+  process.env.MZINGA_DROP_DATABASE = 'false'
 } else {
-  process.env.PAYLOAD_DROP_DATABASE = 'true'
+  process.env.MZINGA_DROP_DATABASE = 'true'
 }
 
 if (process.argv.includes('--no-auto-login') && process.env.NODE_ENV !== 'production') {
@@ -52,14 +52,14 @@ const startDev = async () => {
   await payload.init({
     email: {
       fromAddress: 'hello@mzinga.io',
-      fromName: 'Payload',
+      fromName: 'Mzinga',
       logMockCredentials: false,
     },
     express: expressApp,
     secret: uuid(),
     ...prettySyncLogger,
     onInit: async (payload) => {
-      payload.logger.info('Payload Dev Server Initialized')
+      payload.logger.info('Mzinga dev server initialised')
     },
   })
 

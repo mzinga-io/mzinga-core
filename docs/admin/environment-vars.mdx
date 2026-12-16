@@ -18,10 +18,12 @@ desc: NEEDS TO BE WRITTEN
 By default, `env` variables are **not** provided to the Admin panel for security and safety reasons.
 But, Payload provides you with a way to still provide `env` vars to your frontend code.
 
-**Payload will automatically supply any present `env` variables that are prefixed with `PAYLOAD_PUBLIC_` directly to the Admin panel.**
+**Mzinga automatically supplies any present `env` variables prefixed with `MZINGA_PUBLIC_` (or the deprecated `PAYLOAD_PUBLIC_`) directly to the Admin panel.**
 
 For example, if you've got the following environment variable:
 
-`PAYLOAD_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_XXXXXXXXXXXXXXXXXX`
+`MZINGA_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_XXXXXXXXXXXXXXXXXX`
 
-This key will automatically be made available to the Payload bundle and can be referenced in your Admin component code as `process.env.PAYLOAD_PUBLIC_STRIPE_PUBLISHABLE_KEY`.
+This key will automatically be made available to the Admin bundle and can be referenced in your Admin component code as `process.env.MZINGA_PUBLIC_STRIPE_PUBLISHABLE_KEY`.
+
+Each variable is available under both prefixes, so existing code that reads `process.env.PAYLOAD_PUBLIC_STRIPE_PUBLISHABLE_KEY` keeps working. When both names are set, the `MZINGA_PUBLIC_` value wins. The `PAYLOAD_PUBLIC_` prefix will be removed in Mzinga 3.0.

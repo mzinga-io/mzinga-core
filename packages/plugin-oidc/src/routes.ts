@@ -71,7 +71,7 @@ export const OIDCRoutes = (
   options: OIDCRoutesOptions = {},
 ) => {
   const logger = pino({
-    level: process.env.PAYLOAD_LOG_LEVEL || 'info',
+    level: process.env.MZINGA_LOG_LEVEL || process.env.PAYLOAD_LOG_LEVEL || 'info',
     name: 'oidc-routes',
     ...loggerOptions,
   })
