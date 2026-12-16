@@ -31,7 +31,7 @@ information.
 | `cors`                | Either a whitelist array of URLS to allow CORS requests from, or a wildcard string (`'*'`) to accept incoming requests from any domain.                                            |
 | `localization`        | Opt-in and control how Payload handles the translation of your content into multiple locales. [More](/docs/configuration/localization)                                             |
 | `graphQL`             | Manage GraphQL-specific functionality here. Define your own queries and mutations, manage query complexity limits, and [more](/docs/graphql/overview#graphql-options).             |
-| `cookiePrefix`        | A string that will be prefixed to all cookies that Payload sets.                                                                                                                   |
+| `cookiePrefix`        | A string that will be prefixed to all cookies that Mzinga sets. Defaults to `mzinga` (`payload` before Mzinga 2.0).                                                                |
 | `csrf`                | A whitelist array of URLs to allow Payload cookies to be accepted from as a form of CSRF protection. [More](/docs/authentication/overview#csrf-protection)                         |
 | `defaultDepth`        | If a user does not specify `depth` while requesting a resource, this depth will be used. [More](/docs/getting-started/concepts#depth)                                              |
 | `maxDepth`            | The maximum allowed depth to be permitted application-wide. This setting helps prevent against malicious queries. Defaults to `10`.                                                |
@@ -162,12 +162,12 @@ In addition to the above automated detection, you can specify your own location 
 ```json
 {
   "scripts": {
-    "dev": "PAYLOAD_CONFIG_PATH=path/to/custom-config.js node server.js"
+    "dev": "MZINGA_CONFIG_PATH=path/to/custom-config.js node server.js"
   }
 }
 ```
 
-When `PAYLOAD_CONFIG_PATH` is set, Payload will use this path to load the configuration, bypassing all automated detection.
+When `MZINGA_CONFIG_PATH` (or the deprecated `PAYLOAD_CONFIG_PATH`) is set, Mzinga will use this path to load the configuration, bypassing all automated detection.
 
 ### Developing within the Config
 

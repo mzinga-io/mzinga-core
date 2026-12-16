@@ -76,7 +76,7 @@ export class OIDCStrategy extends Strategy {
     this.name = 'oidc'
     this.collectionSlug = collectionSlug
     this.logger = pino({
-      level: process.env.PAYLOAD_LOG_LEVEL || 'info',
+      level: process.env.MZINGA_LOG_LEVEL || process.env.PAYLOAD_LOG_LEVEL || 'info',
       name: 'oidc',
       ...options.loggerOptions,
     })

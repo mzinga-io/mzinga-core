@@ -6,6 +6,7 @@ import fs from 'fs'
 import HtmlWebpackPlugin from 'html-webpack-plugin'
 import path from 'path'
 import webpack from 'webpack'
+import { publicEnv } from 'mzinga/dist/utilities/env'
 
 const mockModulePath = path.resolve(__dirname, '../mocks/emptyModule.js')
 const mockDotENVPath = path.resolve(__dirname, '../mocks/dotENV.js')
@@ -64,16 +65,12 @@ export const getBaseConfig = (mzingaConfig: SanitizedConfig): Configuration => {
     plugins: [
       new webpack.ProvidePlugin({ process: require.resolve('process/browser') }),
       new webpack.DefinePlugin(
-        Object.entries(process.env).reduce((values, [key, val]) => {
-          if (key.indexOf('PAYLOAD_PUBLIC_') === 0) {
-            return {
-              ...values,
-              [`process.env.${key}`]: `'${val}'`,
-            }
-          }
-
-          return values
-        }, {}),
+        Object.fromEntries(
+          Object.entries(publicEnv()).map(([key, val]) => [
+            `process.env.${key}`,
+            JSON.stringify(val),
+          ]),
+        ),
       ),
       new HtmlWebpackPlugin({
         filename: path.normalize('./index.html'),

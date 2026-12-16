@@ -18,7 +18,7 @@ export const defaults: Omit<Config, 'db' | 'editor'> = {
     },
   },
   collections: [],
-  cookiePrefix: 'payload',
+  cookiePrefix: 'mzinga',
   cors: [],
   csrf: [],
   custom: {},
@@ -54,7 +54,7 @@ export const defaults: Omit<Config, 'db' | 'editor'> = {
   },
   serverURL: '',
   typescript: {
-    outputFile: `${typeof process?.cwd === 'function' ? process.cwd() : ''}/payload-types.ts`,
+    outputFile: `${typeof process?.cwd === 'function' ? process.cwd() : ''}/mzinga-types.ts`,
   },
   upload: {},
 }

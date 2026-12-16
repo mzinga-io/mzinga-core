@@ -8,6 +8,7 @@ import react from '@vitejs/plugin-react'
 import getPort from 'get-port'
 import path from 'path'
 import virtual from 'vite-plugin-virtual'
+import { publicEnv } from 'mzinga/dist/utilities/env'
 
 const mockModulePath = path.resolve(__dirname, './mocks/emptyModule.js')
 const mockDotENVPath = path.resolve(__dirname, './mocks/dotENV.js')
@@ -68,12 +69,12 @@ export const getViteConfig = async (mzingaConfig: SanitizedConfig): Promise<Inli
     'process?.cwd': 'function () { return "/" }',
   }
 
-  Object.entries(process.env).forEach(([key, val]) => {
-    if (key.indexOf('PAYLOAD_PUBLIC_') === 0) {
-      define[`process.env.${key}`] = `'${val}'`
-    } else {
-      define[`process.env.${key}`] = `''`
-    }
+  const exposed = publicEnv()
+  Object.keys(process.env).forEach((key) => {
+    define[`process.env.${key}`] = `''`
+  })
+  Object.entries(exposed).forEach(([key, val]) => {
+    define[`process.env.${key}`] = JSON.stringify(val)
   })
 
   let viteConfig: InlineConfig = {

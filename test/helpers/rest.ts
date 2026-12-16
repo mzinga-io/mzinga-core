@@ -355,7 +355,7 @@ export class RESTClient {
     // If the token is not in the response body, then we can extract it from the cookies
     if (!token) {
       const setCookie = response.headers.get('Set-Cookie')
-      const tokenMatchResult = setCookie?.match(/payload-token=(?<token>.+?);/)
+      const tokenMatchResult = setCookie?.match(/mzinga-token=(?<token>.+?);/)
       token = tokenMatchResult?.groups?.token
     }
 

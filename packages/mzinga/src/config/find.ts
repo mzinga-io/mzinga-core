@@ -1,6 +1,9 @@
 import findUp from 'find-up'
 import fs from 'fs'
 import path from 'path'
+
+import { readEnv } from '../utilities/env'
+
 const requireJSON = require('json-easy-strip')
 
 /**
@@ -41,12 +44,13 @@ const getTSConfigPaths = (): { outPath: string; srcPath: string } => {
 const findConfig = (): string => {
   // If the developer has specified a config path,
   // format it if relative and use it directly if absolute
-  if (process.env.PAYLOAD_CONFIG_PATH) {
-    if (path.isAbsolute(process.env.PAYLOAD_CONFIG_PATH)) {
-      return process.env.PAYLOAD_CONFIG_PATH
+  const configPath = readEnv('CONFIG_PATH')
+  if (configPath) {
+    if (path.isAbsolute(configPath)) {
+      return configPath
     }
 
-    return path.resolve(process.cwd(), process.env.PAYLOAD_CONFIG_PATH)
+    return path.resolve(process.cwd(), configPath)
   }
 
   const { outPath, srcPath } = getTSConfigPaths()

@@ -3,6 +3,7 @@ import type { ConnectOptions } from 'mongoose'
 import type { Connect } from 'mzinga/database'
 
 import mongoose from 'mongoose'
+import { readEnv } from 'mzinga/dist/utilities/env'
 
 import type { MongooseAdapter } from '.'
 
@@ -55,7 +56,7 @@ export const connect: Connect = async function connect(this: MongooseAdapter, pa
   }
 
   try {
-    const dropDatabase = process.env.PAYLOAD_DROP_DATABASE === 'true'
+    const dropDatabase = readEnv('DROP_DATABASE', this.payload.logger) === 'true'
     if (dropDatabase) {
       // Drop before mongoose connects: it then builds collections and indexes
       // on an empty database instead of racing the drop.

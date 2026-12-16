@@ -15,8 +15,8 @@ const bundlerAdapters = {
 
 const [testSuiteDir] = process.argv.slice(4)
 const migrationDir = path.resolve(
-  (process.env.PAYLOAD_CONFIG_PATH
-    ? path.join(process.env.PAYLOAD_CONFIG_PATH, '..')
+  (process.env.MZINGA_CONFIG_PATH
+    ? path.join(process.env.MZINGA_CONFIG_PATH, '..')
     : testSuiteDir) || __dirname,
   'migrations',
 )

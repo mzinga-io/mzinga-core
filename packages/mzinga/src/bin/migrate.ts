@@ -3,6 +3,7 @@ import type { ParsedArgs } from 'minimist'
 import minimist from 'minimist'
 
 import payload from '..'
+import { readEnv } from '../utilities/env'
 import { prettySyncLoggerDestination } from '../utilities/logger'
 
 /**
@@ -40,7 +41,7 @@ export const migrate = async (parsedArgs: ParsedArgs): Promise<void> => {
   await payload.init({
     disableOnInit: true,
     local: true,
-    secret: process.env.PAYLOAD_SECRET || '--unused--',
+    secret: readEnv('SECRET') || '--unused--',
     ...prettySyncLogger,
   })
 

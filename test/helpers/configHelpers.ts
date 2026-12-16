@@ -36,9 +36,9 @@ export async function initPayloadTest(options: Options): Promise<InitializedPayl
     ...(options.init || {}),
   }
 
-  process.env.PAYLOAD_DROP_DATABASE = 'true'
+  process.env.MZINGA_DROP_DATABASE = 'true'
   process.env.NODE_ENV = 'test'
-  process.env.PAYLOAD_CONFIG_PATH = path.resolve(options.__dirname, './config.ts')
+  process.env.MZINGA_CONFIG_PATH = path.resolve(options.__dirname, './config.ts')
 
   if (!initOptions?.local) {
     initOptions.express = express()
