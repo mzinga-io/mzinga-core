@@ -442,7 +442,9 @@ describe('fields - relationship', () => {
     const button = field.locator(
       'button.relationship--single-value__drawer-toggler.doc-drawer__toggler',
     )
-    await button.click()
+    // react-select 5.10 sets aria-disabled on a read-only control, so Playwright treats the
+    // toggler inside it as disabled. The toggler stays clickable (pointer-events: all).
+    await button.click({ force: true })
 
     const documentDrawer = page.locator('[id^=doc-drawer_relation-one_1_]')
     await expect(documentDrawer).toBeVisible()
