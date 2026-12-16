@@ -8,6 +8,7 @@ module.exports = {
   testEnvironment: 'node',
   testMatch: [
     '<rootDir>/packages/mzinga/src/**/*.spec.ts',
+    '<rootDir>/packages/db-mongodb/src/serializeBySession.spec.ts',
     '<rootDir>/packages/plugin-cloud-storage/src/**/*.spec.ts',
     '<rootDir>/test/**/*int.spec.ts',
   ],
