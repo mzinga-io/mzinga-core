@@ -29,22 +29,8 @@ const mongodbReplacement: DbAdapterReplacement = {
   version: '^1.0.0',
 }
 
-const postgresReplacement: DbAdapterReplacement = {
-  configReplacement: [
-    '  db: postgresAdapter({',
-    '    pool: {',
-    '      connectionString: process.env.DATABASE_URI,',
-    '    },',
-    '  }),',
-  ],
-  importReplacement: "import { postgresAdapter } from '@mzinga/db-postgres'",
-  packageName: '@mzinga/db-postgres',
-  version: '^0.x', // up to, not including 1.0.0
-}
-
 export const dbPackages: Record<DbType, DbAdapterReplacement> = {
   mongodb: mongodbReplacement,
-  postgres: postgresReplacement,
 }
 
 const webpackReplacement: BundlerReplacement = {

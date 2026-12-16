@@ -55,7 +55,6 @@ _\* An asterisk denotes that a property is required._
 ```ts
 import { buildConfig } from 'payload/config'
 import { mongooseAdapter } from '@mzinga/db-mongodb'
-import { postgresAdapter } from '@mzinga/db-postgres' // beta
 
 import { viteBundler } from '@mzinga/bundler-vite'
 import { webpackBundler } from '@mzinga/bundler-webpack'
@@ -67,7 +66,7 @@ export default buildConfig({
   admin: {
     bundler: webpackBundler(), // or viteBundler()
   },
-  db: mongooseAdapter({}), // or postgresAdapter({})
+  db: mongooseAdapter({}),
   editor: lexicalEditor({}), // or slateEditor({})
   collections: [
     {

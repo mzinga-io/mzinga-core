@@ -7,6 +7,20 @@ import { azureBlobStorageAdapter } from './azure'
 import { gcsAdapter } from './gcs'
 import { s3Adapter } from './s3'
 
+// The AWS SDK reads AWS_ENDPOINT_URL from the environment (CI sets it for the
+// LocalStack integration tests). These tests expect the default AWS endpoint.
+const savedEndpoints = {
+  AWS_ENDPOINT_URL: process.env.AWS_ENDPOINT_URL,
+  AWS_ENDPOINT_URL_S3: process.env.AWS_ENDPOINT_URL_S3,
+}
+delete process.env.AWS_ENDPOINT_URL
+delete process.env.AWS_ENDPOINT_URL_S3
+afterAll(() => {
+  for (const [name, value] of Object.entries(savedEndpoints)) {
+    if (value !== undefined) process.env[name] = value
+  }
+})
+
 const collection = { fields: [], slug: 'files', upload: {} }
 const FAKE_AZURE_KEY = Buffer.from('not-a-real-key-not-a-real-key-00').toString('base64')
 const DISPOSITION = `attachment; filename="a b.pdf"; filename*=UTF-8''a%20b.pdf`

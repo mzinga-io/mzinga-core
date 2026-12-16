@@ -82,11 +82,8 @@ describe('createProject', () => {
 
       it.each([
         ['blank', 'mongodb', 'webpack'],
-        ['blank', 'postgres', 'webpack'],
         ['website', 'mongodb', 'webpack'],
-        ['website', 'postgres', 'webpack'],
         ['ecommerce', 'mongodb', 'webpack'],
-        ['ecommerce', 'postgres', 'webpack'],
       ])('update config and deps: %s, %s, %s', async (templateName, db, bundler) => {
         const projectName = 'starter-project'
 

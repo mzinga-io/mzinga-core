@@ -5,7 +5,7 @@ on:
   pull_request:
     types: [opened, reopened, synchronize]
   push:
-    branches: ['main']
+    branches: ['main', 'release/2.0']
 
 env:
   # Keep in sync with .nvmrc / .node-version and the packageManager field in package.json.
@@ -103,16 +103,14 @@ jobs:
   tests:
     runs-on: [self-hosted]
     needs: core-build
-    if: ${{ vars.ENABLE_TESTS == '1' }}
+    # Always on for the 2.0 line (pushes to release/2.0 and PRs into it).
+    if: ${{ vars.ENABLE_TESTS == '1' || github.ref == 'refs/heads/release/2.0' || github.base_ref == 'release/2.0' }}
     strategy:
       # max-parallel: 1
       fail-fast: false
       matrix:
-        database: [mongoose, postgres, postgres-custom-schema, postgres-uuid] #, supabase]
+        database: [mongoose]
     env:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: payloadtests
       AWS_ENDPOINT_URL: http://127.0.0.1:4566
       AWS_ACCESS_KEY_ID: localstack
       AWS_SECRET_ACCESS_KEY: localstack
@@ -135,18 +133,6 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           package-manager-cache: true
-
-      - name: install PostgreSQL manually
-        run: |
-          apt install curl ca-certificates
-          install -d /usr/share/postgresql-common/pgdg
-          curl -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc --fail https://www.postgresql.org/media/keys/ACCC4CF8.asc
-          . /etc/os-release
-          sh -c "echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $VERSION_CODENAME-pgdg main' > /etc/apt/sources.list.d/pgdg.list"
-          apt update
-          apt -y install postgresql
-          apt install -y postgresql-14
-        if: startsWith(matrix.database, 'postgres')
 
       - name: stop and remove all docker containers
         run: |
@@ -176,62 +162,30 @@ jobs:
       - name: Start LocalStack
         run: pnpm docker:start
 
-      - name: Start PostgreSQL
-        uses: CasperWA/postgresql-action@v1.2
-        with:
-          postgresql version: '14' # See https://hub.docker.com/_/postgres for available versions
-          postgresql db: ${{ env.POSTGRES_DB }}
-          postgresql user: ${{ env.POSTGRES_USER }}
-          postgresql password: ${{ env.POSTGRES_PASSWORD }}
-        if: startsWith(matrix.database, 'postgres')
-
-      - name: Install Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: latest
-        if: matrix.database == 'supabase'
-
-      - name: Initialize Supabase
+      - name: Start MongoDB (single-node replica set)
         run: |
-          supabase init
-          supabase start
-        if: matrix.database == 'supabase'
-
-      - name: Wait for MongoDB
-        run: sleep 30
-        if: matrix.database == 'mongoose'
-
-      - name: Wait for PostgreSQL
-        run: sleep 30
-        if: startsWith(matrix.database, 'postgres')
-
-      - name: Configure PostgreSQL
-        run: |
-          psql "postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@localhost:5432/$POSTGRES_DB" -c "CREATE ROLE runner SUPERUSER LOGIN;"
-          psql "postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@localhost:5432/$POSTGRES_DB" -c "SELECT version();"
-          echo "POSTGRES_URL=postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@localhost:5432/$POSTGRES_DB" >> $GITHUB_ENV
-        if: startsWith(matrix.database, 'postgres')
-
-      - name: Configure PostgreSQL with custom schema
-        run: |
-          psql "postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@localhost:5432/$POSTGRES_DB" -c "CREATE SCHEMA custom;"
-        if: matrix.database == 'postgres-custom-schema'
-
-      - name: Configure Supabase
-        run: |
-          echo "POSTGRES_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres" >> $GITHUB_ENV
-        if: matrix.database == 'supabase'
+          docker rm -f mzinga-test-mongo 2>/dev/null || true
+          docker run -d --name mzinga-test-mongo -p 27017:27017 mongo:8.0 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do
+            docker exec mzinga-test-mongo mongosh --quiet --eval "db.adminCommand('ping')" >/dev/null 2>&1 && break
+            sleep 2
+          done
+          docker exec mzinga-test-mongo mongosh --quiet --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
+          for i in $(seq 1 30); do
+            [ "$(docker exec mzinga-test-mongo mongosh --quiet --eval 'db.hello().isWritablePrimary')" = "true" ] && exit 0
+            sleep 2
+          done
+          echo "MongoDB did not become primary" && exit 1
 
       - name: Component Tests
         run: pnpm test:components
-        continue-on-error: ${{ matrix.database == 'mongoose' }}
 
       - name: Integration Tests
         run: pnpm test:int
         env:
           NODE_OPTIONS: --max-old-space-size=8096
           PAYLOAD_DATABASE: ${{ matrix.database }}
-          POSTGRES_URL: ${{ env.POSTGRES_URL }}
+          PAYLOAD_TEST_MONGO_URL: mongodb://127.0.0.1:27017/mzingatest?replicaSet=rs0
 
       # - name: stop MongoDB container
       #   run: |
@@ -241,9 +195,13 @@ jobs:
   tests-e2e:
     runs-on: [self-hosted]
     needs: core-build
-    if: ${{ vars.ENABLE_TESTS == '1' }}
+    # Always on for the 2.0 line (pushes to release/2.0 and PRs into it).
+    if: ${{ vars.ENABLE_TESTS == '1' || github.ref == 'refs/heads/release/2.0' || github.base_ref == 'release/2.0' }}
     strategy:
       fail-fast: false
+      # Each suite compiles the admin bundle: more than three at once starve
+      # the shared runners and the compile outlasts the test timeout.
+      max-parallel: 3
       matrix:
         # find test -type f -name 'e2e.spec.ts' | sort | xargs dirname | xargs -I {} basename {}
         suite:
@@ -315,19 +273,38 @@ jobs:
         if: steps.cache-playwright-browsers.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
 
+      - name: Start MongoDB (single-node replica set)
+        run: |
+          docker rm -f mzinga-test-mongo 2>/dev/null || true
+          docker run -d --name mzinga-test-mongo -p 27017:27017 mongo:8.0 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do
+            docker exec mzinga-test-mongo mongosh --quiet --eval "db.adminCommand('ping')" >/dev/null 2>&1 && break
+            sleep 2
+          done
+          docker exec mzinga-test-mongo mongosh --quiet --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
+          for i in $(seq 1 30); do
+            [ "$(docker exec mzinga-test-mongo mongosh --quiet --eval 'db.hello().isWritablePrimary')" = "true" ] && exit 0
+            sleep 2
+          done
+          echo "MongoDB did not become primary" && exit 1
+
       - name: E2E Tests
         uses: nick-fields/retry@v4
         with:
           retry_on: error
           max_attempts: 2
-          timeout_minutes: 15
+          # The webpack dev build alone takes 6-13 minutes on the shared runners.
+          timeout_minutes: 30
           command: pnpm test:e2e ${{ matrix.suite }} --bail
         continue-on-error: ${{ matrix.suite == 'admin' }}
+        env:
+          PAYLOAD_TEST_MONGO_URL: mongodb://127.0.0.1:27017/mzingatest?replicaSet=rs0
 
   tests-type-generation:
     runs-on: [self-hosted]
     needs: core-build
-    if: ${{ vars.ENABLE_TESTS == '1' }}
+    # Always on for the 2.0 line (pushes to release/2.0 and PRs into it).
+    if: ${{ vars.ENABLE_TESTS == '1' || github.ref == 'refs/heads/release/2.0' || github.base_ref == 'release/2.0' }}
 
     steps:
       - name: 'Cleanup build folder'
@@ -370,7 +347,6 @@ jobs:
       matrix:
         pkg:
           - db-mongodb
-          - db-postgres
           - bundler-webpack
           - bundler-vite
           - richtext-slate
@@ -415,7 +391,6 @@ jobs:
       matrix:
         pkg:
           - create-mzinga-app
-          - plugin-cloud
           - plugin-cloud-storage
           - plugin-form-builder
           - plugin-nested-docs

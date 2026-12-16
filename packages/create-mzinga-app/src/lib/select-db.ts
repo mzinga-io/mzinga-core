@@ -15,11 +15,6 @@ const dbChoiceRecord: Record<DbType, DbChoice> = {
     title: 'MongoDB',
     value: 'mongodb',
   },
-  postgres: {
-    dbConnectionPrefix: 'postgres://127.0.0.1:5432/',
-    title: 'PostgreSQL (beta)',
-    value: 'postgres',
-  },
 }
 
 export async function selectDb(args: CliArgs, projectName: string): Promise<DbDetails> {

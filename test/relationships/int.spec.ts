@@ -276,9 +276,6 @@ describe('Relationships', () => {
 
       // https://github.com/mzinga-io/mzinga-core/issues/4240
       it('should allow querying by relationship id field', async () => {
-        /**
-         * This test shows something which breaks on postgres but not on mongodb.
-         */
         const someDirector = await payload.create({
           collection: 'directors',
           data: {
@@ -315,9 +312,6 @@ describe('Relationships', () => {
           },
         })
 
-        // This causes the following error:
-        // "Your "id" field references a column "directors"."id", but the table "directors" is not part of the query! Did you forget to join it?"
-        // This only happens on postgres, not on mongodb
         const query = await payload.find({
           collection: 'movies',
           depth: 5,

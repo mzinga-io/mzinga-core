@@ -47,7 +47,7 @@ interface Template {
 
 export type PackageManager = 'npm' | 'pnpm' | 'yarn'
 
-export type DbType = 'mongodb' | 'postgres'
+export type DbType = 'mongodb'
 
 export type DbDetails = {
   dbUri: string

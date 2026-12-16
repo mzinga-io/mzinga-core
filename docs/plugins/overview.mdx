@@ -37,7 +37,6 @@ import { buildConfig } from 'payload/config'
 import addLastModified from 'payload-add-last-modified'
 import passwordProtect from 'payload-password-protect'
 import { mongooseAdapter } from '@mzinga/db-mongodb'
-import { postgresAdapter } from '@mzinga/db-postgres'
 
 import { viteBundler } from '@mzinga/bundler-vite'
 import { webpackBundler } from '@mzinga/bundler-webpack'
@@ -62,7 +61,7 @@ const config = buildConfig({
       ],
     },
   ],
-  db: mongooseAdapter({}) // or postgresAdapter({})
+  db: mongooseAdapter({})
   plugins: [
     // Many plugins require options to be passed.
     // In the following example, we call the function

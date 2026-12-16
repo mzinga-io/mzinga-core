@@ -2,7 +2,6 @@ import path from 'path'
 
 import { webpackBundler } from '@mzinga/bundler-webpack'
 import { mongooseAdapter } from '@mzinga/db-mongodb'
-import { payloadCloud } from '@mzinga/plugin-cloud'
 import { slateEditor } from '@mzinga/richtext-slate'
 import { buildConfig } from 'mzinga/config'
 
@@ -23,7 +22,6 @@ export default buildConfig({
   graphQL: {
     schemaOutputFile: path.resolve(__dirname, 'generated-schema.graphql'),
   },
-  plugins: [payloadCloud()],
   db: mongooseAdapter({
     url: process.env.DATABASE_URI,
   }),

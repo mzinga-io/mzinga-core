@@ -5,11 +5,8 @@ import type { Config, SanitizedConfig } from '../packages/mzinga/src/config/type
 import { viteBundler } from '../packages/bundler-vite/src'
 import { webpackBundler } from '../packages/bundler-webpack/src'
 import { mongooseAdapter } from '../packages/db-mongodb/src'
-import { postgresAdapter } from '../packages/db-postgres/src'
 import { buildConfig as buildPayloadConfig } from '../packages/mzinga/src/config/build'
 import { slateEditor } from '../packages/richtext-slate/src'
-
-// process.env.PAYLOAD_DATABASE = 'postgres'
 
 const bundlerAdapters = {
   vite: viteBundler(),
@@ -30,33 +27,6 @@ const databaseAdapters = {
     url: 'mongodb://127.0.0.1/payloadtests',
     collation: {
       strength: 1,
-    },
-  }),
-  postgres: postgresAdapter({
-    migrationDir,
-    pool: {
-      connectionString: process.env.POSTGRES_URL || 'postgres://127.0.0.1:5432/payloadtests',
-    },
-  }),
-  'postgres-custom-schema': postgresAdapter({
-    migrationDir,
-    pool: {
-      connectionString: process.env.POSTGRES_URL || 'postgres://127.0.0.1:5432/payloadtests',
-    },
-    schemaName: 'custom',
-  }),
-  'postgres-uuid': postgresAdapter({
-    idType: 'uuid',
-    migrationDir,
-    pool: {
-      connectionString: process.env.POSTGRES_URL || 'postgres://127.0.0.1:5432/payloadtests',
-    },
-  }),
-  supabase: postgresAdapter({
-    migrationDir,
-    pool: {
-      connectionString:
-        process.env.POSTGRES_URL || 'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
     },
   }),
 }
@@ -118,10 +88,6 @@ export function buildConfigWithDefaults(testConfig?: Partial<Config>): Promise<S
             [path.resolve(__dirname, '../packages/db-mongodb/src/index')]: path.resolve(
               __dirname,
               '../packages/mzinga/src/bundlers/mocks/db-mongodb.js',
-            ),
-            [path.resolve(__dirname, '../packages/db-postgres/src/index')]: path.resolve(
-              __dirname,
-              '../packages/mzinga/src/bundlers/mocks/db-postgres.js',
             ),
             react: path.resolve(__dirname, '../packages/mzinga/node_modules/react'),
           },

@@ -53,10 +53,7 @@ export async function seedDB({
   }
 
   /**
-   * Mongoose & Postgres: Restore snapshot of old data if available
-   *
-   * Note for postgres: For postgres, this needs to happen AFTER the tables were created.
-   * This does not work if I run payload.db.init or payload.db.connect anywhere. Thus, when resetting the database, we are not dropping the schema, but are instead only deleting the table values
+   * Restore snapshot of old data if available
    */
   let restored = false
   if (dbSnapshot[snapshotKey] && Object.keys(dbSnapshot[snapshotKey]).length) {
@@ -64,11 +61,7 @@ export async function seedDB({
     restored = true
   }
 
-  /**
-   *  Mongoose: Re-create indexes
-   *  Postgres: No need for any action here, since we only delete the table data and no schemas
-   */
-  // Dropping the db breaks indexes (on mongoose - did not test extensively on postgres yet), so we recreate them here
+  // Dropping the db breaks indexes, so we recreate them here
   if (shouldResetDB) {
     if (isMongoose(_payload)) {
       await Promise.all([

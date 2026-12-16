@@ -11,7 +11,8 @@ module.exports = {
     '<rootDir>/packages/plugin-cloud-storage/src/**/*.spec.ts',
     '<rootDir>/test/**/*int.spec.ts',
   ],
-  testTimeout: 90000,
+  // Starting a test server can take over 90 seconds on the shared CI runners.
+  testTimeout: 180000,
   transform: {
     '^.+\\.(t|j)sx?$': ['@swc/jest'],
   },
