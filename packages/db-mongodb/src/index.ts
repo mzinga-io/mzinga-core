@@ -29,6 +29,7 @@ import { findVersions } from './findVersions'
 import { init } from './init'
 import { migrateFresh } from './migrateFresh'
 import { queryDrafts } from './queryDrafts'
+import { registerCollection, unregisterCollection } from './registerCollection'
 import { serializeBySession } from './serializeBySession'
 import { beginTransaction } from './transactions/beginTransaction'
 import { commitTransaction } from './transactions/commitTransaction'
@@ -216,7 +217,9 @@ export function mongooseAdapter({
       migrationDir,
       payload,
       queryDrafts: serializeBySession(queryDrafts),
+      registerCollection,
       rollbackTransaction,
+      unregisterCollection,
       updateGlobal: serializeBySession(updateGlobal),
       updateGlobalVersion: serializeBySession(updateGlobalVersion),
       updateOne: serializeBySession(updateOne),

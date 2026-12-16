@@ -5,6 +5,7 @@ import type { OperationArgs, Request as graphQLRequest } from 'graphql-http/lib/
 import type { SendMailOptions } from 'nodemailer'
 import type pino from 'pino'
 
+import { CollectionsRegistry } from './collections/registry'
 import crypto from 'crypto'
 import path from 'path'
 
@@ -71,6 +72,9 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
   collections: {
     [slug: number | string | symbol]: Collection
   } = {}
+
+  /** Registers, updates and removes plain collections at runtime (live registration). */
+  collectionsRegistry: CollectionsRegistry
 
   config: SanitizedConfig
 
@@ -350,6 +354,8 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
       const loadConfig = require('./config/load').default
       this.config = await loadConfig(this.logger)
     }
+
+    this.collectionsRegistry = new CollectionsRegistry(this)
 
     this.globals = {
       config: this.config.globals,

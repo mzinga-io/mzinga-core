@@ -39,7 +39,21 @@ type Email = {
 }
 
 // eslint-disable-next-line no-use-before-define
-export type Plugin = (config: Config) => Config | Promise<Config>
+/**
+ * Per-collection plugin hook (LR2): returns the collection with the plugin's
+ * changes. Core calls it for every collection at startup, right after the
+ * plugin itself, and for collections registered at runtime through
+ * `payload.collectionsRegistry`. A plugin that implements it should make its
+ * per-collection changes here only, not in the plugin function as well.
+ */
+export type CollectionPluginHook = (
+  collection: CollectionConfig,
+  config: Config,
+) => CollectionConfig
+
+export type Plugin = ((config: Config) => Config | Promise<Config>) & {
+  collection?: CollectionPluginHook
+}
 
 export type LivePreviewConfig = {
   /**

@@ -1,4 +1,4 @@
-import type { TypeWithID } from '../collections/config/types'
+import type { SanitizedCollectionConfig, TypeWithID } from '../collections/config/types'
 import type { TypeWithID as GlobalsTypeWithID } from '../globals/config/types'
 import type { Payload } from '../mzinga'
 import type { Document, MzingaRequest, Select, Where } from '../types'
@@ -71,6 +71,19 @@ export interface BaseDatabaseAdapter {
    * Run any migration up functions that have not yet been performed and update the status
    */
   migrate: () => Promise<void>
+
+  /**
+   * Builds (or rebuilds) the models of a collection registered at runtime
+   * through `payload.collectionsRegistry`. Optional: adapters without it
+   * don't support live registration.
+   */
+  registerCollection?: (collection: SanitizedCollectionConfig) => Promise<void>
+
+  /**
+   * Removes the models of a collection registered at runtime. The stored
+   * documents are kept.
+   */
+  unregisterCollection?: (slug: string) => Promise<void>
 
   /**
    * Run any migration down functions that have been performed

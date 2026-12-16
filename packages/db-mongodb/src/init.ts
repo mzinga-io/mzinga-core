@@ -17,58 +17,66 @@ import buildSchema from './models/buildSchema'
 import getBuildQueryPlugin from './queries/buildQuery'
 import { getDBName } from './utilities/getDBName'
 
-export const init: Init = async function init(this: MongooseAdapter) {
-  this.payload.config.collections.forEach((collection: SanitizedCollectionConfig) => {
-    const schema = buildCollectionSchema(collection, this)
+/** Compiles the models of one collection (and of its versions). */
+export const buildCollectionModels = (
+  adapter: MongooseAdapter,
+  collection: SanitizedCollectionConfig,
+): void => {
+  const schema = buildCollectionSchema(collection, adapter)
 
-    if (collection.versions) {
-      const versionModelName = getDBName({ config: collection, versions: true })
+  if (collection.versions) {
+    const versionModelName = getDBName({ config: collection, versions: true })
 
-      const versionCollectionFields = buildVersionCollectionFields(collection)
+    const versionCollectionFields = buildVersionCollectionFields(collection)
 
-      const versionSchema = buildSchema(this, versionCollectionFields, {
-        disableUnique: true,
-        draftsEnabled: true,
-        indexSortableFields: this.payload.config.indexSortableFields,
-        options: {
-          minimize: false,
-          timestamps: false,
-          ...this.schemaOptions,
-          ...(this.collectionOptions[collection.slug]?.schemaOptions || {}),
-        },
-      })
+    const versionSchema = buildSchema(adapter, versionCollectionFields, {
+      disableUnique: true,
+      draftsEnabled: true,
+      indexSortableFields: adapter.payload.config.indexSortableFields,
+      options: {
+        minimize: false,
+        timestamps: false,
+        ...adapter.schemaOptions,
+        ...(adapter.collectionOptions[collection.slug]?.schemaOptions || {}),
+      },
+    })
 
-      versionSchema.plugin<any, PaginateOptions>(paginate, { useEstimatedCount: true }).plugin(
-        getBuildQueryPlugin({
-          collectionSlug: collection.slug,
-          versionsFields: versionCollectionFields,
-        }),
-      )
+    versionSchema.plugin<any, PaginateOptions>(paginate, { useEstimatedCount: true }).plugin(
+      getBuildQueryPlugin({
+        collectionSlug: collection.slug,
+        versionsFields: versionCollectionFields,
+      }),
+    )
 
-      if (collection.versions?.drafts) {
-        versionSchema.plugin(mongooseAggregatePaginate)
-      }
-
-      const model = mongoose.model(
-        versionModelName,
-        versionSchema,
-        this.autoPluralization === true ? undefined : versionModelName,
-      ) as CollectionModel
-      this.versions[collection.slug] = model
+    if (collection.versions?.drafts) {
+      versionSchema.plugin(mongooseAggregatePaginate)
     }
 
     const model = mongoose.model(
-      getDBName({ config: collection }),
-      schema,
-      this.autoPluralization === true ? undefined : collection.slug,
+      versionModelName,
+      versionSchema,
+      adapter.autoPluralization === true ? undefined : versionModelName,
     ) as CollectionModel
-    this.collections[collection.slug] = model
+    adapter.versions[collection.slug] = model
+  }
 
-    // TS expect error only needed until we launch 2.0.0
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    this.payload.collections[collection.slug] = {
-      config: collection,
-    }
+  const model = mongoose.model(
+    getDBName({ config: collection }),
+    schema,
+    adapter.autoPluralization === true ? undefined : collection.slug,
+  ) as CollectionModel
+  adapter.collections[collection.slug] = model
+
+  // TS expect error only needed until we launch 2.0.0
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  adapter.payload.collections[collection.slug] = {
+    config: collection,
+  }
+}
+
+export const init: Init = async function init(this: MongooseAdapter) {
+  this.payload.config.collections.forEach((collection: SanitizedCollectionConfig) => {
+    buildCollectionModels(this, collection)
   })
 
   const model = buildGlobalModel(this)
