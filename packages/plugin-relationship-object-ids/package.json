@@ -24,7 +24,7 @@
   "author": "dev@payloadcms.com",
   "license": "MIT",
   "peerDependencies": {
-    "mzinga": "workspace:*",
+    "mzinga": "workspace:^",
     "mongoose": "^6.13.8"
   },
   "files": [
