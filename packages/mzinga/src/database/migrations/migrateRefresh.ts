@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-syntax, no-await-in-loop */
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { BaseDatabaseAdapter } from '../types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -28,7 +28,7 @@ export async function migrateRefresh(this: BaseDatabaseAdapter) {
     msg: `Rolling back batch ${latestBatch} consisting of ${existingMigrations.length} migration(s).`,
   })
 
-  const req = { payload } as PayloadRequest
+  const req = { payload } as MzingaRequest
 
   // Reverse order of migrations to rollback
   existingMigrations.reverse()

@@ -1,6 +1,6 @@
 import type { NextFunction, Response } from 'express'
 import type { Config, Endpoint } from 'mzinga/config'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import express from 'express'
 
@@ -108,7 +108,7 @@ const stripePlugin =
         ...(incomingStripeConfig?.rest
           ? [
               {
-                handler: async (req: PayloadRequest, res: Response, next: NextFunction) => {
+                handler: async (req: MzingaRequest, res: Response, next: NextFunction) => {
                   await stripeREST({
                     next,
                     req,

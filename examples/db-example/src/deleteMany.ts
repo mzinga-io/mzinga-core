@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { DeleteMany } from 'mzinga/database'
-import type { PayloadRequest, Where } from 'mzinga/types'
+import type { MzingaRequest, Where } from 'mzinga/types'
 
 import type { ExampleAdapter } from '.'
 
@@ -9,13 +9,13 @@ import type { ExampleAdapter } from '.'
  *
  * @param {ExampleAdapter} this - The ExampleAdapter instance.
  * @param {string} collection - The name of the collection to reference for deleting documents.
- * @param {PayloadRequest} req - The Express request object containing the currently authenticated user.
+ * @param {MzingaRequest} req - The Express request object containing the currently authenticated user.
  * @param {Where} where - The specific query used to find the documents for deleting.
  * @returns {Promise<void>} A promise that resolves when the documents are deleted.
  */
 export const deleteMany: DeleteMany = async function deleteMany(
   this: ExampleAdapter,
-  { collection, req = {} as PayloadRequest, where },
+  { collection, req = {} as MzingaRequest, where },
 ) {
   /**
    * Implement the logic to delete many documents from your database.

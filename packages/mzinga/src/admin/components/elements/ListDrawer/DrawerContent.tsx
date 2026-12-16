@@ -9,7 +9,7 @@ import type { ListDrawerProps } from './types'
 
 import { baseClass } from '.'
 import { getTranslation } from '../../../../utilities/getTranslation'
-import usePayloadAPI from '../../../hooks/usePayloadAPI'
+import useMzingaAPI from '../../../hooks/useMzingaAPI'
 import { useUseTitleField } from '../../../hooks/useUseAsTitle'
 import Label from '../../forms/Label'
 import X from '../../icons/X'
@@ -129,7 +129,7 @@ export const ListDrawerContent: React.FC<ListDrawerProps> = ({
   const isOpen = isModalOpen(drawerSlug)
   const apiURL = isOpen ? `${serverURL}${api}/${selectedCollectionConfig.slug}` : null
   const [cacheBust, dispatchCacheBust] = useReducer((state) => state + 1, 0) // used to force a re-fetch even when apiURL is unchanged
-  const [{ data, isError }, { setParams }] = usePayloadAPI(apiURL, {})
+  const [{ data, isError }, { setParams }] = useMzingaAPI(apiURL, {})
   const moreThanOneAvailableCollection = enabledCollectionConfigs.length > 1
 
   useEffect(() => {

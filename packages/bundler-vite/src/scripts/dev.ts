@@ -1,4 +1,4 @@
-import type { PayloadHandler } from 'mzinga/config'
+import type { MzingaHandler } from 'mzinga/config'
 // @ts-expect-error
 import type { InlineConfig } from 'vite'
 
@@ -13,7 +13,7 @@ const router = express.Router()
 type DevAdminType = (options: {
   payload: Payload
   viteConfig: InlineConfig
-}) => Promise<PayloadHandler>
+}) => Promise<MzingaHandler>
 export const devAdmin: DevAdminType = async ({ payload, viteConfig: viteConfigArg }) => {
   const vite = await import('vite')
 

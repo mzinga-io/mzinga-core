@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { Create } from 'mzinga/database'
-import type { Document, PayloadRequest } from 'mzinga/types'
+import type { Document, MzingaRequest } from 'mzinga/types'
 
 import type { ExampleAdapter } from '.'
 
@@ -14,12 +14,12 @@ import handleError from './errors/handleError'
  * @param {object} data - The full data passed to create (data will have all locales and depth 0).
  * @param {boolean} draft - Determine whether or not to create as a draft or not.
  * @param {string} locale - The locale being used - can be one locale or "all" (locale="all").
- * @param {PayloadRequest} req - The Express request object containing the currently authenticated user.
+ * @param {MzingaRequest} req - The Express request object containing the currently authenticated user.
  * @returns {Promise<Document>} A promise resolving to the created document.
  */
 export const create: Create = async function create(
   this: ExampleAdapter,
-  { collection, data, draft, locale, req = {} as PayloadRequest },
+  { collection, data, draft, locale, req = {} as MzingaRequest },
 ) {
   let doc
   try {

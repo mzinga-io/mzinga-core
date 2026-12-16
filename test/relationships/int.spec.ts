@@ -1,6 +1,6 @@
 import { randomBytes } from 'crypto'
 
-import type { PayloadRequest } from '../../packages/mzinga/types'
+import type { MzingaRequest } from '../../packages/mzinga/types'
 import type {
   ChainedRelation,
   CustomIdNumberRelation,
@@ -938,7 +938,7 @@ describe('Relationships', () => {
   describe('Creating', () => {
     describe('With transactions', () => {
       it('should be able to create filtered relations within a transaction', async () => {
-        const req = {} as PayloadRequest
+        const req = {} as MzingaRequest
         req.transactionID = await payload.db.beginTransaction?.()
         const related = await payload.create({
           collection: relationSlug,

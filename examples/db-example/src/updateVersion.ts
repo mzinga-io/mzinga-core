@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { UpdateVersion } from 'mzinga/database'
-import type { PayloadRequest, Where } from 'mzinga/types'
+import type { MzingaRequest, Where } from 'mzinga/types'
 
 import type { ExampleAdapter } from '.'
 
@@ -12,14 +12,14 @@ import type { ExampleAdapter } from '.'
  * @param {string} id - The ID of the collection document.
  * @param {string} collection - The name of the collection to reference for updating a document's version.
  * @param {string} locale - The locale being used - can be one locale or "all" (locale="all").
- * @param {PayloadRequest} req - The Express request object containing the currently authenticated user.
+ * @param {MzingaRequest} req - The Express request object containing the currently authenticated user.
  * @param {object} versionData - Full version data passed to create the version.
  * @param {Where} where - The specific query used to find the documents for updating its versions.
  * @returns {Promise<TypeWithVersion<T>>} A promise resolving to the updated version document.
  */
 export const updateVersion: UpdateVersion = async function updateVersion(
   this: ExampleAdapter,
-  { id, collection, locale, req = {} as PayloadRequest, versionData, where },
+  { id, collection, locale, req = {} as MzingaRequest, versionData, where },
 ) {
   let doc
   /**

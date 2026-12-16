@@ -1,6 +1,6 @@
 import type { NextFunction, Response } from 'express'
 
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 
 import { sanitizeCollectionID } from '../../utilities/sanitizeCollectionID'
@@ -12,7 +12,7 @@ export type FindByIDResult = {
 }
 
 export default async function findVersionByIDHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<Response<FindByIDResult> | void> {

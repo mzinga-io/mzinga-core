@@ -6,7 +6,7 @@ module.exports = {
       files: ['*.js', '*.cjs', '*.json', '*.md', '*.yml', '*.yaml'],
     },
     {
-      files: ['packages/eslint-config-payload/**'],
+      files: ['packages/eslint-config/**'],
       rules: {
         'perfectionist/sort-objects': 'off',
       },

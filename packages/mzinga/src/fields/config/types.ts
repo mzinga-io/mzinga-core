@@ -15,7 +15,7 @@ import type { User } from '../../auth'
 import type { SanitizedCollectionConfig, TypeWithID } from '../../collections/config/types'
 import type { SanitizedConfig } from '../../config/types'
 import type { DBIdentifierName } from '../../database/types'
-import type { PayloadRequest, RequestContext } from '../../express/types'
+import type { MzingaRequest, RequestContext } from '../../express/types'
 import type { SanitizedGlobalConfig } from '../../globals/config/types'
 import type { Payload } from '../../mzinga'
 import type { Operation, Where } from '../../types'
@@ -43,7 +43,7 @@ export type FieldHookArgs<T extends TypeWithID = any, P = any, S = any> = {
   /** The previous value of the field, before changes, only in `beforeChange` and `afterChange` hooks. */
   previousValue?: P
   /** The Express request object. It is mocked for Local API operations. */
-  req: PayloadRequest
+  req: MzingaRequest
   /** The sibling data passed to a field that the hook is running against. */
   siblingData: Partial<S>
   /** The value of the field. */
@@ -68,7 +68,7 @@ export type FieldAccess<T extends TypeWithID = any, P = any, U = any> = (args: {
    */
   id?: number | string
   /** The `Express` request object containing the currently authenticated `user` */
-  req: PayloadRequest<U>
+  req: MzingaRequest<U>
   /**
    * Immediately adjacent data to this field. For example, if this is a `group` field, then `siblingData` will be the other fields within the group.
    */
@@ -134,7 +134,7 @@ export type ValidateOptions<TData, TSiblingData, TFieldConfig, TValue> = {
   operation?: Operation
   payload?: Payload
   previousValue?: TValue
-  req?: PayloadRequest
+  req?: MzingaRequest
   siblingData: Partial<TSiblingData>
   t: TFunction
   user?: Partial<User>

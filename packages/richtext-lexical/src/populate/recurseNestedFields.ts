@@ -1,5 +1,5 @@
 import type { RequestContext } from 'mzinga'
-import type { Field, PayloadRequest } from 'mzinga/types'
+import type { Field, MzingaRequest } from 'mzinga/types'
 
 import { afterReadTraverseFields } from 'mzinga/utilities'
 
@@ -21,7 +21,7 @@ type NestedRichTextFieldsArgs = {
   overrideAccess: boolean
   populationPromises: Promise<void>[]
   promises: Promise<void>[]
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields: boolean
   siblingDoc: Record<string, unknown>
 }

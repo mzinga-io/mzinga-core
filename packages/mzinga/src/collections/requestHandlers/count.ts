@@ -2,13 +2,13 @@ import type { NextFunction, Response } from 'express'
 
 import httpStatus from 'http-status'
 
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
 
 import count from '../operations/count'
 
 export default async function countHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<Response<{ totalDocs: number }> | void> {

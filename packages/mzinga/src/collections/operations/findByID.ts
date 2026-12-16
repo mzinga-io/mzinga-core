@@ -1,6 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import type { FindOneArgs } from '../../database/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Collection, TypeWithID } from '../config/types'
 
 import { Select } from 'mzinga/types'
@@ -22,7 +22,7 @@ export type Arguments = {
   draft?: boolean
   id: number | string
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
   select?: Select
 }
@@ -79,7 +79,7 @@ async function findByID<T extends TypeWithID>(incomingArgs: Arguments): Promise<
       locale,
       req: {
         transactionID: req.transactionID,
-      } as PayloadRequest,
+      } as MzingaRequest,
       where: combineQueries({ id: { equals: id } }, accessResult),
       select,
     }

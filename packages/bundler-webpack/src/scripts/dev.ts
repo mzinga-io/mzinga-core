@@ -1,5 +1,5 @@
 import type { Payload } from 'mzinga'
-import type { PayloadHandler } from 'mzinga/config'
+import type { MzingaHandler } from 'mzinga/config'
 
 import history from 'connect-history-api-fallback'
 import express from 'express'
@@ -11,7 +11,7 @@ import { getDevConfig } from '../configs/dev'
 
 const router = express.Router()
 
-type DevAdminType = (options: { payload: Payload }) => Promise<PayloadHandler>
+type DevAdminType = (options: { payload: Payload }) => Promise<MzingaHandler>
 export const devAdmin: DevAdminType = async ({ payload }) => {
   router.use(history())
 

@@ -1,5 +1,5 @@
 import type { DeleteOne } from 'mzinga/database'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import type { MongooseAdapter } from '.'
 
@@ -8,7 +8,7 @@ import { withSession } from './withSession'
 
 export const deleteOne: DeleteOne = async function deleteOne(
   this: MongooseAdapter,
-  { collection, req = {} as PayloadRequest, where },
+  { collection, req = {} as MzingaRequest, where },
 ) {
   const Model = this.collections[collection]
   const options = await withSession(this, req)

@@ -3,11 +3,11 @@ import type { GraphQLError } from 'graphql'
 
 import { createHandler } from 'graphql-http/lib/use/express'
 
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 
 import errorHandler from './errorHandler'
 
-const graphQLHandler = (req: PayloadRequest, res: Response): Handler => {
+const graphQLHandler = (req: MzingaRequest, res: Response): Handler => {
   const { payload } = req
 
   const afterErrorHook =

@@ -1,5 +1,5 @@
 import type { GeneratedTypes, RequestContext } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 
 import { APIError } from '../../../errors'
@@ -13,7 +13,7 @@ export type Options<T extends keyof GeneratedTypes['collections']> = {
     email
   }
   overrideAccess: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
 }
 
 async function localUnlock<T extends keyof GeneratedTypes['collections']>(

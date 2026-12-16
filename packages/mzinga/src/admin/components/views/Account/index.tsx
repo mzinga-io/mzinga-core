@@ -6,7 +6,7 @@ import type { CollectionPermission } from '../../../../auth'
 import type { Fields } from '../../forms/Form/types'
 import type { DefaultAccountViewProps } from './Default'
 
-import usePayloadAPI from '../../../hooks/usePayloadAPI'
+import useMzingaAPI from '../../../hooks/useMzingaAPI'
 import { useStepNav } from '../../elements/StepNav'
 import buildStateFromSchema from '../../forms/Form/buildStateFromSchema'
 import { fieldTypes } from '../../forms/field-types'
@@ -48,7 +48,7 @@ const AccountView: React.FC = () => {
 
   const { fields } = collection || {}
 
-  const [{ data, isLoading: isLoadingData }] = usePayloadAPI(`${serverURL}${api}/${slug}/${id}`, {
+  const [{ data, isLoading: isLoadingData }] = useMzingaAPI(`${serverURL}${api}/${slug}/${id}`, {
     initialData: null,
     initialParams: {
       depth: 0,

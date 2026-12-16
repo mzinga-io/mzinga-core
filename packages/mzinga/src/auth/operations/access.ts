@@ -1,4 +1,4 @@
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { AllOperations } from '../../types'
 import type { Permissions } from '../types'
 
@@ -11,7 +11,7 @@ import { adminInit as adminInitTelemetry } from '../../utilities/telemetry/event
 const allOperations: AllOperations[] = ['create', 'read', 'update', 'delete']
 
 type Arguments = {
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 async function accessOperation(args: Arguments): Promise<Permissions> {

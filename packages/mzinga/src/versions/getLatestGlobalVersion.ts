@@ -1,6 +1,6 @@
 import type { SanitizedGlobalConfig } from '../globals/config/types'
 import type { Payload } from '../mzinga'
-import type { Document, PayloadRequest, Where } from '../types'
+import type { Document, MzingaRequest, Where } from '../types'
 
 import { docHasTimestamps } from '../types'
 
@@ -8,7 +8,7 @@ type Args = {
   config: SanitizedGlobalConfig
   locale?: string
   payload: Payload
-  req?: PayloadRequest
+  req?: MzingaRequest
   slug: string
   where: Where
 }

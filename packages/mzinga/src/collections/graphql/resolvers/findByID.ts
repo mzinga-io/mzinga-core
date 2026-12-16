@@ -1,5 +1,5 @@
 import type { GeneratedTypes } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Collection } from '../../config/types'
 
 import { fieldsProjection } from 'graphql-fields-list'
@@ -17,7 +17,7 @@ export type Resolver<T> = (
     locale?: string
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
   info?: GraphQLResolveInfo,
@@ -50,7 +50,7 @@ export default function findByIDResolver<T extends keyof GeneratedTypes['collect
       collection,
       depth: 0,
       draft: args.draft,
-      req: isolateObjectProperty<PayloadRequest>(req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(req, 'transactionID'),
     }
 
     const result = await findByID(options)

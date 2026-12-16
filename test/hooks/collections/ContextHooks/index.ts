@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import type { CollectionConfig } from '../../../../packages/mzinga/src/collections/config/types'
-import type { PayloadRequest } from '../../../../packages/mzinga/src/types'
+import type { MzingaRequest } from '../../../../packages/mzinga/src/types'
 
 export const contextHooksSlug = 'context-hooks'
 const ContextHooks: CollectionConfig = {
@@ -15,7 +15,7 @@ const ContextHooks: CollectionConfig = {
     beforeOperation: [
       async ({ context, args }) => {
         // eslint-disable-next-line prefer-destructuring
-        const req: PayloadRequest = args.req
+        const req: MzingaRequest = args.req
 
         if (!req.query || !Object.keys(req.query).length) {
           return args

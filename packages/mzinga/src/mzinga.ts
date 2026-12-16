@@ -38,7 +38,7 @@ import type {
 import type { EmailOptions, InitOptions, SanitizedConfig } from './config/types'
 import type { PaginatedDocs } from './database/types'
 import type { BuildEmailResult } from './email/types'
-import type { PayloadAuthenticate } from './express/middleware/authenticate'
+import type { MzingaAuthenticate } from './express/middleware/authenticate'
 import type { ErrorHandler } from './express/middleware/errorHandler'
 import type { Globals } from './globals/config/types'
 import type { Options as FindGlobalOptions } from './globals/operations/local/findOne'
@@ -67,7 +67,7 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
 
   Query: { fields: { [key: string]: any }; name: string } = { name: 'Query', fields: {} }
 
-  authenticate: PayloadAuthenticate
+  authenticate: MzingaAuthenticate
 
   collections: {
     [slug: number | string | symbol]: Collection

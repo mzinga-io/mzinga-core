@@ -2,7 +2,7 @@ import type { NextFunction, Response } from 'express'
 
 import httpStatus from 'http-status'
 
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 
 import formatSuccessResponse from '../../express/responses/formatSuccess'
@@ -15,7 +15,7 @@ export type RestoreResult = {
 }
 
 export default async function restoreVersionHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<Response<RestoreResult> | void> {

@@ -7,7 +7,7 @@ import type { Fields } from '../../../forms/Form/types'
 import type { DefaultEditViewProps } from './Default'
 import type { IndexProps } from './types'
 
-import usePayloadAPI from '../../../../hooks/usePayloadAPI'
+import useMzingaAPI from '../../../../hooks/useMzingaAPI'
 import buildStateFromSchema from '../../../forms/Form/buildStateFromSchema'
 import { fieldTypes } from '../../../forms/field-types'
 import { useAuth } from '../../../utilities/Auth'
@@ -48,7 +48,7 @@ const EditView: React.FC<IndexProps> = (props) => {
     useDocumentInfo()
   const { t } = useTranslation('general')
 
-  const [{ data, isError, isLoading: isLoadingData }, { refetchData }] = usePayloadAPI(
+  const [{ data, isError, isLoading: isLoadingData }, { refetchData }] = useMzingaAPI(
     isEditing ? `${serverURL}${api}/${collectionSlug}/${id}` : '',
     { initialData: null, initialParams: { depth: 0, draft: 'true', 'fallback-locale': 'null' } },
   )

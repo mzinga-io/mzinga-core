@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { CreateGlobal } from 'mzinga/database'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import type { ExampleAdapter } from '.'
 
@@ -10,12 +10,12 @@ import type { ExampleAdapter } from '.'
  * @param {ExampleAdapter} this - The ExampleAdapter instance.
  * @param {string} slug - The specified slug of the global.
  * @param {object} data - The full data passed to create (data will have all locales and depth 0).
- * @param {PayloadRequest} req - The Express request object containing the currently authenticated user.
+ * @param {MzingaRequest} req - The Express request object containing the currently authenticated user.
  * @returns {Promise<T>} A promise that resolves with the created global document.
  */
 export const createGlobal: CreateGlobal = async function createGlobal(
   this: ExampleAdapter,
-  { slug, data, req = {} as PayloadRequest },
+  { slug, data, req = {} as MzingaRequest },
 ) {
   let result
   /**

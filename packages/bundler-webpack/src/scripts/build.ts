@@ -4,10 +4,10 @@ import webpack from 'webpack'
 
 import { getProdConfig } from '../configs/prod'
 
-type BuildAdminType = (options: { payloadConfig: SanitizedConfig }) => Promise<void>
-export const buildAdmin: BuildAdminType = async ({ payloadConfig }) => {
+type BuildAdminType = (options: { mzingaConfig: SanitizedConfig }) => Promise<void>
+export const buildAdmin: BuildAdminType = async ({ mzingaConfig }) => {
   try {
-    const webpackConfig = getProdConfig(payloadConfig)
+    const webpackConfig = getProdConfig(mzingaConfig)
     webpack(webpackConfig, (err, stats) => {
       if (err || stats.hasErrors()) {
         // Handle errors here

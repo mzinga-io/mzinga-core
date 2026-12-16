@@ -1,5 +1,5 @@
 import type { CollectionPermission } from '../../auth'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { AllOperations } from '../../types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -11,7 +11,7 @@ const allOperations: AllOperations[] = ['create', 'read', 'update', 'delete']
 
 type Arguments = {
   id: string
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 export async function docAccess(args: Arguments): Promise<CollectionPermission> {

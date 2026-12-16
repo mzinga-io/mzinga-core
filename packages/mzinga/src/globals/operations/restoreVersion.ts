@@ -1,4 +1,4 @@
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { TypeWithVersion } from '../../versions/types'
 import type { SanitizedGlobalConfig } from '../config/types'
 
@@ -15,7 +15,7 @@ export type Arguments = {
   globalConfig: SanitizedGlobalConfig
   id: number | string
   overrideAccess?: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
   showHiddenFields?: boolean
 }
 

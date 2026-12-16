@@ -1,5 +1,5 @@
 import type { Collection } from '../../collections/config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 
 import { APIError } from '../../errors'
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -14,7 +14,7 @@ export type Args = {
     email: string
   }
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 async function unlock(args: Args): Promise<boolean> {

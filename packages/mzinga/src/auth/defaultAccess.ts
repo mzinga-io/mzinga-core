@@ -1,3 +1,3 @@
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 
-export default ({ req: { user } }: { req: PayloadRequest }): boolean => Boolean(user)
+export default ({ req: { user } }: { req: MzingaRequest }): boolean => Boolean(user)

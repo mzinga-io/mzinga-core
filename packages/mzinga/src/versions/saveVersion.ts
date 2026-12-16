@@ -1,5 +1,5 @@
 import type { SanitizedCollectionConfig, TypeWithID } from '../collections/config/types'
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type { SanitizedGlobalConfig } from '../globals/config/types'
 import type { Payload } from '../mzinga'
 
@@ -15,7 +15,7 @@ type Args = {
   global?: SanitizedGlobalConfig
   id?: number | string
   payload: Payload
-  req?: PayloadRequest
+  req?: MzingaRequest
 }
 
 export const saveVersion = async ({

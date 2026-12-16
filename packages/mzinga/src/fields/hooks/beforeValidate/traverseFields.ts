@@ -1,5 +1,5 @@
 import type { SanitizedCollectionConfig } from '../../../collections/config/types'
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { SanitizedGlobalConfig } from '../../../globals/config/types'
 import type { Field, TabAsField } from '../../config/types'
 
@@ -15,7 +15,7 @@ type Args<T> = {
   id?: number | string
   operation: 'create' | 'update'
   overrideAccess: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   siblingData: Record<string, unknown>
   siblingDoc: Record<string, unknown>
   siblingDocKeys?: Set<string>

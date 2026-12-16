@@ -1,7 +1,7 @@
 import type { Strategy } from 'passport'
 import type { DeepRequired } from 'ts-essentials'
 
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type { Payload } from '../mzinga'
 import type { Where } from '../types'
 
@@ -70,23 +70,23 @@ export type User = {
 }
 
 type GenerateVerifyEmailHTML = (args: {
-  req: PayloadRequest
+  req: MzingaRequest
   token: string
   user: any
 }) => Promise<string> | string
 type GenerateVerifyEmailSubject = (args: {
-  req: PayloadRequest
+  req: MzingaRequest
   token: string
   user: any
 }) => Promise<string> | string
 
 type GenerateForgotPasswordEmailHTML = (args?: {
-  req?: PayloadRequest
+  req?: MzingaRequest
   token?: string
   user?: unknown
 }) => Promise<string> | string
 type GenerateForgotPasswordEmailSubject = (args?: {
-  req?: PayloadRequest
+  req?: MzingaRequest
   token?: string
   user?: any
 }) => Promise<string> | string

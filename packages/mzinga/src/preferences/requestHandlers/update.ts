@@ -3,13 +3,13 @@ import type { NextFunction, Response } from 'express'
 import httpStatus from 'http-status'
 
 import type { GeneratedTypes } from '../..'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 
 import formatSuccessResponse from '../../express/responses/formatSuccess'
 import update from '../operations/update'
 
 export default async function updateHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<Response<GeneratedTypes['collections']['_preference']> | void> {

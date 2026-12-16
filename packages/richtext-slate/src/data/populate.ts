@@ -1,4 +1,4 @@
-import type { Collection, Field, PayloadRequest, RichTextField } from 'mzinga/types'
+import type { Collection, Field, MzingaRequest, RichTextField } from 'mzinga/types'
 
 import type { AdapterArguments } from '../types'
 
@@ -10,7 +10,7 @@ type Arguments = {
   field: RichTextField<any[], AdapterArguments, AdapterArguments>
   key: number | string
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields: boolean
 }
 

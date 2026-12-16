@@ -7,7 +7,7 @@ import methodOverride from 'method-override'
 import passport from 'passport'
 
 import type { Payload } from '../../mzinga'
-import type { PayloadRequest } from '../types'
+import type { MzingaRequest } from '../types'
 
 import localizationMiddleware from '../../localization/middleware'
 import { addParsedQuery } from './addParsedQuery'
@@ -21,7 +21,7 @@ import identifyAPI from './identifyAPI'
 const middleware = (payload: Payload): any => {
   const rateLimitOptions: {
     max?: number
-    skip?: (req: PayloadRequest) => boolean
+    skip?: (req: MzingaRequest) => boolean
     windowMs?: number
   } = {
     max: payload.config.rateLimit.max,

@@ -1,5 +1,5 @@
 import type { GeneratedTypes, RequestContext } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 
 import { APIError } from '../../../errors'
@@ -9,7 +9,7 @@ import verifyEmail from '../verifyEmail'
 export type Options<T extends keyof GeneratedTypes['collections']> = {
   collection: T
   context?: RequestContext
-  req?: PayloadRequest
+  req?: MzingaRequest
   token: string
 }
 

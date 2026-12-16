@@ -1,6 +1,6 @@
 import type { Response } from 'express'
-import type { Config as PayloadConfig } from 'mzinga/config'
-import type { PayloadRequest } from 'mzinga/dist/types/index'
+import type { Config as MzingaConfig } from 'mzinga/config'
+import type { MzingaRequest } from 'mzinga/dist/types/index'
 
 import Stripe from 'stripe'
 
@@ -9,9 +9,9 @@ import type { StripeConfig } from '../types'
 import { handleWebhooks } from '../webhooks'
 
 export const stripeWebhooks = async (args: {
-  config: PayloadConfig
+  config: MzingaConfig
   next: any
-  req: PayloadRequest
+  req: MzingaRequest
   res: Response
   stripeConfig: StripeConfig
 }): Promise<any> => {

@@ -2,7 +2,7 @@ import crypto from 'crypto'
 import PassportAPIKey from 'passport-headerapikey'
 
 import type { SanitizedCollectionConfig } from '../../collections/config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Payload } from '../../mzinga'
 
 import find from '../../collections/operations/find'
@@ -44,7 +44,7 @@ export default (payload: Payload, config: SanitizedCollectionConfig): PassportAP
         },
         depth: config.auth.depth,
         overrideAccess: true,
-        req: req as PayloadRequest,
+        req: req as MzingaRequest,
         where,
       })
 

@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import { readMigrationFiles } from 'mzinga/database'
 import { commitTransaction } from 'mzinga/dist/utilities/commitTransaction'
@@ -48,7 +48,7 @@ export async function migrateFresh(
     msg: `Found ${migrationFiles.length} migration files.`,
   })
 
-  const req = { payload } as PayloadRequest
+  const req = { payload } as MzingaRequest
 
   // Run all migrate up
   for (const migration of migrationFiles) {

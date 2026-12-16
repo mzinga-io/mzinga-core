@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import type { GeneratedAdapter } from '../types'
 
@@ -44,7 +44,7 @@ const createReq = (query: Record<string, string> = {}, doc: unknown = null) => {
       payload: { findByID },
       query,
       user: { id: 'user-1' },
-    } as unknown as PayloadRequest,
+    } as unknown as MzingaRequest,
   }
 }
 

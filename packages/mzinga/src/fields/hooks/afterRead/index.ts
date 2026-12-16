@@ -1,5 +1,5 @@
 import type { SanitizedCollectionConfig } from '../../../collections/config/types'
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { SanitizedGlobalConfig } from '../../../globals/config/types'
 
 import { deepCopyObject } from '../../../utilities/deepCopyObject'
@@ -18,7 +18,7 @@ type Args = {
   global: SanitizedGlobalConfig | null
   locale: string
   overrideAccess: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields: boolean
 }
 

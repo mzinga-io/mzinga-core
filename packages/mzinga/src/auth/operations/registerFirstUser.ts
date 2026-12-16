@@ -3,7 +3,7 @@ import type { MarkOptional } from 'ts-essentials'
 
 import type { GeneratedTypes } from '../..'
 import type { Collection } from '../../collections/config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 
 import { Forbidden } from '../../errors'
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -16,7 +16,7 @@ export type Arguments<T extends { [field: number | string | symbol]: unknown }> 
     email: string
     password: string
   } & MarkOptional<T, 'createdAt' | 'id' | 'sizes' | 'updatedAt'>
-  req: PayloadRequest
+  req: MzingaRequest
   res: Response
 }
 

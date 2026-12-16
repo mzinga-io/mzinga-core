@@ -1,5 +1,5 @@
 import type { CreateGlobalVersion } from 'mzinga/database'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import type { MongooseAdapter } from '.'
 
@@ -8,7 +8,7 @@ import { withSession } from './withSession'
 
 export const createGlobalVersion: CreateGlobalVersion = async function createGlobalVersion(
   this: MongooseAdapter,
-  { autosave, createdAt, globalSlug, parent, req = {} as PayloadRequest, updatedAt, versionData },
+  { autosave, createdAt, globalSlug, parent, req = {} as MzingaRequest, updatedAt, versionData },
 ) {
   const VersionModel = this.versions[globalSlug]
   const options = await withSession(this, req)

@@ -1,4 +1,4 @@
-import type { CollectionAfterChangeHook, CollectionConfig, PayloadRequest } from 'mzinga/types'
+import type { CollectionAfterChangeHook, CollectionConfig, MzingaRequest } from 'mzinga/types'
 
 import type { PluginConfig } from '../types'
 
@@ -9,7 +9,7 @@ type ResaveArgs = {
   doc: Record<string, unknown>
   draft: boolean
   pluginConfig: PluginConfig
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 const resave = async ({ collection, doc, draft, pluginConfig, req }: ResaveArgs) => {

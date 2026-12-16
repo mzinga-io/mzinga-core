@@ -3,13 +3,13 @@ import type { NextFunction, Response } from 'express'
 import httpStatus from 'http-status'
 
 import type { CollectionPermission, GlobalPermission } from '../../auth'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { SanitizedGlobalConfig } from '../config/types'
 
 import { docAccess } from '../operations/docAccess'
 
 export default async function docAccessRequestHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
   globalConfig: SanitizedGlobalConfig,

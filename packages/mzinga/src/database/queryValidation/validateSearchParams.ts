@@ -1,5 +1,5 @@
 import type { SanitizedCollectionConfig } from '../../collections/config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Field } from '../../fields/config/types'
 import type { SanitizedGlobalConfig } from '../../globals/config/types'
 import type { EntityPolicies, PathToQuery } from './types'
@@ -18,7 +18,7 @@ type Args = {
   overrideAccess: boolean
   path: string
   policies: EntityPolicies
-  req: PayloadRequest
+  req: MzingaRequest
   val: unknown
   versionFields?: Field[]
 }

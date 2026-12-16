@@ -1,5 +1,5 @@
 import type { FindGlobal } from 'mzinga/database'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import { combineQueries } from 'mzinga/database'
 
@@ -10,7 +10,7 @@ import { withSession } from './withSession'
 
 export const findGlobal: FindGlobal = async function findGlobal(
   this: MongooseAdapter,
-  { slug, locale, req = {} as PayloadRequest, where, select },
+  { slug, locale, req = {} as MzingaRequest, where, select },
 ) {
   const Model = this.globals
   const options = {

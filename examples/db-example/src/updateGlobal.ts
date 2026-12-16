@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { UpdateGlobal } from 'mzinga/database'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import type { ExampleAdapter } from '.'
 
@@ -10,12 +10,12 @@ import type { ExampleAdapter } from '.'
  * @param {ExampleAdapter} this - The ExampleAdapter instance.
  * @param {string} slug - The specified slug of the global.
  * @param {object} data - The full data passed to create (data will have all locales and depth 0).
- * @param {PayloadRequest} req - The Express request object containing the currently authenticated user.
+ * @param {MzingaRequest} req - The Express request object containing the currently authenticated user.
  * @returns {Promise<T>} A promise resolving to the updated global document.
  */
 export const updateGlobal: UpdateGlobal = async function updateGlobal(
   this: ExampleAdapter,
-  { slug, data, req = {} as PayloadRequest },
+  { slug, data, req = {} as MzingaRequest },
 ) {
   /**
    * Implement the logic to find one and update the document in your database.

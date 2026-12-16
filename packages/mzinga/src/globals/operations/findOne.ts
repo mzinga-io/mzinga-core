@@ -1,5 +1,5 @@
 import type { AccessResult } from '../../config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
 import type { SanitizedGlobalConfig } from '../config/types'
 
@@ -16,7 +16,7 @@ type Args = {
   globalConfig: SanitizedGlobalConfig
   locale?: string
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
   slug: string
 }

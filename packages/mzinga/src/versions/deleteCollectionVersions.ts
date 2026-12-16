@@ -1,10 +1,10 @@
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type { Payload } from '../mzinga'
 
 type Args = {
   id?: number | string
   payload: Payload
-  req?: PayloadRequest
+  req?: MzingaRequest
   slug: string
 }
 

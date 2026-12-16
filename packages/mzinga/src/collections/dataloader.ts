@@ -2,7 +2,7 @@ import type { BatchLoadFn } from 'dataloader'
 
 import DataLoader from 'dataloader'
 
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type { TypeWithID } from './config/types'
 
 import { fieldAffectsData } from '../fields/config/types'
@@ -19,7 +19,7 @@ import { isValidID } from '../utilities/isValidID'
 // and also ensures complex GraphQL queries perform lightning-fast.
 
 const batchAndLoadDocs =
-  (req: PayloadRequest): BatchLoadFn<string, TypeWithID> =>
+  (req: MzingaRequest): BatchLoadFn<string, TypeWithID> =>
   async (keys: string[]): Promise<TypeWithID[]> => {
     const { payload } = req
 
@@ -156,4 +156,4 @@ const batchAndLoadDocs =
     return docs
   }
 
-export const getDataLoader = (req: PayloadRequest) => new DataLoader(batchAndLoadDocs(req))
+export const getDataLoader = (req: MzingaRequest) => new DataLoader(batchAndLoadDocs(req))

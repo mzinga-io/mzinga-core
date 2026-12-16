@@ -24,7 +24,7 @@ type Options = {
 
 type UsePayloadAPI = (url: string, options?: Options) => Result
 
-const usePayloadAPI: UsePayloadAPI = (url, options = {}) => {
+const useMzingaAPI: UsePayloadAPI = (url, options = {}) => {
   const { initialData = {}, initialParams = {} } = options
 
   const { i18n } = useTranslation()
@@ -93,4 +93,4 @@ const usePayloadAPI: UsePayloadAPI = (url, options = {}) => {
   ]
 }
 
-export default usePayloadAPI
+export default useMzingaAPI

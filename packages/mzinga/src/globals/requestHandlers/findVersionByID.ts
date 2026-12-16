@@ -1,6 +1,6 @@
 import type { NextFunction, Response } from 'express'
 
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 import type { SanitizedGlobalConfig } from '../config/types'
 
@@ -9,7 +9,7 @@ import findVersionByID from '../operations/findVersionByID'
 
 export default function findVersionByIDHandler(globalConfig: SanitizedGlobalConfig): Document {
   return async function handler(
-    req: PayloadRequest,
+    req: MzingaRequest,
     res: Response,
     next: NextFunction,
   ): Promise<Response<Document> | void> {

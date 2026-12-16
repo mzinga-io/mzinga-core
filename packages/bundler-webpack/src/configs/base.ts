@@ -13,7 +13,7 @@ const mockDBAdapterPath = path.resolve(__dirname, '../mocks/db-adapters.js')
 
 const nodeModulesPaths = findNodeModules({ cwd: process.cwd(), relative: false })
 
-export const getBaseConfig = (payloadConfig: SanitizedConfig): Configuration => {
+export const getBaseConfig = (mzingaConfig: SanitizedConfig): Configuration => {
   let nodeModulesPath = nodeModulesPaths.find((p) => {
     const guess = path.resolve(p, 'mzinga/dist/admin')
     if (fs.existsSync(guess)) {
@@ -77,7 +77,7 @@ export const getBaseConfig = (payloadConfig: SanitizedConfig): Configuration => 
       ),
       new HtmlWebpackPlugin({
         filename: path.normalize('./index.html'),
-        template: payloadConfig.admin.indexHTML,
+        template: mzingaConfig.admin.indexHTML,
       }),
     ],
     resolve: {
@@ -88,8 +88,8 @@ export const getBaseConfig = (payloadConfig: SanitizedConfig): Configuration => 
         path: require.resolve('path-browserify'),
         payload$: mockModulePath,
         mzinga$: mockModulePath,
-        'mzinga-config': payloadConfig.paths.rawConfig,
-        'mzinga-user-css': payloadConfig.admin.css,
+        'mzinga-config': mzingaConfig.paths.rawConfig,
+        'mzinga-user-css': mzingaConfig.admin.css,
       },
       extensions: ['.ts', '.tsx', '.js', '.json'],
       fallback: {

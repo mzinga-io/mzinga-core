@@ -1,5 +1,5 @@
 import type { Response } from 'express'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import { Forbidden } from 'mzinga/errors'
 
@@ -9,7 +9,7 @@ import { stripeProxy } from '../utilities/stripeProxy'
 
 export const stripeREST = async (args: {
   next: any
-  req: PayloadRequest
+  req: MzingaRequest
   res: Response
   stripeConfig: StripeConfig
 }): Promise<any> => {

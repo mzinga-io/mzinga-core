@@ -1,5 +1,5 @@
 import type { ClientSession } from 'mongoose'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import type { MongooseAdapter } from './index'
 
@@ -9,7 +9,7 @@ import type { MongooseAdapter } from './index'
  */
 export async function withSession(
   db: MongooseAdapter,
-  req: PayloadRequest,
+  req: MzingaRequest,
 ): Promise<{ session: ClientSession } | object> {
   let transactionID = req.transactionID
 

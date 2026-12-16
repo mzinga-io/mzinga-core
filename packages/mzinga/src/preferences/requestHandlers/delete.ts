@@ -2,13 +2,13 @@ import type { NextFunction, Response } from 'express'
 
 import httpStatus from 'http-status'
 
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 
 import formatSuccessResponse from '../../express/responses/formatSuccess'
 import deleteOperation from '../operations/delete'
 
 export default async function deleteHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<Response<{ message: string }> | void> {

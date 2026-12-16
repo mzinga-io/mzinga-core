@@ -1,5 +1,5 @@
 import type { SanitizedCollectionConfig } from '../../../collections/config/types'
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { SanitizedGlobalConfig } from '../../../globals/config/types'
 
 import { deepCopyObject } from '../../../utilities/deepCopyObject'
@@ -14,7 +14,7 @@ type Args<T> = {
   id?: number | string
   operation: 'create' | 'update'
   overrideAccess: boolean
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 export const beforeValidate = async <T extends Record<string, unknown>>({

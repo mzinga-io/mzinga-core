@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { UpdateGlobalVersionArgs } from 'mzinga/database'
-import type { PayloadRequest, TypeWithID, Where } from 'mzinga/types'
+import type { MzingaRequest, TypeWithID, Where } from 'mzinga/types'
 
 import type { ExampleAdapter } from '.'
 
@@ -12,21 +12,14 @@ import type { ExampleAdapter } from '.'
  * @param {string} id - The ID of the global version.
  * @param {string} global - The name of the global to reference for updating a global's version.
  * @param {string} locale - The locale being used - can be one locale or "all" (locale="all").
- * @param {PayloadRequest} req - The Express request object containing the currently authenticated user.
+ * @param {MzingaRequest} req - The Express request object containing the currently authenticated user.
  * @param {object} versionData - Full version data passed to update the global version.
  * @param {Where} where - The specific query for querying the global version documents in question to update.
  * @returns {Promise<any>} A promise resolving to the updated global version document.
  */
 export async function updateGlobalVersion<T extends TypeWithID>(
   this: ExampleAdapter,
-  {
-    id,
-    global,
-    locale,
-    req = {} as PayloadRequest,
-    versionData,
-    where,
-  }: UpdateGlobalVersionArgs<T>,
+  { id, global, locale, req = {} as MzingaRequest, versionData, where }: UpdateGlobalVersionArgs<T>,
 ) {
   let doc
   /**

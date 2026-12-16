@@ -5,7 +5,7 @@ import fs from 'fs'
 import { promisify } from 'util'
 
 import type { GeneratedTypes } from '../..'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 import type {
   AfterChangeHook,
@@ -45,7 +45,7 @@ export type Arguments<T extends CreateUpdateType> = {
   draft?: boolean
   overrideAccess?: boolean
   overwriteExistingFiles?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
 }
 

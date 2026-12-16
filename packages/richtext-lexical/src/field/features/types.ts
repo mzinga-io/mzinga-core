@@ -10,7 +10,7 @@ import type {
 } from 'lexical'
 import type { Payload, RequestContext } from 'mzinga'
 import type { SanitizedConfig } from 'mzinga/config'
-import type { PayloadRequest, RichTextField, ValidateOptions } from 'mzinga/types'
+import type { MzingaRequest, RichTextField, ValidateOptions } from 'mzinga/types'
 import type React from 'react'
 
 import type { AdapterProps } from '../../types'
@@ -48,7 +48,7 @@ export type PopulationPromise<T extends SerializedLexicalNode = SerializedLexica
   node: T
   overrideAccess: boolean
   populationPromises: Promise<void>[]
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields: boolean
   siblingDoc: Record<string, unknown>
 }) => Promise<void>[]

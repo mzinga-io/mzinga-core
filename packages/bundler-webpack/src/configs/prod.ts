@@ -7,8 +7,8 @@ import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer'
 
 import { getBaseConfig } from './base'
 
-export const getProdConfig = (payloadConfig: SanitizedConfig): Configuration => {
-  const baseConfig = getBaseConfig(payloadConfig) as any
+export const getProdConfig = (mzingaConfig: SanitizedConfig): Configuration => {
+  const baseConfig = getBaseConfig(mzingaConfig) as any
 
   let webpackConfig: Configuration = {
     ...baseConfig,
@@ -57,8 +57,8 @@ export const getProdConfig = (payloadConfig: SanitizedConfig): Configuration => 
     output: {
       chunkFilename: '[name].[chunkhash].js',
       filename: '[name].[chunkhash].js',
-      path: payloadConfig.admin.buildPath,
-      publicPath: `${payloadConfig.routes.admin}/`,
+      path: mzingaConfig.admin.buildPath,
+      publicPath: `${mzingaConfig.routes.admin}/`,
     },
     plugins: [
       ...baseConfig.plugins,
@@ -71,8 +71,8 @@ export const getProdConfig = (payloadConfig: SanitizedConfig): Configuration => 
     stats: 'errors-only',
   }
 
-  if (payloadConfig.admin.webpack && typeof payloadConfig.admin.webpack === 'function') {
-    webpackConfig = payloadConfig.admin.webpack(webpackConfig)
+  if (mzingaConfig.admin.webpack && typeof mzingaConfig.admin.webpack === 'function') {
+    webpackConfig = mzingaConfig.admin.webpack(webpackConfig)
   }
 
   return webpackConfig

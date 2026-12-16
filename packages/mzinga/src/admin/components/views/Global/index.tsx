@@ -6,7 +6,7 @@ import type { Fields } from '../../forms/Form/types'
 import type { DefaultGlobalViewProps } from './Default'
 import type { IndexProps } from './types'
 
-import usePayloadAPI from '../../../hooks/usePayloadAPI'
+import useMzingaAPI from '../../../hooks/useMzingaAPI'
 import buildStateFromSchema from '../../forms/Form/buildStateFromSchema'
 import { fieldTypes } from '../../forms/field-types'
 import { useAuth } from '../../utilities/Auth'
@@ -87,7 +87,7 @@ const GlobalView: React.FC<IndexProps> = (props) => {
     ],
   )
 
-  const [{ data, isLoading: isLoadingData }] = usePayloadAPI(`${serverURL}${api}/globals/${slug}`, {
+  const [{ data, isLoading: isLoadingData }] = useMzingaAPI(`${serverURL}${api}/globals/${slug}`, {
     initialData: null,
     initialParams: { depth: 0, draft: 'true', 'fallback-locale': 'null' },
   })

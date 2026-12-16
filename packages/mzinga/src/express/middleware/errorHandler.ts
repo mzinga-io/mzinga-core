@@ -5,14 +5,14 @@ import httpStatus from 'http-status'
 
 import type { SanitizedConfig } from '../../config/types'
 import type { ErrorResponse } from '../responses/formatError'
-import type { PayloadRequest } from '../types'
+import type { MzingaRequest } from '../types'
 
 import APIError from '../../errors/APIError'
 import formatErrorResponse from '../responses/formatError'
 
 export type ErrorHandler = (
   err: APIError,
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ) => Promise<Response<ErrorResponse> | void>
@@ -23,7 +23,7 @@ const errorHandler =
   (config: SanitizedConfig, logger: Logger) =>
   async (
     err: APIError,
-    req: PayloadRequest,
+    req: MzingaRequest,
     res: Response,
     next: NextFunction,
   ): Promise<Response<ErrorResponse> | void> => {

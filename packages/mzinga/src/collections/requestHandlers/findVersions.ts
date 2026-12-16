@@ -3,7 +3,7 @@ import type { NextFunction, Response } from 'express'
 import httpStatus from 'http-status'
 
 import type { PaginatedDocs } from '../../database/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
 import type { TypeWithID } from '../config/types'
 
@@ -11,7 +11,7 @@ import { isNumber } from '../../utilities/isNumber'
 import findVersions from '../operations/findVersions'
 
 export default async function findVersionsHandler<T extends TypeWithID = any>(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<Response<PaginatedDocs<T>> | void> {

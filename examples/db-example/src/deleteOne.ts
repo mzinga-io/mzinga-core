@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { DeleteOne } from 'mzinga/database'
-import type { Document, PayloadRequest, Where } from 'mzinga/types'
+import type { Document, MzingaRequest, Where } from 'mzinga/types'
 
 import type { ExampleAdapter } from '.'
 
@@ -9,13 +9,13 @@ import type { ExampleAdapter } from '.'
  *
  * @param {ExampleAdapter} this - The ExampleAdapter instance.
  * @param {string} collection - The name of the collection to reference for deleting a document.
- * @param {PayloadRequest} req - The Express request object containing the currently authenticated user.
+ * @param {MzingaRequest} req - The Express request object containing the currently authenticated user.
  * @param {Where} where - The specific query used to find the document for deleting.
  * @returns {Promise<Document>} A promise that resolves with the deleted document.
  */
 export const deleteOne: DeleteOne = async function deleteOne(
   this: ExampleAdapter,
-  { collection, req = {} as PayloadRequest, where },
+  { collection, req = {} as MzingaRequest, where },
 ) {
   let doc
   /**
