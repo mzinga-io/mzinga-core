@@ -29,8 +29,9 @@ async function forgotPassword(incomingArgs: Arguments): Promise<null | string> {
 
   let args = incomingArgs
 
+  let shouldCommit = false
   try {
-    const shouldCommit = await initTransaction(args.req)
+    shouldCommit = await initTransaction(args.req)
 
     // /////////////////////////////////////
     // beforeOperation - Collection
@@ -156,12 +157,12 @@ async function forgotPassword(incomingArgs: Arguments): Promise<null | string> {
       result: token,
     })
 
-    if (shouldCommit) await commitTransaction(req)
-
     return token
   } catch (error: unknown) {
     await killTransaction(args.req)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(args.req)
   }
 }
 

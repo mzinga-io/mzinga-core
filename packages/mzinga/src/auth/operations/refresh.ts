@@ -31,8 +31,9 @@ export type Arguments = {
 async function refresh(incomingArgs: Arguments): Promise<Result> {
   let args = incomingArgs
 
+  let shouldCommit = false
   try {
-    const shouldCommit = await initTransaction(args.req)
+    shouldCommit = await initTransaction(args.req)
 
     // /////////////////////////////////////
     // beforeOperation - Collection
@@ -166,12 +167,12 @@ async function refresh(incomingArgs: Arguments): Promise<Result> {
       delete result.refreshedToken
     }
 
-    if (shouldCommit) await commitTransaction(args.req)
-
     return result
   } catch (error: unknown) {
     await killTransaction(args.req)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(args.req)
   }
 }
 

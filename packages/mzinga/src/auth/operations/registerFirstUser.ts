@@ -41,8 +41,9 @@ async function registerFirstUser<TSlug extends keyof GeneratedTypes['collections
     req: { payload },
   } = args
 
+  let shouldCommit = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await initTransaction(req)
 
     const doc = await payload.db.findOne({
       collection: config.slug,
@@ -89,8 +90,6 @@ async function registerFirstUser<TSlug extends keyof GeneratedTypes['collections
       token,
     }
 
-    if (shouldCommit) await commitTransaction(req)
-
     return {
       message: 'Registered and logged in successfully. Welcome!',
       user: resultToReturn,
@@ -98,6 +97,8 @@ async function registerFirstUser<TSlug extends keyof GeneratedTypes['collections
   } catch (error: unknown) {
     await killTransaction(req)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(req)
   }
 }
 

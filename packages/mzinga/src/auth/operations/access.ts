@@ -41,8 +41,9 @@ async function accessOperation(args: Arguments): Promise<Permissions> {
     results.canAccessAdmin = false
   }
 
+  let shouldCommit = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await initTransaction(req)
     await Promise.all(
       config.collections.map(async (collection) => {
         const collectionOperations = [...allOperations]
@@ -93,11 +94,12 @@ async function accessOperation(args: Arguments): Promise<Permissions> {
       }),
     )
 
-    if (shouldCommit) await commitTransaction(req)
     return results
   } catch (e: unknown) {
     await killTransaction(req)
     throw e
+  } finally {
+    if (shouldCommit) await commitTransaction(req)
   }
 }
 
