@@ -35,7 +35,7 @@ export default function findResolver(collection: Collection): Resolver {
     const locale = req.locale
     const fallbackLocale = req.fallbackLocale
 
-    req = isolateObjectProperty(req, ['locale', 'fallbackLocale', 'transactionID'])
+    req = isolateObjectProperty(req, ['locale', 'fallbackLocale'])
     req.locale = args.locale || locale
     req.fallbackLocale = args.fallbackLocale || fallbackLocale
     if (!req.query) req.query = {}
@@ -65,7 +65,9 @@ export default function findResolver(collection: Collection): Resolver {
       draft: args.draft,
       limit: args.limit,
       page: args.page,
-      req,
+      // Isolated here, not in context.req: parallel queries of one request must not
+      // share (and commit) each other's transaction.
+      req: isolateObjectProperty<PayloadRequest>(req, 'transactionID'),
       sort: args.sort,
       where: args.where,
       select,
