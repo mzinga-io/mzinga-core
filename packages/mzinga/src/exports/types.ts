@@ -50,6 +50,8 @@ export type {
   TypeWithID,
 } from '../collections/config/types'
 
+export type { CollectionsRegistry, CollectionsRegistryEvents } from '../collections/registry'
+
 export type { Access, AccessArgs } from '../config/types'
 
 export type {

@@ -235,6 +235,24 @@ If you wish to add to the `onInit`, you must include the async/await. We don&apo
 
 In the template, we have stubbed out a basic `onInitExtension` file that you can use, if not needed feel free to delete it.
 
+### Per-collection hook
+
+A plugin can attach a `collection` function to the plugin it returns. Mzinga calls it for every collection at startup, right after the plugin function, and for every collection registered at runtime through [`payload.collectionsRegistry`](/docs/configuration/live-collections). Put your per-collection changes there, and only there, so live collections get them too:
+
+```ts
+import type { Plugin } from 'mzinga/config'
+
+export const auditFields = (): Plugin =>
+  Object.assign((config) => config, {
+    collection: (collection, config) => ({
+      ...collection,
+      fields: [...collection.fields, { name: 'reviewedBy', type: 'text' }],
+    }),
+  })
+```
+
+Plugins without the hook keep working for collections in the config, and are skipped for collections registered at runtime, with a warning.
+
 ### Webpack
 
 If any of your files use server only packages such as fs, stripe, nodemailer, etc, they will need to be removed from the browser bundle. To do that, you can [alias the file imports with webpack](https://payloadcms.com/docs/admin/excluding-server-code#aliasing-server-only-modules).

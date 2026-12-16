@@ -37,6 +37,9 @@ export const initHTTP = async (incomingOptions: InitOptions): Promise<Payload> =
     payload.router.use(...expressMiddleware(payload))
     initAuth(payload)
 
+    // Before the collection routes: endpoints with `root: true` mount on it.
+    payload.express = options.express
+
     initCollectionsHTTP(payload)
     initGlobalsHTTP(payload)
 
@@ -49,8 +52,6 @@ export const initHTTP = async (incomingOptions: InitOptions): Promise<Payload> =
       req.payloadDataLoader = getDataLoader(req)
       return next()
     })
-
-    payload.express = options.express
 
     if (payload.config.rateLimit.trustProxy) {
       payload.express.set('trust proxy', 1)

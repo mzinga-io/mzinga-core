@@ -1,0 +1,57 @@
+---
+title: Collections registered at runtime
+label: Live collections
+order: 25
+desc: Register, update and remove plain collections while Mzinga is running, without a restart.
+keywords: collections, live registration, runtime, registry, plugins
+---
+
+`payload.collectionsRegistry` adds, changes and removes collections while Mzinga runs. Their REST routes, GraphQL types and database models follow immediately; the Admin panel shows them after a reload, when your config loads them at runtime.
+
+```ts
+const books = await payload.collectionsRegistry.register({
+  slug: 'books',
+  access: { read: () => true },
+  fields: [
+    { name: 'title', type: 'text', required: true },
+    { name: 'author', type: 'relationship', relationTo: 'authors' },
+  ],
+})
+
+// Replace the definition (documents are kept)
+await payload.collectionsRegistry.update({ ...bookConfig, fields: [...bookConfig.fields, isbnField] })
+
+// Remove the routes, the GraphQL types and the models (documents are kept)
+await payload.collectionsRegistry.unregister('books')
+```
+
+## What can be registered
+
+- Plain collections only. Collections with `auth` or `upload` need a restart: their login strategies and static file routes are set up at startup.
+- Collections defined in your config can't be updated or removed at runtime.
+- The slug must be new, and must not be taken by another API route (`access`, `globals`, the GraphQL routes, your root endpoints, global slugs).
+- Relationships may point to existing collections and to the collection itself. Register related collections in dependency order.
+- A collection referenced by another collection can't be removed until that relationship is gone.
+
+Each definition is sanitized and validated like a collection in the config. An invalid definition is refused and nothing changes; a failed update keeps the previous definition.
+
+## Behaviour
+
+- Operations run one at a time, in the order they are called.
+- The registry changes the process it runs in. With several API processes, each one must register the same collections, for example from a collection that stores the definitions.
+- The GraphQL schema is rebuilt on every change. Indexes are built by the database adapter (MongoDB builds them when `autoIndex` is on).
+- The database adapter must implement `registerCollection` and `unregisterCollection`; `@mzinga/db-mongodb` does.
+
+## Events
+
+```ts
+payload.collectionsRegistry.on('registered', (collection) => {})
+payload.collectionsRegistry.on('updated', (collection) => {})
+payload.collectionsRegistry.on('unregistered', (slug) => {})
+```
+
+`payload.collectionsRegistry.liveSlugs` lists the collections registered at runtime.
+
+## Plugins
+
+Plugins only change collections registered at runtime through their per-collection hook. See [Per-collection hook](/docs/plugins/build-your-own#per-collection-hook). Plugins without it are skipped for these collections, with a warning in the log.

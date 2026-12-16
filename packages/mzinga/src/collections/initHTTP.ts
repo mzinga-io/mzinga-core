@@ -1,25 +1,13 @@
-import express from 'express'
 import passport from 'passport'
 
 import type { Payload } from '../mzinga'
-import type { SanitizedCollectionConfig } from './config/types'
 
 import apiKeyStrategy from '../auth/strategies/apiKey'
-import mountEndpoints from '../express/mountEndpoints'
-import bindCollectionMiddleware from './bindCollection'
-import buildEndpoints from './buildEndpoints'
 
 export default function initCollectionsHTTP(ctx: Payload): void {
-  ctx.config.collections = ctx.config.collections.map((collection: SanitizedCollectionConfig) => {
-    const formattedCollection = collection
-
-    const router = express.Router()
-    const { slug } = collection
-
-    router.all('*', bindCollectionMiddleware(ctx.collections[formattedCollection.slug]))
-
+  ctx.config.collections.forEach((collection) => {
     if (collection.auth) {
-      const { config } = ctx.collections[formattedCollection.slug]
+      const { config } = ctx.collections[collection.slug]
 
       if (collection.auth.useAPIKey) {
         passport.use(`${config.slug}-api-key`, apiKeyStrategy(ctx, config))
@@ -33,11 +21,9 @@ export default function initCollectionsHTTP(ctx: Payload): void {
       }
     }
 
-    const endpoints = buildEndpoints(collection)
-    mountEndpoints(ctx.express, router, endpoints)
-
-    ctx.router.use(`/${slug}`, router)
-
-    return formattedCollection
+    ctx.collectionsRegistry.mount(collection)
   })
+
+  // One dispatcher for every collection, so collections registered at runtime get routes too.
+  ctx.router.use('/:slug', ctx.collectionsRegistry.dispatcher())
 }
