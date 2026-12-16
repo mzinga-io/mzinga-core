@@ -29,6 +29,7 @@ import { findVersions } from './findVersions'
 import { init } from './init'
 import { migrateFresh } from './migrateFresh'
 import { queryDrafts } from './queryDrafts'
+import { serializeBySession } from './serializeBySession'
 import { beginTransaction } from './transactions/beginTransaction'
 import { commitTransaction } from './transactions/commitTransaction'
 import { rollbackTransaction } from './transactions/rollbackTransaction'
@@ -179,7 +180,7 @@ export function mongooseAdapter({
       collections: {},
       connectOptions: connectOptions || {},
       connection: undefined,
-      count,
+      count: serializeBySession(count),
       disableIndexHints,
       globals: undefined,
       globalsOptions: globals || {},
@@ -195,31 +196,31 @@ export function mongooseAdapter({
       beginTransaction: transactionOptions ? beginTransaction : undefined,
       commitTransaction,
       connect,
-      create,
-      createGlobal,
-      createGlobalVersion,
+      create: serializeBySession(create),
+      createGlobal: serializeBySession(createGlobal),
+      createGlobalVersion: serializeBySession(createGlobalVersion),
       createMigration,
-      createVersion,
+      createVersion: serializeBySession(createVersion),
       defaultIDType: 'text',
-      deleteMany,
-      deleteOne,
-      deleteVersions,
+      deleteMany: serializeBySession(deleteMany),
+      deleteOne: serializeBySession(deleteOne),
+      deleteVersions: serializeBySession(deleteVersions),
       destroy,
-      find,
-      findGlobal,
-      findGlobalVersions,
-      findOne,
-      findVersions,
+      find: serializeBySession(find),
+      findGlobal: serializeBySession(findGlobal),
+      findGlobalVersions: serializeBySession(findGlobalVersions),
+      findOne: serializeBySession(findOne),
+      findVersions: serializeBySession(findVersions),
       init,
       migrateFresh,
       migrationDir,
       payload,
-      queryDrafts,
+      queryDrafts: serializeBySession(queryDrafts),
       rollbackTransaction,
-      updateGlobal,
-      updateGlobalVersion,
-      updateOne,
-      updateVersion,
+      updateGlobal: serializeBySession(updateGlobal),
+      updateGlobalVersion: serializeBySession(updateGlobalVersion),
+      updateOne: serializeBySession(updateOne),
+      updateVersion: serializeBySession(updateVersion),
     })
   }
 
