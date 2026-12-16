@@ -37,8 +37,9 @@ export async function docAccess(args: Arguments): Promise<CollectionPermission> 
     collectionOperations.push('readVersions')
   }
 
+  let shouldCommit = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await initTransaction(req)
 
     const result = await getEntityPolicies({
       id,
@@ -48,11 +49,11 @@ export async function docAccess(args: Arguments): Promise<CollectionPermission> 
       type: 'collection',
     })
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (e: unknown) {
     await killTransaction(req)
     throw e
+  } finally {
+    if (shouldCommit) await commitTransaction(req)
   }
 }

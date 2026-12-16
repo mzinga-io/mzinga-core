@@ -20,8 +20,9 @@ async function verifyEmail(args: Args): Promise<boolean> {
     throw new APIError('Missing required data.', httpStatus.BAD_REQUEST)
   }
 
+  let shouldCommit = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await initTransaction(req)
 
     const user = await req.payload.db.findOne<any>({
       collection: collection.config.slug,
@@ -46,12 +47,12 @@ async function verifyEmail(args: Args): Promise<boolean> {
       req,
     })
 
-    if (shouldCommit) await commitTransaction(req)
-
     return true
   } catch (error: unknown) {
     await killTransaction(req)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(req)
   }
 }
 

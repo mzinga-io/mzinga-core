@@ -22,18 +22,20 @@ export async function docAccess(args: Arguments): Promise<GlobalPermission> {
     globalOperations.push('readVersions')
   }
 
+  let shouldCommit = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await initTransaction(req)
     const result = await getEntityPolicies({
       entity: globalConfig,
       operations: globalOperations,
       req,
       type: 'global',
     })
-    if (shouldCommit) await commitTransaction(req)
     return result
   } catch (e: unknown) {
     await killTransaction(req)
     throw e
+  } finally {
+    if (shouldCommit) await commitTransaction(req)
   }
 }
