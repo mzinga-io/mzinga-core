@@ -162,9 +162,20 @@ jobs:
       - name: Start LocalStack
         run: pnpm docker:start
 
-      - name: Wait for MongoDB
-        run: sleep 30
-        if: matrix.database == 'mongoose'
+      - name: Start MongoDB (single-node replica set)
+        run: |
+          docker rm -f mzinga-test-mongo 2>/dev/null || true
+          docker run -d --name mzinga-test-mongo -p 27017:27017 mongo:7.0 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do
+            docker exec mzinga-test-mongo mongosh --quiet --eval "db.adminCommand('ping')" >/dev/null 2>&1 && break
+            sleep 2
+          done
+          docker exec mzinga-test-mongo mongosh --quiet --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
+          for i in $(seq 1 30); do
+            [ "$(docker exec mzinga-test-mongo mongosh --quiet --eval 'db.hello().isWritablePrimary')" = "true" ] && exit 0
+            sleep 2
+          done
+          echo "MongoDB did not become primary" && exit 1
 
       - name: Component Tests
         run: pnpm test:components
@@ -174,6 +185,7 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=8096
           PAYLOAD_DATABASE: ${{ matrix.database }}
+          PAYLOAD_TEST_MONGO_URL: mongodb://127.0.0.1:27017/mzingatest?replicaSet=rs0
 
       # - name: stop MongoDB container
       #   run: |
@@ -258,6 +270,21 @@ jobs:
         if: steps.cache-playwright-browsers.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
 
+      - name: Start MongoDB (single-node replica set)
+        run: |
+          docker rm -f mzinga-test-mongo 2>/dev/null || true
+          docker run -d --name mzinga-test-mongo -p 27017:27017 mongo:7.0 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do
+            docker exec mzinga-test-mongo mongosh --quiet --eval "db.adminCommand('ping')" >/dev/null 2>&1 && break
+            sleep 2
+          done
+          docker exec mzinga-test-mongo mongosh --quiet --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]})"
+          for i in $(seq 1 30); do
+            [ "$(docker exec mzinga-test-mongo mongosh --quiet --eval 'db.hello().isWritablePrimary')" = "true" ] && exit 0
+            sleep 2
+          done
+          echo "MongoDB did not become primary" && exit 1
+
       - name: E2E Tests
         uses: nick-fields/retry@v4
         with:
@@ -266,6 +293,8 @@ jobs:
           timeout_minutes: 15
           command: pnpm test:e2e ${{ matrix.suite }} --bail
         continue-on-error: ${{ matrix.suite == 'admin' }}
+        env:
+          PAYLOAD_TEST_MONGO_URL: mongodb://127.0.0.1:27017/mzingatest?replicaSet=rs0
 
   tests-type-generation:
     runs-on: [self-hosted]

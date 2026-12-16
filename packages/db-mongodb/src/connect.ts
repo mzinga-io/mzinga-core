@@ -28,24 +28,24 @@ export const connect: Connect = async function connect(this: MongooseAdapter, pa
   if (process.env.NODE_ENV === 'test') {
     if (process.env.PAYLOAD_TEST_MONGO_URL) {
       urlToConnect = process.env.PAYLOAD_TEST_MONGO_URL
+      // One database per test worker: parallel suites drop their database at startup.
+      const worker = process.env.JEST_WORKER_ID || process.env.TEST_WORKER_INDEX
+      if (worker) connectionOptions.dbName = `mzingatest_${worker}`
     } else {
       connectionOptions.dbName = 'payloadmemory'
       connectionOptions.connectTimeoutMS = 1000
       const { MongoMemoryReplSet } = require('mongodb-memory-server')
-      const getPort = require('get-port')
 
-      const port = await getPort()
+      // A single member: transactions work and there is no primary election
+      // to wait for (three members failed writes with "not primary").
       this.mongoMemoryServer = await MongoMemoryReplSet.create({
-        instance: {
-          dbName: 'payloadmemory',
-          port,
-          storageEngine: 'ephemeralForTest',
-        },
         binary: {
           version: process.env.PAYLOAD_TEST_MONGO_VERSION || '6.0.14',
         },
         replSet: {
-          count: 3,
+          count: 1,
+          dbName: 'payloadmemory',
+          storageEngine: 'wiredTiger',
         },
       })
 
@@ -55,7 +55,30 @@ export const connect: Connect = async function connect(this: MongooseAdapter, pa
   }
 
   try {
+    const dropDatabase = process.env.PAYLOAD_DROP_DATABASE === 'true'
+    if (dropDatabase) {
+      // Drop before mongoose connects: it then builds collections and indexes
+      // on an empty database instead of racing the drop.
+      this.payload.logger.info('---- DROPPING DATABASE ----')
+      const client = await mongoose.mongo.MongoClient.connect(urlToConnect)
+      await client.db(connectionOptions.dbName).dropDatabase()
+      await client.close()
+      this.payload.logger.info('---- DROPPED DATABASE ----')
+    }
+
     this.connection = (await mongoose.connect(urlToConnect, connectionOptions)).connection
+
+    if (dropDatabase) {
+      // Wait for those builds: a transaction writing to a collection that is
+      // still being created fails with "catalog changes".
+      await Promise.all(
+        Object.values(this.connection.models).map((model) =>
+          model.init().catch((err) => {
+            this.payload.logger.warn(`Index build for ${model.modelName} failed: ${err.message}`)
+          }),
+        ),
+      )
+    }
 
     const client = this.connection.getClient()
 
@@ -64,11 +87,6 @@ export const connect: Connect = async function connect(this: MongooseAdapter, pa
       this.beginTransaction = undefined
     }
 
-    if (process.env.PAYLOAD_DROP_DATABASE === 'true') {
-      this.payload.logger.info('---- DROPPING DATABASE ----')
-      await mongoose.connection.dropDatabase()
-      this.payload.logger.info('---- DROPPED DATABASE ----')
-    }
     this.payload.logger.info(successfulConnectionMessage)
   } catch (err) {
     this.payload.logger.error(`Error: cannot connect to MongoDB. Details: ${err.message}`, err)
