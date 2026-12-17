@@ -1,8 +1,8 @@
-import findUp from 'find-up'
 import fs from 'fs'
 import path from 'path'
 
 import { readEnv } from '../utilities/env'
+import { findUpSync } from '../utilities/findUp'
 
 const requireJSON = require('json-easy-strip')
 
@@ -12,7 +12,7 @@ const requireJSON = require('json-easy-strip')
  * @returns An object containing the source and output paths.
  */
 const getTSConfigPaths = (): { outPath: string; srcPath: string } => {
-  const tsConfigPath = findUp.sync('tsconfig.json')
+  const tsConfigPath = findUpSync('tsconfig.json')
 
   if (!tsConfigPath) {
     return { outPath: process.cwd(), srcPath: process.cwd() }
@@ -59,26 +59,26 @@ const findConfig = (): string => {
 
   // eslint-disable-next-line no-restricted-syntax
   for (const searchPath of searchPaths) {
-    const configPath = findUp.sync(
+    const configPath = findUpSync(
       (dir) => {
         const payloadTsPath = path.join(dir, 'payload.config.ts')
-        const hasPayloadTS = findUp.sync.exists(payloadTsPath)
+        const hasPayloadTS = fs.existsSync(payloadTsPath)
         if (hasPayloadTS) {
           return payloadTsPath
         }
         const mzingaTsPath = path.join(dir, 'mzinga.config.ts')
-        const hasMZingaTS = findUp.sync.exists(mzingaTsPath)
+        const hasMZingaTS = fs.existsSync(mzingaTsPath)
         if (hasMZingaTS) {
           return mzingaTsPath
         }
 
         const payloadJsPath = path.join(dir, 'payload.config.js')
-        const hasPayloadJS = findUp.sync.exists(payloadJsPath)
+        const hasPayloadJS = fs.existsSync(payloadJsPath)
         if (hasPayloadJS) {
           return payloadJsPath
         }
         const mzingaJsPath = path.join(dir, 'mzinga.config.js')
-        const hasMZingaJS = findUp.sync.exists(mzingaJsPath)
+        const hasMZingaJS = fs.existsSync(mzingaJsPath)
         if (hasMZingaJS) {
           return mzingaJsPath
         }
@@ -96,7 +96,7 @@ const findConfig = (): string => {
   // If no config file is found in the directories defined by tsconfig.json,
   // try searching in the 'src' and 'dist' directory as a last resort, as they are most commonly used
   if (process.env.NODE_ENV === 'production') {
-    const distConfigPath = findUp.sync(
+    const distConfigPath = findUpSync(
       ['payload.config.js', 'payload.config.ts', 'mzinga.config.js', 'mzinga.config.ts'],
       {
         cwd: path.resolve(process.cwd(), 'dist'),
@@ -105,7 +105,7 @@ const findConfig = (): string => {
 
     if (distConfigPath) return distConfigPath
   } else {
-    const srcConfigPath = findUp.sync(
+    const srcConfigPath = findUpSync(
       ['payload.config.js', 'payload.config.ts', 'mzinga.config.js', 'mzinga.config.ts'],
       {
         cwd: path.resolve(process.cwd(), 'src'),

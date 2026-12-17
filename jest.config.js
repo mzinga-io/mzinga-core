@@ -1,3 +1,16 @@
+// ES-module-only packages that the tests load: Jest transforms them like the sources.
+// file-type and its dependencies (uploads), get-port (test helpers), jose (plugin-oidc).
+const esmPackages = [
+  '@borewit/text-codec',
+  '@tokenizer/inflate',
+  'file-type',
+  'get-port',
+  'jose',
+  'strtok3',
+  'token-types',
+  'uint8array-extras',
+]
+
 module.exports = {
   globalSetup: './test/jest.setup.ts',
   moduleNameMapper: {
@@ -18,8 +31,9 @@ module.exports = {
   ],
   // Starting a test server can take over 90 seconds on the shared CI runners.
   testTimeout: 180000,
-  // jose is ESM-only: transform it like the sources.
-  transformIgnorePatterns: ['/node_modules/(?!(\\.pnpm/jose@[^/]+/node_modules/)?jose/)'],
+  transformIgnorePatterns: [
+    `/node_modules/(?!(\\.pnpm/[^/]+/node_modules/)?(${esmPackages.join('|')})/)`,
+  ],
   transform: {
     '^.+\\.(t|j)sx?$': ['@swc/jest'],
   },

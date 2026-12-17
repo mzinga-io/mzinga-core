@@ -1,4 +1,4 @@
-const { v4 } = require('uuid')
+const { randomUUID } = require('crypto')
 
 import type { SanitizedStripeConfig, StripeWebhookHandler } from '../types'
 
@@ -148,7 +148,7 @@ export const handleCreatedOrUpdated: HandleCreatedOrUpdated = async (args) => {
             )
 
           // generate a strong, unique password for the new user
-          const password: string = v4()
+          const password: string = randomUUID()
 
           await payload.create({
             collection: collectionSlug,

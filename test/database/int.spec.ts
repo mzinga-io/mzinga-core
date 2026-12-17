@@ -1,7 +1,7 @@
+import { randomUUID as uuid } from 'crypto'
 import fs from 'fs'
 import { GraphQLClient } from 'graphql-request'
 import path from 'path'
-import { v4 as uuid } from 'uuid'
 
 import type { MongooseAdapter } from '../../packages/db-mongodb/src'
 import type { TypeWithID } from '../../packages/mzinga/src/collections/config/types'

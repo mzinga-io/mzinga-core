@@ -1,6 +1,6 @@
+import { randomUUID as uuid } from 'crypto'
 import { GraphQLClient } from 'graphql-request'
 import jwtDecode from 'jwt-decode'
-import { v4 as uuid } from 'uuid'
 
 import type { User } from '../../packages/mzinga/src/auth'
 
@@ -9,8 +9,6 @@ import configPromise from '../auth/config'
 import { devUser } from '../credentials'
 import { initPayloadTest } from '../helpers/configHelpers'
 import { apiKeysSlug, namedSaveToJWTValue, saveToJWTKey, slug } from './shared'
-
-require('isomorphic-fetch')
 
 let apiUrl
 let client: GraphQLClient

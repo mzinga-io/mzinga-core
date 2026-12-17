@@ -3,8 +3,6 @@ import { devUser } from '../credentials'
 import { initPayloadTest } from '../helpers/configHelpers'
 import { postsSlug } from './collections/Posts'
 
-require('isomorphic-fetch')
-
 let apiUrl
 let jwt
 
