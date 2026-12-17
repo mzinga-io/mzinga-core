@@ -45,4 +45,22 @@ describe('exportCollectionsPlugin', () => {
     } as Config)
     expect(config.collections[0].admin.components.AfterList).toHaveLength(1)
   })
+
+  it('adds the export to a collection through the per-collection hook', () => {
+    expect(typeof plugin.collection).toBe('function')
+    const collection = plugin.collection({ slug: 'books', fields: [] }, {} as Config)
+    expect(collection.endpoints.map((e) => e.path)).toEqual(['/export'])
+    expect(collection.admin.components.BeforeListTable).toHaveLength(1)
+  })
+
+  it('adds the endpoint once when the hook runs after the plugin, as core does', async () => {
+    const config = await plugin({ collections: [{ slug: 'stories', fields: [] }] } as Config)
+    const collection = plugin.collection(config.collections[0], config)
+    expect(collection.endpoints.map((e) => e.path)).toEqual(['/export'])
+  })
+
+  it('skips disabled collections in the hook', () => {
+    const hook = exportCollectionsPlugin({ disabledCollections: ['books'] }).collection
+    expect(hook({ slug: 'books', fields: [] }, {} as Config).endpoints).toBeUndefined()
+  })
 })
