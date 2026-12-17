@@ -1,4 +1,6 @@
 import fs from 'fs'
+// graphql-request 7 is an ES module with a CommonJS build; TypeScript 5.2 reports TS1479.
+// @ts-ignore TS1479
 import { GraphQLClient } from 'graphql-request'
 import path from 'path'
 import { v4 as uuid } from 'uuid'

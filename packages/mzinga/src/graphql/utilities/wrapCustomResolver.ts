@@ -1,5 +1,5 @@
 import type { ObjMap } from 'graphql/jsutils/ObjMap'
-import type { GraphQLFieldConfig, GraphQLFieldResolver } from 'graphql/type/definition'
+import type { GraphQLFieldConfig, GraphQLFieldResolver } from 'graphql'
 
 import type { MzingaRequest } from '../../express/types'
 
