@@ -4,6 +4,7 @@ import type { GeneratedTypes } from '../..'
 import type { AccessResult } from '../../config/types'
 import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { BulkOperationResult, Collection } from '../config/types'
 import type { CreateUpdateType } from './create'
 
@@ -46,7 +47,7 @@ async function update<TSlug extends keyof GeneratedTypes['collections']>(
 ): Promise<BulkOperationResult<TSlug>> {
   let args = incomingArgs
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(args.req)
 
@@ -428,10 +429,10 @@ async function update<TSlug extends keyof GeneratedTypes['collections']>(
 
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
   } finally {
-    if (shouldCommit) await commitTransaction(args.req)
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

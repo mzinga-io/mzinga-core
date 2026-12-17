@@ -1,4 +1,6 @@
 import { randomUUID as uuid } from 'crypto'
+// graphql-request 7 is an ES module with a CommonJS build; TypeScript 5.2 reports TS1479.
+// @ts-ignore TS1479
 import { GraphQLClient } from 'graphql-request'
 import jwtDecode from 'jwt-decode'
 

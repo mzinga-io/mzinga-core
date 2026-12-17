@@ -1,5 +1,6 @@
 import type { Collection } from '../../collections/config/types'
 import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 
 import { APIError } from '../../errors'
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -19,7 +20,7 @@ async function verifyEmail(args: Args): Promise<boolean> {
     throw new APIError('Missing required data.', httpStatus.BAD_REQUEST)
   }
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(req)
 
@@ -48,10 +49,10 @@ async function verifyEmail(args: Args): Promise<boolean> {
 
     return true
   } catch (error: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, error)
     throw error
   } finally {
-    if (shouldCommit) await commitTransaction(req)
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 

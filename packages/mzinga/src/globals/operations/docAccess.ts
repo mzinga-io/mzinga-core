@@ -1,6 +1,7 @@
 import type { GlobalPermission } from '../../auth'
 import type { MzingaRequest } from '../../express/types'
 import type { AllOperations } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { SanitizedGlobalConfig } from '../config/types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -22,7 +23,7 @@ export async function docAccess(args: Arguments): Promise<GlobalPermission> {
     globalOperations.push('readVersions')
   }
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(req)
     const result = await getEntityPolicies({
@@ -33,9 +34,9 @@ export async function docAccess(args: Arguments): Promise<GlobalPermission> {
     })
     return result
   } catch (e: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, e)
     throw e
   } finally {
-    if (shouldCommit) await commitTransaction(req)
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }

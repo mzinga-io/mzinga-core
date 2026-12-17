@@ -51,7 +51,9 @@ To securely allow headless operation you will need to configure the allowed orig
 
 Because GraphQL gives the power of query writing outside a server's control, someone with bad intentions might write a maliciously complex query and bog down your server. To prevent resource-intensive GraphQL requests, Payload provides a way specify complexity limits which are based on a complexity score that is calculated for each request.
 
-Any GraphQL request that is calculated to be too expensive is rejected. On the Payload config, in `graphQL` you can set the `maxComplexity` value as an integer. For reference, the default complexity value for each added field is 1, and all `relationship` and `upload` fields are assigned a value of 10.
+Any GraphQL request that is calculated to be too expensive is rejected. On the Payload config, in `graphQL` you can set the `maxComplexity` value as an integer. For reference, the default complexity value for each added field is 1, and all `relationship` and `upload` fields are assigned a value of 10. The default `maxComplexity` is 1000.
+
+Since Mzinga 2.0, introspection fields (`__schema`, `__type` and their sub-fields) count towards the complexity score too, and a request may contain at most 10,000 fields and fragments. The standard introspection query used by GraphQL IDEs and code generators scores about 230, so keep `maxComplexity` above that if you rely on introspection.
 
 If you do not need GraphQL it is advised that you disable it altogether with the Payload config by setting `graphQL.disable: true`. Should you wish to enable GraphQL again, you can remove this property or set it `false`, any time. By turning it off, Payload will bypass creating schemas from your collections and will not register the express route.
 

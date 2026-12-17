@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken'
 import type { GeneratedTypes } from '../..'
 import type { Collection } from '../../collections/config/types'
 import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { User } from '../types'
 
 import { buildAfterOperation } from '../../collections/operations/utils'
@@ -45,7 +46,7 @@ async function login<TSlug extends keyof GeneratedTypes['collections']>(
 ): Promise<{ user: GeneratedTypes['collections'][TSlug] } & Result> {
   let args = incomingArgs
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(args.req)
 
@@ -126,9 +127,9 @@ async function login<TSlug extends keyof GeneratedTypes['collections']>(
         })
       }
 
-      // Keep the failed attempt even though the login fails.
-      if (shouldCommit) await commitTransaction(req)
-      shouldCommit = false
+      // Keep the failed attempt even though the login fails. The token is spent: the kill in
+      // `catch` and the commit in `finally` do nothing more.
+      if (shouldCommit) await commitTransaction(req, shouldCommit)
 
       throw new AuthenticationError(req.t)
     }
@@ -276,10 +277,10 @@ async function login<TSlug extends keyof GeneratedTypes['collections']>(
 
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
   } finally {
-    if (shouldCommit) await commitTransaction(args.req)
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

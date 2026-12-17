@@ -74,7 +74,7 @@
     "get-port": "7.2.0",
     "get-stream": "9.0.1",
     "glob": "15.0.5",
-    "graphql-request": "6.1.0",
+    "graphql-request": "7.4.0",
     "husky": "^8.0.3",
     "jest": "30.5.2",
     "jest-environment-jsdom": "29.7.0",
@@ -153,7 +153,8 @@
     },
     "peerDependencyRules": {
       "allowedVersions": {
-        "graphql-playground-middleware-express>express": "5"
+        "graphql-playground-middleware-express>express": "5",
+        "graphql-request>graphql": "17"
       }
     },
     "onlyBuiltDependencies": [

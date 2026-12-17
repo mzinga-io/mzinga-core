@@ -1,6 +1,7 @@
 import type { PaginatedDocs } from '../../database/types'
 import type { MzingaRequest } from '../../express/types'
 import type { Select, Where } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { TypeWithVersion } from '../../versions/types'
 import type { Collection } from '../config/types'
 
@@ -46,7 +47,7 @@ async function findVersions<T extends TypeWithVersion<T>>(
     select,
   } = args
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(req)
 
@@ -182,10 +183,10 @@ async function findVersions<T extends TypeWithVersion<T>>(
 
     return result
   } catch (error: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, error)
     throw error
   } finally {
-    if (shouldCommit) await commitTransaction(req)
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 

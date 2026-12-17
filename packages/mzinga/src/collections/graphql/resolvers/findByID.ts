@@ -3,7 +3,7 @@ import type { MzingaRequest } from '../../../express/types'
 import type { Collection } from '../../config/types'
 
 import { fieldsProjection } from 'graphql-fields-list'
-import type { GraphQLResolveInfo } from 'graphql/type'
+import type { GraphQLResolveInfo } from 'graphql'
 import { ParsedQs } from 'qs'
 import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
