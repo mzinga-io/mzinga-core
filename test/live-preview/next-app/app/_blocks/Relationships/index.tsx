@@ -26,12 +26,6 @@ export const RelationshipsBlock: React.FC<RelationshipsBlockProps> = (props) => 
         </p>
         {data?.richTextSlate && <RichText content={data.richTextSlate} renderUploadFilenameOnly />}
         <p>
-          <b>Rich Text — Lexical:</b>
-        </p>
-        {data?.richTextLexical && (
-          <RichText serializer="lexical" content={data.richTextLexical} renderUploadFilenameOnly />
-        )}
-        <p>
           <b>Upload:</b>
         </p>
         {data?.relationshipAsUpload ? (

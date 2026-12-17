@@ -129,44 +129,6 @@ export const home: Omit<Page, 'createdAt' | 'id' | 'updatedAt'> = {
       },
     },
   ],
-  richTextLexical: {
-    root: {
-      type: 'root',
-      format: '',
-      indent: 0,
-      version: 1,
-      children: [
-        {
-          format: '',
-          type: 'relationship',
-          version: 1,
-          relationTo: 'posts',
-          value: {
-            id: '{{POST_1_ID}}',
-          },
-        },
-        {
-          children: [],
-          direction: null,
-          format: '',
-          indent: 0,
-          type: 'paragraph',
-          version: 1,
-        },
-        {
-          format: '',
-          type: 'upload',
-          version: 1,
-          fields: null,
-          relationTo: 'media',
-          value: {
-            id: '{{MEDIA_ID}}',
-          },
-        },
-      ],
-      direction: null,
-    },
-  },
   relationshipMonoHasMany: ['{{POST_1_ID}}'],
   relationshipMonoHasOne: '{{POST_1_ID}}',
   relationshipPolyHasMany: [{ relationTo: 'posts', value: '{{POST_1_ID}}' }],

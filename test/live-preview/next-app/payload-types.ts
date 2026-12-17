@@ -195,21 +195,6 @@ export interface Page {
         [k: string]: unknown
       }[]
     | null
-  richTextLexical?: {
-    root: {
-      children: {
-        type: string
-        version: number
-        [k: string]: unknown
-      }[]
-      direction: ('ltr' | 'rtl') | null
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
-      indent: number
-      type: string
-      version: number
-    }
-    [k: string]: unknown
-  } | null
   tab: {
     relationshipInTab?: (string | null) | Post
   }

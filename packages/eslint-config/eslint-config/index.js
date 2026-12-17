@@ -48,7 +48,7 @@ module.exports = {
     // ts-expect should always be preferred over ts-ignore
     '@typescript-eslint/prefer-ts-expect-error': 'warn',
 
-    // This rule makes no sense when overriding class methods. This is used a lot in richtext-lexical.
+    // This rule makes no sense when overriding class methods. 
     'class-methods-use-this': 'off',
 
     // By default, it errors for unused variables. This is annoying, warnings are enough.
