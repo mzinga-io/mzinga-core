@@ -9,6 +9,7 @@ import type { MzingaRequest } from '../../packages/mzinga/src/express/types'
 import type { CustomSchema } from './payload-types'
 
 import payload from '../../packages/mzinga/src'
+import { TransactionRolledBackError, ValidationError } from '../../packages/mzinga/src/errors'
 import { migrate } from '../../packages/mzinga/src/bin/migrate'
 import { commitTransaction } from '../../packages/mzinga/src/utilities/commitTransaction'
 import { initTransaction } from '../../packages/mzinga/src/utilities/initTransaction'
@@ -275,10 +276,13 @@ describe('database', () => {
           // catch error and carry on
         }
 
-        expect(req.transactionID).toBeFalsy()
+        // the request keeps the rolled-back transaction until every operation that shared it
+        // has finished, so later operations on it don't run outside any transaction
+        expect(req.transactionID).toBeTruthy()
 
-        // this should not do anything but is needed to be certain about the next assertion
-        await commitTransaction(req)
+        // the operation that began the transaction learns that it was rolled back
+        await expect(commitTransaction(req)).rejects.toThrow(TransactionRolledBackError)
+        expect(req.transactionID).toBeUndefined()
 
         await expect(() =>
           payload.findByID({
@@ -287,6 +291,63 @@ describe('database', () => {
             req,
           }),
         ).rejects.toThrow('The requested resource was not found.')
+      })
+
+      describe('when a nested operation fails and the hook that ran it catches the error', () => {
+        it.each(['same', 'child', 'parallel'] as const)(
+          'fails the parent create and saves nothing (%s request)',
+          async (requestMode) => {
+            const title = `nested-${requestMode}-${uuid()}`
+            let error: unknown
+
+            await payload
+              .create({
+                collection: 'nested-failures',
+                data: { requestMode, title },
+              })
+              .catch((caught: unknown) => {
+                error = caught
+              })
+
+            expect(error).toBeInstanceOf(TransactionRolledBackError)
+            expect((error as TransactionRolledBackError).cause).toBeInstanceOf(ValidationError)
+
+            const parents = await payload.find({
+              collection: 'nested-failures',
+              where: { title: { equals: title } },
+            })
+            expect(parents.totalDocs).toBe(0)
+
+            const siblings = await payload.find({
+              collection,
+              where: { title: { equals: `${title}-sibling` } },
+            })
+            expect(siblings.totalDocs).toBe(0)
+          },
+        )
+
+        it('fails the parent create in a transaction the caller manages', async () => {
+          const title = `nested-manual-${uuid()}`
+          const req = { payload, user } as MzingaRequest
+          const transaction = await initTransaction(req)
+
+          await expect(
+            payload.create({
+              collection: 'nested-failures',
+              data: { requestMode: 'child', title },
+              req,
+            }),
+          ).rejects.toThrow(TransactionRolledBackError)
+          await expect(commitTransaction(req, transaction)).rejects.toThrow(
+            TransactionRolledBackError,
+          )
+
+          const parents = await payload.find({
+            collection: 'nested-failures',
+            where: { title: { equals: title } },
+          })
+          expect(parents.totalDocs).toBe(0)
+        })
       })
     })
   })

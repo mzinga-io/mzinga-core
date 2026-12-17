@@ -1,6 +1,7 @@
 import type { GeneratedTypes } from '../..'
 import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { BeforeOperationHook, Collection } from '../config/types'
 
 import executeAccess from '../../auth/executeAccess'
@@ -30,7 +31,7 @@ async function deleteByID<TSlug extends keyof GeneratedTypes['collections']>(
 ): Promise<Document> {
   let args = incomingArgs
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(args.req)
 
@@ -230,10 +231,10 @@ async function deleteByID<TSlug extends keyof GeneratedTypes['collections']>(
 
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
   } finally {
-    if (shouldCommit) await commitTransaction(args.req)
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

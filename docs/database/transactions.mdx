@@ -32,6 +32,54 @@ const afterChange: CollectionAfterChangeHook = async ({ req }) => {
 }
 ```
 
+### Failures in nested operations
+
+Operations that share a `req` share its transaction: nested operations run by hooks, and local API calls made in parallel with the same `req`. When one of them fails, the whole transaction is rolled back, including the writes of the operations that did not fail. Those operations then fail too, with a `TransactionRolledBackError` (exported from `mzinga/errors`) whose `cause` is the error of the operation that failed first. The operation that failed first keeps its own error.
+
+This also applies when a hook catches the error of a nested operation and carries on:
+
+```ts
+const afterChange: CollectionAfterChangeHook = async ({ req }) => {
+  try {
+    await req.payload.create({
+      req, // or Object.create(req): the transaction is shared either way
+      collection: 'audit-log',
+      data: {},
+    })
+  } catch (error) {
+    // The nested create failed and rolled back the transaction. Catching the error does not
+    // undo that: the operation that ran this hook fails with a TransactionRolledBackError and
+    // nothing it wrote is saved.
+    req.payload.logger.error(error)
+  }
+}
+```
+
+Until every operation sharing the rolled-back transaction has finished, further database calls made with the same `req` fail with the same error instead of running outside the transaction. If a write must be kept whatever happens to the rest of the request, don't pass `req` to it.
+
+If you write your own operations with `initTransaction`, `commitTransaction` and `killTransaction`, keep the token `initTransaction` returns and pass it on:
+
+```ts
+import type { TransactionToken } from 'mzinga/dist/utilities/initTransaction'
+
+import { commitTransaction } from 'mzinga/dist/utilities/commitTransaction'
+import { initTransaction } from 'mzinga/dist/utilities/initTransaction'
+import { killTransaction } from 'mzinga/dist/utilities/killTransaction'
+
+let shouldCommit: TransactionToken | false = false
+try {
+  shouldCommit = await initTransaction(req)
+  // ...work...
+} catch (error) {
+  await killTransaction(req, shouldCommit, error)
+  throw error
+} finally {
+  if (shouldCommit) await commitTransaction(req, shouldCommit)
+}
+```
+
+`commitTransaction` throws a `TransactionRolledBackError` when another operation rolled the transaction back.
+
 ### Async Hooks with Transactions
 
 Since Payload hooks can be async and be written to not await the result, it is possible to have an incorrect success response returned on a request that is rolled back. If you have a hook where you do not `await` the result, then you should **not** pass the `req.transactionID`.

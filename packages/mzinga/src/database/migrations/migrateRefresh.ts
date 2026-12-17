@@ -1,5 +1,6 @@
 /* eslint-disable no-restricted-syntax, no-await-in-loop */
 import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { BaseDatabaseAdapter } from '../types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -34,6 +35,7 @@ export async function migrateRefresh(this: BaseDatabaseAdapter) {
   existingMigrations.reverse()
 
   for (const migration of existingMigrations) {
+    let transaction: TransactionToken | false = false
     try {
       const migrationFile = migrationFiles.find((m) => m.name === migration.name)
       if (!migrationFile) {
@@ -42,7 +44,7 @@ export async function migrateRefresh(this: BaseDatabaseAdapter) {
 
       payload.logger.info({ msg: `Migrating down: ${migration.name}` })
       const start = Date.now()
-      await initTransaction(req)
+      transaction = await initTransaction(req)
       await migrationFile.down({ payload, req })
       payload.logger.info({
         msg: `Migrated down:  ${migration.name} (${Date.now() - start}ms)`,
@@ -56,8 +58,9 @@ export async function migrateRefresh(this: BaseDatabaseAdapter) {
           },
         },
       })
+      await commitTransaction(req, transaction)
     } catch (err: unknown) {
-      await killTransaction(req)
+      await killTransaction(req, transaction, err)
       let msg = `Error running migration ${migration.name}. Rolling back.`
       if (err instanceof Error) {
         msg += ` ${err.message}`
@@ -73,9 +76,10 @@ export async function migrateRefresh(this: BaseDatabaseAdapter) {
   // Run all migrate up
   for (const migration of migrationFiles) {
     payload.logger.info({ msg: `Migrating: ${migration.name}` })
+    let transaction: TransactionToken | false = false
     try {
       const start = Date.now()
-      await initTransaction(req)
+      transaction = await initTransaction(req)
       await migration.up({ payload, req })
       await payload.create({
         collection: 'payload-migrations',
@@ -85,11 +89,11 @@ export async function migrateRefresh(this: BaseDatabaseAdapter) {
         },
         req,
       })
-      await commitTransaction(req)
+      await commitTransaction(req, transaction)
 
       payload.logger.info({ msg: `Migrated:  ${migration.name} (${Date.now() - start}ms)` })
     } catch (err: unknown) {
-      await killTransaction(req)
+      await killTransaction(req, transaction, err)
       let msg = `Error running migration ${migration.name}. Rolling back.`
       if (err instanceof Error) {
         msg += ` ${err.message}`

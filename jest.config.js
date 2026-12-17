@@ -10,6 +10,7 @@ module.exports = {
     '<rootDir>/packages/mzinga/src/**/*.spec.ts',
     '<rootDir>/packages/db-mongodb/src/models/buildSchema.spec.ts',
     '<rootDir>/packages/db-mongodb/src/serializeBySession.spec.ts',
+    '<rootDir>/packages/db-mongodb/src/withSession.spec.ts',
     '<rootDir>/packages/bundler-webpack/src/**/*.spec.ts',
     '<rootDir>/packages/plugin-cloud-storage/src/**/*.spec.ts',
     '<rootDir>/packages/plugin-export-collections/src/**/*.spec.ts',

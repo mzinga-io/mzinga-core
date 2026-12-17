@@ -1,5 +1,6 @@
 import type { MzingaRequest } from '../../express/types'
 import type { AllOperations } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { Permissions } from '../types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -38,7 +39,7 @@ async function accessOperation(args: Arguments): Promise<Permissions> {
     results.canAccessAdmin = false
   }
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(req)
     await Promise.all(
@@ -93,10 +94,10 @@ async function accessOperation(args: Arguments): Promise<Permissions> {
 
     return results
   } catch (e: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, e)
     throw e
   } finally {
-    if (shouldCommit) await commitTransaction(req)
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 
