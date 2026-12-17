@@ -26,7 +26,7 @@
     "@aws-sdk/s3-request-presigner": "^3.888.0",
     "@azure/abort-controller": "^1.0.0",
     "@azure/storage-blob": "^12.11.0",
-    "@google-cloud/storage": "^6.4.1 || ^7.0.0",
+    "@google-cloud/storage": "^6.4.1 || ^7.0.0 || ^8.0.0 || ^9.0.0",
     "mzinga": "workspace:^"
   },
   "peerDependenciesMeta": {
@@ -60,7 +60,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@azure/core-http": "^3.0.0",
     "@azure/storage-blob": "^12.34.0",
-    "@google-cloud/storage": "^7.22.0",
+    "@google-cloud/storage": "^9.1.0",
     "@types/express": "^5.0.6",
     "@types/find-node-modules": "^2.1.2",
     "cross-env": "^7.0.3",
