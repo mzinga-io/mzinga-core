@@ -31,7 +31,7 @@
   ],
   "author": "Newesis Srl",
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.12"
   },
   "license": "Apache-2.0",
   "dependencies": {

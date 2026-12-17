@@ -1,6 +1,9 @@
 {
   "name": "create-mzinga-app",
   "version": "1.0.8-PullRequest0089.16",
+  "engines": {
+    "node": ">=22.12"
+  },
   "license": "MIT",
   "homepage": "https://mzinga.io",
   "bin": {
