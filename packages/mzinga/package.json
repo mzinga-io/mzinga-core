@@ -76,7 +76,6 @@
     "graphql": "17.1.0",
     "graphql-fields-list": "^2.3.0",
     "graphql-http": "1.23.3",
-    "graphql-playground-middleware-express": "1.7.23",
     "graphql-query-complexity": "2.0.0",
     "graphql-scalars": "2.0.1",
     "graphql-type-json": "0.3.2",

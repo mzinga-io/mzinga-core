@@ -153,7 +153,6 @@
     },
     "peerDependencyRules": {
       "allowedVersions": {
-        "graphql-playground-middleware-express>express": "5",
         "graphql-request>graphql": "17"
       }
     },

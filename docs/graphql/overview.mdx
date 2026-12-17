@@ -21,7 +21,7 @@ At the top of your Payload config you can define all the options to manage Graph
 | `mutations`                     | Any custom Mutations to be added in addition to what Payload provides. [More](/docs/graphql/extending)                                                        |
 | `queries`                       | Any custom Queries to be added in addition to what Payload provides. [More](/docs/graphql/extending)                                                          |
 | `maxComplexity`                 | A number used to set the maximum allowed complexity allowed by requests [More](/docs/graphql/overview#query-complexity-limits)                                |
-| `disablePlaygroundInProduction` | A boolean that if false will enable the GraphQL playground, defaults to true. [More](/docs/graphql/overview#graphql-playground)                               |
+| `disablePlaygroundInProduction` | A boolean that if false will serve GraphiQL in production, defaults to true. [More](/docs/graphql/overview#graphiql)                                          |
 | `disable`                       | A boolean that if true will disable the GraphQL entirely, defaults to false.                                                                                  |
 | `schemaOutputFile`              | A string for the file path used by the generate schema command. Defaults to `graphql.schema` next to `payload.config.ts` [More](/docs/graphql/graphql-schema) |
 
@@ -109,19 +109,23 @@ User [preferences](/docs/admin/overview#preferences) for the admin panel are als
 | **`updatePreference`** | `update`  |
 | **`deletePreference`** | `delete`  |
 
-## GraphQL Playground
+## GraphiQL
 
-GraphQL Playground is enabled by default for development purposes, but disabled in production. You can enable it in production by passing `graphQL.disablePlaygroundInProduction` a `false` setting in the main Payload config.
+[GraphiQL](https://github.com/graphql/graphiql), the GraphQL IDE, is served at `routes.graphQLPlayground` (default `/api/graphql-playground`). It is enabled by default for development purposes, but disabled in production. You can enable it in production by passing `graphQL.disablePlaygroundInProduction` a `false` setting in the main config.
 
-You can even log in using the `login[collection-singular-label-here]` mutation to use the Playground as an authenticated user.
+GraphiQL loads from the esm.sh CDN, pinned to exact versions with subresource integrity hashes, so the browser needs access to `esm.sh`. If you send a Content Security Policy on this route, allow `https://esm.sh` for scripts, styles and workers.
+
+Requests from GraphiQL include your cookies, so you are authenticated as the user logged in to the admin panel. You can also log in with the `login[collection-singular-label-here]` mutation.
+
+Mzinga 2.0 replaced GraphQL Playground, which is no longer maintained, with GraphiQL. The route and the config options keep their names.
 
 <Banner type="success">
   **Tip:**
 
-  To see more regarding how the above queries and mutations are used, visit your GraphQL playground
+  To see more regarding how the above queries and mutations are used, visit GraphiQL
   (by default at
   [http://localhost:3000/api/graphql-playground](http://localhost:3000/api/graphql-playground))
-  while your server is running. There, you can use the "Schema" and "Docs" buttons on the right to
+  while your server is running. There, you can use the documentation explorer to
   see a ton of detail about how GraphQL operates within Payload.
 </Banner>
 
