@@ -54,7 +54,7 @@ const insertButton = (editor, { href, label, newTab = false, style }: any) => {
 }
 
 const ToolbarButton: React.FC<{ path: string }> = ({ path }) => {
-  const { closeAll, open } = useModal()
+  const { closeAllModals: closeAll, openModal: open } = useModal()
   const editor = useSlate()
 
   const handleAddButton = useCallback(
