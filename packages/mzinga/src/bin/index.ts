@@ -75,7 +75,11 @@ if (script) {
   } else {
     switch (script.toLowerCase()) {
       case 'build': {
-        build()
+        // A failed admin build must fail the command (and the CI image build).
+        build().catch((err) => {
+          console.error(err instanceof Error ? err.message : err)
+          process.exit(1)
+        })
         break
       }
 

@@ -9,6 +9,7 @@ module.exports = {
   testMatch: [
     '<rootDir>/packages/mzinga/src/**/*.spec.ts',
     '<rootDir>/packages/db-mongodb/src/serializeBySession.spec.ts',
+    '<rootDir>/packages/bundler-webpack/src/**/*.spec.ts',
     '<rootDir>/packages/plugin-cloud-storage/src/**/*.spec.ts',
     '<rootDir>/packages/plugin-export-collections/src/**/*.spec.ts',
     '<rootDir>/packages/plugin-oidc/src/**/*.spec.ts',

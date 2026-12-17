@@ -8,6 +8,8 @@ export const build = async (): Promise<void> => {
 
 // when build.js is launched directly
 if (module.id === require.main.id) {
-  // eslint-disable-next-line @typescript-eslint/no-floating-promises
-  build()
+  build().catch((err) => {
+    console.error(err instanceof Error ? err.message : err)
+    process.exit(1)
+  })
 }
