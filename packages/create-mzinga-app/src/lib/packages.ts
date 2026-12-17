@@ -54,12 +54,6 @@ export const bundlerPackages: Record<BundlerType, BundlerReplacement> = {
 }
 
 export const editorPackages: Record<EditorType, EditorReplacement> = {
-  lexical: {
-    configReplacement: '  editor: lexicalEditor({}),',
-    importReplacement: "import { lexicalEditor } from '@mzinga/richtext-lexical'",
-    packageName: '@mzinga/richtext-lexical',
-    version: '^0.x', // up to, not including 1.0.0
-  },
   slate: {
     configReplacement: '  editor: slateEditor({}),',
     importReplacement: "import { slateEditor } from '@mzinga/richtext-slate'",

@@ -14,8 +14,6 @@ import DateFields from './collections/Date'
 import GroupFields from './collections/Group'
 import IndexedFields from './collections/Indexed'
 import JSONFields from './collections/JSON'
-import { LexicalFields } from './collections/Lexical'
-import { LexicalMigrateFields } from './collections/LexicalMigrate'
 import NumberFields from './collections/Number'
 import PointFields from './collections/Point'
 import RadioFields from './collections/Radio'
@@ -32,8 +30,6 @@ import TabsWithRichText from './globals/TabsWithRichText'
 import { clearAndSeedEverything } from './seed'
 
 export const collectionSlugs: CollectionConfig[] = [
-  LexicalFields,
-  LexicalMigrateFields,
   {
     admin: {
       useAsTitle: 'email',
