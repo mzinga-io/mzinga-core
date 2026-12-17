@@ -124,8 +124,14 @@ jobs:
           rm -rf ./.??* || true
           ls -la ./
       - name: dpkg configure
+        # The Ubuntu mirrors are sometimes caught mid-sync ("File has unexpected
+        # size", exit code 100). Retry, then go on with the cached package lists.
         run: |
-          apt update
+          for attempt in 1 2 3; do
+            apt-get update && break
+            echo "::warning::apt-get update failed (attempt $attempt of 3)"
+            sleep 20
+          done
           dpkg --configure -a
 
       - name: Setup Node.js
@@ -229,8 +235,14 @@ jobs:
           rm -rf ./.??* || true
           ls -la ./
       - name: dpkg configure
+        # The Ubuntu mirrors are sometimes caught mid-sync ("File has unexpected
+        # size", exit code 100). Retry, then go on with the cached package lists.
         run: |
-          apt update
+          for attempt in 1 2 3; do
+            apt-get update && break
+            echo "::warning::apt-get update failed (attempt $attempt of 3)"
+            sleep 20
+          done
           dpkg --configure -a
 
       - name: Setup Node.js
