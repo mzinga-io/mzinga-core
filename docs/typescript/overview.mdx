@@ -18,6 +18,36 @@ Pick a TypeScript project type to get started easily.
 
 It's also possible to set up a TypeScript project from scratch. We plan to write up a guide for exactly how—so keep an eye out for that, too.
 
+## TypeScript version
+
+Mzinga is built and type-checked with TypeScript 7. Its type declarations work in projects that use **TypeScript 5.6 or later** (5.9 or later recommended). They were also checked with TypeScript 6.0 and 7.0.
+
+### TypeScript 7 and the `typescript` package
+
+TypeScript 7 is a native compiler. It provides the `tsc` command but no JavaScript API: `require('typescript')` only returns its version. The `mzinga` command (`mzinga build`, `mzinga generate:types`, `mzinga migrate`, ...) loads your TypeScript config through `@swc-node/register`, which needs that API. So do tools such as ts-node, ts-jest and typescript-eslint.
+
+The package that your project installs as `typescript` must therefore be TypeScript 5.x or 6.0. If you want TypeScript 7's faster `tsc`, install it next to the TypeScript 6.0 API, as the TypeScript team recommends:
+
+```json
+{
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}
+```
+
+With this setup `tsc` runs TypeScript 7, `tsc6` runs TypeScript 6.0, and every tool that imports `typescript` (including the `mzinga` command) gets the TypeScript 6.0 API. The Mzinga repository itself uses this setup.
+
+<Banner type="warning">
+  Don't install TypeScript 7 under the plain `typescript` name in a Mzinga project: the `mzinga`
+  command fails to start.
+</Banner>
+
+### tsconfig with TypeScript 6 and 7
+
+TypeScript 6.0 deprecated, and TypeScript 7 removed, a set of compiler options: `baseUrl`, `moduleResolution: "node"` / `"node10"`, `target: "es5"`, `esModuleInterop: false` and others. TypeScript 6.0 and 7 also enable `noUncheckedSideEffectImports` by default, which reports side-effect imports of `.scss` or `.css` files (for example in custom admin components). Set `"noUncheckedSideEffectImports": false` in your `tsconfig.json`, or declare those modules, if you import styles that way.
+
 ## Using Payload's Exported Types
 
 Payload exports a number of types that you may find useful while writing your own plugins, hooks, access control functions, custom views, GraphQL queries / mutations, or anything else.
