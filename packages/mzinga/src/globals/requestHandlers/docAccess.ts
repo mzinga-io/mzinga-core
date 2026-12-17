@@ -1,11 +1,10 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
 import type { CollectionPermission, GlobalPermission } from '../../auth'
 import type { MzingaRequest } from '../../express/types'
 import type { SanitizedGlobalConfig } from '../config/types'
 
+import httpStatus from '../../utilities/httpStatus'
 import { docAccess } from '../operations/docAccess'
 
 export default async function docAccessRequestHandler(

@@ -489,9 +489,6 @@ importers:
       get-port:
         specifier: 5.1.1
         version: 5.1.1
-      http-status:
-        specifier: 1.6.2
-        version: 1.6.2
       mongoose:
         specifier: 9.13.6
         version: 9.13.6(@aws-sdk/credential-providers@3.1178.0)(socks@2.8.7)
@@ -721,8 +718,8 @@ importers:
         specifier: 5.6.8
         version: 5.6.8(webpack@5.113.0(@swc/core@1.16.31)(esbuild@0.25.11)(postcss@8.5.35)(sharp@0.35.6(@types/node@25.9.12)))
       http-status:
-        specifier: 1.6.2
-        version: 1.6.2
+        specifier: 2.1.0
+        version: 2.1.0
       i18next:
         specifier: 22.5.1
         version: 22.5.1
@@ -6402,8 +6399,8 @@ packages:
     resolution: {integrity: sha512-T1gkAiYYDWYx3V5Bmyu7HcfcvL7mUrTWiM6yOfa3PIphViJ/gFPbvidQ+veqSOHci/PxBcDabeUNCzpOODJZig==}
     engines: {node: '>= 14'}
 
-  http-status@1.6.2:
-    resolution: {integrity: sha512-oUExvfNckrpTpDazph7kNG8sQi5au3BeTo0idaZFXEhTaJKu7GNJCLHI0rYY2wljm548MSTM+Ljj/c6anqu2zQ==}
+  http-status@2.1.0:
+    resolution: {integrity: sha512-O5kPr7AW7wYd/BBiOezTwnVAnmSNFY+J7hlZD2X5IOxVBetjcHAiTXhzj0gMrnojQlwy+UT1/Y3H3vJ3UlmvLA==}
     engines: {node: '>= 0.4.0'}
 
   http2-wrapper@1.0.3:
@@ -15928,7 +15925,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  http-status@1.6.2: {}
+  http-status@2.1.0: {}
 
   http2-wrapper@1.0.3:
     dependencies:

@@ -1,5 +1,3 @@
-import httpStatus from 'http-status'
-
 import type { GeneratedTypes } from '../..'
 import type { AccessResult } from '../../config/types'
 import type { MzingaRequest } from '../../express/types'
@@ -14,6 +12,7 @@ import { afterRead } from '../../fields/hooks/afterRead'
 import { deleteUserPreferences } from '../../preferences/deleteUserPreferences'
 import { deleteAssociatedFiles } from '../../uploads/deleteAssociatedFiles'
 import { commitTransaction } from '../../utilities/commitTransaction'
+import httpStatus from '../../utilities/httpStatus'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import { deleteCollectionVersions } from '../../versions/deleteCollectionVersions'

@@ -1,5 +1,4 @@
 /* eslint-disable no-underscore-dangle */
-import httpStatus from 'http-status'
 
 import type { FindOneArgs } from '../../database/types'
 import type { MzingaRequest } from '../../express/types'
@@ -12,6 +11,7 @@ import { APIError, Forbidden, NotFound } from '../../errors'
 import { afterChange } from '../../fields/hooks/afterChange'
 import { afterRead } from '../../fields/hooks/afterRead'
 import { commitTransaction } from '../../utilities/commitTransaction'
+import httpStatus from '../../utilities/httpStatus'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import { getLatestCollectionVersion } from '../../versions/getLatestCollectionVersion'

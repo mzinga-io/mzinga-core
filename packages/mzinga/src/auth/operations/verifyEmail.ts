@@ -1,10 +1,9 @@
-import httpStatus from 'http-status'
-
 import type { Collection } from '../../collections/config/types'
 import type { MzingaRequest } from '../../express/types'
 
 import { APIError } from '../../errors'
 import { commitTransaction } from '../../utilities/commitTransaction'
+import httpStatus from '../../utilities/httpStatus'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 
