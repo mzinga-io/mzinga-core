@@ -1,12 +1,10 @@
 'use client'
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-import { ModalContainer, ModalProvider } from '@faceless-ui/modal'
-import { ScrollInfoProvider } from '@faceless-ui/scroll-info'
-import { WindowInfoProvider } from '@faceless-ui/window-info'
 // @ts-expect-error - need to do this because this file doesn't actually exist
 import config from 'mzinga-config'
 import React, { useState } from 'react'
+import { HelmetProvider } from 'react-helmet-async'
 import { RouterProvider, createBrowserRouter } from 'react-router'
 import { Slide, ToastContainer } from 'react-toastify'
 
@@ -26,6 +24,9 @@ import { PreferencesProvider } from './components/utilities/Preferences'
 import { SearchParamsProvider } from './components/utilities/SearchParams'
 import { ThemeProvider } from './components/utilities/Theme'
 import { Routes } from './components/views/Routes'
+import { ModalContainer, ModalProvider } from './utilities/esm/facelessModal'
+import { ScrollInfoProvider } from './utilities/esm/facelessScrollInfo'
+import { WindowInfoProvider } from './utilities/esm/facelessWindowInfo'
 import './scss/app.scss'
 
 /**
@@ -67,7 +68,7 @@ const Root = ({ config: incomingConfig }: { config?: SanitizedConfig }) => {
   const [router] = useState(() => createBrowserRouter([{ element: <RouterTree />, path: '*' }]))
 
   return (
-    <React.Fragment>
+    <HelmetProvider>
       <ConfigProvider config={incomingConfig || config}>
         <I18n />
         <WindowInfoProvider
@@ -84,7 +85,7 @@ const Root = ({ config: incomingConfig }: { config?: SanitizedConfig }) => {
         </WindowInfoProvider>
       </ConfigProvider>
       <ToastContainer icon={false} position="bottom-center" transition={Slide} />
-    </React.Fragment>
+    </HelmetProvider>
   )
 }
 

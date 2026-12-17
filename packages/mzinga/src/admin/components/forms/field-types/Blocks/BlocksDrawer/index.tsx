@@ -1,12 +1,12 @@
 import type { i18n } from 'i18next'
 
-import { useModal } from '@faceless-ui/modal'
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { Block } from '../../../../../../fields/config/types'
 import type { Props } from './types'
 
+import { useModal } from '../../../../../utilities/esm/facelessModal'
 import { getTranslation } from '../../../../../../utilities/getTranslation'
 import { Drawer } from '../../../../elements/Drawer'
 import { ThumbnailCard } from '../../../../elements/ThumbnailCard'

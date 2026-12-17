@@ -1,4 +1,3 @@
-import { useModal } from '@faceless-ui/modal'
 import qs from 'qs'
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +7,7 @@ import { toast } from 'react-toastify'
 import type { Permissions, User } from '../../../../auth/types'
 import type { AuthContext } from './types'
 
+import { useModal } from '../../../utilities/esm/facelessModal'
 import { requests } from '../../../api'
 import useDebounce from '../../../hooks/useDebounce'
 import { useConfig } from '../Config'

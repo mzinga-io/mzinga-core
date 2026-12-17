@@ -1,4 +1,3 @@
-import { Modal, useModal } from '@faceless-ui/modal'
 import React, { Fragment, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -6,6 +5,7 @@ import { toast } from 'react-toastify'
 
 import type { Props } from './types'
 
+import { Modal, useModal } from '../../../../utilities/esm/facelessModal'
 import { Button, MinimalTemplate, Pill } from '../../..'
 import { getTranslation } from '../../../../../utilities/getTranslation'
 import { requests } from '../../../../api'

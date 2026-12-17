@@ -1,4 +1,7 @@
-import { Modal, useModal } from '@faceless-ui/modal'
+import {
+  Modal,
+  useModal,
+} from '../../../../../../../packages/mzinga/src/admin/utilities/esm/facelessModal'
 import React, { Fragment, useCallback } from 'react'
 import { Transforms } from 'slate'
 import { ReactEditor, useSlate } from 'slate-react'

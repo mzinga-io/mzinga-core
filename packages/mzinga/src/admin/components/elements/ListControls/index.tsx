@@ -1,10 +1,10 @@
-import { useWindowInfo } from '@faceless-ui/window-info'
 import React, { useState } from 'react'
 import AnimateHeight from 'react-animate-height'
 import { useTranslation } from 'react-i18next'
 
 import type { Props } from './types'
 
+import { useWindowInfo } from '../../../utilities/esm/facelessWindowInfo'
 import { fieldAffectsData } from '../../../../fields/config/types'
 import { getTranslation } from '../../../../utilities/getTranslation'
 import Chevron from '../../icons/Chevron'

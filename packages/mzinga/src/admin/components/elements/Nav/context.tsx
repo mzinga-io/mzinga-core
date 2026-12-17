@@ -1,8 +1,8 @@
-import { useWindowInfo } from '@faceless-ui/window-info'
 import { clearAllBodyScrollLocks, disableBodyScroll, enableBodyScroll } from 'body-scroll-lock'
 import React, { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 
+import { useWindowInfo } from '../../../utilities/esm/facelessWindowInfo'
 import { usePreferences } from '../../utilities/Preferences'
 
 type NavContextType = {

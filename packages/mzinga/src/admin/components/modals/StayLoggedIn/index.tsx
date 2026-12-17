@@ -1,10 +1,10 @@
-import { Modal, useModal } from '@faceless-ui/modal'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import type { Props } from './types'
 
+import { Modal, useModal } from '../../../utilities/esm/facelessModal'
 import Button from '../../elements/Button'
 import { useConfig } from '../../utilities/Config'
 import './index.scss'

@@ -1,8 +1,8 @@
-import { Modal, useModal } from '@faceless-ui/modal'
 import React, { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBlocker } from 'react-router'
 
+import { Modal, useModal } from '../../../utilities/esm/facelessModal'
 import Button from '../../elements/Button'
 import { useFormModified } from '../../forms/Form/context'
 import { useAuth } from '../../utilities/Auth'

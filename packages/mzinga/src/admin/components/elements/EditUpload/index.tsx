@@ -1,11 +1,11 @@
-import { useModal } from '@faceless-ui/modal'
 import React, { forwardRef, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import ReactCrop from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 
 import type { UploadEdits } from '../../../../uploads/types'
 
+import { useModal } from '../../../utilities/esm/facelessModal'
+import ReactCrop from '../../../utilities/esm/reactImageCrop'
 import Plus from '../../icons/Plus'
 import { editDrawerSlug } from '../../views/collections/Edit/Upload'
 import Button from '../Button'

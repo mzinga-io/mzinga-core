@@ -1,8 +1,8 @@
-import { useModal } from '@faceless-ui/modal'
 import React, { useCallback, useEffect, useId, useMemo, useState } from 'react'
 
 import type { ListDrawerProps, ListTogglerProps, UseListDrawer } from './types'
 
+import { useModal } from '../../../utilities/esm/facelessModal'
 import { useConfig } from '../../utilities/Config'
 import { useEditDepth } from '../../utilities/EditDepth'
 import { Drawer, DrawerToggler } from '../Drawer'

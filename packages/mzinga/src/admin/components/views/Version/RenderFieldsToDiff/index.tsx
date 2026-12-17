@@ -1,9 +1,8 @@
-import type { DiffMethod } from 'react-diff-viewer-continued'
-
 import React from 'react'
 
 import type { Props } from './types'
 
+import type { DiffMethod } from '../../../../utilities/esm/reactDiffViewer'
 import { fieldAffectsData, fieldHasSubFields } from '../../../../../fields/config/types'
 import Nested from './fields/Nested'
 import { diffMethods } from './fields/diffMethods'
