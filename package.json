@@ -75,7 +75,7 @@
     "get-port": "5.1.1",
     "get-stream": "6.0.1",
     "glob": "14.0.6",
-    "graphql-request": "6.1.0",
+    "graphql-request": "7.4.0",
     "husky": "^8.0.3",
     "isomorphic-fetch": "3.0.0",
     "jest": "30.5.2",
@@ -157,6 +157,11 @@
       "browserslist@>=4.0.0 <4.28.7": "^4.28.7",
       "source-map-js@>=1.0.0 <1.2.2": "^1.2.2",
       "zod@>=4.0.0 <4.6.6": "^4.6.6"
+    },
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "graphql-request>graphql": "17"
+      }
     },
     "onlyBuiltDependencies": [
       "@swc/core",

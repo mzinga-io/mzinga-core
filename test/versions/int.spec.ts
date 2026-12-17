@@ -1,3 +1,5 @@
+// graphql-request 7 is an ES module with a CommonJS build; TypeScript 5.2 reports TS1479.
+// @ts-ignore TS1479
 import { GraphQLClient, request } from 'graphql-request'
 
 import payload from '../../packages/mzinga/src'
