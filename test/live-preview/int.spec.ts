@@ -15,8 +15,6 @@ import { postsSlug } from './collections/Posts'
 import configPromise from './config'
 import { pagesSlug, tenantsSlug } from './shared'
 
-require('isomorphic-fetch')
-
 const schemaJSON = fieldSchemaToJSON(Pages.fields)
 
 describe('Collections - Live Preview', () => {

@@ -1,5 +1,5 @@
 /* eslint-disable max-classes-per-file */
-import httpStatus from 'http-status'
+import httpStatus from '../utilities/httpStatus'
 
 class ExtendableError<TData extends object = { [key: string]: unknown }> extends Error {
   data: TData

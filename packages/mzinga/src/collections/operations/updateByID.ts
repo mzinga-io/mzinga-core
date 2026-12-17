@@ -1,7 +1,5 @@
 import type { DeepPartial } from 'ts-essentials'
 
-import httpStatus from 'http-status'
-
 import type { FindOneArgs } from '../../database/types'
 import type { MzingaRequest } from '../../express/types'
 import type { GeneratedTypes } from '../../index'
@@ -22,6 +20,7 @@ import { generateFileData } from '../../uploads/generateFileData'
 import { unlinkTempFiles } from '../../uploads/unlinkTempFiles'
 import { uploadFiles } from '../../uploads/uploadFiles'
 import { commitTransaction } from '../../utilities/commitTransaction'
+import httpStatus from '../../utilities/httpStatus'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import { getLatestCollectionVersion } from '../../versions/getLatestCollectionVersion'

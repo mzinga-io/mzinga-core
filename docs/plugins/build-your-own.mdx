@@ -111,6 +111,13 @@ Jest organizes tests into test suites and cases. We recommend creating tests bas
 
 The plugin template provides a stubbed out test suite at `dev/plugin.spec.ts` which is ready to go - just add in your own test conditions and you&apos;re all set!
 
+<Banner type="info">
+  From Mzinga 2.0, uploads detect file types with `file-type`, an ES module that Mzinga loads on
+  the first upload. Jest can't load ES modules from `node_modules` without transforming them, so
+  tests that upload files need these packages in `transformIgnorePatterns`, for example
+  `transformIgnorePatterns: ['/node_modules/(?!(\\.pnpm/[^/]+/node_modules/)?(file-type|strtok3|token-types|uint8array-extras|@tokenizer/inflate|@borewit/text-codec)/)']`.
+</Banner>
+
 ```
 import payload from 'mzinga'
 

@@ -170,7 +170,7 @@ When `MZINGA_CONFIG_PATH` (or the deprecated `PAYLOAD_CONFIG_PATH`) is set, Mzin
 
 ### Developing within the Config
 
-Payload comes with `isomorphic-fetch` installed which means that even in Node, you can use the `fetch` API just as you would within the browser. No need to import `axios` or similar, unless you want to!
+Node.js 22, which Mzinga requires, has the `fetch` API built in, so you can use it in your config just as you would within the browser. No need to import `axios` or similar, unless you want to. Mzinga 2.0 no longer installs the `isomorphic-fetch` polyfill.
 
 ### TypeScript
 
