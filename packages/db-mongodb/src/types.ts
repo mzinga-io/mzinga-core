@@ -59,7 +59,7 @@ export type TypeOfIndex = {
   options?: IndexOptions
 }
 
-export interface GlobalModel extends Model<Document> {
+export interface GlobalModel extends Model<any> {
   buildQuery: (query: unknown, locale?: string) => Promise<Record<string, unknown>>
 }
 

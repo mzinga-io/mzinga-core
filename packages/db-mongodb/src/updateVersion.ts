@@ -15,7 +15,7 @@ export const updateVersion: UpdateVersion = async function updateVersion(
   const options = {
     ...(await withSession(this, req)),
     lean: true,
-    new: true,
+    returnDocument: 'after' as const,
   }
 
   const query = await VersionModel.buildQuery({

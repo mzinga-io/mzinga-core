@@ -2,7 +2,6 @@ import type { Payload } from 'mzinga'
 import type { PathToQuery } from 'mzinga/database'
 import type { Field, Operator } from 'mzinga/types'
 
-import ObjectIdImport from 'bson-objectid'
 import mongoose from 'mongoose'
 import { getLocalizedPaths } from 'mzinga/database'
 import { fieldAffectsData, validOperators } from 'mzinga/types'
@@ -11,8 +10,6 @@ import type { MongooseAdapter } from '..'
 
 import { operatorMap } from './operatorMap'
 import { sanitizeQueryValue } from './sanitizeQueryValue'
-
-const ObjectId = ObjectIdImport
 
 type SearchParam = {
   path?: string
@@ -207,7 +204,7 @@ export async function buildSearchParam({
         if (typeof formattedValue === 'string') {
           if (mongoose.Types.ObjectId.isValid(formattedValue)) {
             result.value[multiIDCondition].push({
-              [path]: { [operatorKey]: ObjectId(formattedValue) },
+              [path]: { [operatorKey]: new mongoose.Types.ObjectId(formattedValue) },
             })
           } else {
             ;(Array.isArray(field.relationTo) ? field.relationTo : [field.relationTo]).forEach(

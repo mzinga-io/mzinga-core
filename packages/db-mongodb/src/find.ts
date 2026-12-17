@@ -7,6 +7,7 @@ import { flattenWhereToOperators } from 'mzinga/database'
 import type { MongooseAdapter } from '.'
 
 import { buildSortParam } from './queries/buildSortParam'
+import { countNear } from './utilities/countNear'
 import sanitizeInternalFields from './utilities/sanitizeInternalFields'
 import { withSession } from './withSession'
 
@@ -53,9 +54,9 @@ export const find: Find = async function find(
   })
 
   // useEstimatedCount is faster, but not accurate, as it ignores any filters. It is thus set to true if there are no filters.
-  const useEstimatedCount = hasNearConstraint || !query || Object.keys(query).length === 0
+  // Queries with `near` are counted by countNear below.
+  const useEstimatedCount = !hasNearConstraint && (!query || Object.keys(query).length === 0)
   const paginationOptions: PaginateOptions = {
-    forceCountFn: hasNearConstraint,
     lean: true,
     leanWithId: true,
     options,
@@ -71,6 +72,10 @@ export const find: Find = async function find(
       locale: locale && locale !== 'all' && locale !== '*' ? locale : defaultLocale,
       ...this.collation,
     }
+  }
+
+  if (hasNearConstraint) {
+    paginationOptions.useCustomCountFn = () => countNear(Model, query, paginationOptions.collation)
   }
 
   if (!useEstimatedCount && Object.keys(query).length === 0 && this.disableIndexHints !== true) {
