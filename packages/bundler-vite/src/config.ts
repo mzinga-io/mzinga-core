@@ -4,7 +4,6 @@ import type { SanitizedConfig } from 'mzinga/config'
 import type { InlineConfig, PluginOption } from 'vite'
 
 import image from '@rollup/plugin-image'
-import getPort from 'get-port'
 import path from 'path'
 import { publicEnv } from 'mzinga/dist/utilities/env'
 
@@ -20,6 +19,7 @@ export const getViteConfig = async (mzingaConfig: SanitizedConfig): Promise<Inli
   // declarations need a newer TypeScript than this package is built with.
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const react: () => PluginOption[] = require('@vitejs/plugin-react')
+  const { default: getPort } = await import('get-port')
 
   const logger = createLogger('warn', { allowClearScreen: false, prefix: '[VITE-WARNING]' })
   const originalWarning = logger.warn

@@ -1,5 +1,8 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 import isDeepEqual from 'deep-equal'
+// object-to-formdata 5 ships a CommonJS build, but its type declarations are ES module ones,
+// which TypeScript 5.2 reports as TS1479 here.
+// @ts-ignore TS1479
 import { serialize } from 'object-to-formdata'
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'

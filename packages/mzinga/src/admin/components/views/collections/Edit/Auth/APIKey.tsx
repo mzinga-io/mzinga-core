@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { v4 as uuidv4 } from 'uuid'
 
 import { text } from '../../../../../../fields/validations'
+import { uuid } from '../../../../../../utilities/uuid'
 import CopyToClipboard from '../../../../elements/CopyToClipboard'
 import GenerateConfirmation from '../../../../elements/GenerateConfirmation'
 import { useFormFields } from '../../../../forms/Form/context'
@@ -14,7 +14,7 @@ const path = 'apiKey'
 const baseClass = 'api-key'
 
 const APIKey: React.FC<{ enabled: boolean; readOnly?: boolean }> = ({ enabled, readOnly }) => {
-  const [initialAPIKey] = useState(uuidv4())
+  const [initialAPIKey] = useState(uuid())
   const [highlightedField, setHighlightedField] = useState(false)
   const { t } = useTranslation()
 
@@ -85,7 +85,7 @@ const APIKey: React.FC<{ enabled: boolean; readOnly?: boolean }> = ({ enabled, r
         />
       </div>
       {!readOnly && (
-        <GenerateConfirmation highlightField={highlightField} setKey={() => setValue(uuidv4())} />
+        <GenerateConfirmation highlightField={highlightField} setKey={() => setValue(uuid())} />
       )}
     </React.Fragment>
   )

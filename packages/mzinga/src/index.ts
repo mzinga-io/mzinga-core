@@ -10,8 +10,6 @@ import { BasePayload } from './mzinga'
 
 export { getPayload } from './mzinga'
 
-require('isomorphic-fetch')
-
 export class Payload extends BasePayload<GeneratedTypes> {
   async init(options: InitOptions): Promise<LocalPayload> {
     const payload = await initHTTP(options)
@@ -40,6 +38,12 @@ type GeneratedTypes = {
   }
 }
 
-type DatabaseAdapter = BaseDatabaseAdapter
+/**
+ * The database adapter type of `payload.db`. Adapter packages augment this interface
+ * (`declare module 'mzinga' { interface DatabaseAdapter { ... } }`) to describe their own adapter.
+ * It must stay an interface: TypeScript 5.9 rejects augmenting a type alias.
+ */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+interface DatabaseAdapter extends BaseDatabaseAdapter {}
 
 export type { DatabaseAdapter, GeneratedTypes, RequestContext }

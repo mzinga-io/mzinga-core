@@ -1,11 +1,10 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
 import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 
 import { NotFound } from '../../errors'
+import httpStatus from '../../utilities/httpStatus'
 import { sanitizeCollectionID } from '../../utilities/sanitizeCollectionID'
 import deleteByID from '../operations/deleteByID'
 

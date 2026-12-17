@@ -1,8 +1,8 @@
+import { randomUUID as uuid } from 'crypto'
 import * as dotenv from 'dotenv'
 import express from 'express'
 import fs from 'fs'
 import path from 'path'
-import { v4 as uuid } from 'uuid'
 
 import payload from '../packages/mzinga/src'
 import { prettySyncLoggerDestination } from '../packages/mzinga/src/utilities/logger'

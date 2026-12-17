@@ -121,7 +121,7 @@ export const connect: Connect = async function connect(this: MongooseAdapter, pa
 
     this.payload.logger.info(successfulConnectionMessage)
   } catch (err) {
-    this.payload.logger.error(`Error: cannot connect to MongoDB. Details: ${err.message}`, err)
+    this.payload.logger.error({ err }, `Error: cannot connect to MongoDB. Details: ${err.message}`)
     process.exit(1)
   }
 }

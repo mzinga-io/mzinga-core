@@ -2,7 +2,6 @@ const glob = require('glob')
 import minimist from 'minimist'
 import path from 'path'
 import shelljs from 'shelljs'
-import slash from 'slash'
 
 shelljs.env.DISABLE_LOGGING = 'true'
 
@@ -69,7 +68,7 @@ function executePlaywright(suitePath: string, bail = false) {
     `${bail ? 'playwright.bail.config.ts' : 'playwright.config.ts'}`,
   )
 
-  const cmd = slash(`${playwrightBin} test ${suitePath} -c ${playwrightCfg}`)
+  const cmd = `${playwrightBin} test ${suitePath} -c ${playwrightCfg}`.replace(/\\/g, '/')
   console.log('\n', cmd)
   const { stdout, code } = shelljs.exec(cmd)
   const suite = path.basename(path.dirname(suitePath))
