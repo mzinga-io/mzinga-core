@@ -1,35 +1,39 @@
-import chalk from 'chalk'
-import figures from 'figures'
 import path from 'path'
-import terminalLink from 'terminal-link'
+import { styleText } from 'node:util'
 
 import type { ProjectTemplate } from '../types'
 
 import { getValidTemplates } from '../lib/templates'
+import { symbols } from './log'
 
-const header = (message: string): string => `${chalk.yellow(figures.star)} ${chalk.bold(message)}`
+const header = (message: string): string =>
+  `${styleText('yellow', symbols.star)} ${styleText('bold', message)}`
 
-export const welcomeMessage = chalk`
-  {green Welcome to MZinga. Let's create a project! }
+const bold = (text: string): string => styleText('bold', text)
+const dim = (text: string): string => styleText('dim', text)
+const underline = (text: string): string => styleText('underline', text)
+
+export const welcomeMessage = `
+  ${styleText('green', "Welcome to MZinga. Let's create a project! ")}
 `
 
 const spacer = ' '.repeat(8)
 
 export function helpMessage(): string {
   const validTemplates = getValidTemplates()
-  return chalk`
-  {bold USAGE}
+  return `
+  ${bold('USAGE')}
 
-      {dim $} {bold npx create-mzinga-app}
-      {dim $} {bold npx create-mzinga-app} my-project
-      {dim $} {bold npx create-mzinga-app} -n my-project -t blog
+      ${dim('$')} ${bold('npx create-mzinga-app')}
+      ${dim('$')} ${bold('npx create-mzinga-app')} my-project
+      ${dim('$')} ${bold('npx create-mzinga-app')} -n my-project -t blog
 
-  {bold OPTIONS}
+  ${bold('OPTIONS')}
 
-      -n     {underline my-mzinga-app}         Set project name
-      -t     {underline template_name}          Choose specific template
+      -n     ${underline('my-mzinga-app')}         Set project name
+      -t     ${underline('template_name')}          Choose specific template
 
-        {dim Available templates: ${formatTemplates(validTemplates)}}
+        ${dim(`Available templates: ${formatTemplates(validTemplates)}`)}
 
       --use-npm                     Use npm to install dependencies
       --use-yarn                    Use yarn to install dependencies
@@ -68,9 +72,7 @@ export function successMessage(projectDir: string, packageManager: string): stri
 `
 }
 
-// Create terminalLink with fallback for unsupported terminals
+// Plain text works in every terminal (terminal-link printed this for terminals without hyperlinks)
 function createTerminalLink(text: string, url: string) {
-  return terminalLink(text, url, {
-    fallback: (text, url) => `${text}: ${url}`,
-  })
+  return `${text}: ${url}`
 }
