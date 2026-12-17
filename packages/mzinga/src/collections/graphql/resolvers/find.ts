@@ -6,6 +6,7 @@ import type { Collection } from '../../config/types'
 
 import { fieldsProjection } from 'graphql-fields-list'
 import type { GraphQLResolveInfo } from 'graphql/type'
+import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import find from '../../operations/find'
 
@@ -38,7 +39,7 @@ export default function findResolver(collection: Collection): Resolver {
     req = isolateObjectProperty(req, ['locale', 'fallbackLocale'])
     req.locale = args.locale || locale
     req.fallbackLocale = args.fallbackLocale || fallbackLocale
-    if (!req.query) req.query = {}
+    ensureRequestQuery(req)
 
     const draft: boolean =
       (args.draft ?? req.query?.draft === 'false')

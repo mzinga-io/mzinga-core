@@ -14,7 +14,7 @@ export default async function deleteHandler(
 ): Promise<Response<{ message: string }> | void> {
   try {
     await deleteOperation({
-      key: req.params.key,
+      key: req.params.key as string,
       req,
       user: req.user,
     })

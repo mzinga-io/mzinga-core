@@ -63,6 +63,12 @@ const errorHandler =
       })
     }
 
+    // Express 5 throws on status codes that aren't integers between 100 and 999.
+    status = Number(status)
+    if (!Number.isInteger(status) || status < 100 || status > 999) {
+      status = httpStatus.INTERNAL_SERVER_ERROR
+    }
+
     res.status(status).send(response)
   }
 

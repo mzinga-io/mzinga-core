@@ -605,3 +605,15 @@ export const Orders: CollectionConfig = {
   **req** will have the **payload** object and can be used inside your endpoint handlers for making
   calls like req.payload.find() that will make use of access control and hooks.
 </Banner>
+
+<Banner type="warning">
+  **Route syntax (Express 5):**
+
+  Since Mzinga 2.0, endpoint paths use the Express 5 route syntax (path-to-regexp 8). Wildcards
+  need a name: `/files/*path` (one or more segments, `req.params.path` is an array) or
+  `/files{/*path}` (also matches `/files`). Optional parameters go in braces: `/:id{/:version}`
+  instead of `/:id/:version?`. Regular expressions and the characters `( ) [ ] ? + !` are not
+  allowed in paths. Mzinga refuses to start when an endpoint path uses the old syntax.
+  Errors thrown by `async` handlers are passed to the error handler, so you no longer need a
+  `try`/`catch` that calls `next(err)`.
+</Banner>

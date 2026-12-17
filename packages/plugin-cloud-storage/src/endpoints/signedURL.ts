@@ -105,7 +105,7 @@ export const getSignedURLEndpoint = ({ adapter, collection, options }: Args): En
       // Runs the collection's read access control for the current user.
       // Throws NotFound / Forbidden when the caller may not read the document.
       const doc = (await req.payload.findByID({
-        id: req.params.id,
+        id: req.params.id as string,
         collection: collection.slug,
         depth: 0,
         overrideAccess: false,

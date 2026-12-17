@@ -3,6 +3,7 @@
 import type { Document } from '../../../types'
 import type { SanitizedGlobalConfig } from '../../config/types'
 
+import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import findOne from '../../operations/findOne'
 
@@ -16,7 +17,7 @@ export default function findOneResolver(globalConfig: SanitizedGlobalConfig): Do
     req.locale = args.locale || locale
     req.fallbackLocale = args.fallbackLocale || fallbackLocale
 
-    if (!req.query) req.query = {}
+    ensureRequestQuery(req)
 
     const draft: boolean =
       args.draft ?? req.query?.draft === 'false'

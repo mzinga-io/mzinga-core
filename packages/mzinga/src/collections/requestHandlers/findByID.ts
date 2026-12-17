@@ -17,7 +17,7 @@ export default async function findByIDHandler(
   next: NextFunction,
 ): Promise<Response<FindByIDResult> | void> {
   const id = sanitizeCollectionID({
-    id: req.params.id,
+    id: req.params.id as string,
     collectionSlug: req.collection.config.slug,
     payload: req.payload,
   })

@@ -14,7 +14,7 @@ export default async function docAccessRequestHandler(
 ): Promise<Response<CollectionPermission | GlobalPermission> | void> {
   try {
     const accessResults = await docAccess({
-      id: req.params.id,
+      id: req.params.id as string,
       req,
     })
 

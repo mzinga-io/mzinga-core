@@ -15,7 +15,7 @@ export default async function updateHandler(
 ): Promise<Response<GeneratedTypes['collections']['_preference']> | void> {
   try {
     const doc = await update({
-      key: req.params.key,
+      key: req.params.key as string,
       req,
       user: req.user,
       value: req.body.value || req.body,

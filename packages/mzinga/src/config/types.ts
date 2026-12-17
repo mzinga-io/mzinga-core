@@ -223,7 +223,10 @@ export type Access<T = any, U = any> = (
   args: AccessArgs<T, U>,
 ) => AccessResult | Promise<AccessResult>
 
-/** Equivalent to express middleware, but with an enhanced request object */
+/**
+ * Equivalent to express middleware, but with an enhanced request object.
+ * Express 5 passes errors thrown by async handlers (rejected promises) to `next(err)`.
+ */
 export interface MzingaHandler {
   (req: MzingaRequest, res: Response, next: NextFunction): void
 }
@@ -248,7 +251,8 @@ export type Endpoint = {
   /**
    * Pattern that should match the path of the incoming request
    *
-   * Compatible with the Express router
+   * Uses the Express 5 route syntax (path-to-regexp 8): named wildcards (`/*splat`,
+   * `/{*splat}`), optional segments in braces (`/:id{/:version}`), no regular expressions.
    */
   path: string
   /**

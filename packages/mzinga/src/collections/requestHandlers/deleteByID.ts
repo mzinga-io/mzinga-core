@@ -20,7 +20,7 @@ export default async function deleteByIDHandler(
   next: NextFunction,
 ): Promise<Response<DeleteResult> | void> {
   const id = sanitizeCollectionID({
-    id: req.params.id,
+    id: req.params.id as string,
     collectionSlug: req.collection.config.slug,
     payload: req.payload,
   })
