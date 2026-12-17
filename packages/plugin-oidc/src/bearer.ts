@@ -1,5 +1,5 @@
 import type { Payload } from 'mzinga'
-import type { JWTPayload } from './jose'
+import type { JoseModule, JWTPayload } from './jose'
 
 import crypto from 'crypto'
 import { Strategy } from 'passport'
@@ -9,7 +9,7 @@ import type { RolesSourceConfig } from './roles'
 import type { OIDCSettings } from './settings'
 import type { FieldMapping, MissingRolesPolicy, OIDCClaims } from './userSync'
 
-import { createRemoteJWKSet, decodeJwt, errors as joseErrors, jwtVerify } from './jose'
+import { loadJose } from './jose'
 import { readRolesSourceConfig } from './roles'
 import { PROVIDER_PRESETS, readSettings, withDiscovery } from './settings'
 import { readFieldsMappings } from './strategy'
@@ -114,7 +114,7 @@ const audienceMatches = (aud: unknown, audience: string): boolean =>
  */
 export class OIDCBearerStrategy extends Strategy {
   private introspectionCache = new TokenCache<OIDCClaims | null>()
-  private jwks?: ReturnType<typeof createRemoteJWKSet>
+  private jwks?: ReturnType<JoseModule['createRemoteJWKSet']>
   private jwksUri?: string
   private userinfoCache = new TokenCache<OIDCClaims>()
   readonly logger: pino.Logger
@@ -190,7 +190,7 @@ export class OIDCBearerStrategy extends Strategy {
     if (looksLikeJWT(token)) {
       let unverified: JWTPayload
       try {
-        unverified = decodeJwt(token)
+        unverified = loadJose().decodeJwt(token)
       } catch {
         this.fail()
         return
@@ -215,20 +215,21 @@ export class OIDCBearerStrategy extends Strategy {
     this.success(principal || null)
   }
 
-  private async getJWKS(): Promise<ReturnType<typeof createRemoteJWKSet>> {
+  private async getJWKS(): Promise<ReturnType<JoseModule['createRemoteJWKSet']>> {
     const settings = await withDiscovery(this.settings)
     if (!settings.jwksUri) {
       throw new Error('No JWKS URI: set PAYLOAD_PUBLIC_OIDC_ISSUER (discovery) or OIDC_JWKS_URI')
     }
     if (!this.jwks || this.jwksUri !== settings.jwksUri) {
       // Cached by jose; refetched when a token has an unknown `kid`.
-      this.jwks = createRemoteJWKSet(new URL(settings.jwksUri))
+      this.jwks = loadJose().createRemoteJWKSet(new URL(settings.jwksUri))
       this.jwksUri = settings.jwksUri
     }
     return this.jwks
   }
 
   async verifyJWT(token: string): Promise<OIDCClaims | null> {
+    const { errors, jwtVerify } = loadJose()
     try {
       const { payload } = await jwtVerify(token, await this.getJWKS(), {
         algorithms: ALLOWED_ALGORITHMS,
@@ -239,7 +240,7 @@ export class OIDCBearerStrategy extends Strategy {
       })
       return payload as OIDCClaims
     } catch (err) {
-      if (err instanceof joseErrors.JOSEError) {
+      if (err instanceof errors.JOSEError) {
         this.logger.info(`Bearer token refused: ${err.code}`)
         return null
       }
