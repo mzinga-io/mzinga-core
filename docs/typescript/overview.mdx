@@ -26,7 +26,7 @@ Mzinga is built and type-checked with TypeScript 7. Its type declarations work i
 
 TypeScript 7 is a native compiler. It provides the `tsc` command but no JavaScript API: `require('typescript')` only returns its version. The `mzinga` command (`mzinga build`, `mzinga generate:types`, `mzinga migrate`, ...) loads your TypeScript config through `@swc-node/register`, which needs that API. So do tools such as ts-node, ts-jest and typescript-eslint.
 
-The package that your project installs as `typescript` must therefore be TypeScript 5.x or 6.0. If you want TypeScript 7's faster `tsc`, install it next to the TypeScript 6.0 API, as the TypeScript team recommends:
+The package that your project installs as `typescript` must therefore be TypeScript 5.6 to 6.0: `mzinga` declares the peer dependency `typescript@>=5.6 <7`, so your package manager warns if it finds another version. If you want TypeScript 7's faster `tsc`, install it next to the TypeScript 6.0 API, as the TypeScript team recommends:
 
 ```json
 {
