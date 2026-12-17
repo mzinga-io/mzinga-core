@@ -12,7 +12,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "pnpm build:swc && pnpm build:types",
-    "build:swc": "swc ./src -d ./dist --config-file .swcrc --ignore \"**/*.spec.ts\"",
+    "build:swc": "swc ./src -d ./dist --strip-leading-paths --config-file .swcrc --ignore \"**/*.spec.ts\"",
     "build:types": "tsc --emitDeclarationOnly --outDir dist",
     "clean": "rimraf {dist,*.tsbuildinfo}",
     "prepublishOnly": "pnpm clean && pnpm build",
@@ -46,7 +46,7 @@
     "@types/node": "18.11.3",
     "@types/react": "18.3.1",
     "copyfiles": "^2.4.1",
-    "cross-env": "^7.0.3",
+    "cross-env": "^10.1.0",
     "dotenv": "17.2.3",
     "express": "^5.3.0",
     "jest": "30.5.2",
