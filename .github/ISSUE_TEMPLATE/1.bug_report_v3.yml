@@ -39,7 +39,6 @@ body:
         - 'plugin: cloud-storage'
         - 'plugin: form-builder'
         - 'plugin: nested-docs'
-        - 'plugin: richtext-lexical'
         - 'plugin: richtext-slate'
         - 'plugin: search'
         - 'plugin: sentry'

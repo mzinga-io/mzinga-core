@@ -362,7 +362,6 @@ jobs:
           - bundler-webpack
           - bundler-vite
           - richtext-slate
-          - richtext-lexical
           - live-preview
           - live-preview-react
 

@@ -55,4 +55,4 @@ export type DbDetails = {
 }
 
 export type BundlerType = 'vite' | 'webpack'
-export type EditorType = 'lexical' | 'slate'
+export type EditorType = 'slate'

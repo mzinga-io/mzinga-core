@@ -1,6 +1,5 @@
 import type { CollectionConfig } from '../../../packages/mzinga/src/collections/config/types'
 
-import { lexicalEditor } from '../../../packages/richtext-lexical/src'
 import { Archive } from '../blocks/ArchiveBlock'
 import { CallToAction } from '../blocks/CallToAction'
 import { Content } from '../blocks/Content'
@@ -76,12 +75,6 @@ export const Pages: CollectionConfig = {
               label: 'Rich Text — Slate',
               type: 'richText',
               name: 'richTextSlate',
-            },
-            {
-              label: 'Rich Text — Lexical',
-              type: 'richText',
-              name: 'richTextLexical',
-              editor: lexicalEditor({}),
             },
             {
               name: 'relationshipAsUpload',

@@ -59,7 +59,6 @@ import { mongooseAdapter } from '@mzinga/db-mongodb'
 import { viteBundler } from '@mzinga/bundler-vite'
 import { webpackBundler } from '@mzinga/bundler-webpack'
 
-import { lexicalEditor } from '@mzinga/richtext-lexical' // beta
 import { slateEditor } from '@mzinga/richtext-slate'
 
 export default buildConfig({
@@ -67,7 +66,7 @@ export default buildConfig({
     bundler: webpackBundler(), // or viteBundler()
   },
   db: mongooseAdapter({}),
-  editor: lexicalEditor({}), // or slateEditor({})
+  editor: slateEditor({}),
   collections: [
     {
       slug: 'pages',

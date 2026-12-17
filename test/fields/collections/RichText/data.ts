@@ -1,5 +1,3 @@
-import { defaultRichTextValue } from '../../../../packages/richtext-lexical/src'
-import { generateLexicalRichText } from './generateLexicalRichText'
 import { generateSlateRichText } from './generateSlateRichText'
 
 export const richTextBlocks = [
@@ -27,13 +25,11 @@ export const richTextDocData = {
   richText: generateSlateRichText(),
   richTextReadOnly: generateSlateRichText(),
   richTextCustomFields: generateSlateRichText(),
-  lexicalCustomFields: generateLexicalRichText(),
   blocks: richTextBlocks,
 }
 
 export const richTextBulletsDocData = {
   title: 'Bullets and Indentation',
-  lexicalCustomFields: generateLexicalRichText(),
   richText: [
     {
       type: 'ul',
