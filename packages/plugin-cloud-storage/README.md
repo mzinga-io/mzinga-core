@@ -168,7 +168,7 @@ const adapter = s3Adapter({
 
 ### GCS Adapter
 
-To use the GCS adapter, you need to have `@google-cloud/storage` installed in your project dependencies. To do so, run `yarn add @google-cloud/storage`.
+To use the GCS adapter, you need to have `@google-cloud/storage` installed in your project dependencies. To do so, run `yarn add @google-cloud/storage`. Versions 6 to 9 are supported; Mzinga is tested with version 9 (which needs Node.js 22 or later).
 
 From there, create the adapter, passing in all of its required properties:
 
@@ -182,6 +182,8 @@ const adapter = gcsAdapter({
     //OR
     credentials: JSON.parse(process.env.GCS_CREDENTIALS || '{}'), // this env variable will have stringify version of your credentials.json file
   },
+  // With @google-cloud/storage 9, `credentials` still works but google-auth-library logs a deprecation
+  // warning. `keyFilename` or Application Default Credentials avoid it.
   bucket: process.env.GCS_BUCKET,
 })
 
@@ -246,7 +248,7 @@ Things to know:
 - Revoking a user's access does not revoke URLs already issued to them.
 - **S3:** signed locally. With temporary credentials (IAM role, IRSA, SSO), a URL also stops working when those credentials expire.
 - **Azure:** with an account key (a connection string containing `AccountKey`, or a `StorageSharedKeyCredential`) the adapter creates a service SAS locally. With a `TokenCredential` (managed or workload identity) it creates a user delegation SAS, and the identity needs the *Storage Blob Delegator* role (or *Storage Blob Data Reader/Contributor*). SAS-only connection strings cannot sign new URLs.
-- **GCS:** with a service account key, signing is local. With Application Default Credentials (for example GKE Workload Identity) the client calls the IAM `signBlob` API, so the service account needs `roles/iam.serviceAccountTokenCreator` on itself. With `@google-cloud/storage` v7, signed URLs use the client's `apiEndpoint`; v6 always signs for `https://storage.googleapis.com`, so use v7 with a custom endpoint.
+- **GCS:** with a service account key, signing is local. With Application Default Credentials (for example GKE Workload Identity) the client calls the IAM `signBlob` API, so the service account needs `roles/iam.serviceAccountTokenCreator` on itself. With `@google-cloud/storage` v7 and later, signed URLs use the client's `apiEndpoint`; v6 always signs for `https://storage.googleapis.com`, so use v7 or later with a custom endpoint.
 - The adapter's `generateSignedURL` is optional. Enabling `signedURLs` with an adapter that lacks it fails at startup.
 
 ### Azure container access

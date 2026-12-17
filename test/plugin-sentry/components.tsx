@@ -1,5 +1,4 @@
 import React from 'react'
-import * as Sentry from '@sentry/react'
 export const testErrors = () => {
   const notFound = async () => {
     const req = await fetch('http://localhost:3000/api/users/notFound', {
@@ -60,7 +59,7 @@ export const testErrors = () => {
   }
 
   return (
-    <Sentry.ErrorBoundary>
+    <div>
       <h4>Test Errors</h4>
       <div style={{ display: 'flex', gap: '10px' }}>
         <button style={{ marginBottom: '20px' }} onClick={() => notFound()} type="button">
@@ -87,6 +86,6 @@ export const testErrors = () => {
           Bad Verify
         </button>
       </div>
-    </Sentry.ErrorBoundary>
+    </div>
   )
 }

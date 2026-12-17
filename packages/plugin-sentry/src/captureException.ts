@@ -1,5 +1,7 @@
 import * as Sentry from '@sentry/node'
 
-export const captureException = (err: Error): void => {
-  Sentry.captureException(err)
+import { shouldCapture } from './shouldCapture'
+
+export const captureException = (err: unknown, captureErrors?: number[]): void => {
+  if (shouldCapture(err, captureErrors)) Sentry.captureException(err)
 }

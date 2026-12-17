@@ -174,7 +174,7 @@ On the server you should interface with Stripe directly using the [stripe](https
 import Stripe from 'stripe'
 
 const stripeSecretKey = process.env.STRIPE_SECRET_KEY
-const stripe = new Stripe(stripeSecretKey, { apiVersion: '2022-08-01' })
+const stripe = new Stripe(stripeSecretKey)
 
 export const MyFunction = async () => {
   try {
@@ -279,6 +279,12 @@ Using `sync` will do the following:
   - `STRIPE_TYPE.created`: `handleCreatedOrUpdated`
   - `STRIPE_TYPE.updated`: `handleCreatedOrUpdated`
   - `STRIPE_TYPE.deleted`: `handleDeleted`
+
+## Stripe API version
+
+The plugin uses the [stripe](https://www.npmjs.com/package/stripe) SDK version 23, which sends requests with the Stripe API version it is built for (`2026-11-18.endive`). Mzinga 1.x pinned `2022-08-01`. If your hooks or webhook handlers read fields that changed between those API versions, check [Stripe's API changelog](https://docs.stripe.com/changelog). Webhook payloads follow the API version set on the webhook endpoint in your Stripe dashboard.
+
+The plugin's hooks use `stripeSecretKey` from the plugin options and fall back to the `STRIPE_SECRET_KEY` environment variable (Mzinga 1.x read only the environment variable).
 
 ## TypeScript
 

@@ -1,12 +1,10 @@
 import type { CollectionAfterDeleteHook, CollectionConfig } from 'mzinga/types'
 
 import { APIError } from 'mzinga/errors'
-import Stripe from 'stripe'
 
 import type { StripeConfig } from '../types'
 
-const stripeSecretKey = process.env.STRIPE_SECRET_KEY
-const stripe = new Stripe(stripeSecretKey || '', { apiVersion: '2022-08-01' })
+import { getStripe } from '../utilities/getStripe'
 
 type HookArgsWithCustomCollection = {
   collection: CollectionConfig
@@ -39,10 +37,14 @@ export const deleteFromStripe: CollectionAfterDeleteHookWithArgs = async (args) 
 
     if (syncConfig) {
       try {
-        const found = await stripe?.[syncConfig.stripeResourceType]?.retrieve(doc.stripeID)
+        const found = await getStripe(stripeConfig?.stripeSecretKey)?.[
+          syncConfig.stripeResourceType
+        ]?.retrieve(doc.stripeID)
 
         if (found) {
-          await stripe?.[syncConfig.stripeResourceType]?.del(doc.stripeID)
+          await getStripe(stripeConfig?.stripeSecretKey)?.[syncConfig.stripeResourceType]?.del(
+            doc.stripeID,
+          )
           if (logs)
             payload.logger.info(
               `✅ Successfully deleted Stripe document with ID: '${doc.stripeID}'.`,

@@ -40,7 +40,7 @@
     "@mzinga/eslint-config": "workspace:*",
     "@playwright/test": "1.66.0",
     "@swc-node/register": "^1.12.1",
-    "@swc/cli": "0.1.65",
+    "@swc/cli": "0.8.2",
     "@swc/jest": "0.2.39",
     "@swc/register": "0.1.10",
     "@testing-library/jest-dom": "5.17.0",
@@ -68,7 +68,7 @@
     "conventional-changelog-core": "^7.0.0",
     "conventional-changelog-preset-loader": "^4.1.0",
     "copyfiles": "2.4.1",
-    "cross-env": "7.0.3",
+    "cross-env": "10.1.0",
     "dotenv": "18.0.10",
     "express": "5.3.0",
     "fs-extra": "10.1.0",
@@ -114,7 +114,6 @@
       "typescript": "$typescript",
       "braces@<3.0.3": "^3.0.3",
       "micromatch@<4.0.8": "^4.0.8",
-      "@sentry/browser@<7.119.1": "^7.119.1",
       "cross-spawn@<6.0.6": "^6.0.6",
       "cross-spawn@>=7.0.0 <7.0.5": "^7.0.5",
       "nanoid@<3.3.8": "^3.3.8",
@@ -176,7 +175,6 @@
     ]
   },
   "dependencies": {
-    "@sentry/react": "^7.77.0",
     "ajv": "8.20.0"
   },
   "resolutions": {

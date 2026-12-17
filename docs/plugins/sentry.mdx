@@ -84,19 +84,19 @@ export default config
 
   Set to false to disable the plugin. Defaults to true.
 
-- `init` : ClientOptions | optional
+- `init` : NodeOptions | optional
 
-  Sentry allows a variety of options to be passed into the Sentry.init() function, see the full list of options [here](https://docs.sentry.io/platforms/node/guides/express/configuration/options).
+  Sentry allows a variety of options to be passed into the Sentry.init() function, see the full list of options [here](https://docs.sentry.io/platforms/javascript/guides/express/configuration/options/). Use `dataCollection` to decide what request data (cookies, headers, bodies, query strings, user fields) is attached to events.
 
-- `requestHandler` : RequestHandlerOptions | optional
+- `requestHandler` : RequestHandlerOptions | optional | **deprecated**
 
-  Accepts options that let you decide what data should be included in the event sent to Sentry, checkout the options [here](https://docs.sentry.io/platforms/node/guides/express/configuration/options).
+  Sentry 8 removed `Handlers.requestHandler()`. The plugin still accepts these options and maps them to `init.dataCollection`: `request: false` stops collecting cookies, headers, bodies and query strings, a `request` list (`cookies`, `data`, `headers`, `query_string`) keeps only those parts, `user: false` sets `dataCollection.userInfo` to `false`, and `serverName: false` removes the server name from events. `ip` and `transaction` no longer have any effect. Prefer `init.dataCollection`.
 
 - `captureErrors`: number[] | optional
 
-  By default, `Sentry.errorHandler` will capture only errors with a status code of 500 or higher. To capture additional error codes, pass the values as numbers in an array.
+  By default, the plugin captures only server errors: status 500 or higher, or errors without a status. To capture other errors, pass their status codes as numbers in an array. This applies to errors from Mzinga's API (through the `afterError` hook) and to errors from routes mounted directly on the Express app.
 
-To see all options available, visit the [Sentry Docs](https://docs.sentry.io/platforms/node/guides/express/configuration/options).
+To see all options available, visit the [Sentry Docs](https://docs.sentry.io/platforms/javascript/guides/express/configuration/options/).
 
 ### Example
 
@@ -117,10 +117,9 @@ const config = buildConfig({
           debug: true,
           environment: 'development',
           tracesSampleRate: 1.0,
-        },
-        requestHandler: {
-          serverName: false,
-          user: ['email'],
+          dataCollection: {
+            cookies: false,
+          },
         },
         captureErrors: [400, 403, 404],
       },
@@ -131,10 +130,43 @@ const config = buildConfig({
 export default config
 ```
 
+## Tracing and performance monitoring
+
+The plugin calls `Sentry.init()` when Mzinga starts (in `onInit`). That is enough for error tracking. Sentry's tracing integrations, however, can only instrument modules (Express, HTTP clients, MongoDB) that are loaded after `Sentry.init()`, and Mzinga has loaded them by then.
+
+For tracing, initialise Sentry yourself in a file that runs before anything else, and load it with `node --import`:
+
+```ts
+// instrument.mjs
+import * as Sentry from '@sentry/node'
+
+Sentry.init({
+  dsn: process.env.SENTRY_DSN,
+  tracesSampleRate: 1.0,
+})
+```
+
+```bash
+node --import ./instrument.mjs dist/server.js
+```
+
+Keep the plugin in your config, with the same `dsn`: when Sentry is already initialised, the plugin reuses that client, ignores `options.init`, and only adds the error capture (`afterError` hook, `captureErrors` filter and the Express error handler).
+
+## Upgrading from Mzinga 1.x
+
+Mzinga 2.0 moves the plugin from Sentry 7 to Sentry 11.
+
+- `options.init` is typed as Sentry's `NodeOptions`. `integrations` accepts an array or a function, as in Sentry's docs. The plugin no longer adds the Sentry 7 `Http` and `Express` integrations itself: Sentry's defaults apply.
+- `options.requestHandler` is deprecated; see the option above.
+- 4xx errors from Mzinga's API (for example failed logins or validation errors) are no longer sent to Sentry unless their status is listed in `captureErrors`. Mzinga 1.x sent every error that reached the `afterError` hook.
+- The plugin keeps an `afterError` hook already set in your config and calls it after capturing, instead of replacing it.
+- The plugin no longer answers errors from routes mounted directly on the Express app with a 500 status and the Sentry event ID: after capturing, it passes the error on to the next error handler (Express answers with the error's status by default).
+- Without the `--import` setup above there is no tracing.
+
 ## TypeScript
 
 All types can be directly imported:
 
 ```ts
-import { PluginOptions } from '@mzinga/plugin-sentry/types'
+import type { PluginOptions } from '@mzinga/plugin-sentry'
 ```

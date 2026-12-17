@@ -17,7 +17,7 @@ interface Args {
  * `signBlob` API, so the service account needs `iam.serviceAccounts.signBlob` on itself
  * (role `roles/iam.serviceAccountTokenCreator`).
  *
- * With @google-cloud/storage v7 the URL uses the client's `apiEndpoint` (path style),
+ * With @google-cloud/storage v7 and later the URL uses the client's `apiEndpoint` (path style),
  * so a custom endpoint is honoured. v6 always signs for https://storage.googleapis.com.
  */
 export const getGenerateSignedURL =
