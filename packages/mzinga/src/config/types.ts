@@ -738,13 +738,15 @@ export type SanitizedConfig = {
   collections: SanitizedCollectionConfig[]
   endpoints: Endpoint[]
   globals: SanitizedGlobalConfig[]
+  /** i18next options. Not deep-required: they include DOM types (the language detector's `htmlTag`). */
+  i18n: i18nInitOptions
   localization: SanitizedLocalizationConfig | false
   paths: {
     config: string
     configDir: string
     rawConfig: string
   }
-} & Omit<DeepRequired<Config>, 'collections' | 'endpoint' | 'globals' | 'localization'>
+} & Omit<DeepRequired<Config>, 'collections' | 'endpoint' | 'globals' | 'i18n' | 'localization'>
 
 export type EntityDescription =
   | (() => string)

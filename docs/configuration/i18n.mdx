@@ -109,3 +109,13 @@ export default buildConfig({
 ```
 
 See the i18next [configuration options](https://www.i18next.com/overview/configuration-options) to learn more.
+
+#### Upgrading from Mzinga 1.x
+
+Mzinga 2.0 runs i18next 27 and react-i18next 18 (Mzinga 1.x used i18next 22 and react-i18next 11). Most configs keep working. Check your `i18n` options and custom translations against the [i18next migration guide](https://www.i18next.com/misc/migration-guide):
+
+- Plural keys must use the v4 suffixes (`key_one`, `key_other`); `compatibilityJSON: 'v3'` and `key_plural` are gone.
+- `initImmediate` is now `initAsync`, and `interpolation.format` was removed (register formatters with `i18next.services.formatter.add()`).
+- `returnEmptyString` defaults to `false`: empty translations fall back like missing ones.
+- Import the `TFunction` type from `i18next`, not from `react-i18next`.
+- Language codes outside `supportedLngs` (and the bundled languages) are refused.

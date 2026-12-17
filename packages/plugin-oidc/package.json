@@ -42,7 +42,7 @@
   "peerDependencies": {
     "mzinga": "workspace:^",
     "react": "^19.0.0",
-    "react-i18next": "11.18.6"
+    "react-i18next": "^18.0.0"
   },
   "devDependencies": {
     "@mzinga/eslint-config": "workspace:*",
