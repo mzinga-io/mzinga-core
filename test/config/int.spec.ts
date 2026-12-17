@@ -3,8 +3,6 @@ import type { BlockField } from 'mzinga/types'
 import payload from '../../packages/mzinga/src'
 import { initPayloadTest } from '../helpers/configHelpers'
 
-require('isomorphic-fetch')
-
 describe('Config', () => {
   beforeAll(async () => {
     await initPayloadTest({ __dirname, init: { local: true } })

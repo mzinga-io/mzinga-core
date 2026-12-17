@@ -1,13 +1,12 @@
 import type { NextFunction, Response } from 'express'
 import type { Logger } from 'pino'
 
-import httpStatus from 'http-status'
-
 import type { SanitizedConfig } from '../../config/types'
 import type { ErrorResponse } from '../responses/formatError'
 import type { MzingaRequest } from '../types'
 
 import APIError from '../../errors/APIError'
+import httpStatus from '../../utilities/httpStatus'
 import formatErrorResponse from '../responses/formatError'
 
 export type ErrorHandler = (

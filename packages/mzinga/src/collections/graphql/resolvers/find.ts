@@ -5,7 +5,7 @@ import type { Select, Where } from '../../../types'
 import type { Collection } from '../../config/types'
 
 import { fieldsProjection } from 'graphql-fields-list'
-import type { GraphQLResolveInfo } from 'graphql/type'
+import type { GraphQLResolveInfo } from 'graphql'
 import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import find from '../../operations/find'

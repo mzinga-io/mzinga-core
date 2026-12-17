@@ -1,11 +1,10 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
 import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 import type { SanitizedGlobalConfig } from '../config/types'
 
+import httpStatus from '../../utilities/httpStatus'
 import update from '../operations/update'
 
 export type UpdateGlobalResult = Promise<Response<Document> | void>

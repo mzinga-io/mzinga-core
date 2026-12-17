@@ -1,10 +1,9 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
 import type { GeneratedTypes } from '../..'
 import type { MzingaRequest } from '../../express/types'
 
+import httpStatus from '../../utilities/httpStatus'
 import findOne from '../operations/findOne'
 
 export default async function findOneHandler(

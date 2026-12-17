@@ -1,5 +1,4 @@
 /* eslint-disable no-underscore-dangle */
-import httpStatus from 'http-status'
 
 import type { MzingaRequest } from '../../express/types'
 import type { TransactionToken } from '../../utilities/initTransaction'
@@ -11,6 +10,7 @@ import { combineQueries } from '../../database/combineQueries'
 import { APIError, Forbidden, NotFound } from '../../errors'
 import { afterRead } from '../../fields/hooks/afterRead'
 import { commitTransaction } from '../../utilities/commitTransaction'
+import httpStatus from '../../utilities/httpStatus'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import { Select } from 'mzinga/types'
