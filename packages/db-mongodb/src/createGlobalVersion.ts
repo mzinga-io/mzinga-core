@@ -25,7 +25,6 @@ export const createGlobalVersion: CreateGlobalVersion = async function createGlo
       },
     ],
     options,
-    req,
   )
 
   await VersionModel.updateMany(

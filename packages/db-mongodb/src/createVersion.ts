@@ -33,7 +33,6 @@ export const createVersion: CreateVersion = async function createVersion(
       },
     ],
     options,
-    req,
   )
 
   await VersionModel.updateMany(

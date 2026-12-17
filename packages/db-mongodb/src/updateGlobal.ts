@@ -14,7 +14,7 @@ export const updateGlobal: UpdateGlobal = async function updateGlobal(
   const options = {
     ...(await withSession(this, req)),
     lean: true,
-    new: true,
+    returnDocument: 'after' as const,
   }
 
   let result

@@ -4,8 +4,24 @@ import type { Connect } from 'mzinga/database'
 
 import mongoose from 'mongoose'
 import { readEnv } from 'mzinga/dist/utilities/env'
+import os from 'os'
 
 import type { MongooseAdapter } from '.'
+
+const REMOVED_DRIVER_OPTIONS = [
+  'keepAlive',
+  'keepAliveInitialDelay',
+  'useCreateIndex',
+  'useFindAndModify',
+  'useNewUrlParser',
+  'useUnifiedTopology',
+]
+
+// MongoDB driver 7 loads `os` with a dynamic `import()`, which fails inside vm
+// sandboxes such as Jest's: the driver then sends empty client metadata and the
+// server refuses the handshake ("Missing required sub-document 'driver'").
+// Hand it the module directly.
+const runtimeAdapters = { os }
 
 export const connect: Connect = async function connect(this: MongooseAdapter, payload) {
   if (this.url === false) {
@@ -20,10 +36,25 @@ export const connect: Connect = async function connect(this: MongooseAdapter, pa
 
   let successfulConnectionMessage = 'Connected to MongoDB server successfully!'
 
-  const connectionOptions: { useFacet: undefined } & ConnectOptions = {
+  // `useFacet` is an adapter option, not a driver one: MongoDB driver 7 rejects
+  // options it doesn't know.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { useFacet, ...connectOptions } = this.connectOptions || {}
+  const connectionOptions: ConnectOptions = {
     autoIndex: true,
-    ...this.connectOptions,
-    useFacet: undefined,
+    runtimeAdapters,
+    ...connectOptions,
+  }
+
+  // These had no effect since driver 4 / mongoose 6 and driver 7 rejects them
+  // ("option ... is not supported"). Drop them so old configs still start.
+  for (const option of REMOVED_DRIVER_OPTIONS) {
+    if (option in connectionOptions) {
+      this.payload.logger.warn(
+        `MongoDB connect option "${option}" is no longer supported by the driver and was ignored.`,
+      )
+      delete connectionOptions[option]
+    }
   }
 
   if (process.env.NODE_ENV === 'test') {
@@ -61,7 +92,7 @@ export const connect: Connect = async function connect(this: MongooseAdapter, pa
       // Drop before mongoose connects: it then builds collections and indexes
       // on an empty database instead of racing the drop.
       this.payload.logger.info('---- DROPPING DATABASE ----')
-      const client = await mongoose.mongo.MongoClient.connect(urlToConnect)
+      const client = await mongoose.mongo.MongoClient.connect(urlToConnect, { runtimeAdapters })
       await client.db(connectionOptions.dbName).dropDatabase()
       await client.close()
       this.payload.logger.info('---- DROPPED DATABASE ----')

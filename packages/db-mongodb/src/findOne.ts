@@ -1,4 +1,4 @@
-import type { MongooseQueryOptions } from 'mongoose'
+import type { QueryOptions } from 'mongoose'
 import type { FindOne } from 'mzinga/database'
 import type { MzingaRequest } from 'mzinga/types'
 
@@ -12,7 +12,7 @@ export const findOne: FindOne = async function findOne(
   { collection, locale, req = {} as MzingaRequest, where, select },
 ) {
   const Model = this.collections[collection]
-  const options: MongooseQueryOptions = {
+  const options: QueryOptions = {
     ...(await withSession(this, req)),
     lean: true,
   }

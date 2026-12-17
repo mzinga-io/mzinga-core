@@ -1,6 +1,6 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-await-in-loop */
-import type { FilterQuery } from 'mongoose'
+import type { QueryFilter } from 'mongoose'
 import type { Payload } from 'mzinga'
 import type { Field, Operator, Where } from 'mzinga/types'
 
@@ -10,6 +10,17 @@ import { combineMerge } from 'mzinga/utilities'
 
 import { buildAndOrConditions } from './buildAndOrConditions'
 import { buildSearchParam } from './buildSearchParams'
+
+// deepmerge copies every object it meets into a plain one by default. That strips the
+// prototype from BSON values such as ObjectId (bson 7 keeps `_bsontype` there), and the
+// driver then sends them as subdocuments that match nothing. Only merge plain objects
+// and arrays; anything else is kept as is.
+const isMergeableObject = (value: unknown): boolean => {
+  if (Array.isArray(value)) return true
+  if (value === null || typeof value !== 'object') return false
+  const prototype = Object.getPrototypeOf(value)
+  return prototype === Object.prototype || prototype === null
+}
 
 export async function parseParams({
   collectionSlug,
@@ -26,7 +37,7 @@ export async function parseParams({
   payload: Payload
   where: Where
 }): Promise<Record<string, unknown>> {
-  let result = {} as FilterQuery<any>
+  let result = {} as QueryFilter<any>
 
   if (typeof where === 'object') {
     // We need to determine if the whereKey is an AND, OR, or a schema path
@@ -73,7 +84,10 @@ export async function parseParams({
                   [searchParam.path]: searchParam.value,
                 }
               } else if (typeof searchParam?.value === 'object') {
-                result = deepmerge(result, searchParam.value, { arrayMerge: combineMerge })
+                result = deepmerge(result, searchParam.value, {
+                  arrayMerge: combineMerge,
+                  isMergeableObject,
+                })
               }
             }
           }

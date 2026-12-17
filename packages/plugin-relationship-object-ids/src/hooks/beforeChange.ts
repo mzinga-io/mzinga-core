@@ -15,7 +15,9 @@ const convertValue = ({
     (field) => fieldAffectsData(field) && field.name === 'id',
   )
 
-  if (!customIDField) return new mongoose.Types.ObjectId(value)
+  // bson 7 no longer builds an ObjectId from a number; relationship validation
+  // has already rejected values that aren't valid ObjectIds by now.
+  if (!customIDField && typeof value === 'string') return new mongoose.Types.ObjectId(value)
 
   return value
 }
