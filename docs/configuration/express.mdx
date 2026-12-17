@@ -42,6 +42,19 @@ const requestLoggerMiddleware = (req, res, next) => {
 }
 ```
 
+<Banner type="warning">
+  **Express 5:**
+
+  Mzinga 2.0 runs on Express 5. In Express 5 `req.query` is a getter that parses the URL on
+  every read: assigning it throws, and changes to the returned object are lost. Mzinga parses the
+  query string with `qs` and stores it on the request after the `preMiddleware` have run, so
+  `postMiddleware`, endpoints and hooks can read and change `req.query` as before. `preMiddleware`,
+  `root` endpoints and your own routes see Express 5's default "simple" parser, which doesn't
+  support nested keys such as `where[title][equals]`: set `app.set('query parser', 'extended')` on
+  your Express app if they need them. Express 5 leaves `req.body` undefined when no body was
+  parsed; in Mzinga's routes it is still an empty object from `postMiddleware` on.
+</Banner>
+
 ### JSON
 
 `express.json()` is used to parse JSON body content into JavaScript objects accessible on the Express `req`. Payload allows you to customize all of the `json` method's options. Common examples of customization use-cases are increasing the max allowed JSON body size which defaults to `2MB`.

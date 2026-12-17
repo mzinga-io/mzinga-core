@@ -14,7 +14,7 @@ export default function findVersionByIDHandler(globalConfig: SanitizedGlobalConf
     next: NextFunction,
   ): Promise<Response<Document> | void> {
     const options = {
-      id: req.params.id,
+      id: req.params.id as string,
       depth: isNumber(req.query?.depth) ? Number(req.query.depth) : undefined,
       globalConfig,
       req,

@@ -166,7 +166,7 @@ export class CollectionsRegistry extends EventEmitter {
   /** Express handler that routes `/<slug>/...` to the collection's router. */
   dispatcher(): RequestHandler {
     return (req: Request, res: Response, next: NextFunction) => {
-      const router = this.routers.get(req.params.slug)
+      const router = this.routers.get(req.params.slug as string)
       if (!router) {
         next()
         return
@@ -178,7 +178,7 @@ export class CollectionsRegistry extends EventEmitter {
   /** Builds the REST router of a collection; replaces the previous one. */
   mount(collection: SanitizedCollectionConfig): void {
     const router = express.Router()
-    router.all('*', bindCollectionMiddleware(this.payload.collections[collection.slug]))
+    router.all('/{*splat}', bindCollectionMiddleware(this.payload.collections[collection.slug]))
     mountEndpoints(this.payload.express, router, buildEndpoints(collection))
     this.routers.set(collection.slug, router)
   }

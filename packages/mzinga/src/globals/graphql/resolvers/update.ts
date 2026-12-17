@@ -5,6 +5,7 @@ import type { GeneratedTypes } from '../../..'
 import type { MzingaRequest } from '../../../express/types'
 import type { SanitizedGlobalConfig } from '../../config/types'
 
+import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import update from '../../operations/update'
 
@@ -33,7 +34,7 @@ export default function updateResolver<TSlug extends keyof GeneratedTypes['globa
     req = isolateObjectProperty<MzingaRequest>(req, 'fallbackLocale')
     req.locale = args.locale || locale
     req.fallbackLocale = args.fallbackLocale || fallbackLocale
-    if (!req.query) req.query = {}
+    ensureRequestQuery(req)
 
     const draft: boolean =
       (args.draft ?? req.query?.draft === 'false')

@@ -22,7 +22,9 @@ function initStatic(ctx: Payload): void {
       router.use(getExecuteStaticAccess(config))
 
       if (Array.isArray(config.upload?.handlers)) {
-        router.get('/:filename*', config.upload.handlers)
+        // Express 5 route syntax for Express 4's '/:filename*': `filename` is the first path
+        // segment, the rest (if any) is in `req.params.splat`.
+        router.get('/:filename{/*splat}', config.upload.handlers)
       }
 
       const staticPath = path.resolve(ctx.config.paths.configDir, config.upload.staticDir)

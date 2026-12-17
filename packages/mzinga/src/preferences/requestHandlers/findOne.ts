@@ -14,7 +14,7 @@ export default async function findOneHandler(
 ): Promise<Response<GeneratedTypes['collections']['_preference']> | void> {
   try {
     const result = await findOne({
-      key: req.params.key,
+      key: req.params.key as string,
       req,
       user: req.user,
     })

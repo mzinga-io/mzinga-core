@@ -5,6 +5,7 @@ import type { Collection } from '../../config/types'
 import { fieldsProjection } from 'graphql-fields-list'
 import type { GraphQLResolveInfo } from 'graphql/type'
 import { ParsedQs } from 'qs'
+import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import findByID from '../../operations/findByID'
 
@@ -34,7 +35,7 @@ export default function findByIDResolver<T extends keyof GeneratedTypes['collect
     req = isolateObjectProperty(req, 'fallbackLocale')
     req.locale = args.locale || locale
     req.fallbackLocale = args.fallbackLocale || fallbackLocale
-    if (!req.query) req.query = {}
+    ensureRequestQuery(req)
     const draft: boolean =
       (args.draft ?? req.query?.draft === 'false')
         ? false

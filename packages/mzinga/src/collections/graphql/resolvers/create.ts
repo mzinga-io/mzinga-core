@@ -6,6 +6,7 @@ import type { GeneratedTypes } from '../../..'
 import type { MzingaRequest } from '../../../express/types'
 import type { Collection } from '../../config/types'
 
+import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import create from '../../operations/create'
 
@@ -33,7 +34,7 @@ export default function createResolver<TSlug extends keyof GeneratedTypes['colle
     const locale = req.locale
     req = isolateObjectProperty(req, 'locale')
     req.locale = args.locale || locale
-    if (!req.query) req.query = {}
+    ensureRequestQuery(req)
 
     const draft: boolean =
       (args.draft ?? req.query?.draft === 'false')

@@ -18,7 +18,7 @@ export const getHandler = ({ collection, getStorageClient }: Args): StaticHandle
     try {
       const prefix = await getFilePrefix({ collection, req })
       const blockBlobClient = getStorageClient().getBlockBlobClient(
-        path.posix.join(prefix, req.params.filename),
+        path.posix.join(prefix, req.params.filename as string),
       )
 
       const { end, start } = await getRangeFromHeader(blockBlobClient, req.headers.range)

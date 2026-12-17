@@ -1,6 +1,9 @@
 {
   "name": "@mzinga/db-mongodb",
   "version": "1.0.8-PullRequest0089.16",
+  "engines": {
+    "node": ">=22.12"
+  },
   "description": "The officially supported MongoDB database adapter for MZinga",
   "repository": {
     "type": "git",

@@ -15,7 +15,7 @@ async function verifyEmailHandler(
     await verifyEmail({
       collection: req.collection,
       req,
-      token: req.params.token,
+      token: req.params.token as string,
     })
 
     return res.status(httpStatus.OK).json({
