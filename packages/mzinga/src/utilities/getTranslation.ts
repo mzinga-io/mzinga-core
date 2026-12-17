@@ -6,6 +6,11 @@ export const getTranslation = (
   i18n: Ii18n,
 ): string => {
   if (typeof label === 'object') {
+    // A React element is rendered as it is. Looking it up like a translation
+    // object returned its `$$typeof` symbol, which React 19 rejects as a child.
+    if ('$$typeof' in label) {
+      return label as unknown as string
+    }
     if (label[i18n.language]) {
       return label[i18n.language]
     }
