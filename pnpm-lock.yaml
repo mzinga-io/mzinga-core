@@ -1270,8 +1270,8 @@ importers:
         specifier: 18.3.1
         version: 18.3.1
       ts-deepmerge:
-        specifier: ^2.0.1
-        version: 2.0.7
+        specifier: ^8.0.0
+        version: 8.0.0
     devDependencies:
       '@mzinga/eslint-config':
         specifier: workspace:*
@@ -9484,8 +9484,9 @@ packages:
     peerDependencies:
       typescript: 5.2.2
 
-  ts-deepmerge@2.0.7:
-    resolution: {integrity: sha512-3phiGcxPSSR47RBubQxPoZ+pqXsEsozLo4G4AlSrsMKTFg9TA3l+3he5BqpUi9wiuDbaHWXH/amlzQ49uEdXtg==}
+  ts-deepmerge@8.0.0:
+    resolution: {integrity: sha512-133O+10nJmVI8w5xeVZPEv5PIrv7iaUae07wv1aH8XJH95Ur6YIhWAPhPyP1YPlbPS9fCVcNIZTu7m8urRVF0A==}
+    engines: {node: '>=14.13.1'}
 
   ts-essentials@7.0.3:
     resolution: {integrity: sha512-8+gr5+lqO3G84KdiTSMRLtuyJ+nTBVRKuCrK4lidMPdVeEp0uqC875uE5NMcaA7YYMN7XsNiFQuMvasF8HT/xQ==}
@@ -19422,7 +19423,7 @@ snapshots:
     dependencies:
       typescript: 5.2.2
 
-  ts-deepmerge@2.0.7: {}
+  ts-deepmerge@8.0.0: {}
 
   ts-essentials@7.0.3(typescript@5.2.2):
     dependencies:

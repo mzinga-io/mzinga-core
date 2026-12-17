@@ -35,7 +35,7 @@
     "react": "18.3.1"
   },
   "dependencies": {
-    "ts-deepmerge": "^2.0.1"
+    "ts-deepmerge": "^8.0.0"
   },
   "devDependencies": {
     "@mzinga/eslint-config": "workspace:*",
