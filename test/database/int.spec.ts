@@ -133,7 +133,6 @@ describe('database', () => {
     it('should use custom dbNames', () => {
       expect(payload.db).toBeDefined()
 
-      // @ts-expect-error
       const db: MongooseAdapter = payload.db
 
       expect(db.collections['custom-schema'].modelName).toStrictEqual('customs')

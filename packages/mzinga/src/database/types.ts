@@ -126,14 +126,11 @@ export interface BaseDatabaseAdapter {
    */
   rollbackTransaction?: RollbackTransaction
   /**
-   * A key-value store of all sessions open (used for transactions)
+   * A key-value store of all sessions open (used for transactions).
+   * The session object is adapter-specific (a MongoDB `ClientSession` for @mzinga/db-mongodb).
    */
   sessions?: {
-    [id: string]: {
-      db: unknown
-      reject: () => Promise<void>
-      resolve: () => Promise<void>
-    }
+    [id: string]: unknown
   }
 
   updateGlobal: UpdateGlobal
