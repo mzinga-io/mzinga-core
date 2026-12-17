@@ -723,3 +723,27 @@ const Greeting: React.FC = () => {
   return <span> {trans[locale.code]} </span>
 }
 ```
+
+## Upgrading custom components from Mzinga 1.x
+
+Mzinga 2.0 runs the admin panel on React 19 and React Router 7 (Mzinga 1.x: React 18 and React Router 5). Plugins and projects with custom components need these changes:
+
+**React 19**
+
+- Install `react` and `react-dom` 19 (and `@types/react` / `@types/react-dom` 19). Plugins built for Mzinga 2.0 declare a `react` `^19` peer.
+- Follow the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide): no `defaultProps` on function components (use default parameters), no `propTypes` checks, no string refs or legacy context, `ReactDOM.render` is `createRoot`.
+- TypeScript: `useRef()` needs an argument (`useRef<T>(undefined)`), and the global `JSX` namespace is `React.JSX`.
+
+**React Router 7**
+
+- Add `react-router` 7 to your project (the same major as Mzinga, so that a single copy is bundled) and import from `react-router` instead of `react-router-dom`.
+- `useHistory()` is gone: use `useNavigate()`. `history.push(path, state)` becomes `navigate(path, { state })`, `history.replace(path)` becomes `navigate(path, { replace: true })`, and `history.location` is `useLocation()`.
+- `<Redirect to="..." />` becomes `<Navigate replace to="..." />`, `<Switch>` becomes `<Routes>`, and `<Route>` takes an `element` instead of `component`, `render` or children.
+- `useRouteMatch()` is gone: read params with `useParams()`, or match a pattern with `useMatch()`.
+- `<NavLink activeClassName="active">`: drop `activeClassName` (`active` is the default class) or pass a function to `className`.
+- Custom views no longer receive Route props (`match`, `location`, `history`); use the hooks above. Custom view paths use the React Router 7 syntax (see [Views](#views)).
+- The `match` argument of document tab `href` and `isActive` functions is a `DocumentTabMatch` (`{ url, params, path, isExact }`). `match.url` is still the document's edit URL. A custom tab component receives `collection`, `global` and `id` and can build the same URL: `` `${routes.admin}/collections/${collection.slug}/${id}` ``.
+
+**Admin libraries**
+
+The admin panel ships React 19 versions of its libraries. If your components import them directly, update your own dependencies too: `@faceless-ui/modal` 3, `@faceless-ui/window-info` 3 and `@faceless-ui/scroll-info` 2 (ES modules only), `react-toastify` 11, `react-datepicker` 9 with `date-fns` 4, `@dnd-kit/sortable` 10, `react-i18next` 18 with `i18next` 27 (see [i18n](../configuration/i18n#upgrading-from-mzinga-1x)). `react-helmet` was replaced by `react-helmet-async`, and `react-router-navigation-prompt` is no longer installed.
