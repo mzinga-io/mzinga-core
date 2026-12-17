@@ -1,6 +1,6 @@
 import type { NextFunction, Response } from 'express'
 
-import type { GeneratedTypes } from '../..'
+import type { TypedCollections } from '../..'
 import type { MzingaRequest } from '../../express/types'
 
 import httpStatus from '../../utilities/httpStatus'
@@ -10,7 +10,7 @@ export default async function findOneHandler(
   req: MzingaRequest,
   res: Response,
   next: NextFunction,
-): Promise<Response<GeneratedTypes['collections']['_preference']> | void> {
+): Promise<Response<TypedCollections['payload-preferences']> | void> {
   try {
     const result = await findOne({
       key: req.params.key as string,

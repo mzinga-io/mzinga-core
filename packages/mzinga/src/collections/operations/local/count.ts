@@ -1,4 +1,4 @@
-import type { GeneratedTypes } from '../../..'
+import type { TypedCollections } from '../../..'
 import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Document, Where } from '../../../types'
@@ -7,7 +7,7 @@ import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import count from '../count'
 
-export type Options<T extends keyof GeneratedTypes['collections']> = {
+export type Options<T extends keyof TypedCollections> = {
   collection: T
   /**
    * context, which will then be passed to req.context, which can be read by hooks
@@ -21,7 +21,7 @@ export type Options<T extends keyof GeneratedTypes['collections']> = {
   where?: Where
 }
 
-export default async function countLocal<T extends keyof GeneratedTypes['collections']>(
+export default async function countLocal<T extends keyof TypedCollections>(
   payload: Payload,
   options: Options<T>,
 ): Promise<{ totalDocs: number }> {
@@ -37,7 +37,7 @@ export default async function countLocal<T extends keyof GeneratedTypes['collect
 
   const req = createLocalReq(options, payload)
 
-  return count<GeneratedTypes['collections'][T]>({
+  return count<TypedCollections[T]>({
     collection,
     disableErrors,
     overrideAccess,

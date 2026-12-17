@@ -1,7 +1,7 @@
 import type { Response } from 'express'
 
 import type { MzingaRequest, RequestContext } from '../../../express/types'
-import type { GeneratedTypes } from '../../../index'
+import type { TypedCollections } from '../../../index'
 import type { Payload } from '../../../mzinga'
 import type { Result } from '../login'
 
@@ -9,7 +9,7 @@ import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import login from '../login'
 
-export type Options<TSlug extends keyof GeneratedTypes['collections']> = {
+export type Options<TSlug extends keyof TypedCollections> = {
   collection: TSlug
   context?: RequestContext
   data: {
@@ -25,10 +25,10 @@ export type Options<TSlug extends keyof GeneratedTypes['collections']> = {
   showHiddenFields?: boolean
 }
 
-async function localLogin<TSlug extends keyof GeneratedTypes['collections']>(
+async function localLogin<TSlug extends keyof TypedCollections>(
   payload: Payload,
   options: Options<TSlug>,
-): Promise<{ user: GeneratedTypes['collections'][TSlug] } & Result> {
+): Promise<{ user: TypedCollections[TSlug] } & Result> {
   const {
     collection: collectionSlug,
     data,
