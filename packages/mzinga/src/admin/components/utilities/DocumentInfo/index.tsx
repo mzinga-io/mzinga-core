@@ -2,7 +2,7 @@ import qs from 'qs'
 import QueryString from 'qs'
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router-dom'
+import { useParams } from 'react-router'
 
 import type { TypeWithTimestamps } from '../../../../collections/config/types'
 import type { PaginatedDocs } from '../../../../database/types'

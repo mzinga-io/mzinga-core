@@ -1,7 +1,7 @@
 import { useWindowInfo } from '@faceless-ui/window-info'
 import { clearAllBodyScrollLocks, disableBodyScroll, enableBodyScroll } from 'body-scroll-lock'
 import React, { useEffect, useRef } from 'react'
-import { useHistory } from 'react-router-dom'
+import { useLocation } from 'react-router'
 
 import { usePreferences } from '../../utilities/Preferences'
 
@@ -37,7 +37,8 @@ export const NavProvider: React.FC<{
   } = useWindowInfo()
 
   const { getPreference } = usePreferences()
-  const history = useHistory()
+  const location = useLocation()
+  const previousLocationKey = useRef(location.key)
   const navRef = useRef(null)
 
   // initialize the nav to be closed
@@ -61,18 +62,13 @@ export const NavProvider: React.FC<{
   // on smaller screens where the nav is a modal
   // close the nav when the user navigates away
   useEffect(() => {
-    let unlisten: () => void
+    if (previousLocationKey.current === location.key) return
+    previousLocationKey.current = location.key
 
     if (midBreak) {
-      unlisten = history.listen(() => {
-        setNavOpen(false)
-      })
-    } else if (unlisten) {
-      unlisten()
+      setNavOpen(false)
     }
-
-    return () => unlisten && unlisten()
-  }, [history, setNavOpen, midBreak])
+  }, [location.key, setNavOpen, midBreak])
 
   // on open and close, lock the body scroll
   // do not do this on desktop, the sidebar is not a modal

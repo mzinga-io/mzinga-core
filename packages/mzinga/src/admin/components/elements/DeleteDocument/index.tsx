@@ -1,7 +1,7 @@
 import { Modal, useModal } from '@faceless-ui/modal'
 import React, { useCallback, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { toast } from 'react-toastify'
 
 import type { Props } from './types'
@@ -35,7 +35,7 @@ const DeleteDocument: React.FC<Props> = (props) => {
   const { setModified } = useForm()
   const [deleting, setDeleting] = useState(false)
   const { toggleModal } = useModal()
-  const history = useHistory()
+  const navigate = useNavigate()
   const { i18n, t } = useTranslation('general')
   const title = useTitle({ collection })
   const titleToRender = titleFromProps || title || id
@@ -67,7 +67,7 @@ const DeleteDocument: React.FC<Props> = (props) => {
               toast.success(
                 json.message || t('titleDeleted', { label: getTranslation(singular, i18n), title }),
               )
-              return history.push(`${admin}/collections/${slug}`)
+              return navigate(`${admin}/collections/${slug}`)
             }
 
             toggleModal(modalSlug)
@@ -97,7 +97,7 @@ const DeleteDocument: React.FC<Props> = (props) => {
     singular,
     i18n,
     title,
-    history,
+    navigate,
     admin,
     addDefaultError,
   ])

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { Link, useHistory, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router'
 
 import Button from '../../elements/Button'
 import { FormLoadingOverlayToggle } from '../../elements/Loading'
@@ -18,7 +18,7 @@ import './index.scss'
 const baseClass = 'login'
 
 const Login: React.FC = () => {
-  const history = useHistory()
+  const navigate = useNavigate()
   const { t } = useTranslation('authentication')
   const { fetchFullUser, user } = useAuth()
   const config = useConfig()
@@ -40,7 +40,7 @@ const Login: React.FC = () => {
       await fetchFullUser()
 
       // Ensure the redirect always starts with the admin route, and concatenate the redirect path
-      history.push(admin + (redirect || ''))
+      await navigate(admin + (redirect || ''))
     }
   }
 

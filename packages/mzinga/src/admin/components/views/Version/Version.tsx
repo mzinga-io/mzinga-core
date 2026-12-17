@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRouteMatch } from 'react-router-dom'
+import { useParams } from 'react-router'
 
 import type { FieldPermissions } from '../../../../auth'
 import type { Field, FieldAffectingData } from '../../../../fields/config/types'
@@ -41,9 +41,7 @@ const VersionView: React.FC<Props> = ({ collection, global }) => {
 
   const { setViewActions } = useActions()
 
-  const {
-    params: { id, versionID },
-  } = useRouteMatch<{ id?: string; versionID: string }>()
+  const { id, versionID } = useParams<{ id?: string; versionID: string }>()
 
   const [compareValue, setCompareValue] = useState<CompareOption>()
   const [localeOptions] = useState<Option[]>(() => {

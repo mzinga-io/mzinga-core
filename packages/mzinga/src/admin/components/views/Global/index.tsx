@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router'
 
 import type { Fields } from '../../forms/Form/types'
 import type { DefaultGlobalViewProps } from './Default'
@@ -22,7 +22,7 @@ import DefaultGlobalView from './Default'
 const GlobalView: React.FC<IndexProps> = (props) => {
   const { global } = props
 
-  const { state: locationState } = useLocation<{ data?: Record<string, unknown> }>()
+  const locationState = useLocation().state as { data?: Record<string, unknown> } | null
   const { code: locale } = useLocale()
   const { permissions, user } = useAuth()
   const [initialState, setInitialState] = useState<Fields>()

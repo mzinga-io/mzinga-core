@@ -1,6 +1,6 @@
 import queryString from 'qs'
 import React from 'react'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 
 import type { Node, Props } from './types'
 
@@ -19,7 +19,7 @@ const nodeTypes = {
 const baseClass = 'paginator'
 
 const Pagination: React.FC<Props> = (props) => {
-  const history = useHistory()
+  const navigate = useNavigate()
   const params = useSearchParams()
 
   const {
@@ -44,7 +44,7 @@ const Pagination: React.FC<Props> = (props) => {
       }
 
       newParams.page = page
-      history.push({ search: queryString.stringify(newParams, { addQueryPrefix: true }) })
+      void navigate({ search: queryString.stringify(newParams, { addQueryPrefix: true }) })
     }
 
     if (typeof onChange === 'function') onChange(page)

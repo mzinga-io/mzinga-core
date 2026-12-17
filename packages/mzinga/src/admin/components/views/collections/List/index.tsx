@@ -1,7 +1,7 @@
 import queryString from 'qs'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { v4 as uuid } from 'uuid'
 
 import type { Where } from '../../../../../exports/types'
@@ -69,7 +69,7 @@ const ListView: React.FC<ListIndexProps> = (props) => {
   const { setStepNav } = useStepNav()
   const { getPreference, setPreference } = usePreferences()
   const { limit, page, search, sort, where } = useSearchParams()
-  const history = useHistory()
+  const navigate = useNavigate()
   const { t } = useTranslation('general')
   const [fetchURL, setFetchURL] = useState<string>('')
   const [fields] = useState<Field[]>(() => formatFields(collection))
@@ -163,7 +163,8 @@ const ListView: React.FC<ListIndexProps> = (props) => {
     ;(async () => {
       const currentPreferences = await getPreference<ListPreferences>(preferenceKey)
 
-      const params = queryString.parse(history.location.search, {
+      // read the current URL without re-running the effect when it changes
+      const params = queryString.parse(window.location.search, {
         depth: 0,
         ignoreQueryPrefix: true,
       })
@@ -177,12 +178,15 @@ const ListView: React.FC<ListIndexProps> = (props) => {
       const newSearchQuery = queryString.stringify(search, { addQueryPrefix: true })
 
       if (newSearchQuery.length > 1) {
-        history.replace({
-          search: newSearchQuery,
-        })
+        void navigate(
+          {
+            search: newSearchQuery,
+          },
+          { replace: true },
+        )
       }
     })()
-  }, [collection, getPreference, preferenceKey, history, t, defaultLimit])
+  }, [collection, getPreference, preferenceKey, navigate, t, defaultLimit])
 
   // /////////////////////////////////////
   // Set preferences on change
@@ -202,7 +206,7 @@ const ListView: React.FC<ListIndexProps> = (props) => {
 
   useEffect(() => {
     if (data?.totalDocs && data.pagingCounter > data.totalDocs) {
-      const params = queryString.parse(history.location.search, {
+      const params = queryString.parse(window.location.search, {
         depth: 0,
         ignoreQueryPrefix: true,
       })
@@ -213,11 +217,14 @@ const ListView: React.FC<ListIndexProps> = (props) => {
         },
         { addQueryPrefix: true },
       )
-      history.replace({
-        search: newSearchQuery,
-      })
+      void navigate(
+        {
+          search: newSearchQuery,
+        },
+        { replace: true },
+      )
     }
-  }, [data, history, resetParams])
+  }, [data, navigate, resetParams])
 
   let ListToRender = null
 

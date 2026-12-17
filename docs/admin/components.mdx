@@ -100,15 +100,15 @@ To swap out any of these views, simply pass in your custom component to the `adm
 }
 ```
 
-For more granular control, pass a configuration object instead. Each view corresponds to its own `<Route />` component in [React Router v5](https://v5.reactrouter.com). Payload exposes all of the properties of React Router:
+For more granular control, pass a configuration object instead. Each view becomes a `<Route />` of [React Router 7](https://reactrouter.com/start/declarative/routing), mounted under the admin route:
 
-| Property           | Description                                                                                                                  |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| **`Component`** \* | Pass in the component that should be rendered when a user navigates to this route.                                           |
-| **`path`** \*      | React Router `path`. [See the React Router docs](https://v5.reactrouter.com/web/api/Route/path-string-string) for more info. |
-| **`exact`**        | React Router `exact` property. [More](https://v5.reactrouter.com/web/api/Route/exact-bool)                                   |
-| **`strict`**       | React Router `strict` property. [More](https://v5.reactrouter.com/web/api/Route/strict-bool)                                 |
-| **`sensitive`**    | React Router `sensitive` property. [More](https://v5.reactrouter.com/web/api/Route/sensitive-bool)                           |
+| Property           | Description                                                                                                                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`Component`** \* | Pass in the component that should be rendered when a user navigates to this route.                                                                                                             |
+| **`path`** \*      | React Router 7 path, relative to the admin route. Supports dynamic segments (`/:id`), optional segments (`/:id?`) and a trailing splat (`/*`); no regular expressions. [More](https://reactrouter.com/start/declarative/routing#dynamic-segments) |
+| **`exact`**        | Match the path exactly. Without it, the view also matches every URL that starts with the path (Mzinga appends `/*` to the path).                                                               |
+| **`sensitive`**    | Match the path case-sensitively (React Router's `caseSensitive`).                                                                                                                              |
+| **`strict`**       | Deprecated, has no effect: React Router 7 ignores trailing slashes.                                                                                                                            |
 
 _\* An asterisk denotes that a property is required._
 
@@ -136,7 +136,7 @@ To add a _new_ view to the Admin Panel, simply add another key to the `views` ob
 <Banner type="warning">
   **Note:**
 
-Routes are cascading. This means that unless explicitly given the `exact` property, they will match on URLs that simply _start_ with the route's path. This is helpful when creating catch-all routes in your application. Alternatively, you could define your nested route _before_ your parent route.
+Unless given the `exact` property, a view matches every URL that _starts_ with its path, which is helpful for catch-all routes. The order of the views doesn't matter: React Router 7 ranks routes and picks the most specific one, so `/my-view/details` wins over `/my-view` whatever order you declare them in.
 
 </Banner>
 
@@ -446,7 +446,7 @@ export const MyCollection: SanitizedCollectionConfig = {
 
 ### Building a custom view component
 
-Your custom view components will be given all the props that a React Router `<Route />` typically would receive, as well as two props from Payload:
+Your custom view components receive two props from Mzinga. Read the URL with React Router's hooks (`useParams`, `useLocation`, `useNavigate`) imported from `react-router`:
 
 | Prop                    | Description                                                                  |
 | ----------------------- | ---------------------------------------------------------------------------- |

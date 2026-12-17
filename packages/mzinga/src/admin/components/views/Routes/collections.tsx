@@ -1,8 +1,6 @@
-import type { match } from 'react-router-dom'
-
 import { lazy } from 'react'
 import React from 'react'
-import { Route } from 'react-router-dom'
+import { Route } from 'react-router'
 
 import type { Permissions, User } from '../../../../auth'
 import type { SanitizedCollectionConfig } from '../../../../collections/config/types'
@@ -17,17 +15,13 @@ const Unauthorized = lazy(() => import('../Unauthorized'))
 
 export const collectionRoutes = (props: {
   collections: SanitizedCollectionConfig[]
-  match: match<{
-    [key: string]: string | undefined
-  }>
   permissions: Permissions
   user: User
 }): React.ReactElement[] => {
-  const { collections, match, permissions, user } = props
+  const { collections, permissions, user } = props
 
-  // Note: `Route` must be directly nested within `Switch` for `useRouteMatch` to work
-  // This means that we cannot use `Fragment` here with a simple map function to return an array of routes
-  // Instead, we need to use `reduce` to return an array of routes directly within `Switch`
+  // Note: `Route` must be a direct child of `Routes` (or of a `Fragment`), so we return an array of routes
+  // Paths are relative to the admin route
   return collections
     ?.filter(({ admin: { hidden } }) => !(typeof hidden === 'function' ? hidden({ user }) : hidden))
     .reduce((acc, collection) => {
@@ -35,41 +29,42 @@ export const collectionRoutes = (props: {
       const routesToReturn = [
         ...acc,
         <Route
-          exact
+          element={
+            permissions?.collections?.[collection.slug]?.read?.permission ? (
+              <List collection={collection} />
+            ) : (
+              <Unauthorized />
+            )
+          }
           key={`${collection.slug}-list`}
-          path={`${match.url}/collections/${collection.slug}`}
-        >
-          {permissions?.collections?.[collection.slug]?.read?.permission ? (
-            <List collection={collection} />
-          ) : (
-            <Unauthorized />
-          )}
-        </Route>,
+          path={`collections/${collection.slug}`}
+        />,
         <Route
-          exact
+          element={
+            permissions?.collections?.[collection.slug]?.create?.permission ? (
+              <DocumentInfoProvider collection={collection} idFromParams>
+                <Edit collection={collection} />
+              </DocumentInfoProvider>
+            ) : (
+              <Unauthorized />
+            )
+          }
           key={`${collection.slug}-create`}
-          path={`${match.url}/collections/${collection.slug}/create`}
-        >
-          {permissions?.collections?.[collection.slug]?.create?.permission ? (
-            <DocumentInfoProvider collection={collection} idFromParams>
-              <Edit collection={collection} />
-            </DocumentInfoProvider>
-          ) : (
-            <Unauthorized />
-          )}
-        </Route>,
+          path={`collections/${collection.slug}/create/*`}
+        />,
         <Route
+          element={
+            permissions?.collections?.[collection.slug]?.read?.permission ? (
+              <DocumentInfoProvider collection={collection} idFromParams>
+                <Edit collection={collection} isEditing />
+              </DocumentInfoProvider>
+            ) : (
+              <Unauthorized />
+            )
+          }
           key={`${collection.slug}-edit`}
-          path={`${match.url}/collections/${collection.slug}/:id`}
-        >
-          {permissions?.collections?.[collection.slug]?.read?.permission ? (
-            <DocumentInfoProvider collection={collection} idFromParams>
-              <Edit collection={collection} isEditing />
-            </DocumentInfoProvider>
-          ) : (
-            <Unauthorized />
-          )}
-        </Route>,
+          path={`collections/${collection.slug}/:id/*`}
+        />,
       ]
 
       return routesToReturn

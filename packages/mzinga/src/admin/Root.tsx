@@ -6,8 +6,8 @@ import { ScrollInfoProvider } from '@faceless-ui/scroll-info'
 import { WindowInfoProvider } from '@faceless-ui/window-info'
 // @ts-expect-error - need to do this because this file doesn't actually exist
 import config from 'mzinga-config'
-import React from 'react'
-import { BrowserRouter as Router } from 'react-router-dom'
+import React, { useState } from 'react'
+import { RouterProvider, createBrowserRouter } from 'react-router'
 import { Slide, ToastContainer } from 'react-toastify'
 
 import type { SanitizedConfig } from '../config/types'
@@ -28,7 +28,44 @@ import { ThemeProvider } from './components/utilities/Theme'
 import { Routes } from './components/views/Routes'
 import './scss/app.scss'
 
+/**
+ * Everything that needs the router. The admin panel uses a data router with a
+ * single catch-all route: the views are matched by the descendant `<Routes>`
+ * in `Routes`, and the data router is what lets `useBlocker` (leave without
+ * saving) work.
+ */
+const RouterTree: React.FC = () => (
+  <ModalProvider classPrefix="mzinga" transTime={0} zIndex="var(--z-modal)">
+    <AuthProvider>
+      <PreferencesProvider>
+        <ThemeProvider>
+          <LanguageWrap>
+            <SearchParamsProvider>
+              <LocaleProvider>
+                <StepNavProvider>
+                  <LoadingOverlayProvider>
+                    <DocumentEventsProvider>
+                      <NavProvider>
+                        <CustomProvider>
+                          <Routes />
+                        </CustomProvider>
+                      </NavProvider>
+                    </DocumentEventsProvider>
+                  </LoadingOverlayProvider>
+                </StepNavProvider>
+              </LocaleProvider>
+            </SearchParamsProvider>
+          </LanguageWrap>
+        </ThemeProvider>
+        <ModalContainer />
+      </PreferencesProvider>
+    </AuthProvider>
+  </ModalProvider>
+)
+
 const Root = ({ config: incomingConfig }: { config?: SanitizedConfig }) => {
+  const [router] = useState(() => createBrowserRouter([{ element: <RouterTree />, path: '*' }]))
+
   return (
     <React.Fragment>
       <ConfigProvider config={incomingConfig || config}>
@@ -42,34 +79,7 @@ const Root = ({ config: incomingConfig }: { config?: SanitizedConfig }) => {
           }}
         >
           <ScrollInfoProvider>
-            <Router>
-              <ModalProvider classPrefix="mzinga" transTime={0} zIndex="var(--z-modal)">
-                <AuthProvider>
-                  <PreferencesProvider>
-                    <ThemeProvider>
-                      <LanguageWrap>
-                        <SearchParamsProvider>
-                          <LocaleProvider>
-                            <StepNavProvider>
-                              <LoadingOverlayProvider>
-                                <DocumentEventsProvider>
-                                  <NavProvider>
-                                    <CustomProvider>
-                                      <Routes />
-                                    </CustomProvider>
-                                  </NavProvider>
-                                </DocumentEventsProvider>
-                              </LoadingOverlayProvider>
-                            </StepNavProvider>
-                          </LocaleProvider>
-                        </SearchParamsProvider>
-                      </LanguageWrap>
-                    </ThemeProvider>
-                    <ModalContainer />
-                  </PreferencesProvider>
-                </AuthProvider>
-              </ModalProvider>
-            </Router>
+            <RouterProvider router={router} />
           </ScrollInfoProvider>
         </WindowInfoProvider>
       </ConfigProvider>

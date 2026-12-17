@@ -1,4 +1,4 @@
-import type { useLocation, useRouteMatch } from 'react-router-dom'
+import type { useLocation } from 'react-router'
 
 import type { Config } from '../../../../../exports/config'
 import type { SanitizedCollectionConfig, SanitizedGlobalConfig } from '../../../../../exports/types'
@@ -12,6 +12,18 @@ export type DocumentTabProps = {
   global?: SanitizedGlobalConfig
   id: string
   isEditing?: boolean
+}
+
+/**
+ * The document route that the tabs belong to, shaped like the React Router 5 `match`
+ * object that tabs received before Mzinga 2.0.
+ * `url` is the URL of the document's edit view, e.g. `/admin/collections/posts/123`.
+ */
+export type DocumentTabMatch = {
+  isExact: boolean
+  params: Record<string, string | undefined>
+  path: string
+  url: string
 }
 
 export type DocumentTabCondition = (args: {
@@ -31,7 +43,7 @@ export type DocumentTabConfig = {
         collection: SanitizedCollectionConfig
         global: SanitizedGlobalConfig
         id?: string
-        match: ReturnType<typeof useRouteMatch>
+        match: DocumentTabMatch
         routes: ReturnType<typeof useConfig>['routes']
       }) => string)
     | string
@@ -39,7 +51,7 @@ export type DocumentTabConfig = {
     | ((args: {
         href: string
         location: ReturnType<typeof useLocation>
-        match: ReturnType<typeof useRouteMatch>
+        match: DocumentTabMatch
       }) => boolean)
     | boolean
   label?: ((args: { t: (key: string) => string }) => string) | string
