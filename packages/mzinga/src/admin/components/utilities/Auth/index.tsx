@@ -38,7 +38,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { closeAllModals, openModal } = useModal()
   const [lastLocationChange, setLastLocationChange] = useState(0)
   const debouncedLocationChange = useDebounce(lastLocationChange, 10000)
-  const userIDRef = React.useRef<null | number | string>()
+  const userIDRef = React.useRef<null | number | string>(undefined)
 
   const id = user?.id
 

@@ -86,7 +86,7 @@ const Form: React.FC<Props> = (props) => {
   const formRef = useRef<HTMLFormElement>(null)
   const contextRef = useRef({} as FormContextType)
 
-  let initialFieldState = {}
+  let initialFieldState: Fields = {}
 
   if (formattedInitialData) initialFieldState = formattedInitialData
   if (initialState) initialFieldState = initialState

@@ -33,12 +33,12 @@
   "devDependencies": {
     "@mzinga/eslint-config": "workspace:*",
     "@types/node": "20.5.7",
-    "@types/react": "18.3.1",
+    "@types/react": "19.3.4",
     "mzinga": "workspace:*"
   },
   "peerDependencies": {
     "mzinga": "workspace:^",
-    "react": "18.3.1"
+    "react": "^19.0.0"
   },
   "exports": {
     ".": {

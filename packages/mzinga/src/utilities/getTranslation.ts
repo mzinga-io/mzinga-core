@@ -1,7 +1,8 @@
 import type { i18n as Ii18n } from 'i18next'
+import type React from 'react'
 
 export const getTranslation = (
-  label: JSX.Element | Record<string, string> | string,
+  label: React.JSX.Element | Record<string, string> | string,
   i18n: Ii18n,
 ): string => {
   if (typeof label === 'object') {

@@ -92,9 +92,9 @@ export const EditUpload: React.FC<EditUploadProps> = ({
   const [uncroppedPixelHeight, setUncroppedPixelHeight] = useState<number>(0)
   const [uncroppedPixelWidth, setUncroppedPixelWidth] = useState<number>(0)
 
-  const focalWrapRef = useRef<HTMLDivElement | undefined>()
-  const imageRef = useRef<HTMLImageElement | undefined>()
-  const cropRef = useRef<HTMLDivElement | undefined>()
+  const focalWrapRef = useRef<HTMLDivElement | undefined>(undefined)
+  const imageRef = useRef<HTMLImageElement | undefined>(undefined)
+  const cropRef = useRef<HTMLDivElement | undefined>(undefined)
 
   const heightInputRef = useRef<HTMLInputElement | null>(null)
   const widthInputRef = useRef<HTMLInputElement | null>(null)
@@ -336,7 +336,7 @@ const DraggableElement = ({
 }) => {
   const [position, setPosition] = useState({ x: initialPosition.x, y: initialPosition.y })
   const [isDragging, setIsDragging] = useState(false)
-  const dragRef = useRef<HTMLButtonElement | undefined>()
+  const dragRef = useRef<HTMLButtonElement | undefined>(undefined)
 
   const getCoordinates = React.useCallback(
     (mouseXArg?: number, mouseYArg?: number, recenter?: boolean) => {

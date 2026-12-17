@@ -32,7 +32,7 @@
   "license": "MIT",
   "peerDependencies": {
     "mzinga": "workspace:^",
-    "react": "18.3.1"
+    "react": "^19.0.0"
   },
   "dependencies": {
     "ts-deepmerge": "^2.0.1"
@@ -40,7 +40,7 @@
   "devDependencies": {
     "@mzinga/eslint-config": "workspace:*",
     "@types/express": "^5.0.6",
-    "@types/react": "18.3.1",
+    "@types/react": "19.3.4",
     "mzinga": "workspace:*"
   },
   "exports": {
