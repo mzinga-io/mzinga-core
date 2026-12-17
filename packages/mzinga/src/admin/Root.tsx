@@ -80,7 +80,10 @@ const Root = ({ config: incomingConfig }: { config?: SanitizedConfig }) => {
           }}
         >
           <ScrollInfoProvider>
-            <RouterProvider router={router} />
+            {/* No transitions: navigations render at once (lazy views show the Suspense
+                fallback), as with React Router 5, instead of keeping the previous view
+                on screen until the next one is ready */}
+            <RouterProvider router={router} useTransitions={false} />
           </ScrollInfoProvider>
         </WindowInfoProvider>
       </ConfigProvider>
