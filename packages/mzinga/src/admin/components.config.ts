@@ -48,7 +48,15 @@ const componentWebpackConfig: Configuration = {
                   },
                 },
               },
-              'sass-loader',
+              {
+                loader: 'sass-loader',
+                options: {
+                  sassOptions: {
+                    // The admin styles still use `@import`, which Dart Sass 3 removes
+                    silenceDeprecations: ['import'],
+                  },
+                },
+              },
             ],
           },
           {

@@ -25,7 +25,8 @@ export const getProdConfig = (mzingaConfig: SanitizedConfig): Configuration => {
             {
               loader: require.resolve('css-loader'),
               options: {
-                url: (url) => !url.startsWith('/'),
+                // Leave root-relative urls (served by the app) as they are
+                url: { filter: (url: string) => !url.startsWith('/') },
               },
             },
             {
@@ -36,7 +37,15 @@ export const getProdConfig = (mzingaConfig: SanitizedConfig): Configuration => {
                 },
               },
             },
-            require.resolve('sass-loader'),
+            {
+              loader: require.resolve('sass-loader'),
+              options: {
+                sassOptions: {
+                  // The admin styles still use `@import`, which Dart Sass 3 removes
+                  silenceDeprecations: ['import'],
+                },
+              },
+            },
           ],
         },
       ],

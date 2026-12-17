@@ -25,6 +25,17 @@ const config = buildConfig({
 })
 ```
 
+### Sass 2
+
+Since Mzinga 2.0 both bundlers compile SCSS with [Dart Sass 2](https://github.com/sass/dart-sass/blob/main/CHANGELOG.md#200) through its modern API. If your stylesheet or your custom components' SCSS still relies on features Sass 2 removed, update it:
+
+- `/` no longer divides outside `calc()`: use `math.div()` from `@use 'sass:math'`, or `calc()`.
+- The color functions `lighten()`, `darken()`, `saturate()`, `desaturate()`, `adjust-hue()`, `opacify()`, `fade-in()`, `transparentize()`, `fade-out()` and the channel getters such as `red()`, `hue()` or `alpha()` are gone, including their `sass:color` equivalents: use `color.adjust()`, `color.scale()` and `color.channel()` from `@use 'sass:color'`.
+- `@elseif` is no longer an alias of `@else if`.
+- The current working directory is no longer a load path: import with relative paths or package names, or add load paths in your bundler config.
+
+`@import` still works in Sass 2 (it is removed in Dart Sass 3). The admin styles still use it, so the bundlers silence the `import` deprecation warning for all SCSS they compile.
+
 ### Overriding built-in styles
 
 To make it as easy as possible for you to override our styles, Payload uses [BEM naming conventions](http://getbem.com/) for all CSS within the Admin UI. If you provide your own CSS, you can override any built-in styles easily.
