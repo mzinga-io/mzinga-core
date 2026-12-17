@@ -1,4 +1,4 @@
-import { styleText } from 'node:util'
+import { styleText } from './style'
 
 // Same symbols as the `figures` package, with its fallbacks for terminals without Unicode support.
 const unicode =

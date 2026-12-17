@@ -1,13 +1,14 @@
-import degit from 'degit'
 import { exec } from 'node:child_process'
 import fs from 'node:fs/promises'
-import { promisify, styleText } from 'node:util'
+import { promisify } from 'node:util'
 import path from 'path'
 
 import type { CliArgs, DbDetails, PackageManager, ProjectTemplate } from '../types'
 
+import { cloneTemplate } from '../utils/esm'
 import { readJson, writeJson } from '../utils/json'
 import { error, info, success, warning } from '../utils/log'
+import { styleText } from '../utils/style'
 import { configurePayloadConfig } from './configure-mzinga-config'
 
 const execAsync = promisify(exec)
@@ -60,8 +61,7 @@ export async function createProject(args: {
 
   console.log(`\n  Creating project in ${styleText('green', path.resolve(projectDir))}\n`)
   if ('url' in template) {
-    const emitter = degit(template.url)
-    await emitter.clone(projectDir)
+    await cloneTemplate(template.url, projectDir)
   }
 
   await updatePackageJSON({ projectDir, projectName })

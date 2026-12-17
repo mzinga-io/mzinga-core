@@ -1,10 +1,10 @@
 import path from 'path'
-import { styleText } from 'node:util'
 
 import type { ProjectTemplate } from '../types'
 
 import { getValidTemplates } from '../lib/templates'
 import { symbols } from './log'
+import { styleText } from './style'
 
 const header = (message: string): string =>
   `${styleText('yellow', symbols.star)} ${styleText('bold', message)}`
