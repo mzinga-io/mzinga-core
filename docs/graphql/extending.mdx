@@ -21,6 +21,13 @@ The above properties each receive a function that is defined with the following 
 
 This is Payload's GraphQL dependency. You should not install your own copy of GraphQL as a dependency due to underlying restrictions based on how GraphQL works. Instead, you can use the Payload-provided copy via this argument.
 
+<Banner type="warning">
+  Since Mzinga 2.0 this is [GraphQL.js 17](https://github.com/graphql/graphql-js/releases). If your
+  project depends on `graphql` directly (for custom scalars, codegen or other GraphQL libraries),
+  upgrade it to `17.x` so that only one copy is installed, and check that those libraries support
+  GraphQL.js 17.
+</Banner>
+
 **`payload`**
 
 This is a copy of the currently running Payload instance, which provides you with existing GraphQL types for all of your Collections and Globals - among other things.

@@ -1,6 +1,6 @@
 import type { GraphQLType } from 'graphql'
 
-import { GraphQLNonNull } from 'graphql'
+import { GraphQLNonNull, getNullableType } from 'graphql'
 
 import type { FieldAffectingData } from '../../fields/config/types'
 
@@ -22,7 +22,8 @@ const withNullableType = (
     !hasReadAccessControl &&
     !isTimestamp
   ) {
-    return new GraphQLNonNull(type)
+    // graphql 17 types GraphQLNonNull as taking a nullable type only.
+    return new GraphQLNonNull(getNullableType(type))
   }
 
   return type

@@ -1,3 +1,5 @@
+// graphql-request 7 is an ES module with a CommonJS build; TypeScript 5.2 reports TS1479.
+// @ts-ignore TS1479
 import { GraphQLClient } from 'graphql-request'
 import path from 'path'
 
@@ -103,6 +105,29 @@ describe('collections-graphql', () => {
       const { docs } = response.Posts
 
       expect(docs).toContainEqual(expect.objectContaining({ id: existingDoc.id }))
+    })
+
+    it('should honour @include and @skip with variables when selecting fields', async () => {
+      const query = `query Read($id: String!, $withTitle: Boolean!, $skipTitle: Boolean!) {
+        Post(id: $id) {
+          id
+          title @include(if: $withTitle)
+        }
+        Posts(where: { id: { equals: $id } }) {
+          docs {
+            id
+            title @skip(if: $skipTitle)
+          }
+        }
+      }`
+      const response = (await client.request(query, {
+        id: String(existingDoc.id),
+        skipTitle: false,
+        withTitle: true,
+      })) as any
+
+      expect(response.Post).toMatchObject({ id: existingDoc.id, title })
+      expect(response.Posts.docs).toEqual([{ id: existingDoc.id, title }])
     })
 
     it('should count', async () => {
