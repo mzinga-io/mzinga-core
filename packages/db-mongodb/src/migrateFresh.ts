@@ -1,3 +1,4 @@
+import type { TransactionToken } from 'mzinga/dist/utilities/initTransaction'
 import type { MzingaRequest } from 'mzinga/types'
 
 import { readMigrationFiles } from 'mzinga/database'
@@ -53,9 +54,10 @@ export async function migrateFresh(
   // Run all migrate up
   for (const migration of migrationFiles) {
     payload.logger.info({ msg: `Migrating: ${migration.name}` })
+    let transaction: TransactionToken | false = false
     try {
       const start = Date.now()
-      await initTransaction(req)
+      transaction = await initTransaction(req)
       await migration.up({ payload, req })
       await payload.create({
         collection: 'payload-migrations',
@@ -66,11 +68,11 @@ export async function migrateFresh(
         req,
       })
 
-      await commitTransaction(req)
+      await commitTransaction(req, transaction)
 
       payload.logger.info({ msg: `Migrated:  ${migration.name} (${Date.now() - start}ms)` })
     } catch (err: unknown) {
-      await killTransaction(req)
+      await killTransaction(req, transaction, err)
       payload.logger.error({
         err,
         msg: `Error running migration ${migration.name}. Rolling back.`,

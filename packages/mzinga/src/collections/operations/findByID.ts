@@ -1,6 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import type { FindOneArgs } from '../../database/types'
 import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { Collection, TypeWithID } from '../config/types'
 
 import { Select } from 'mzinga/types'
@@ -30,7 +31,7 @@ export type Arguments = {
 async function findByID<T extends TypeWithID>(incomingArgs: Arguments): Promise<T> {
   let args = incomingArgs
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(args.req)
 
@@ -190,10 +191,10 @@ async function findByID<T extends TypeWithID>(incomingArgs: Arguments): Promise<
 
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
   } finally {
-    if (shouldCommit) await commitTransaction(args.req)
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

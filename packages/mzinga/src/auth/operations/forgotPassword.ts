@@ -2,6 +2,7 @@ import crypto from 'crypto'
 
 import type { Collection } from '../../collections/config/types'
 import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 
 import { buildAfterOperation } from '../../collections/operations/utils'
 import { APIError } from '../../errors'
@@ -29,7 +30,7 @@ async function forgotPassword(incomingArgs: Arguments): Promise<null | string> {
 
   let args = incomingArgs
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(args.req)
 
@@ -159,10 +160,10 @@ async function forgotPassword(incomingArgs: Arguments): Promise<null | string> {
 
     return token
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
   } finally {
-    if (shouldCommit) await commitTransaction(args.req)
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

@@ -4,6 +4,7 @@ import type { MarkOptional } from 'ts-essentials'
 import type { GeneratedTypes } from '../..'
 import type { Collection } from '../../collections/config/types'
 import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 
 import { Forbidden } from '../../errors'
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -41,7 +42,7 @@ async function registerFirstUser<TSlug extends keyof GeneratedTypes['collections
     req: { payload },
   } = args
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(req)
 
@@ -95,10 +96,10 @@ async function registerFirstUser<TSlug extends keyof GeneratedTypes['collections
       user: resultToReturn,
     }
   } catch (error: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, error)
     throw error
   } finally {
-    if (shouldCommit) await commitTransaction(req)
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 

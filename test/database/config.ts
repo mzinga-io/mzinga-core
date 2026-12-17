@@ -42,6 +42,50 @@ const createDatabaseTestConfig = async () => {
         ],
       },
       {
+        // afterChange runs a nested create that fails (posts require a title) and only logs
+        // the error. The nested failure rolls back the shared transaction, so the create of
+        // this document must fail too.
+        slug: 'nested-failures',
+        fields: [
+          {
+            name: 'title',
+            type: 'text',
+          },
+          {
+            name: 'requestMode',
+            type: 'select',
+            options: ['same', 'child', 'parallel'],
+          },
+        ],
+        hooks: {
+          afterChange: [
+            async ({ doc, req }) => {
+              const nestedCreate = (data: Record<string, unknown>) =>
+                req.payload.create({
+                  collection: 'posts',
+                  data,
+                  req: doc.requestMode === 'child' ? Object.create(req) : req,
+                })
+
+              try {
+                if (doc.requestMode === 'parallel') {
+                  await Promise.allSettled([
+                    nestedCreate({ title: `${doc.title}-sibling` }),
+                    nestedCreate({}),
+                  ])
+                } else {
+                  await nestedCreate({})
+                }
+              } catch (error: unknown) {
+                req.payload.logger.error({ err: error, msg: 'nested create failed' })
+              }
+
+              return doc
+            },
+          ],
+        },
+      },
+      {
         slug: 'relation-a',
         fields: [
           {

@@ -16,5 +16,6 @@ export {
   MissingFile,
   NotFound,
   QueryError,
+  TransactionRolledBackError,
   ValidationError,
 } from '../errors'

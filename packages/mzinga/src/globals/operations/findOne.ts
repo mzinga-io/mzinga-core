@@ -1,6 +1,7 @@
 import type { AccessResult } from '../../config/types'
 import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { SanitizedGlobalConfig } from '../config/types'
 
 import executeAccess from '../../auth/executeAccess'
@@ -33,7 +34,7 @@ async function findOne<T extends Record<string, unknown>>(args: Args): Promise<T
     showHiddenFields,
   } = args
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(req)
 
@@ -135,10 +136,10 @@ async function findOne<T extends Record<string, unknown>>(args: Args): Promise<T
 
     return doc
   } catch (error: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, error)
     throw error
   } finally {
-    if (shouldCommit) await commitTransaction(req)
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 

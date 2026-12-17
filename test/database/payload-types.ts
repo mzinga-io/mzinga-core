@@ -9,6 +9,7 @@
 export interface Config {
   collections: {
     posts: Post
+    'nested-failures': NestedFailure
     'relation-a': RelationA
     'relation-b': RelationB
     'custom-schema': CustomSchema
@@ -28,6 +29,17 @@ export interface Post {
   id: string
   title: string
   throwAfterChange?: boolean | null
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nested-failures".
+ */
+export interface NestedFailure {
+  id: string
+  title?: string | null
+  requestMode?: ('same' | 'child' | 'parallel') | null
   updatedAt: string
   createdAt: string
 }

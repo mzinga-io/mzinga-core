@@ -6,6 +6,7 @@ import url from 'url'
 import type { BeforeOperationHook, Collection } from '../../collections/config/types'
 import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 
 import { buildAfterOperation } from '../../collections/operations/utils'
 import { Forbidden } from '../../errors'
@@ -31,7 +32,7 @@ export type Arguments = {
 async function refresh(incomingArgs: Arguments): Promise<Result> {
   let args = incomingArgs
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(args.req)
 
@@ -169,10 +170,10 @@ async function refresh(incomingArgs: Arguments): Promise<Result> {
 
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
   } finally {
-    if (shouldCommit) await commitTransaction(args.req)
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

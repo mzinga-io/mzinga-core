@@ -1,5 +1,6 @@
 /* eslint-disable no-restricted-syntax, no-await-in-loop */
 import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { BaseDatabaseAdapter } from '../types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -31,8 +32,10 @@ export async function migrate(this: BaseDatabaseAdapter): Promise<void> {
 
     payload.logger.info({ msg: `Migrating: ${migration.name}` })
 
+    let transaction: TransactionToken | false = false
+
     try {
-      await initTransaction(req)
+      transaction = await initTransaction(req)
       await migration.up({ payload, req })
       payload.logger.info({ msg: `Migrated:  ${migration.name} (${Date.now() - start}ms)` })
       await payload.create({
@@ -43,9 +46,9 @@ export async function migrate(this: BaseDatabaseAdapter): Promise<void> {
         },
         req,
       })
-      await commitTransaction(req)
+      await commitTransaction(req, transaction)
     } catch (err: unknown) {
-      await killTransaction(req)
+      await killTransaction(req, transaction, err)
       payload.logger.error({ err, msg: `Error running migration ${migration.name}` })
       throw err
     }

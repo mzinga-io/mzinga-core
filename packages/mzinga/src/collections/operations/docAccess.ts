@@ -1,6 +1,7 @@
 import type { CollectionPermission } from '../../auth'
 import type { MzingaRequest } from '../../express/types'
 import type { AllOperations } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
 import { getEntityPolicies } from '../../utilities/getEntityPolicies'
@@ -37,7 +38,7 @@ export async function docAccess(args: Arguments): Promise<CollectionPermission> 
     collectionOperations.push('readVersions')
   }
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(req)
 
@@ -51,9 +52,9 @@ export async function docAccess(args: Arguments): Promise<CollectionPermission> 
 
     return result
   } catch (e: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, e)
     throw e
   } finally {
-    if (shouldCommit) await commitTransaction(req)
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }

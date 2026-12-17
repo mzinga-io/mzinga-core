@@ -1,5 +1,6 @@
 import type { AccessResult } from '../../config/types'
 import type { MzingaRequest, Where } from '../../types/index'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { Collection, TypeWithID } from '../config/types'
 
 import executeAccess from '../../auth/executeAccess'
@@ -23,7 +24,7 @@ async function count<T extends TypeWithID & Record<string, unknown>>(
 ): Promise<{ totalDocs: number }> {
   let args = incomingArgs
 
-  let shouldCommit = false
+  let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(args.req)
 
@@ -104,10 +105,10 @@ async function count<T extends TypeWithID & Record<string, unknown>>(
 
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
   } finally {
-    if (shouldCommit) await commitTransaction(args.req)
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 
