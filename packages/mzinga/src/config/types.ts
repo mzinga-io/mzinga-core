@@ -736,6 +736,11 @@ export type Config = {
 
 export type SanitizedConfig = {
   collections: SanitizedCollectionConfig[]
+  /**
+   * Kept as configured: DeepRequired would recurse into the nodemailer transport class, which
+   * TypeScript can't resolve.
+   */
+  email?: EmailOptions
   endpoints: Endpoint[]
   globals: SanitizedGlobalConfig[]
   localization: SanitizedLocalizationConfig | false
@@ -744,7 +749,7 @@ export type SanitizedConfig = {
     configDir: string
     rawConfig: string
   }
-} & Omit<DeepRequired<Config>, 'collections' | 'endpoint' | 'globals' | 'localization'>
+} & Omit<DeepRequired<Config>, 'collections' | 'email' | 'endpoint' | 'globals' | 'localization'>
 
 export type EntityDescription =
   | (() => string)

@@ -1,12 +1,11 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
 import type { PaginatedDocs } from '../../database/types'
 import type { MzingaRequest } from '../../express/types'
 import type { Select, Where } from '../../types'
 import type { TypeWithID } from '../config/types'
 
+import httpStatus from '../../utilities/httpStatus'
 import { isNumber } from '../../utilities/isNumber'
 import find from '../operations/find'
 

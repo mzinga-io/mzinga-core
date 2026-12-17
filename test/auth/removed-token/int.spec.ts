@@ -4,8 +4,6 @@ import { initPayloadTest } from '../../helpers/configHelpers'
 import { RESTClient } from '../../helpers/rest'
 import { collectionSlug } from './config'
 
-require('isomorphic-fetch')
-
 let client: RESTClient
 
 describe('Remove token from auth responses', () => {

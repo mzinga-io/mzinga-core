@@ -1,5 +1,4 @@
 import crypto from 'crypto'
-import scmp from 'scmp'
 
 import type { TypeWithID } from '../../../collections/config/types'
 
@@ -17,9 +16,17 @@ export const authenticateLocalStrategy = async ({ doc, password }: Args): Promis
     if (typeof salt === 'string' && typeof hash === 'string') {
       const res = await new Promise<Doc | null>((resolve, reject) => {
         crypto.pbkdf2(password, salt, 25000, 512, 'sha256', (e, hashBuffer) => {
-          if (e) reject(null)
+          if (e) {
+            reject(null)
+            return
+          }
 
-          if (scmp(hashBuffer, Buffer.from(hash, 'hex'))) {
+          const storedHash = Buffer.from(hash, 'hex')
+
+          if (
+            hashBuffer.length === storedHash.length &&
+            crypto.timingSafeEqual(hashBuffer, storedHash)
+          ) {
             resolve(doc)
           } else {
             reject(null)

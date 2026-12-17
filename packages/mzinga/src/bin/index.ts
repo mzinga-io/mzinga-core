@@ -2,12 +2,12 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
 const { register } = require('@swc-node/register/register')
 import dotenv from 'dotenv'
-import findUp from 'find-up'
 import fs from 'fs'
 import { getTsconfig as getTSconfig } from 'get-tsconfig'
 import minimist from 'minimist'
 import path from 'path'
 import * as ts from 'typescript'
+import { findUpSync } from '../utilities/findUp'
 import { generateGraphQLSchema } from './generateGraphQLSchema'
 import { generateTypes } from './generateTypes'
 import { migrate } from './migrate'
@@ -106,7 +106,7 @@ if (script) {
  * Try to find user's .env and load it
  */
 function loadEnv() {
-  const envPath = findUp.sync('.env')
+  const envPath = findUpSync('.env')
 
   if (envPath) {
     dotenv.config({ path: envPath })

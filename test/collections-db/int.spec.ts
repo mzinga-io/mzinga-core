@@ -3,8 +3,6 @@ import { devUser } from '../credentials'
 import { initPayloadTest } from '../helpers/configHelpers'
 import { collectionSlug, doc } from './config'
 
-require('isomorphic-fetch')
-
 let apiUrl
 let jwt
 
