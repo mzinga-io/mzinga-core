@@ -31,7 +31,7 @@
   "author": "dev@payloadcms.com",
   "license": "MIT",
   "peerDependencies": {
-    "mzinga": "^0.1.0",
+    "mzinga": "workspace:^",
     "react": "^18.0.0"
   },
   "devDependencies": {

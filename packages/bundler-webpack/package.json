@@ -69,7 +69,7 @@
     "css-minimizer-webpack-plugin/**/ajv": "8.14.0"
   },
   "peerDependencies": {
-    "mzinga": "^0.1.0",
+    "mzinga": "workspace:^",
     "ajv": "8.18.0"
   },
   "overrides": {

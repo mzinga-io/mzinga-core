@@ -40,7 +40,7 @@
     "pino": "8.15.0"
   },
   "peerDependencies": {
-    "mzinga": "^2.0.0",
+    "mzinga": "workspace:^",
     "react": "18.3.1",
     "react-i18next": "11.18.6"
   },

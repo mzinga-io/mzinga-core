@@ -43,7 +43,7 @@
     "mzinga": "workspace:*"
   },
   "peerDependencies": {
-    "mzinga": "^0.1.0"
+    "mzinga": "workspace:^"
   },
   "publishConfig": {
     "main": "./dist/index.js",

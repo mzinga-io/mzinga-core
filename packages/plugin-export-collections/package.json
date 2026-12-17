@@ -34,7 +34,7 @@
     "qs": "6.17.1"
   },
   "peerDependencies": {
-    "mzinga": "^2.0.0",
+    "mzinga": "workspace:^",
     "react": "18.3.1",
     "react-i18next": "11.18.6"
   },

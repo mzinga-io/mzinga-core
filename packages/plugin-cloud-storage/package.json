@@ -27,7 +27,7 @@
     "@azure/abort-controller": "^1.0.0",
     "@azure/storage-blob": "^12.11.0",
     "@google-cloud/storage": "^6.4.1 || ^7.0.0",
-    "mzinga": "^0.1.0"
+    "mzinga": "workspace:^"
   },
   "peerDependenciesMeta": {
     "@aws-sdk/client-s3": {
