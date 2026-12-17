@@ -6,7 +6,6 @@ import fs from 'fs'
 import { getTsconfig as getTSconfig } from 'get-tsconfig'
 import minimist from 'minimist'
 import path from 'path'
-import * as ts from 'typescript'
 import { findUpSync } from '../utilities/findUp'
 import { generateGraphQLSchema } from './generateGraphQLSchema'
 import { generateTypes } from './generateTypes'
@@ -40,7 +39,7 @@ const swcOptions = {
     tsx: true,
   },
   paths: undefined,
-  module: ts.ModuleKind.CommonJS,
+  module: 'commonjs',
   sourceMaps: 'inline',
 }
 
