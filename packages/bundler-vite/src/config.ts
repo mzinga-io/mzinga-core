@@ -5,7 +5,6 @@ import type { InlineConfig } from 'vite'
 
 import image from '@rollup/plugin-image'
 import react from '@vitejs/plugin-react'
-import getPort from 'get-port'
 import path from 'path'
 import virtual from 'vite-plugin-virtual'
 import { publicEnv } from 'mzinga/dist/utilities/env'
@@ -15,6 +14,7 @@ const mockDotENVPath = path.resolve(__dirname, './mocks/dotENV.js')
 
 export const getViteConfig = async (mzingaConfig: SanitizedConfig): Promise<InlineConfig> => {
   const { createLogger, searchForWorkspaceRoot } = await import('vite')
+  const { default: getPort } = await import('get-port')
 
   const logger = createLogger('warn', { allowClearScreen: false, prefix: '[VITE-WARNING]' })
   const originalWarning = logger.warn

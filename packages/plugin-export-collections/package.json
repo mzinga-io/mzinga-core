@@ -30,8 +30,8 @@
   "author": "Newesis Srl",
   "license": "Apache-2.0",
   "dependencies": {
-    "json-2-csv": "^5.6.0",
-    "qs": "6.17.1"
+    "json-2-csv": "^5.7.1",
+    "qs": "6.17.2"
   },
   "peerDependencies": {
     "mzinga": "workspace:^",

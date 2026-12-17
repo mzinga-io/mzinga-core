@@ -15,9 +15,9 @@ const getRangeFromHeader = async (
     return fullRange
   }
 
-  // range-parser is ESM-only: TypeScript (module Node16) only accepts it as a dynamic import here.
+  // range-parser is an ES module: load it with import(), which works from CommonJS
   const { parse } = await import('range-parser')
-  const { ranges, type } = parse(size, rangeHeader)
+  const { type, ranges } = parse(size, rangeHeader)
   if (type !== 'bytes' || ranges.length !== 1) {
     return fullRange
   }

@@ -1,4 +1,3 @@
-import FormData from 'form-data'
 import fs from 'fs'
 import path from 'path'
 import { promisify } from 'util'
@@ -14,7 +13,15 @@ import { enlargeSlug, focalOnlySlug, mediaSlug, reduceSlug, relationSlug } from 
 
 const stat = promisify(fs.stat)
 
-require('isomorphic-fetch')
+const mimeTypes = { jpg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml' }
+
+/** A file from this folder, as the arguments of FormData.append after the field name */
+const fileFromDisk = (fileName: string): [Blob, string] => [
+  new Blob([fs.readFileSync(path.join(__dirname, fileName))], {
+    type: mimeTypes[path.extname(fileName).slice(1)],
+  }),
+  fileName,
+]
 
 describe('Collections - Uploads', () => {
   let client: RESTClient
@@ -30,7 +37,7 @@ describe('Collections - Uploads', () => {
     describe('create', () => {
       it('creates from form data given a png', async () => {
         const formData = new FormData()
-        formData.append('file', fs.createReadStream(path.join(__dirname, './image.png')))
+        formData.append('file', ...fileFromDisk('image.png'))
 
         const { status, doc } = await client.create({
           file: true,
@@ -66,7 +73,7 @@ describe('Collections - Uploads', () => {
 
       it('creates from form data given an svg', async () => {
         const formData = new FormData()
-        formData.append('file', fs.createReadStream(path.join(__dirname, './image.svg')))
+        formData.append('file', ...fileFromDisk('image.svg'))
 
         const { status, doc } = await client.create({
           file: true,
@@ -88,7 +95,7 @@ describe('Collections - Uploads', () => {
 
     it('should have valid image url', async () => {
       const formData = new FormData()
-      formData.append('file', fs.createReadStream(path.join(__dirname, './image.png')))
+      formData.append('file', ...fileFromDisk('image.png'))
 
       const { status, doc } = await client.create({
         file: true,
@@ -104,7 +111,7 @@ describe('Collections - Uploads', () => {
 
     it('creates images that do not require all sizes', async () => {
       const formData = new FormData()
-      formData.append('file', fs.createReadStream(path.join(__dirname, './small.png')))
+      formData.append('file', ...fileFromDisk('small.png'))
 
       const { status, doc } = await client.create({
         file: true,
@@ -127,7 +134,7 @@ describe('Collections - Uploads', () => {
 
     it('creates images from a different format', async () => {
       const formData = new FormData()
-      formData.append('file', fs.createReadStream(path.join(__dirname, './image.jpg')))
+      formData.append('file', ...fileFromDisk('image.jpg'))
 
       const { status, doc } = await client.create({
         file: true,
@@ -153,7 +160,7 @@ describe('Collections - Uploads', () => {
 
     it('creates media without storing a file', async () => {
       const formData = new FormData()
-      formData.append('file', fs.createReadStream(path.join(__dirname, './unstored.png')))
+      formData.append('file', ...fileFromDisk('unstored.png'))
 
       // unstored media
       const { status, doc } = await client.create({
@@ -245,7 +252,7 @@ describe('Collections - Uploads', () => {
 
     it('should not reduce images if resize options `withoutReduction` is set to true', async () => {
       const formData = new FormData()
-      formData.append('file', fs.createReadStream(path.join(__dirname, './small.png')))
+      formData.append('file', ...fileFromDisk('small.png'))
       const small = await getFileByPath(path.resolve(__dirname, './small.png'))
 
       const result = await payload.create({
@@ -367,7 +374,7 @@ describe('Collections - Uploads', () => {
     })) as unknown as Media
 
     const formData = new FormData()
-    formData.append('file', fs.createReadStream(path.join(__dirname, './small.png')))
+    formData.append('file', ...fileFromDisk('small.png'))
 
     const { status } = await client.update({
       id: mediaDoc.id,
@@ -396,7 +403,7 @@ describe('Collections - Uploads', () => {
     })) as unknown as Media
 
     const formData = new FormData()
-    formData.append('file', fs.createReadStream(path.join(__dirname, './small.png')))
+    formData.append('file', ...fileFromDisk('small.png'))
 
     const { status } = await client.updateMany({
       // id: mediaDoc.id,
@@ -593,7 +600,7 @@ describe('Collections - Uploads', () => {
 
   it('delete', async () => {
     const formData = new FormData()
-    formData.append('file', fs.createReadStream(path.join(__dirname, './image.png')))
+    formData.append('file', ...fileFromDisk('image.png'))
 
     const { doc } = await client.create({
       file: true,
@@ -611,7 +618,7 @@ describe('Collections - Uploads', () => {
 
   it('delete - update many', async () => {
     const formData = new FormData()
-    formData.append('file', fs.createReadStream(path.join(__dirname, './image.png')))
+    formData.append('file', ...fileFromDisk('image.png'))
 
     const { doc } = await client.create({
       file: true,

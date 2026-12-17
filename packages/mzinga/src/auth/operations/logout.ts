@@ -1,11 +1,10 @@
 import type { Response } from 'express'
 
-import httpStatus from 'http-status'
-
 import type { Collection } from '../../collections/config/types'
 import type { MzingaRequest } from '../../express/types'
 
 import { APIError } from '../../errors'
+import httpStatus from '../../utilities/httpStatus'
 
 export type Arguments = {
   collection: Collection

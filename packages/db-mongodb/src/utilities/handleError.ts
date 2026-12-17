@@ -1,4 +1,3 @@
-import httpStatus from 'http-status'
 import { APIError, ValidationError } from 'mzinga/errors'
 
 const handleError = (error, req) => {
@@ -14,7 +13,7 @@ const handleError = (error, req) => {
       req.t,
     )
   } else if (error.code === 11000) {
-    throw new APIError(req.t('error:valueMustBeUnique'), httpStatus.BAD_REQUEST)
+    throw new APIError(req.t('error:valueMustBeUnique'), 400)
   } else {
     throw error
   }

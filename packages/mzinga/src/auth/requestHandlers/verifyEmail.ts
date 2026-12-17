@@ -1,9 +1,8 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
 import type { MzingaRequest } from '../../express/types'
 
+import httpStatus from '../../utilities/httpStatus'
 import verifyEmail from '../operations/verifyEmail'
 
 async function verifyEmailHandler(
