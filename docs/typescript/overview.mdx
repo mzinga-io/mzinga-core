@@ -44,6 +44,10 @@ With this setup `tsc` runs TypeScript 7, `tsc6` runs TypeScript 6.0, and every t
   command fails to start.
 </Banner>
 
+### The `mzinga` command and your tsconfig
+
+The `mzinga` command compiles your config (and everything it imports) with the compiler options of your project's tsconfig: the file named by the `SWC_NODE_PROJECT` or `TS_NODE_PROJECT` environment variable, otherwise the nearest `tsconfig.json` from the current directory up. Import aliases from `paths`, `jsx` and `esModuleInterop` apply; `esModuleInterop` defaults to `true`, and modules are always compiled to CommonJS. Set `DISABLE_SWC=true` to load the config without compiling it, for example when it is already JavaScript.
+
 ### tsconfig with TypeScript 6 and 7
 
 TypeScript 6.0 deprecated, and TypeScript 7 removed, a set of compiler options: `baseUrl`, `moduleResolution: "node"` / `"node10"`, `target: "es5"`, `esModuleInterop: false` and others. TypeScript 6.0 and 7 also enable `noUncheckedSideEffectImports` by default, which reports side-effect imports of `.scss` or `.css` files (for example in custom admin components). Set `"noUncheckedSideEffectImports": false` in your `tsconfig.json`, or declare those modules, if you import styles that way.

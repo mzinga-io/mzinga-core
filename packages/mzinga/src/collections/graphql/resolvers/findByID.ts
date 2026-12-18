@@ -1,4 +1,4 @@
-import type { GeneratedTypes } from '../../..'
+import type { TypedCollections } from '../../..'
 import type { MzingaRequest } from '../../../express/types'
 import type { Collection } from '../../config/types'
 
@@ -24,9 +24,9 @@ export type Resolver<T> = (
   info?: GraphQLResolveInfo,
 ) => Promise<T>
 
-export default function findByIDResolver<T extends keyof GeneratedTypes['collections']>(
+export default function findByIDResolver<T extends keyof TypedCollections>(
   collection: Collection,
-): Resolver<GeneratedTypes['collections'][T]> {
+): Resolver<TypedCollections[T]> {
   return async function resolver(_, args, context, info) {
     let { req } = context
     const locale = req.locale

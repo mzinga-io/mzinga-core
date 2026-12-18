@@ -2,7 +2,7 @@ import type { CookieOptions, Response } from 'express'
 
 import jwt from 'jsonwebtoken'
 
-import type { GeneratedTypes } from '../..'
+import type { TypedCollections } from '../..'
 import type { Collection } from '../../collections/config/types'
 import type { MzingaRequest } from '../../express/types'
 import type { TransactionToken } from '../../utilities/initTransaction'
@@ -41,9 +41,9 @@ export type Arguments = {
   showHiddenFields?: boolean
 }
 
-async function login<TSlug extends keyof GeneratedTypes['collections']>(
+async function login<TSlug extends keyof TypedCollections>(
   incomingArgs: Arguments,
-): Promise<{ user: GeneratedTypes['collections'][TSlug] } & Result> {
+): Promise<{ user: TypedCollections[TSlug] } & Result> {
   let args = incomingArgs
 
   let shouldCommit: TransactionToken | false = false
@@ -250,7 +250,7 @@ async function login<TSlug extends keyof GeneratedTypes['collections']>(
         })) || user
     }, Promise.resolve())
 
-    let result: { user: GeneratedTypes['collections'][TSlug] } & Result = {
+    let result: { user: TypedCollections[TSlug] } & Result = {
       exp: (jwt.decode(token) as jwt.JwtPayload).exp,
       token,
       user,
@@ -260,7 +260,7 @@ async function login<TSlug extends keyof GeneratedTypes['collections']>(
     // afterOperation - Collection
     // /////////////////////////////////////
 
-    result = await buildAfterOperation<GeneratedTypes['collections'][TSlug]>({
+    result = await buildAfterOperation<TypedCollections[TSlug]>({
       args,
       collection: args.collection?.config,
       operation: 'login',

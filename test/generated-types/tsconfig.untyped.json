@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "files": ["untyped-local-api.ts"]
+}

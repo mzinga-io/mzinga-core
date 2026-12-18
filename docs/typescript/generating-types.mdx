@@ -13,14 +13,36 @@ While building your own custom functionality into Payload, like plugins, hooks, 
 Run the following command in a Payload project to generate types based on your Payload config:
 
 ```
-payload generate:types
+mzinga generate:types
 ```
 
 You can run this command whenever you need to regenerate your types, and then you can use these types in your Payload code directly.
 
 ### Disable declare statement
 
-By default, `generate:types` will add a `declare` statement to your types file, which automatically enables type inference within Payload.
+By default, `generate:types` will add a `declare` statement to your types file, which automatically enables type inference within Mzinga:
+
+```ts
+declare module 'mzinga' {
+  export interface GeneratedTypes extends Config {}
+}
+```
+
+This augments the `GeneratedTypes` interface of the `mzinga` package, so the Local API knows your collection and global slugs and returns your generated types: `payload.find({ collection: 'posts' })` returns `PaginatedDocs<Post>`, `payload.findGlobal({ slug: 'header' })` returns `Header`, and an unknown slug is a type error. Without the augmentation, every slug is accepted and documents are loosely typed (`Record<string, unknown>`).
+
+<Banner type="warning">
+  **Mzinga 2.0: augment `mzinga`, not `payload`**
+
+  Before Mzinga 2.0 the generated file and these docs used `declare module 'payload'`. Mzinga
+  ships as the `mzinga` package, so that augmentation had no effect and the Local API stayed
+  untyped. Regenerate your types with `mzinga generate:types`, or replace `declare module 'payload'`
+  with `declare module 'mzinga'` wherever you declare `GeneratedTypes` or `RequestContext`
+  yourself. Projects that read `GeneratedTypes['collections']` or `GeneratedTypes['globals']`
+  should use the `TypedCollections` and `TypedGlobals` types exported by `mzinga` instead: they
+  resolve to your generated types, or to the loose defaults without them. `BasePayload` no longer
+  takes a type parameter. Turning the types on can surface type errors in Local API calls that
+  were unchecked before.
+</Banner>
 
 If you are using your `payload-types.ts` file in other repos, though, it might be better to disable this `declare` statement, so that you don't get any TS errors in projects that use your Payload types, but do not have Payload installed.
 
@@ -39,7 +61,7 @@ If you do disable the `declare` pattern, you'll need to manually add a `declare`
 ```ts
 import { Config } from './payload-types'
 
-declare module 'payload' {
+declare module 'mzinga' {
   export interface GeneratedTypes extends Config {}
 }
 ```
