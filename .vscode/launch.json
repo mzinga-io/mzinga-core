@@ -16,7 +16,7 @@
       "request": "launch",
       "type": "node-terminal",
       "env": {
-        "PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER": "s3"
+        "MZINGA_PUBLIC_CLOUD_STORAGE_ADAPTER": "s3"
       }
     },
     {
@@ -101,7 +101,7 @@
       "command": "ts-node ./packages/mzinga/src/bin/index.ts build",
       "env": {
         "MZINGA_CONFIG_PATH": "test/fields/config.ts",
-        "PAYLOAD_ANALYZE_BUNDLE": "true",
+        "MZINGA_ANALYZE_BUNDLE": "true",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
       },
       "name": "Build CLI - Webpack",

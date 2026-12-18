@@ -2,6 +2,7 @@ import type { Payload } from 'mzinga'
 import type { JoseModule, JWTPayload } from './jose'
 
 import crypto from 'crypto'
+import { readEnv } from 'mzinga/dist/utilities/env'
 import { Strategy } from 'passport'
 import { pino } from 'pino'
 
@@ -129,7 +130,7 @@ export class OIDCBearerStrategy extends Strategy {
     super()
     this.name = 'oidc-bearer'
     this.logger = pino({
-      level: process.env.MZINGA_LOG_LEVEL || process.env.PAYLOAD_LOG_LEVEL || 'info',
+      level: readEnv('LOG_LEVEL') || 'info',
       name: 'oidc-bearer',
       ...options.loggerOptions,
     })

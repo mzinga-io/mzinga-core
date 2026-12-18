@@ -6,10 +6,13 @@ type Logger = { warn: (message: string) => void }
  * with the old `PAYLOAD_` name as a deprecated fallback.
  */
 export const RENAMED_SERVER_VARIABLES = [
+  'ANALYZE_BUNDLE',
   'CONFIG_PATH',
   'DROP_DATABASE',
   'LOG_LEVEL',
   'SECRET',
+  'TEST_MONGO_URL',
+  'TEST_MONGO_VERSION',
   'TS_OUTPUT_PATH',
 ] as const
 

@@ -55,6 +55,7 @@ describe('findDeprecatedEnv', () => {
     expect(
       findDeprecatedEnv({
         MZINGA_SECRET: 'new',
+        PAYLOAD_ANALYZE_BUNDLE: 'true',
         PAYLOAD_CONFIG_PATH: 'old.ts',
         PAYLOAD_DROP_DATABASE: 'true',
         PAYLOAD_PUBLIC_ENABLE_ZITADEL_PLUGIN: 'true',
@@ -63,6 +64,7 @@ describe('findDeprecatedEnv', () => {
         PAYLOAD_URL: 'not read by Mzinga',
       }),
     ).toStrictEqual([
+      { name: 'PAYLOAD_ANALYZE_BUNDLE', replacement: 'MZINGA_ANALYZE_BUNDLE' },
       { name: 'PAYLOAD_CONFIG_PATH', replacement: 'MZINGA_CONFIG_PATH' },
       { name: 'PAYLOAD_DROP_DATABASE', replacement: 'MZINGA_DROP_DATABASE' },
       {

@@ -191,7 +191,7 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=8096
           PAYLOAD_DATABASE: ${{ matrix.database }}
-          PAYLOAD_TEST_MONGO_URL: mongodb://127.0.0.1:27017/mzingatest?replicaSet=rs0
+          MZINGA_TEST_MONGO_URL: mongodb://127.0.0.1:27017/mzingatest?replicaSet=rs0
 
       # - name: stop MongoDB container
       #   run: |
@@ -310,7 +310,7 @@ jobs:
           command: pnpm test:e2e ${{ matrix.suite }} --bail
         continue-on-error: ${{ matrix.suite == 'admin' }}
         env:
-          PAYLOAD_TEST_MONGO_URL: mongodb://127.0.0.1:27017/mzingatest?replicaSet=rs0
+          MZINGA_TEST_MONGO_URL: mongodb://127.0.0.1:27017/mzingatest?replicaSet=rs0
 
   tests-type-generation:
     runs-on: [self-hosted]

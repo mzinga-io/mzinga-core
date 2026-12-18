@@ -19,7 +19,7 @@ dotenv.config({
   path: path.resolve(__dirname, '.env.emulated'),
 })
 
-if (process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER === 'azure') {
+if (process.env.MZINGA_PUBLIC_CLOUD_STORAGE_ADAPTER === 'azure') {
   adapter = azureBlobStorageAdapter({
     connectionString: process.env.AZURE_STORAGE_CONNECTION_STRING,
     containerName: process.env.AZURE_STORAGE_CONTAINER_NAME,
@@ -31,7 +31,7 @@ if (process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER === 'azure') {
   // }
 }
 
-if (process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER === 'gcs') {
+if (process.env.MZINGA_PUBLIC_CLOUD_STORAGE_ADAPTER === 'gcs') {
   adapter = gcsAdapter({
     options: {
       apiEndpoint: process.env.GCS_ENDPOINT,
@@ -42,8 +42,8 @@ if (process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER === 'gcs') {
 }
 
 if (
-  process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER === 's3' ||
-  !process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER
+  process.env.MZINGA_PUBLIC_CLOUD_STORAGE_ADAPTER === 's3' ||
+  !process.env.MZINGA_PUBLIC_CLOUD_STORAGE_ADAPTER
 ) {
   // The s3 adapter supports using temp files for uploads
   uploadOptions = {
@@ -64,7 +64,7 @@ if (
   })
 }
 
-if (process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER === 'r2') {
+if (process.env.MZINGA_PUBLIC_CLOUD_STORAGE_ADAPTER === 'r2') {
   adapter = s3Adapter({
     config: {
       endpoint: process.env.R2_ENDPOINT,
@@ -80,7 +80,7 @@ if (process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER === 'r2') {
 }
 
 console.log(
-  `Using plugin-cloud-storage adapter: ${process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER}`,
+  `Using plugin-cloud-storage adapter: ${process.env.MZINGA_PUBLIC_CLOUD_STORAGE_ADAPTER}`,
 )
 
 export default buildConfigWithDefaults({

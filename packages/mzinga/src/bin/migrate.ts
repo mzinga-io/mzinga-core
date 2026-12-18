@@ -35,6 +35,8 @@ export const migrate = async (parsedArgs: ParsedArgs): Promise<void> => {
     process.exit(0)
   }
 
+  process.env.MZINGA_MIGRATING = 'true'
+  // Kept for code that reads the old name. Removed in Mzinga 3.0.
   process.env.PAYLOAD_MIGRATING = 'true'
 
   // The logger exists before init so that the deprecation warnings use it.
