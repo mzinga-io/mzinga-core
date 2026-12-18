@@ -41,6 +41,7 @@ jobs:
             needs_build:
               - '.github/workflows/main.yml'
               - 'packages/**'
+              - 'scripts/**'
               - 'test/**'
               - 'pnpm-lock.yaml'
               - 'package.json'
