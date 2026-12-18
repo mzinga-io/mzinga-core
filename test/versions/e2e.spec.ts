@@ -27,7 +27,6 @@ import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
 import payload from '../../packages/mzinga/src'
-import wait from '../../packages/mzinga/src/utilities/wait'
 import { POLL_TOPASS_TIMEOUT } from '../../playwright.config'
 import { globalSlug } from '../admin/slugs'
 import {
@@ -37,6 +36,7 @@ import {
   initPageConsoleErrorCatch,
   saveDocAndAssert,
   selectTableRow,
+  waitForAutosave,
 } from '../helpers'
 import { AdminUrlUtil } from '../helpers/adminUrlUtil'
 import { initPayloadE2E } from '../helpers/configHelpers'
@@ -54,6 +54,26 @@ import {
 } from './slugs'
 
 const { beforeAll, beforeEach, describe } = test
+
+/**
+ * The create view of an autosave collection creates the draft right away and then moves to the
+ * new document's URL. Wait for that before editing, so the edits land on the saved document.
+ */
+async function waitForAutosaveDocCreated(page: Page): Promise<void> {
+  await page.waitForURL((url) => !url.pathname.endsWith('/create'))
+}
+
+/**
+ * After a save the document view reloads its data; the query for newer versions comes last.
+ * Edits made before the reload would be overwritten, so wait for it.
+ */
+async function saveAndWaitForReload(page: Page, selector = '#action-save'): Promise<void> {
+  const reloaded = page.waitForResponse(
+    (res) => res.url().includes('/versions?') && res.url().includes('greater_than'),
+  )
+  await saveDocAndAssert(page, selector)
+  await reloaded
+}
 
 describe('versions', () => {
   let page: Page
@@ -124,13 +144,13 @@ describe('versions', () => {
       const title = 'autosave title'
       const description = 'autosave description'
       await page.goto(autosaveURL.create)
+      await waitForAutosaveDocCreated(page)
 
-      // fill the fields
-      await page.locator('#field-title').fill(title)
-      await page.locator('#field-description').fill(description)
-
-      // wait for autosave
-      await wait(2000)
+      // fill the fields and wait for autosave
+      await waitForAutosave(page, [title, description], async () => {
+        await page.locator('#field-title').fill(title)
+        await page.locator('#field-description').fill(description)
+      })
 
       // go to list
       await page.goto(autosaveURL.list)
@@ -335,13 +355,13 @@ describe('versions', () => {
       expect(page.url()).toMatch(/\/versions$/)
     })
 
-    // TODO: This test is flaky and fails sometimes
     test('global - should autosave', async () => {
       const url = new AdminUrlUtil(serverURL, autoSaveGlobalSlug)
       // fill out global title and wait for autosave
       await page.goto(url.global(autoSaveGlobalSlug))
-      await page.locator('#field-title').fill('global title')
-      await wait(1000)
+      await waitForAutosave(page, ['global title'], async () => {
+        await page.locator('#field-title').fill('global title')
+      })
 
       // refresh the page and ensure value autosaved
       await page.goto(url.global(autoSaveGlobalSlug))
@@ -357,20 +377,26 @@ describe('versions', () => {
       const newDescription = 'new description'
 
       await page.goto(autosaveURL.create)
-      await page.locator('#field-title').fill(title)
-      await page.locator('#field-description').fill(description)
-      await wait(1000) // wait for autosave
+      await waitForAutosaveDocCreated(page)
+      await waitForAutosave(page, [title, description], async () => {
+        await page.locator('#field-title').fill(title)
+        await page.locator('#field-description').fill(description)
+      })
 
       await changeLocale(page, spanishLocale)
-      await page.locator('#field-title').fill(spanishTitle)
-      await wait(1000) // wait for autosave
+      // the form reloads with the Spanish data, which has no title yet
+      await expect(page.locator('#field-title')).toHaveValue('')
+      await waitForAutosave(page, [spanishTitle], async () => {
+        await page.locator('#field-title').fill(spanishTitle)
+      })
 
       await changeLocale(page, locale)
-      await page.locator('#field-description').fill(newDescription)
-      await wait(1000) // wait for autosave
+      await expect(page.locator('#field-title')).toHaveValue(title)
+      await waitForAutosave(page, [newDescription], async () => {
+        await page.locator('#field-description').fill(newDescription)
+      })
 
       await changeLocale(page, spanishLocale)
-      await wait(1000) // wait for autosave
 
       await page.reload()
       await expect(page.locator('#field-title')).toHaveValue(spanishTitle)
@@ -387,18 +413,19 @@ describe('versions', () => {
       // fill out doc in english
       await page.locator('#field-title').fill(englishTitle)
       await page.locator('#field-description').fill('unchanged description')
-      await page.locator('#action-save').click()
+      await saveAndWaitForReload(page)
 
-      // change locale to spanish
+      // change locale to spanish; the form reloads with the Spanish data, which has no title yet
       await changeLocale(page, spanishLocale)
+      await expect(page.locator('#field-title')).toHaveValue('')
 
       // fill out doc in spanish
       await page.locator('#field-title').fill(spanishTitle)
-      await page.locator('#action-save').click()
+      await saveAndWaitForReload(page)
 
       // fill out draft content in spanish
       await page.locator('#field-title').fill(`${spanishTitle}--draft`)
-      await page.locator('#action-save-draft').click()
+      await saveAndWaitForReload(page, '#action-save-draft')
 
       // revert to last published version
       await page.locator('#action-revert-to-published').click()
@@ -413,18 +440,21 @@ describe('versions', () => {
       await page.goto(autosaveURL.create)
       await page.locator('#field-title').fill('first post title')
       await page.locator('#field-description').fill('first post description')
-      await page.locator('#action-save').click()
+      await saveDocAndAssert(page)
 
       // create and save second doc
       await page.goto(autosaveURL.create)
       await page.locator('#field-title').fill('second post title')
       await page.locator('#field-description').fill('second post description')
-      await page.locator('#action-save').click()
+      await saveAndWaitForReload(page)
 
       // update second doc and wait for autosave
-      await page.locator('#field-title').fill('updated second post title')
-      await page.locator('#field-description').fill('updated second post description')
-      await wait(1000)
+      const updatedTitle = 'updated second post title'
+      const updatedDescription = 'updated second post description'
+      await waitForAutosave(page, [updatedTitle, updatedDescription], async () => {
+        await page.locator('#field-title').fill(updatedTitle)
+        await page.locator('#field-description').fill(updatedDescription)
+      })
 
       // verify that the first doc is unchanged
       await page.goto(autosaveURL.list)

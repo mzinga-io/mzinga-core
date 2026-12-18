@@ -154,7 +154,9 @@
     },
     "peerDependencyRules": {
       "allowedVersions": {
-        "graphql-request>graphql": "17"
+        "graphql-request>graphql": "17",
+        "sass-loader>sass": "2",
+        "vite>sass": "2"
       }
     },
     "onlyBuiltDependencies": [
