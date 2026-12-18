@@ -11,26 +11,13 @@ import type { OIDCSettings } from './settings'
 import type { FieldMapping, MissingRolesPolicy, OIDCClaims } from './userSync'
 
 import { loadJose } from './jose'
+import { ALLOWED_ALGORITHMS, CLOCK_TOLERANCE_SECONDS } from './tokenChecks'
 import { readRolesSourceConfig } from './roles'
 import { PROVIDER_PRESETS, readSettings, withDiscovery } from './settings'
 import { readFieldsMappings } from './strategy'
 import { OIDCUserSync } from './userSync'
 
-/** Asymmetric algorithms only: no `none`, no HMAC (the client secret is not a signing key). */
-export const ALLOWED_ALGORITHMS = [
-  'RS256',
-  'RS384',
-  'RS512',
-  'PS256',
-  'PS384',
-  'PS512',
-  'ES256',
-  'ES384',
-  'ES512',
-  'EdDSA',
-]
-
-const CLOCK_TOLERANCE_SECONDS = 30
+export { ALLOWED_ALGORITHMS } from './tokenChecks'
 const TOKEN_CACHE_MS = 60 * 1000
 const TOKEN_CACHE_MAX = 1000
 

@@ -3,6 +3,8 @@
  */
 import type { Payload } from 'mzinga'
 
+import { exportJWK, generateKeyPair, SignJWT } from 'jose'
+
 import { clearDiscoveryCache } from './settings'
 import { OIDCStrategy } from './strategy'
 
@@ -19,6 +21,12 @@ const makePayload = () =>
         config: {
           fields: [
             { name: 'roles', defaultValue: ['public'], options: ['admin', 'editor', 'public'] },
+            // Added by the plugin.
+            { name: 'sub' },
+            { name: 'oidcIssuer' },
+            { name: 'oidcLastSync' },
+            { name: 'email' },
+            { name: 'firstName' },
           ],
         },
       },
@@ -263,5 +271,151 @@ describe('OIDCStrategy', () => {
     fetchMock.mockRejectedValueOnce(new Error('ECONNREFUSED'))
     await strategy.authenticate(cookieReq())
     expect(outcome.success).toHaveBeenCalledWith(null)
+  })
+})
+
+describe('OIDCStrategy: concurrent requests', () => {
+  const duplicateEmail = Object.assign(new Error('duplicate'), { data: [{ field: 'email' }] })
+  beforeEach(() => {
+    fetchMock.mockReset()
+    userinfoResponses = []
+    clearDiscoveryCache()
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.endsWith('/.well-known/openid-configuration')) {
+        return { json: async () => ({ issuer: ISSUER }), ok: true }
+      }
+      if (url === USERINFO && userinfoResponses.length) return userinfoResponses.shift()
+      throw new Error(`unexpected fetch ${url}`)
+    })
+  })
+  afterAll(() => {
+    process.env = OLD_ENV
+  })
+
+  it('uses the user another request created meanwhile', async () => {
+    const { outcome, payload, strategy } = makeStrategy(KEYCLOAK_ENV)
+    payload.find
+      .mockResolvedValueOnce({ docs: [] })
+      .mockResolvedValueOnce({ docs: [{ id: 'u-raced', sub: 's-1' }] })
+    payload.create.mockRejectedValueOnce(duplicateEmail)
+    userinfo({ email: 'race@example.test', sub: 's-1' })
+    await strategy.authenticate(cookieReq())
+    expect(outcome.success).toHaveBeenCalledWith(expect.objectContaining({ id: 'u-raced' }))
+  })
+
+  it("doesn't write the user when nothing changed", async () => {
+    const { outcome, payload, strategy } = makeStrategy(KEYCLOAK_ENV)
+    const stored = {
+      email: 'same@example.test',
+      id: 'u-1',
+      oidcIssuer: ISSUER,
+      oidcLastSync: '2026-01-01T00:00:00.000Z',
+      roles: [{ id: 'editor' }],
+      sub: 's-1',
+    }
+    payload.find.mockResolvedValueOnce({ docs: [stored] })
+    userinfo({ email: 'same@example.test', realm_access: { roles: ['editor'] }, sub: 's-1' })
+    await strategy.authenticate(cookieReq())
+    expect(payload.update).not.toHaveBeenCalled()
+    expect(outcome.success).toHaveBeenCalledWith(expect.objectContaining({ id: 'u-1' }))
+  })
+
+  it('uses the stored user when a parallel request is writing it', async () => {
+    const { outcome, payload, strategy } = makeStrategy(KEYCLOAK_ENV)
+    payload.find.mockResolvedValueOnce({ docs: [{ id: 'u-1', sub: 's-1' }] })
+    payload.update.mockRejectedValueOnce(
+      Object.assign(new Error('Write conflict during plan execution'), { code: 112 }),
+    )
+    userinfo({ email: 'new@example.test', sub: 's-1' })
+    await strategy.authenticate(cookieReq())
+    expect(payload.update).toHaveBeenCalled()
+    expect(outcome.success).toHaveBeenCalledWith(expect.objectContaining({ id: 'u-1' }))
+  })
+
+  it('still refuses when the email belongs to another identity', async () => {
+    const { outcome, payload, strategy } = makeStrategy(KEYCLOAK_ENV)
+    payload.create.mockRejectedValueOnce(duplicateEmail)
+    userinfo({ email: 'taken@example.test', sub: 's-1' })
+    await strategy.authenticate(cookieReq())
+    expect(outcome.success).toHaveBeenCalledWith(null)
+  })
+})
+
+describe('OIDCStrategy: roles from the session token', () => {
+  const JWKS_URI = `${ISSUER}/certs`
+  let keys: Awaited<ReturnType<typeof generateKeyPair>>
+  let otherKeys: Awaited<ReturnType<typeof generateKeyPair>>
+  let jwks: { keys: unknown[] }
+
+  const sessionToken = (
+    claims: Record<string, unknown> = {},
+    { issuer = ISSUER, key = keys.privateKey }: { issuer?: string; key?: CryptoKey } = {},
+  ) =>
+    new SignJWT({ azp: 'mzinga-bo', realm_access: { roles: ['admin'] }, ...claims })
+      .setProtectedHeader({ alg: 'RS256', kid: 'key-1' })
+      .setIssuedAt()
+      .setIssuer(issuer)
+      .setSubject(String(claims.sub ?? 's-1'))
+      .setExpirationTime('5m')
+      .sign(key)
+
+  const ENV = { ...KEYCLOAK_ENV, PAYLOAD_PUBLIC_OIDC_CLIENT_ID: 'mzinga-bo' }
+
+  beforeAll(async () => {
+    keys = await generateKeyPair('RS256', { extractable: true })
+    otherKeys = await generateKeyPair('RS256', { extractable: true })
+    jwks = {
+      keys: [{ ...(await exportJWK(keys.publicKey)), alg: 'RS256', kid: 'key-1', use: 'sig' }],
+    }
+  })
+
+  beforeEach(() => {
+    fetchMock.mockReset()
+    userinfoResponses = []
+    clearDiscoveryCache()
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.endsWith('/.well-known/openid-configuration')) {
+        return { json: async () => ({ issuer: ISSUER, jwks_uri: JWKS_URI }), ok: true }
+      }
+      if (url === JWKS_URI) return { json: async () => jwks, ok: true, status: 200 }
+      if (url === USERINFO && userinfoResponses.length) return userinfoResponses.shift()
+      throw new Error(`unexpected fetch ${url}`)
+    })
+  })
+  afterAll(() => {
+    process.env = OLD_ENV
+  })
+
+  const createdRoles = (payload: { create: jest.Mock }) =>
+    payload.create.mock.calls[0][0].data.roles
+
+  it('reads the roles claim from the verified token when userinfo lacks it', async () => {
+    const { outcome, payload, strategy } = makeStrategy(ENV)
+    userinfo({ email: 'kc@example.test', sub: 's-1' })
+    await strategy.authenticate(cookieReq(await sessionToken()))
+    expect(createdRoles(payload)).toStrictEqual(['admin'])
+    expect(outcome.success).toHaveBeenCalledWith(expect.objectContaining({ id: 'new-user' }))
+  })
+
+  it.each([
+    ['signed with another key', () => sessionToken({}, { key: otherKeys.privateKey })],
+    ['from another issuer', () => sessionToken({}, { issuer: 'https://other.example.test' })],
+    ['for another subject', () => sessionToken({ sub: 's-2' })],
+    ['issued to another client', () => sessionToken({ azp: 'other-client' })],
+  ])('ignores the token roles when it is %s', async (_label, token) => {
+    const { outcome, payload, strategy } = makeStrategy(ENV)
+    userinfo({ email: 'kc@example.test', sub: 's-1' })
+    await strategy.authenticate(cookieReq(await token()))
+    // No roles read: the collection's default applies.
+    expect(createdRoles(payload)).toBeUndefined()
+    expect(outcome.success).toHaveBeenCalledWith(expect.objectContaining({ id: 'new-user' }))
+  })
+
+  it('prefers the userinfo claim and leaves the token alone', async () => {
+    const { payload, strategy } = makeStrategy(ENV)
+    userinfo({ email: 'kc@example.test', realm_access: { roles: ['editor'] }, sub: 's-1' })
+    await strategy.authenticate(cookieReq(await sessionToken()))
+    expect(createdRoles(payload)).toStrictEqual(['editor'])
+    expect(fetchMock.mock.calls.map((c) => String(c[0]))).not.toContain(JWKS_URI)
   })
 })

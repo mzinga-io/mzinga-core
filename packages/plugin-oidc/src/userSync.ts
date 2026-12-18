@@ -72,6 +72,21 @@ const describeError = (err: unknown): string =>
   err instanceof Error ? `${err.name}: ${err.message}` : String(err)
 
 /** Mzinga's ValidationError for a unique email that is already taken. */
+/** MongoDB write conflict (code 112) between concurrent transactions. */
+const isWriteConflict = (err: any): boolean =>
+  err?.code === 112 ||
+  err?.codeName === 'WriteConflict' ||
+  (Array.isArray(err?.errorLabels) && err.errorLabels.includes('TransientTransactionError')) ||
+  /write conflict/i.test(String(err?.message || ''))
+
+/** A value as stored: relationships by ID, `undefined` and `null` alike. */
+const comparable = (value: unknown): string =>
+  JSON.stringify(
+    Array.isArray(value)
+      ? value.map((v) => (v && typeof v === 'object' && 'id' in v ? (v as any).id : v))
+      : (value ?? null),
+  )
+
 const isDuplicateEmailError = (err: any): boolean =>
   Array.isArray(err?.data) && err.data.some((d) => d?.field === 'email')
 
@@ -239,6 +254,25 @@ export class OIDCUserSync {
     return Number.isFinite(last) && Date.now() - last < minutes * 60 * 1000
   }
 
+  /**
+   * Whether `data` would change a field of the stored user. Claims that aren't
+   * fields of the collection and the sync timestamp don't count; relationship
+   * values are compared by ID.
+   */
+  changes(existing: any, data: Record<string, unknown>): boolean {
+    const fields = new Set(
+      (this.payload.collections?.[this.slug]?.config?.fields || [])
+        .map((field: any) => field?.name)
+        .filter(Boolean),
+    )
+    return Object.entries(data).some(
+      ([name, value]) =>
+        name !== 'oidcLastSync' &&
+        fields.has(name) &&
+        comparable(existing?.[name]) !== comparable(value),
+    )
+  }
+
   private identityFields(claims: OIDCClaims, roles: string[] | undefined): Record<string, unknown> {
     return {
       ...(roles ? { roles } : {}),
@@ -275,13 +309,26 @@ export class OIDCUserSync {
       if (this.isFresh(existing, claims)) {
         return this.asAuthenticated(existing)
       }
+      const data = { ...this.profileFrom(claims), ...this.identityFields(claims, roles) }
+      if (!this.changes(existing, data)) {
+        // Nothing to sync: no write, so parallel requests don't conflict.
+        return this.asAuthenticated(existing)
+      }
       this.logger.debug(`User found (id = ${existing.id}). Updating it`)
-      const updated = await this.payload.update({
-        collection: this.slug,
-        data: { ...this.profileFrom(claims), ...this.identityFields(claims, roles) },
-        id: existing.id,
-      })
-      return this.asAuthenticated(updated)
+      try {
+        const updated = await this.payload.update({
+          collection: this.slug,
+          data,
+          id: existing.id,
+        })
+        return this.asAuthenticated(updated)
+      } catch (err) {
+        if (!isWriteConflict(err)) throw err
+        // A parallel request of the same session is writing the same sync:
+        // the identity is confirmed, so the stored user is used as it is.
+        this.logger.debug(`Concurrent update of user ${existing.id}: using the stored user`)
+        return this.asAuthenticated(existing)
+      }
     }
     try {
       const created = await this.payload.create({
@@ -297,6 +344,12 @@ export class OIDCUserSync {
       return this.asAuthenticated(created)
     } catch (err) {
       if (isDuplicateEmailError(err)) {
+        // Another request for the same identity (the admin panel sends
+        // several at once after the first login) created the user meanwhile.
+        const raced = await this.findBySub(claims)
+        if (raced.length === 1) {
+          return this.asAuthenticated(raced[0])
+        }
         this.logger.error(
           `Refusing login for sub = ${claims.sub}: another user already has this email, ` +
             "and the identity provider doesn't report it as verified, so the accounts aren't linked. " +

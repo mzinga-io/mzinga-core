@@ -32,6 +32,12 @@ const makePayload = () =>
         config: {
           fields: [
             { name: 'roles', defaultValue: ['public'], options: ['admin', 'editor', 'public'] },
+            // Added by the plugin.
+            { name: 'sub' },
+            { name: 'oidcIssuer' },
+            { name: 'oidcLastSync' },
+            { name: 'email' },
+            { name: 'firstName' },
           ],
         },
       },
