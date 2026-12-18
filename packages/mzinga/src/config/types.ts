@@ -148,7 +148,7 @@ export type InitOptions = {
   /**
    * Configuration for Mzinga's email functionality
    *
-   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/email/overview.mdx
+   * @see https://docs.mzinga.io/email/overview
    */
   email?: EmailOptions
 
@@ -196,7 +196,7 @@ export type InitOptions = {
  *
  * @example `{ tenant: { in: tenantIds } }`
  *
- * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/access-control/overview.mdx
+ * @see https://docs.mzinga.io/access-control/overview
  */
 export type AccessResult = Where | boolean
 
@@ -217,7 +217,7 @@ export type AccessArgs<T = any, U = any> = {
  * Access function runs on the server
  * and is sent to the client allowing the dashboard to show accessible data and actions.
  *
- * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/access-control/overview.mdx
+ * @see https://docs.mzinga.io/access-control/overview
  */
 export type Access<T = any, U = any> = (
   args: AccessArgs<T, U>,
@@ -235,7 +235,7 @@ export interface MzingaHandler {
 export type PayloadHandler = MzingaHandler
 
 /**
- * Docs: https://github.com/mzinga-io/mzinga-core/blob/main/docs/rest-api/overview.mdx#custom-endpoints
+ * Docs: https://docs.mzinga.io/rest-api/overview#custom-endpoints
  */
 export type Endpoint = {
   /** Extension point to add your custom data. */
@@ -374,7 +374,7 @@ export type SanitizedLocalizationConfig = Prettify<
 >
 
 /**
- * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/configuration/localization.mdx#localization
+ * @see https://docs.mzinga.io/localization/overview
  */
 export type LocalizationConfig = Prettify<
   LocalizationConfigWithLabels | LocalizationConfigWithNoLabels
@@ -383,7 +383,7 @@ export type LocalizationConfig = Prettify<
 /**
  * This is the central configuration
  *
- * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/configuration/overview.mdx
+ * @see https://docs.mzinga.io/configuration/overview
  */
 export type Config = {
   /** Configure admin dashboard */
@@ -420,7 +420,7 @@ export type Config = {
     /**
      * Add extra and/or replace built-in components with custom components
      *
-     * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/admin/components.mdx
+     * @see https://docs.mzinga.io/admin/components
      */
     components?: {
       /**
@@ -532,7 +532,7 @@ export type Config = {
   /**
    * Manage the datamodel of your application
    *
-   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/configuration/collections.mdx#collection-configs
+   * @see https://docs.mzinga.io/collections/overview#options
    */
   collections?: CollectionConfig[]
   /**
@@ -560,7 +560,7 @@ export type Config = {
   /**
    * If a user does not specify `depth` while requesting a resource, this depth will be used.
    *
-   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/getting-started/concepts.mdx#depth
+   * @see https://docs.mzinga.io/introduction/concepts#depth
    *
    * @default 2
    */
@@ -576,7 +576,7 @@ export type Config = {
   /**
    * Email configuration options. This value is overridden by `email` in payload.init if passed.
    *
-   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/email/overview.mdx
+   * @see https://docs.mzinga.io/email/overview
    */
   email?: EmailOptions
   /** Custom REST endpoints */
@@ -584,7 +584,7 @@ export type Config = {
   /**
    * Express-specific middleware options such as compression and JSON parsing.
    *
-   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/configuration/express.mdx
+   * @see https://docs.mzinga.io/configuration/express
    */
   express?: {
     /** Control the way responses are compressed */
@@ -604,7 +604,7 @@ export type Config = {
     preMiddleware?: any[]
   }
   /**
-   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/configuration/globals.mdx#global-configs
+   * @see https://docs.mzinga.io/collections/globals#options
    */
   globals?: GlobalConfig[]
   /**
@@ -612,7 +612,7 @@ export type Config = {
    *
    * You can add your own GraphQL queries and mutations to Payload, making use of all the types that Payload has defined for you.
    *
-   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/access-control/overview.mdx
+   * @see https://docs.mzinga.io/access-control/overview
    */
   graphQL?: {
     disable?: boolean
@@ -621,13 +621,13 @@ export type Config = {
     /**
      * Function that returns an object containing keys to custom GraphQL mutations
      *
-     * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/access-control/overview.mdx
+     * @see https://docs.mzinga.io/access-control/overview
      */
     mutations?: GraphQLExtension
     /**
      * Function that returns an object containing keys to custom GraphQL queries
      *
-     * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/access-control/overview.mdx
+     * @see https://docs.mzinga.io/access-control/overview
      */
     queries?: GraphQLExtension
     schemaOutputFile?: string
@@ -635,7 +635,7 @@ export type Config = {
   /**
    * Tap into Mzinga-wide hooks.
    *
-   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/hooks/overview.mdx
+   * @see https://docs.mzinga.io/hooks/overview
    */
   hooks?: {
     afterError?: AfterErrorHook
@@ -671,7 +671,7 @@ export type Config = {
   /**
    * The maximum allowed depth to be permitted application-wide. This setting helps prevent against malicious queries.
    *
-   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/getting-started/concepts.mdx#depth
+   * @see https://docs.mzinga.io/introduction/concepts#depth
    *
    * @default 10
    */
@@ -681,7 +681,7 @@ export type Config = {
   /**
    * An array of Mzinga plugins.
    *
-   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/plugins/overview.mdx
+   * @see https://docs.mzinga.io/plugins/overview
    */
   plugins?: Plugin[]
   /**
@@ -714,7 +714,7 @@ export type Config = {
    * Define the absolute URL of your app including the protocol, for example `https://example.org`.
    * No paths allowed, only protocol, domain and (optionally) port.
    *
-   * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/configuration/overview.mdx#options
+   * @see https://docs.mzinga.io/configuration/overview#options
    */
   serverURL?: string
   /**

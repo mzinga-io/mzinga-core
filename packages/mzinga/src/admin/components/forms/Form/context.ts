@@ -17,7 +17,7 @@ const FormFieldsContext = createSelectorContext<FormFieldsContextType>([{}, () =
 /**
  * Get the state of the form, can be used to submit & validate the form.
  *
- * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/admin/hooks.mdx#useform
+ * @see https://docs.mzinga.io/admin/hooks#useform
  */
 const useForm = (): Context => useContext(FormContext)
 const useWatchForm = (): Context => useContext(FormWatchContext)
@@ -28,7 +28,7 @@ const useFormModified = (): boolean => useContext(ModifiedContext)
 /**
  * Get and set the value of a form field based on a selector
  *
- * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/admin/hooks.mdx#useformfields
+ * @see https://docs.mzinga.io/admin/hooks#useformfields
  */
 const useFormFields = <Value = unknown>(
   selector: (context: FormFieldsContextType) => Value,
@@ -37,7 +37,7 @@ const useFormFields = <Value = unknown>(
 /**
  * Get the state of all form fields.
  *
- * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/admin/hooks.mdx#useallformfields
+ * @see https://docs.mzinga.io/admin/hooks#useallformfields
  */
 const useAllFormFields = (): FormFieldsContextType => useFullContext(FormFieldsContext)
 
