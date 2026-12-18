@@ -125,4 +125,6 @@ const stripePlugin =
     }
   }
 
+export { stripeProxy } from './utilities/stripeProxy'
+
 export default stripePlugin
