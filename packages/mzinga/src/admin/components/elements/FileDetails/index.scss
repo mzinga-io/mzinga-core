@@ -1,4 +1,4 @@
-@import '../../../scss/styles.scss';
+@use '../../../scss/styles' as *;
 
 .file-details {
   background-color: var(--theme-elevation-50);

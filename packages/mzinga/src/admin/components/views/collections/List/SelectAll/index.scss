@@ -1,4 +1,4 @@
-@import '../../../../../scss/styles.scss';
+@use '../../../../../scss/styles' as *;
 
 .select-all {
   &__checkbox {

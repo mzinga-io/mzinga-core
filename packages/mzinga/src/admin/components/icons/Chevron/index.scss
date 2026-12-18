@@ -1,4 +1,4 @@
-@import '../../../scss/styles';
+@use '../../../scss/styles' as *;
 
 .icon--chevron {
   height: calc(var(--base) / 2);

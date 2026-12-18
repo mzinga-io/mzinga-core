@@ -44,7 +44,7 @@ export const getProdConfig = (mzingaConfig: SanitizedConfig): Configuration => {
               loader: require.resolve('sass-loader'),
               options: {
                 sassOptions: {
-                  // The admin styles still use `@import`, which Dart Sass 3 removes
+                  // Mzinga's styles use `@use`; projects' own SCSS may still use `@import` (removed in Dart Sass 3)
                   silenceDeprecations: ['import'],
                 },
               },

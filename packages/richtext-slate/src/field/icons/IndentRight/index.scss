@@ -1,4 +1,4 @@
-@import 'mzinga/scss';
+@use 'mzinga/scss' as *;
 
 .icon--indent-right {
   height: $baseline;

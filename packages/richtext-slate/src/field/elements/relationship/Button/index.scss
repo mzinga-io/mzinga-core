@@ -1,4 +1,4 @@
-@import 'mzinga/scss';
+@use 'mzinga/scss' as *;
 
 .relationship-rich-text-button {
   display: flex;

@@ -1,4 +1,4 @@
-@import '../../../scss/styles.scss';
+@use '../../../scss/styles' as *;
 
 .popup {
   --popup-button-highlight: var(--theme-elevation-200);

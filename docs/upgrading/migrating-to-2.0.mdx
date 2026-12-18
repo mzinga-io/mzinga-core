@@ -378,7 +378,7 @@ If you have custom elements, leaves or Slate plugins, or anything else that impo
 
 ### SCSS and bundlers
 
-- **Dart Sass 2** compiles all admin SCSS. Replace `/` division with `math.div()` or `calc()`, and the removed colour functions (`darken()`, `lighten()`, `transparentize()`, ...) with `color.adjust()`, `color.scale()` or `color.channel()`. `@elseif` is gone, and the working directory is no longer a load path. `@import` still works. See [Sass 2](../admin/customizing-css.mdx#sass-2).
+- **Dart Sass 2** compiles all admin SCSS. Replace `/` division with `math.div()` or `calc()`, and the removed colour functions (`darken()`, `lighten()`, `transparentize()`, ...) with `color.adjust()`, `color.scale()` or `color.channel()`. `@elseif` is gone, and the working directory is no longer a load path. Mzinga's own styles moved from `@import` to `@use`/`@forward`: load the shared variables and mixins with `@use 'mzinga/scss' as *;` (`@import 'mzinga/scss'` still works, deprecated by Sass). See [Sass 2](../admin/customizing-css.mdx#sass-2).
 - **webpack loaders.** If your `admin.webpack` function changes the style rules: css-loader 7's `url` option takes `{ filter }`, not a function, and sass-loader 17 only takes the modern Sass options (`loadPaths`, not `includePaths`). Mzinga's own rules keep CSS modules on default exports, so `import classes from './x.module.scss'` keeps working. See [Webpack](../admin/webpack.mdx).
 
 ## Plugin SDKs

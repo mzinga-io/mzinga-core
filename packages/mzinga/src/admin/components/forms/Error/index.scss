@@ -1,4 +1,4 @@
-@import '../../../scss/styles';
+@use '../../../scss/styles' as *;
 
 .field-error.tooltip {
   font-family: var(--font-body);

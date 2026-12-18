@@ -1,7 +1,8 @@
-@import 'fonts';
-@import 'styles';
-@import './toastify.scss';
-@import './colors.scss';
+@use 'sass:meta';
+@use 'fonts';
+@use 'styles' as *;
+@use 'toastify';
+@use 'colors';
 
 :root {
   --base-px: 25;
@@ -204,4 +205,5 @@ dialog {
   z-index: var(--z-modal);
 }
 
-@import '~mzinga-user-css';
+// The project's own CSS (`admin.css`), loaded last so it can override the admin styles.
+@include meta.load-css('~mzinga-user-css');
