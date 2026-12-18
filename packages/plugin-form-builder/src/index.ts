@@ -1,4 +1,4 @@
-import type { Config } from 'mzinga/config'
+import type { Config, Plugin } from 'mzinga/config'
 
 import type { PluginConfig } from './types'
 
@@ -8,7 +8,7 @@ import { generateFormCollection } from './collections/Forms'
 export { fields } from './collections/Forms/fields'
 export { getPaymentTotal } from './utilities/getPaymentTotal'
 
-const FormBuilder =
+const addFormCollections =
   (incomingFormConfig: PluginConfig) =>
   (config: Config): Config => {
     const formConfig: PluginConfig = {
@@ -51,5 +51,16 @@ const FormBuilder =
       ],
     }
   }
+
+/**
+ * Adds the `forms` and `form-submissions` collections. It doesn't change other
+ * collections, so its per-collection hook (LR2) returns them unchanged: collections
+ * registered at runtime need nothing from this plugin.
+ */
+const FormBuilder = (incomingFormConfig: PluginConfig): Plugin => {
+  const plugin: Plugin = addFormCollections(incomingFormConfig)
+  plugin.collection = (collection) => collection
+  return plugin
+}
 
 export default FormBuilder
