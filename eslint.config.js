@@ -14,6 +14,8 @@ module.exports = [
       '**/.tmp/**',
       '**/build/**',
       '**/dist/**',
+      // Docs site: own package and lockfile, outside the pnpm workspace.
+      'website/**',
       '**/temp/**',
       '**/payload-types.ts',
       '**/mzinga-types.ts',
