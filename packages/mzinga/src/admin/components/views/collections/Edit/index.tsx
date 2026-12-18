@@ -109,6 +109,10 @@ const EditView: React.FC<IndexProps> = (props) => {
 
   useEffect(() => {
     if (redirect) {
+      // Follow the redirect once. `navigate` changes on every pathname change, and this view
+      // stays mounted from the create route to the document route, so a redirect left set
+      // would send later navigations (e.g. to a duplicated document) back to this document.
+      setRedirect(undefined)
       void navigate(redirect)
     }
   }, [navigate, redirect])
