@@ -1,9 +1,9 @@
-import { Modal, useModal } from '@faceless-ui/modal'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { Props, TogglerProps } from './types'
 
+import { Modal, useModal } from '../../../utilities/esm/facelessModal'
 import X from '../../icons/X'
 import { EditDepthContext, useEditDepth } from '../../utilities/EditDepth'
 import { Gutter } from '../Gutter'

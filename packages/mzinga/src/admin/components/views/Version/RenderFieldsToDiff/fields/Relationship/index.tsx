@@ -1,11 +1,11 @@
 import React from 'react'
-import ReactDiffViewer from 'react-diff-viewer-continued'
 import { useTranslation } from 'react-i18next'
 
 import type { SanitizedCollectionConfig } from '../../../../../../../collections/config/types'
 import type { RelationshipField } from '../../../../../../../fields/config/types'
 import type { Props } from '../types'
 
+import ReactDiffViewer from '../../../../../../utilities/esm/reactDiffViewer'
 import { fieldAffectsData } from '../../../../../../../fields/config/types'
 import { getTranslation } from '../../../../../../../utilities/getTranslation'
 import { useUseTitleField } from '../../../../../../hooks/useUseAsTitle'

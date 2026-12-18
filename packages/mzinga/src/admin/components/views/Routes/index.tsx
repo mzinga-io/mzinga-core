@@ -1,6 +1,6 @@
 import React, { Fragment, Suspense, lazy, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Redirect, Route, Switch } from 'react-router-dom'
+import { Navigate, Route, Routes as RouterRoutes } from 'react-router'
 
 import { requests } from '../../../api'
 import { LoadingOverlayToggle } from '../../elements/Loading'
@@ -83,130 +83,122 @@ export const Routes: React.FC = () => {
     .replace(/\/+$/, '')
     .split(`${routes.admin}/`)
 
+  // `routes.admin` without its trailing slash, so that an admin mounted at `/` works too
+  const adminBase = routes.admin.replace(/\/+$/, '')
+
+  const renderRoutes = () => {
+    if (initialized === false) {
+      return (
+        <RouterRoutes>
+          <Route
+            element={<CreateFirstUser setInitialized={setInitialized} />}
+            path={`${adminBase}/create-first-user`}
+          />
+          <Route
+            element={<Navigate replace to={`${adminBase}/create-first-user`} />}
+            path={`${adminBase}/*`}
+          />
+        </RouterRoutes>
+      )
+    }
+
+    if (initialized === true && !isLoadingUser) {
+      return (
+        <RouterRoutes>
+          <Route
+            element={<Navigate replace to={`${adminBase}/`} />}
+            path={`${adminBase}/create-first-user`}
+          />
+          {customRoutes({
+            adminBase,
+            canAccessAdmin,
+            config,
+            user,
+          })}
+          <Route element={<Login />} path={`${adminBase}/login`} />
+          <Route element={<Logout />} path={`${adminBase}${logoutRoute}`} />
+          <Route element={<Logout inactivity />} path={`${adminBase}${logoutInactivityRoute}`} />
+          {!userCollection?.auth?.disableLocalStrategy && (
+            <Route element={<ForgotPassword />} path={`${adminBase}/forgot`} />
+          )}
+          {!userCollection?.auth?.disableLocalStrategy && (
+            <Route element={<ResetPassword />} path={`${adminBase}/reset/:token`} />
+          )}
+          {collections.map((collection) => {
+            if (collection?.auth?.verify && !collection.auth.disableLocalStrategy) {
+              return (
+                <Route
+                  element={<Verify collection={collection} />}
+                  key={`${collection.slug}-verify`}
+                  path={`${adminBase}/${collection.slug}/verify/:token`}
+                />
+              )
+            }
+            return null
+          })}
+          <Route
+            element={
+              user ? (
+                <Fragment>
+                  {canAccessAdmin && (
+                    <ActionsProvider>
+                      <DefaultTemplate>
+                        {/* Descendant routes: paths are relative to the admin route */}
+                        <RouterRoutes>
+                          <Route element={<Dashboard />} index />
+                          <Route
+                            element={
+                              <DocumentInfoProvider
+                                collection={collections.find(({ slug }) => slug === userSlug)}
+                                id={user.id}
+                              >
+                                <Account />
+                              </DocumentInfoProvider>
+                            }
+                            path="account/*"
+                          />
+                          {collectionRoutes({
+                            collections,
+                            permissions,
+                            user,
+                          })}
+                          {globalRoutes({
+                            globals,
+                            locale,
+                            permissions,
+                            user,
+                          })}
+                          <Route element={<NotFound />} path="*" />
+                        </RouterRoutes>
+                      </DefaultTemplate>
+                    </ActionsProvider>
+                  )}
+                  {canAccessAdmin === false && <Unauthorized />}
+                </Fragment>
+              ) : (
+                <Navigate
+                  replace
+                  to={`${adminBase}/login${
+                    window.location.pathname.startsWith(routes.admin) && redirectAfterLogin
+                      ? `?redirect=${encodeURIComponent(`/${redirectAfterLogin}`)}`
+                      : ''
+                  }`}
+                />
+              )
+            }
+            path={`${adminBase}/*`}
+          />
+        </RouterRoutes>
+      )
+    }
+
+    return null
+  }
+
   return (
     <Suspense fallback={<LoadingOverlayToggle name="route-suspense" show />}>
       <LoadingOverlayToggle name="route-loader" show={isLoadingUser} />
-      <Route
-        path={routes.admin}
-        render={({ match }) => {
-          if (initialized === false) {
-            return (
-              <Switch>
-                <Route path={`${match.url}/create-first-user`}>
-                  <CreateFirstUser setInitialized={setInitialized} />
-                </Route>
-                <Route>
-                  <Redirect to={`${match.url}/create-first-user`} />
-                </Route>
-              </Switch>
-            )
-          }
-
-          if (initialized === true && !isLoadingUser) {
-            return (
-              <Switch>
-                <Route path={`${match.url}/create-first-user`}>
-                  <Redirect to={`${match.url}/`} />
-                </Route>
-                {customRoutes({
-                  canAccessAdmin,
-                  config,
-                  match,
-                  user,
-                })}
-                <Route path={`${match.url}/login`}>
-                  <Login />
-                </Route>
-                <Route path={`${match.url}${logoutRoute}`}>
-                  <Logout />
-                </Route>
-                <Route path={`${match.url}${logoutInactivityRoute}`}>
-                  <Logout inactivity />
-                </Route>
-                {!userCollection?.auth?.disableLocalStrategy && (
-                  <Route path={`${match.url}/forgot`}>
-                    <ForgotPassword />
-                  </Route>
-                )}
-                {!userCollection?.auth?.disableLocalStrategy && (
-                  <Route path={`${match.url}/reset/:token`}>
-                    <ResetPassword />
-                  </Route>
-                )}
-                {collections.map((collection) => {
-                  if (collection?.auth?.verify && !collection.auth.disableLocalStrategy) {
-                    return (
-                      <Route
-                        exact
-                        key={`${collection.slug}-verify`}
-                        path={`${match.url}/${collection.slug}/verify/:token`}
-                      >
-                        <Verify collection={collection} />
-                      </Route>
-                    )
-                  }
-                  return null
-                })}
-                <Route>
-                  {user ? (
-                    <Fragment>
-                      {canAccessAdmin && (
-                        <ActionsProvider>
-                          <DefaultTemplate>
-                            <Switch>
-                              <Route exact path={`${match.url}/`}>
-                                <Dashboard />
-                              </Route>
-                              <Route path={`${match.url}/account`}>
-                                <DocumentInfoProvider
-                                  collection={collections.find(({ slug }) => slug === userSlug)}
-                                  id={user.id}
-                                >
-                                  <Account />
-                                </DocumentInfoProvider>
-                              </Route>
-                              {collectionRoutes({
-                                collections,
-                                match,
-                                permissions,
-                                user,
-                              })}
-                              {globalRoutes({
-                                globals,
-                                locale,
-                                match,
-                                permissions,
-                                user,
-                              })}
-                              <Route path={`${match.url}*`}>
-                                <NotFound />
-                              </Route>
-                            </Switch>
-                          </DefaultTemplate>
-                        </ActionsProvider>
-                      )}
-                      {canAccessAdmin === false && <Unauthorized />}
-                    </Fragment>
-                  ) : (
-                    <Redirect
-                      to={`${match.url}/login${
-                        window.location.pathname.startsWith(routes.admin) && redirectAfterLogin
-                          ? `?redirect=${encodeURIComponent(`/${redirectAfterLogin}`)}`
-                          : ''
-                      }`}
-                    />
-                  )}
-                </Route>
-                <Route path={`${match.url}*`}>
-                  <NotFound />
-                </Route>
-              </Switch>
-            )
-          }
-
-          return null
-        }}
-      />
+      {renderRoutes()}
       <StayLoggedIn refreshCookie={refreshCookie} />
     </Suspense>
   )

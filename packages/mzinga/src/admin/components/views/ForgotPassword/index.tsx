@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { toast } from 'react-toastify'
 
 import Button from '../../elements/Button'

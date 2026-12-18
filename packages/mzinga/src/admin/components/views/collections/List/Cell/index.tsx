@@ -1,6 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 import type { CodeField } from '../../../../../../fields/config/types'
 import type { CellComponentProps, Props } from './types'

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router'
 
 import type { EntityToGroup, Group } from '../../../utilities/groupNavItems'
 
@@ -98,7 +98,6 @@ const DefaultNav: React.FC = () => {
 
                   return (
                     <NavLink
-                      activeClassName="active"
                       className={`${baseClass}__link`}
                       id={id}
                       key={i}

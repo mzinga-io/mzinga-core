@@ -1,6 +1,6 @@
 import React from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { Link, useHistory, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'react-toastify'
 
 import Button from '../../elements/Button'
@@ -25,16 +25,16 @@ const ResetPassword: React.FC = () => {
     serverURL,
   } = config
   const { token } = useParams<{ token?: string }>()
-  const history = useHistory()
+  const navigate = useNavigate()
   const { fetchFullUser, user } = useAuth()
   const { t } = useTranslation('authentication')
 
   const onSuccess = async (data) => {
     if (data.token) {
       await fetchFullUser()
-      history.push(`${admin}`)
+      await navigate(`${admin}`)
     } else {
-      history.push(`${admin}/login`)
+      await navigate(`${admin}/login`)
       toast.success(t('general:updatedSuccessfully'), { autoClose: 3000 })
     }
   }

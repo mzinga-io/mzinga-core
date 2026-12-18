@@ -1,7 +1,5 @@
-import type { match } from 'react-router-dom'
-
 import React from 'react'
-import { Route } from 'react-router-dom'
+import { Route } from 'react-router'
 
 import type { CollectionPermission, User } from '../../../../../../auth'
 import type { EditView } from '../../../../../../config/types'
@@ -22,13 +20,10 @@ const internalViews: collectionViewType[] = [
 
 export const collectionCustomRoutes = (props: {
   collection?: SanitizedCollectionConfig
-  match: match<{
-    [key: string]: string | undefined
-  }>
   permissions: CollectionPermission
   user: User
 }): React.ReactElement[] => {
-  const { collection, match, permissions, user } = props
+  const { collection, permissions, user } = props
 
   let customViews: EditView[] = []
 
@@ -52,15 +47,19 @@ export const collectionCustomRoutes = (props: {
     const routesToReturn = [...acc]
 
     if (typeof ViewComponent === 'function') {
-      routesToReturn.push(<ViewComponent key={ViewComponent.name} user={user} />)
+      // Components without a path can't be routed
+      return routesToReturn
     } else {
       if (collection && 'Component' in ViewComponent) {
         const { Component, path } = ViewComponent
 
         routesToReturn.push(
-          <Route exact key={`${collection.slug}-${path}`} path={`${match.url}${path}`}>
-            {permissions?.read?.permission ? <Component user={user} /> : <Unauthorized />}
-          </Route>,
+          <Route
+            element={permissions?.read?.permission ? <Component user={user} /> : <Unauthorized />}
+            key={`${collection.slug}-${path}`}
+            // relative to the document route
+            path={path.replace(/^\/+/, '')}
+          />,
         )
       }
     }
