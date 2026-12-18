@@ -1,0 +1,67 @@
+---
+title: Upgrading a running instance to Mzinga Apps 1.0
+label: Upgrading to Apps 1.0
+order: 20
+desc: Step-by-step upgrade of a running Mzinga instance from mzinga-apps 0.x and Helm chart 0.x to mzinga-apps 1.0 and chart 1.0 (Mzinga 2.0).
+keywords: upgrade, mzinga-apps 1.0, helm chart 1.0, migration, tenant, operations, breaking changes, API clients, event subscriptions, roles
+---
+
+This page is for operators who run Mzinga with the pre-built images or the Helm chart and upgrade an instance from **mzinga-apps 0.x (chart 0.x)** to **mzinga-apps 1.0 (chart 1.0)**, which is built on Mzinga 2.0. If you develop on the packages instead, read [Migrating to Mzinga 2.0](./migrating-to-2.0.mdx).
+
+You can upgrade from any 0.x release. At its first start, apps 1.0 runs the data migrations that 0.x left to scripts, so most of the work is preparing the values and moving integrations afterwards.
+
+## 1. Before you start
+
+- **Back up the database.** The migrations change data (roles, webhooks, API keys); going back to 0.x means restoring the backup.
+- **MongoDB runs as a replica set** (as the chart deploys it). Event delivery uses transactions and change streams; on a standalone server Mzinga still starts, logs a warning, and loses those guarantees.
+- **List your integrations** that call the API with a user API key (`Authorization: users API-Key ...`). User keys are off in 1.0; each one is moved to an API client with the same key, and the integration only changes its header (step 4).
+- **List your webhooks and `HOOKSURL_*` variables.** Stored webhooks become event subscriptions, and `HOOKSURL_*` variables now send the CloudEvents format (envelope v2) by default (step 4).
+- **The sync service** (`mzinga-to-zitadel`), if you run it, must send `Authorization: api-clients API-Key <key>` before apps 1.0 reaches the instance.
+
+## 2. Prepare the values for chart 1.0
+
+The "Upgrading to chart 1.0" section of the chart README (see [Helm chart](../run/helm-chart.mdx)) lists every change. The ones that need a decision:
+
+- **No default credentials.** Set `secret` (or `credentials.existingSecret`), `tenant.password` while the local login is enabled, and `database.cron_jobs.password` while database backups are on. Rendering fails with a message when one is missing. If the release relied on the old defaults, set the **same** values explicitly: a new `secret` logs every user out and makes data encrypted with the old value unreadable.
+- **Removed keys.** Delete `copy_files_hook` (a release that still enables it fails with a message), `cron_jobs`, `cron_jobs.extensibility` and `api.api_key`. The custom entity file pipeline and the `time-based-executions` CronJob are gone; their resources are deleted on upgrade.
+- **Scheduled tasks** are fired by Mzinga itself. `scheduler.mode` chooses where (`app` by default, `dedicated` for a separate Deployment, or `off`).
+- **Images** come from `ghcr.io/mzinga-io/mzinga-api` and `ghcr.io/mzinga-io/mzinga-backoffice` (public). The same tags are still pushed to the legacy registry until it is retired; set `api.image` and `backoffice.image` to keep using it.
+- **Sync service:** set `sync.mzinga.apiKey` (an API client key) or `sync.existingSecret`; there is no placeholder any more.
+- **Variable names.** The chart now sets the `MZINGA_*` names. In `customization` and your own Secrets the `PAYLOAD_*` names keep working until Mzinga 3.0, and `MZINGA_*` wins when both are set. Single sign-on uses OIDC names (`MZINGA_PUBLIC_OIDC_*`); with Zitadel, also set `OIDC_PROVIDER: zitadel` when you rename them. `helm upgrade` prints the old names still in use.
+- **Rolling restart** uses its own ServiceAccount and a Role limited to the api and backoffice Deployments (`restart.enabled`, on by default).
+
+## 3. Upgrade
+
+Run `helm upgrade` with chart 1.0 and the new values. At the first start, one pod runs the migrations and records each one in the `apps-migrations` collection; a migration that fails is retried at the next start. Follow them in the logs (`[MIGRATIONS]`):
+
+| Migration | Result |
+| --- | --- |
+| Roles from the environment | The roles named in `PAYLOAD_PUBLIC_ADDITIONAL_ROLES`, `..._ADMIN_PANEL_ROLES`, `..._CONTENT_WRITE_ROLES` and `..._API_KEY_SELF_SERVICE_ROLES` are created in **Admin > Roles** with the matching capability. A list that leaves out a built-in role is logged as a warning, because built-in roles keep their capabilities. |
+| Webhooks to event subscriptions | Each group of **Admin > WebHooks** rows becomes an [event subscription](../administration/events.mdx) with the row's envelope version; the rows are disabled. A group the URL rules reject is logged and left enabled. |
+| User API keys to API clients | Every user with an enabled key gets an API client `user:<email>` with the same roles and **the same key**. |
+| Admin operations to audit log | Restart records are copied into the [audit log](../administration/overview.mdx#audit-log). |
+| Custom entity files | Definition files found on the tenant volume are imported into **Admin > Custom Entities**, once. |
+
+Until the custom entity definitions and access rules are loaded, `/probes/ready` answers `503`.
+
+## 4. After the upgrade
+
+- **Integrations:** switch each one to `Authorization: api-clients API-Key <same key>`. Then turn the users' keys off. If you need a transition period, `MZINGA_PUBLIC_USER_API_KEYS_ENABLED=true` turns user keys back on for one more major version (set it for the backoffice build too).
+- **Event consumers:** `HOOKSURL_*` variables now send envelope v2 (CloudEvents, RabbitMQ exchange `mzinga_events_v2`). Migrated subscriptions keep v1. Move consumers one at a time, or set `HOOKS_ENVELOPE_VERSION=1` to keep the variables on v1. If a variable and a stored subscription point to the same target, that target now receives both formats: remove one. v1 deliveries also go through the outbox and are retried, so a v1 consumer may receive the same message twice: make it tolerate repeats (`HOOKS_V1_VIA_OUTBOX=false` keeps the 0.x direct sending, without retries).
+- **Custom entity access:** operations a definition doesn't set are now open to staff only. `CUSTOM_ENTITIES_DEFAULT_ACCESS=open` restores the 0.x behaviour for one more major version; better, set the access in each definition (see [Custom entities](../administration/custom-entities.mdx#access)).
+- **Removed endpoints and collections:**
+  - `POST /api/admin/restart-instance` is replaced by `POST /api/management/v1/instances/restart`.
+  - `/configs/custom-collections` and `CUSTOM_COLLECTIONS_CONFIG_ACCESS` are gone: the admin UI reads `GET /api/admin/custom-collections`, for logged-in users only.
+  - The `admin-webhooks` and `admin-operations` collections are removed. Their documents stay in MongoDB; delete them once the upgrade is confirmed.
+- **Role variables:** remove the `PAYLOAD_PUBLIC_*_ROLES` variables from the values. They are no longer read, and `helm upgrade` warns while they are set.
+
+## Checklist
+
+- [ ] Database backed up; MongoDB is a replica set.
+- [ ] Values set: `secret` (same value as before), passwords, `sync.mzinga.apiKey`; removed keys deleted.
+- [ ] Sync service sends the API client header.
+- [ ] `helm upgrade` done; `[MIGRATIONS]` lines show every migration applied.
+- [ ] Integrations moved to API client keys; user keys turned off.
+- [ ] Event consumers checked (v1 or v2, no duplicate targets).
+- [ ] Custom entity access reviewed.
+- [ ] Role variables removed; old `admin-webhooks` and `admin-operations` documents deleted.
