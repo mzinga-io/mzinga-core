@@ -1,8 +1,6 @@
 'use client'
 
-import type { BaseEditor, BaseOperation, Descendant } from 'slate'
-import type { HistoryEditor } from 'slate-history'
-import type { ReactEditor } from 'slate-react'
+import type { BaseOperation, Descendant } from 'slate'
 
 import isHotkey from 'is-hotkey'
 import {
@@ -16,24 +14,21 @@ import { useEditDepth } from 'mzinga/components/utilities'
 import { getTranslation } from 'mzinga/utilities'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Node, Element as SlateElement, Text, Transforms, createEditor } from 'slate'
-import { withHistory } from 'slate-history'
-import { Editable, Slate, withReact } from 'slate-react'
+import { Node, Element as SlateElement, Text, Transforms } from 'slate'
+import { Editable, Slate } from 'slate-react'
 
-import type { ElementNode, FieldProps, RichTextElement, RichTextLeaf, TextNode } from '../types'
+import type { FieldProps, RichTextElement, RichTextLeaf } from '../types'
 
 import { defaultRichTextValue } from '../data/defaultValue'
 import { richTextValidate } from '../data/validation'
+import { createRichTextEditor } from './createRichTextEditor'
 import elementTypes from './elements'
 import listTypes from './elements/listTypes'
-import enablePlugins from './enablePlugins'
 import hotkeys from './hotkeys'
 import './index.scss'
 import leafTypes from './leaves'
 import toggleLeaf from './leaves/toggle'
 import mergeCustomFunctions from './mergeCustomFunctions'
-import withEnterBreakOut from './plugins/withEnterBreakOut'
-import withHTML from './plugins/withHTML'
 
 const defaultElements: RichTextElement[] = [
   'h1',
@@ -52,14 +47,6 @@ const defaultElements: RichTextElement[] = [
 const defaultLeaves: RichTextLeaf[] = ['bold', 'italic', 'underline', 'strikethrough', 'code']
 
 const baseClass = 'rich-text'
-
-declare module 'slate' {
-  interface CustomTypes {
-    Editor: BaseEditor & ReactEditor & HistoryEditor
-    Element: ElementNode
-    Text: TextNode
-  }
-}
 
 const RichText: React.FC<FieldProps> = (props) => {
   const {
@@ -224,16 +211,11 @@ const RichText: React.FC<FieldProps> = (props) => {
     .filter(Boolean)
     .join(' ')
 
-  const editor = useMemo(() => {
-    let CreatedEditor = withEnterBreakOut(withHistory(withReact(createEditor())))
-
-    CreatedEditor = withHTML(CreatedEditor)
-    CreatedEditor = enablePlugins(CreatedEditor, elements)
-    CreatedEditor = enablePlugins(CreatedEditor, leaves)
-
-    return CreatedEditor
+  const editor = useMemo(
+    () => createRichTextEditor(elements, leaves),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [elements, leaves, path])
+    [elements, leaves, path],
+  )
 
   // All slate changes fire the onChange event
   // including selection changes
@@ -441,7 +423,10 @@ const RichText: React.FC<FieldProps> = (props) => {
 
                         Transforms.setNodes(editor, { type: undefined })
                       }
-                    } else if (editor.isVoid(selectedElement)) {
+                    } else if (
+                      SlateElement.isElement(selectedElement) &&
+                      editor.isVoid(selectedElement)
+                    ) {
                       Transforms.removeNodes(editor)
                     }
                   }
