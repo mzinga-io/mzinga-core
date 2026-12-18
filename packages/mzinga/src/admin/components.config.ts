@@ -39,7 +39,13 @@ const componentWebpackConfig: Configuration = {
             test: /\.(sa|sc|c)ss$/,
             use: [
               MiniCSSExtractPlugin.loader,
-              'css-loader',
+              {
+                loader: 'css-loader',
+                // css-loader 7 defaults to named exports; keep `import classes from './x.module.scss'` working
+                options: {
+                  modules: { auto: true, exportLocalsConvention: 'as-is', namedExport: false },
+                },
+              },
               {
                 loader: 'postcss-loader',
                 options: {

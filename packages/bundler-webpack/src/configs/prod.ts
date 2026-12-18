@@ -27,6 +27,8 @@ export const getProdConfig = (mzingaConfig: SanitizedConfig): Configuration => {
               options: {
                 // Leave root-relative urls (served by the app) as they are
                 url: { filter: (url: string) => !url.startsWith('/') },
+                // css-loader 7 defaults to named exports; keep `import classes from './x.module.scss'` working
+                modules: { auto: true, exportLocalsConvention: 'as-is', namedExport: false },
               },
             },
             {
