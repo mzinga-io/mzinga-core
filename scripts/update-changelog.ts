@@ -9,16 +9,7 @@ import { PackageDetails, getPackageDetails, showPackageDetails } from './lib/get
 import semver from 'semver'
 import addStream from 'add-stream'
 import tempfile from 'tempfile'
-import concatSream from 'concat-stream'
-import getStream from 'get-stream'
-import conventionalChangelogCore, {
-  Options,
-  Context,
-  GitRawCommitsOptions,
-  ParserOptions,
-  WriterOptions,
-} from 'conventional-changelog-core'
-import conventionalChangelog, { Options as ChangelogOptions } from 'conventional-changelog'
+import { ConventionalChangelog } from 'conventional-changelog'
 
 const execOpts: ExecSyncOptions = { stdio: 'inherit' }
 const args = minimist(process.argv.slice(2))
@@ -66,30 +57,19 @@ async function main() {
   }
 
   const nextReleaseVersion = semver.inc(pkg.version, bump) as string
-  const changelogStream = conventionalChangelog(
-    {
-      preset: 'conventionalcommits',
-      append: true, // Does this work?
-      // currentTag: pkg.prevGitTag, // The prefix is added automatically apparently?
-      tagPrefix,
-      pkg: {
-        path: `${pkg.packagePath}/package.json`,
-      },
-    },
-    {
-      version: nextReleaseVersion, // next release
-    },
-    {
-      path: 'packages',
-      // path: pkg.packagePath,
-      // from: pkg.prevGitTag,
-      // to: 'HEAD'
-    },
-  ).on('error', (err) => {
-    console.error(err.stack)
-    console.error(err.toString())
-    process.exit(1)
-  })
+  const changelogStream = new ConventionalChangelog()
+    .readPackage(`${pkg.packagePath}/package.json`)
+    .loadPreset('conventionalcommits')
+    .options({ append: true })
+    .tags({ prefix: tagPrefix })
+    .context({ version: nextReleaseVersion }) // next release
+    .commits({ path: 'packages' })
+    .writeStream()
+    .on('error', (err) => {
+      console.error(err.stack)
+      console.error(err.toString())
+      process.exit(1)
+    })
 
   const changelogFile = 'CHANGELOG.md'
   const readStream = fse.createReadStream(changelogFile)
