@@ -349,6 +349,9 @@ jobs:
       - name: Generate GraphQL schema file
         run: pnpm dev:generate-graphql-schema graphql-schema-gen
 
+      - name: Type-check the generated types (TypeScript 7 and 6)
+        run: pnpm test:types
+
   build-packages:
     runs-on: [self-hosted]
     needs: core-build

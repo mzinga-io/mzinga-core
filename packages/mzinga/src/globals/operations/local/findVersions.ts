@@ -1,4 +1,4 @@
-import type { GeneratedTypes, RequestContext } from '../../..'
+import type { RequestContext, TypedGlobals } from '../../..'
 import type { PaginatedDocs } from '../../../database/types'
 import type { MzingaRequest } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
@@ -9,7 +9,7 @@ import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import findVersions from '../findVersions'
 
-export type Options<T extends keyof GeneratedTypes['globals']> = {
+export type Options<T extends keyof TypedGlobals> = {
   context?: RequestContext
   depth?: number
   fallbackLocale?: string
@@ -26,10 +26,10 @@ export type Options<T extends keyof GeneratedTypes['globals']> = {
   select?: Select
 }
 
-export default async function findVersionsLocal<T extends keyof GeneratedTypes['globals']>(
+export default async function findVersionsLocal<T extends keyof TypedGlobals>(
   payload: Payload,
   options: Options<T>,
-): Promise<PaginatedDocs<TypeWithVersion<GeneratedTypes['globals'][T]>>> {
+): Promise<PaginatedDocs<TypeWithVersion<TypedGlobals[T]>>> {
   const {
     slug: globalSlug,
     depth,

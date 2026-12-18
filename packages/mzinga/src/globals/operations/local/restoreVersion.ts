@@ -1,4 +1,4 @@
-import type { GeneratedTypes, RequestContext } from '../../..'
+import type { RequestContext, TypedGlobals } from '../../..'
 import type { MzingaRequest } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Document } from '../../../types'
@@ -7,7 +7,7 @@ import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import restoreVersion from '../restoreVersion'
 
-export type Options<T extends keyof GeneratedTypes['globals']> = {
+export type Options<T extends keyof TypedGlobals> = {
   context?: RequestContext
   depth?: number
   fallbackLocale?: string
@@ -20,10 +20,10 @@ export type Options<T extends keyof GeneratedTypes['globals']> = {
   user?: Document
 }
 
-export default async function restoreVersionLocal<T extends keyof GeneratedTypes['globals']>(
+export default async function restoreVersionLocal<T extends keyof TypedGlobals>(
   payload: Payload,
   options: Options<T>,
-): Promise<GeneratedTypes['globals'][T]> {
+): Promise<TypedGlobals[T]> {
   const { id, slug: globalSlug, depth, overrideAccess = true, showHiddenFields } = options
 
   const globalConfig = payload.globals.config.find((config) => config.slug === globalSlug)

@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import type { Response } from 'express'
 
-import type { GeneratedTypes } from '../../..'
+import type { TypedCollections } from '../../..'
 import type { MzingaRequest } from '../../../express/types'
 import type { Collection } from '../../config/types'
 
@@ -9,7 +9,7 @@ import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import deleteByID from '../../operations/deleteByID'
 
-export type Resolver<TSlug extends keyof GeneratedTypes['collections']> = (
+export type Resolver<TSlug extends keyof TypedCollections> = (
   _: unknown,
   args: {
     fallbackLocale?: string
@@ -19,9 +19,9 @@ export type Resolver<TSlug extends keyof GeneratedTypes['collections']> = (
     req: MzingaRequest
     res: Response
   },
-) => Promise<GeneratedTypes['collections'][TSlug]>
+) => Promise<TypedCollections[TSlug]>
 
-export default function getDeleteResolver<TSlug extends keyof GeneratedTypes['collections']>(
+export default function getDeleteResolver<TSlug extends keyof TypedCollections>(
   collection: Collection,
 ): Resolver<TSlug> {
   async function resolver(_, args, context) {

@@ -1,6 +1,7 @@
 import type { DeepPartial } from 'ts-essentials'
 
-import type { GeneratedTypes } from '../..'
+import type { TypedGlobals } from '../..'
+import type { CreateUpdateType } from '../../collections/operations/create'
 import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
 import type { TransactionToken } from '../../utilities/initTransaction'
@@ -17,7 +18,7 @@ import { killTransaction } from '../../utilities/killTransaction'
 import { getLatestGlobalVersion } from '../../versions/getLatestGlobalVersion'
 import { saveVersion } from '../../versions/saveVersion'
 
-type Args<T extends { [field: number | string | symbol]: unknown }> = {
+type Args<T extends CreateUpdateType> = {
   autosave?: boolean
   data: DeepPartial<Omit<T, 'id'>>
   depth?: number
@@ -29,9 +30,9 @@ type Args<T extends { [field: number | string | symbol]: unknown }> = {
   slug: string
 }
 
-async function update<TSlug extends keyof GeneratedTypes['globals']>(
-  args: Args<GeneratedTypes['globals'][TSlug]>,
-): Promise<GeneratedTypes['globals'][TSlug]> {
+async function update<TSlug extends keyof TypedGlobals>(
+  args: Args<TypedGlobals[TSlug]>,
+): Promise<TypedGlobals[TSlug]> {
   const {
     slug,
     autosave,

@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import type { DeepPartial } from 'ts-essentials'
 
-import type { GeneratedTypes } from '../../..'
+import type { TypedGlobals } from '../../..'
 import type { MzingaRequest } from '../../../express/types'
 import type { SanitizedGlobalConfig } from '../../config/types'
 
@@ -9,10 +9,10 @@ import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import update from '../../operations/update'
 
-type Resolver<TSlug extends keyof GeneratedTypes['globals']> = (
+type Resolver<TSlug extends keyof TypedGlobals> = (
   _: unknown,
   args: {
-    data?: DeepPartial<Omit<GeneratedTypes['globals'][TSlug], 'id'>>
+    data?: DeepPartial<Omit<TypedGlobals[TSlug], 'id'>>
     draft?: boolean
     fallbackLocale?: string
     locale?: string
@@ -21,9 +21,9 @@ type Resolver<TSlug extends keyof GeneratedTypes['globals']> = (
     req: MzingaRequest
     res: Response
   },
-) => Promise<GeneratedTypes['globals'][TSlug]>
+) => Promise<TypedGlobals[TSlug]>
 
-export default function updateResolver<TSlug extends keyof GeneratedTypes['globals']>(
+export default function updateResolver<TSlug extends keyof TypedGlobals>(
   globalConfig: SanitizedGlobalConfig,
 ): Resolver<TSlug> {
   return async function resolver(_, args, context) {

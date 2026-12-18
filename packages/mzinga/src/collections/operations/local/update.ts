@@ -1,7 +1,7 @@
 import type { UploadedFile } from 'express-fileupload'
 import type { DeepPartial } from 'ts-essentials'
 
-import type { GeneratedTypes } from '../../..'
+import type { TypedCollections } from '../../..'
 import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Document, Where } from '../../../types'
@@ -14,14 +14,14 @@ import { createLocalReq } from '../../../utilities/createLocalReq'
 import update from '../update'
 import updateByID from '../updateByID'
 
-export type BaseOptions<TSlug extends keyof GeneratedTypes['collections']> = {
+export type BaseOptions<TSlug extends keyof TypedCollections> = {
   autosave?: boolean
   collection: TSlug
   /**
    * context, which will then be passed to req.context, which can be read by hooks
    */
   context?: RequestContext
-  data: DeepPartial<GeneratedTypes['collections'][TSlug]>
+  data: DeepPartial<TypedCollections[TSlug]>
   depth?: number
   draft?: boolean
   fallbackLocale?: string
@@ -35,36 +35,34 @@ export type BaseOptions<TSlug extends keyof GeneratedTypes['collections']> = {
   user?: Document
 }
 
-export type ByIDOptions<TSlug extends keyof GeneratedTypes['collections']> = {
+export type ByIDOptions<TSlug extends keyof TypedCollections> = {
   id: number | string
   where?: never
 } & BaseOptions<TSlug>
 
-export type ManyOptions<TSlug extends keyof GeneratedTypes['collections']> = {
+export type ManyOptions<TSlug extends keyof TypedCollections> = {
   id?: never
   where: Where
 } & BaseOptions<TSlug>
 
-export type Options<TSlug extends keyof GeneratedTypes['collections']> =
-  | ByIDOptions<TSlug>
-  | ManyOptions<TSlug>
+export type Options<TSlug extends keyof TypedCollections> = ByIDOptions<TSlug> | ManyOptions<TSlug>
 
-async function updateLocal<TSlug extends keyof GeneratedTypes['collections']>(
+async function updateLocal<TSlug extends keyof TypedCollections>(
   payload: Payload,
   options: ByIDOptions<TSlug>,
-): Promise<GeneratedTypes['collections'][TSlug]>
-async function updateLocal<TSlug extends keyof GeneratedTypes['collections']>(
+): Promise<TypedCollections[TSlug]>
+async function updateLocal<TSlug extends keyof TypedCollections>(
   payload: Payload,
   options: ManyOptions<TSlug>,
 ): Promise<BulkOperationResult<TSlug>>
-async function updateLocal<TSlug extends keyof GeneratedTypes['collections']>(
+async function updateLocal<TSlug extends keyof TypedCollections>(
   payload: Payload,
   options: Options<TSlug>,
-): Promise<BulkOperationResult<TSlug> | GeneratedTypes['collections'][TSlug]>
-async function updateLocal<TSlug extends keyof GeneratedTypes['collections']>(
+): Promise<BulkOperationResult<TSlug> | TypedCollections[TSlug]>
+async function updateLocal<TSlug extends keyof TypedCollections>(
   payload: Payload,
   options: Options<TSlug>,
-): Promise<BulkOperationResult<TSlug> | GeneratedTypes['collections'][TSlug]> {
+): Promise<BulkOperationResult<TSlug> | TypedCollections[TSlug]> {
   const {
     id,
     autosave,
