@@ -28,7 +28,11 @@
     "redirects",
     "nextjs"
   ],
-  "author": "dev@payloadcms.com",
+  "author": {
+    "email": "info@mzinga.io",
+    "name": "Mzinga",
+    "url": "https://mzinga.io"
+  },
   "license": "MIT",
   "peerDependencies": {
     "mzinga": "workspace:^",

@@ -28,7 +28,11 @@
     "search",
     "algolia"
   ],
-  "author": "dev@trbl.design",
+  "author": {
+    "email": "info@mzinga.io",
+    "name": "Mzinga",
+    "url": "https://mzinga.io"
+  },
   "license": "MIT",
   "peerDependencies": {
     "mzinga": "workspace:^",

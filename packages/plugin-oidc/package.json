@@ -29,7 +29,11 @@
     "zitadel",
     "keycloak"
   ],
-  "author": "Newesis Srl",
+  "author": {
+    "email": "info@mzinga.io",
+    "name": "Mzinga",
+    "url": "https://mzinga.io"
+  },
   "engines": {
     "node": ">=22.12"
   },
