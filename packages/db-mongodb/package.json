@@ -21,7 +21,7 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "pnpm build:swc && pnpm build:types",
-    "build:swc": "swc ./src -d ./dist --config-file .swcrc",
+    "build:swc": "swc ./src -d ./dist --strip-leading-paths --config-file .swcrc",
     "build:types": "tsc --emitDeclarationOnly --outDir dist",
     "clean": "rimraf {dist,*.tsbuildinfo}",
     "prepublishOnly": "pnpm clean && pnpm build",
@@ -29,13 +29,10 @@
   },
   "dependencies": {
     "deepmerge": "4.3.1",
-    "get-port": "5.1.1",
-    "http-status": "1.6.2",
     "mongoose": "9.13.6",
     "mongoose-aggregate-paginate-v2": "1.1.5",
     "mongoose-paginate-v2": "1.9.5",
-    "prompts": "2.4.2",
-    "uuid": "11.0.0"
+    "prompts": "2.4.2"
   },
   "devDependencies": {
     "@mzinga/eslint-config": "workspace:*",

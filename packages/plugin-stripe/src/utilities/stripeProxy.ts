@@ -1,15 +1,11 @@
-import Stripe from 'stripe'
+import type Stripe from 'stripe'
 
 import type { StripeProxy } from '../types'
 
+import { getStripe } from './getStripe'
+
 export const stripeProxy: StripeProxy = async ({ stripeArgs, stripeMethod, stripeSecretKey }) => {
-  const stripe = new Stripe(stripeSecretKey, {
-    apiVersion: '2022-08-01',
-    appInfo: {
-      name: 'Mzinga Stripe Plugin',
-      url: 'https://mzinga.io',
-    },
-  })
+  const stripe = getStripe(stripeSecretKey)
 
   if (typeof stripeMethod === 'string') {
     const topLevelMethod = stripeMethod.split('.')[0] as keyof Stripe

@@ -1,4 +1,4 @@
-import type { GeneratedTypes } from '../../..'
+import type { TypedCollections } from '../../..'
 import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Document, Select } from '../../../types'
@@ -7,7 +7,7 @@ import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import findByID from '../findByID'
 
-export type Options<T extends keyof GeneratedTypes['collections']> = {
+export type Options<T extends keyof TypedCollections> = {
   collection: T
   /**
    * context, which will then be passed to req.context, which can be read by hooks
@@ -27,10 +27,10 @@ export type Options<T extends keyof GeneratedTypes['collections']> = {
   select?: Select
 }
 
-export default async function findByIDLocal<T extends keyof GeneratedTypes['collections']>(
+export default async function findByIDLocal<T extends keyof TypedCollections>(
   payload: Payload,
   options: Options<T>,
-): Promise<GeneratedTypes['collections'][T]> {
+): Promise<TypedCollections[T]> {
   const {
     id,
     collection: collectionSlug,
@@ -52,7 +52,7 @@ export default async function findByIDLocal<T extends keyof GeneratedTypes['coll
 
   const req = createLocalReq(options, payload)
 
-  return findByID<GeneratedTypes['collections'][T]>({
+  return findByID<TypedCollections[T]>({
     id,
     collection,
     currentDepth,

@@ -1,7 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import httpStatus from 'http-status'
-
+import httpStatus from '../utilities/httpStatus'
 import APIError from './APIError'
 
 class ErrorDeletingFile extends APIError {

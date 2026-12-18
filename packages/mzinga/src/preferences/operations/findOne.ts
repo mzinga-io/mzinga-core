@@ -1,10 +1,8 @@
-import type { GeneratedTypes } from '../..'
+import type { TypedCollections } from '../..'
 import type { Where } from '../../types'
 import type { PreferenceRequest } from '../types'
 
-async function findOne(
-  args: PreferenceRequest,
-): Promise<GeneratedTypes['collections']['_preference']> {
+async function findOne(args: PreferenceRequest): Promise<TypedCollections['payload-preferences']> {
   const {
     key,
     req: { payload },

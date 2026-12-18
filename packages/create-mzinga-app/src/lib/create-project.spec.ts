@@ -1,4 +1,4 @@
-import fse from 'fs-extra'
+import fs from 'node:fs'
 import path from 'path'
 import type { BundlerType, CliArgs, DbType, ProjectTemplate } from '../types'
 import { createProject } from './create-project'
@@ -12,14 +12,10 @@ describe('createProject', () => {
   })
 
   beforeEach(() => {
-    if (fse.existsSync(projectDir)) {
-      fse.rmdirSync(projectDir, { recursive: true })
-    }
+    fs.rmSync(projectDir, { force: true, recursive: true })
   })
   afterEach(() => {
-    if (fse.existsSync(projectDir)) {
-      fse.rmSync(projectDir, { recursive: true })
-    }
+    fs.rmSync(projectDir, { force: true, recursive: true })
   })
 
   describe('#createProject', () => {
@@ -48,7 +44,7 @@ describe('createProject', () => {
       })
 
       const packageJsonPath = path.resolve(projectDir, 'package.json')
-      const packageJson = fse.readJsonSync(packageJsonPath)
+      const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'))
 
       // Check package name and description
       expect(packageJson.name).toEqual(projectName)
@@ -71,7 +67,7 @@ describe('createProject', () => {
       })
 
       const packageJsonPath = path.resolve(projectDir, 'package.json')
-      const packageJson = fse.readJsonSync(packageJsonPath)
+      const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'))
 
       // Check package name and description
       expect(packageJson.name).toEqual(projectName)
@@ -106,7 +102,7 @@ describe('createProject', () => {
         const editorReplacement = editorPackages['slate']
 
         const packageJsonPath = path.resolve(projectDir, 'package.json')
-        const packageJson = fse.readJsonSync(packageJsonPath)
+        const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'))
 
         // Check deps
         expect(packageJson.dependencies['mzinga']).toEqual('^0.0.1')
@@ -127,10 +123,10 @@ describe('createProject', () => {
         let payloadConfigPath = path.resolve(projectDir, 'src/mzinga.config.ts')
 
         // Website and ecommerce templates have payload.config.ts in src/payload
-        if (!fse.existsSync(payloadConfigPath)) {
+        if (!fs.existsSync(payloadConfigPath)) {
           payloadConfigPath = path.resolve(projectDir, 'src/mzinga/mzinga.config.ts')
         }
-        const content = fse.readFileSync(payloadConfigPath, 'utf-8')
+        const content = fs.readFileSync(payloadConfigPath, 'utf-8')
 
         // Check payload.config.ts
         expect(content).not.toContain('// database-adapter-import')

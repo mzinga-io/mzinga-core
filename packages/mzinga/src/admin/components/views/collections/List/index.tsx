@@ -2,12 +2,12 @@ import queryString from 'qs'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { v4 as uuid } from 'uuid'
 
 import type { Where } from '../../../../../exports/types'
 import type { ListIndexProps, ListPreferences, Props } from './types'
 
 import { type Field } from '../../../../../fields/config/types'
+import { uuid } from '../../../../../utilities/uuid'
 import useMzingaAPI from '../../../../hooks/useMzingaAPI'
 import { useUseTitleField } from '../../../../hooks/useUseAsTitle'
 import { useStepNav } from '../../../elements/StepNav'

@@ -95,6 +95,11 @@ payload.init({
 
 To take full control of the mail transport you may wish to use `nodemailer.createTransport()` on your server and provide it to Payload init.
 
+<Banner type="info">
+  Mzinga 2.0 uses nodemailer 10 (Node.js 20 or later), which ships its own TypeScript types.
+  Install `nodemailer@10` for a custom transport and remove `@types/nodemailer` from your project.
+</Banner>
+
 ```ts
 import payload from 'mzinga'
 import nodemailer from 'nodemailer'

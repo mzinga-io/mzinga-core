@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "noEmit": true,
+    "rootDir": "../..",
+    "paths": {
+      "mzinga": ["../../packages/mzinga/dist/index.d.ts"],
+      "mzinga/*": ["../../packages/mzinga/dist/exports/*.d.ts"]
+    }
+  },
+  "files": ["payload-types.ts", "typed-local-api.ts"],
+  "include": []
+}

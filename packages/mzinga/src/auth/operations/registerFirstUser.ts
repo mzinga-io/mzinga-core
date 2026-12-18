@@ -1,7 +1,7 @@
 import type { Response } from 'express'
-import type { MarkOptional } from 'ts-essentials'
+import type { CreateData, CreateUpdateType } from '../../collections/operations/create'
 
-import type { GeneratedTypes } from '../..'
+import type { TypedCollections } from '../..'
 import type { Collection } from '../../collections/config/types'
 import type { MzingaRequest } from '../../express/types'
 import type { TransactionToken } from '../../utilities/initTransaction'
@@ -11,12 +11,12 @@ import { commitTransaction } from '../../utilities/commitTransaction'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 
-export type Arguments<T extends { [field: number | string | symbol]: unknown }> = {
+export type Arguments<T extends CreateUpdateType> = {
   collection: Collection
   data: {
     email: string
     password: string
-  } & MarkOptional<T, 'createdAt' | 'id' | 'sizes' | 'updatedAt'>
+  } & CreateData<T>
   req: MzingaRequest
   res: Response
 }
@@ -26,9 +26,9 @@ export type Result<T> = {
   user: T
 }
 
-async function registerFirstUser<TSlug extends keyof GeneratedTypes['collections']>(
-  args: Arguments<GeneratedTypes['collections'][TSlug]>,
-): Promise<Result<GeneratedTypes['collections'][TSlug]>> {
+async function registerFirstUser<TSlug extends keyof TypedCollections>(
+  args: Arguments<TypedCollections[TSlug]>,
+): Promise<Result<TypedCollections[TSlug]>> {
   const {
     collection: {
       config,

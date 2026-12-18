@@ -32,15 +32,16 @@
     "test:e2e:debug": "cross-env PWDEBUG=1 DISABLE_LOGGING=true playwright test",
     "test:e2e:headed": "cross-env DISABLE_LOGGING=true playwright test --headed",
     "test:int": "cross-env DISABLE_LOGGING=true jest --forceExit --detectOpenHandles",
+    "test:types": "tsc -p test/generated-types/tsconfig.json && tsc -p test/generated-types/tsconfig.untyped.json && tsc6 -p test/generated-types/tsconfig.json && tsc6 -p test/generated-types/tsconfig.untyped.json",
     "translateNewKeys": "pnpm --filter mzinga run translateNewKeys",
     "version:all": "pnpm --filter \"./packages/**\" version"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1178.0",
+    "@aws-sdk/client-s3": "^3.1192.0",
     "@mzinga/eslint-config": "workspace:*",
-    "@playwright/test": "1.55.1",
+    "@playwright/test": "1.66.0",
     "@swc-node/register": "^1.12.1",
-    "@swc/cli": "0.1.65",
+    "@swc/cli": "0.8.2",
     "@swc/jest": "0.2.39",
     "@swc/register": "0.1.10",
     "@testing-library/dom": "10.4.2",
@@ -53,12 +54,13 @@
     "@types/fs-extra": "^11.0.2",
     "@types/jest": "29.5.7",
     "@types/minimist": "1.2.5",
-    "@types/node": "20.5.7",
+    "@types/node": "22.20.8",
     "@types/prompts": "^2.4.5",
     "@types/qs": "6.15.1",
     "@types/react": "19.3.4",
     "@types/semver": "^7.8.0",
-    "@types/shelljs": "0.8.12",
+    "@types/shelljs": "0.10.1",
+    "@typescript/native": "npm:typescript@7.0.2",
     "add-stream": "^1.0.0",
     "chalk": "^5.3.0",
     "chalk-template": "1.1.3",
@@ -67,17 +69,15 @@
     "conventional-changelog-core": "^7.0.0",
     "conventional-changelog-preset-loader": "^4.1.0",
     "copyfiles": "2.4.1",
-    "cross-env": "7.0.3",
-    "dotenv": "17.2.3",
+    "cross-env": "10.1.0",
+    "dotenv": "18.0.10",
     "express": "5.3.0",
-    "form-data": "3.0.5",
     "fs-extra": "10.1.0",
-    "get-port": "5.1.1",
-    "get-stream": "6.0.1",
-    "glob": "14.0.6",
-    "graphql-request": "6.1.0",
+    "get-port": "7.2.0",
+    "get-stream": "9.0.1",
+    "glob": "15.0.5",
+    "graphql-request": "7.4.0",
     "husky": "^8.0.3",
-    "isomorphic-fetch": "3.0.0",
     "jest": "30.5.2",
     "jest-environment-jsdom": "29.7.0",
     "jose": "^6.3.1",
@@ -85,24 +85,21 @@
     "lint-staged": "^14.0.1",
     "minimist": "1.2.8",
     "mongodb-memory-server": "^12",
-    "node-fetch": "2.6.12",
     "nodemon": "3.1.14",
-    "playwright": "1.55.1",
+    "playwright": "1.66.0",
     "prettier": "^3.0.3",
     "prompts": "2.4.2",
-    "qs": "6.17.1",
+    "qs": "6.17.2",
     "read-stream": "^2.1.1",
-    "rimraf": "4.4.1",
+    "rimraf": "6.1.5",
     "semver": "^7.8.6",
-    "shelljs": "0.8.5",
-    "simple-git": "^4.1.0",
-    "slash": "3.0.0",
+    "shelljs": "0.10.0",
+    "simple-git": "^4.3.0",
     "slate": "0.91.4",
-    "tempfile": "^3.0.0",
+    "tempfile": "^6.0.1",
     "ts-node": "10.9.2",
-    "turbo": "^2.11.13",
-    "typescript": "5.2.2",
-    "uuid": "^9.0.1"
+    "turbo": "^2.11.17",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "peerDependencies": {
     "react": "19.3.1",
@@ -118,9 +115,6 @@
       "typescript": "$typescript",
       "braces@<3.0.3": "^3.0.3",
       "micromatch@<4.0.8": "^4.0.8",
-      "@sentry/browser@<7.119.1": "^7.119.1",
-      "send@<0.19.0": "^0.19.0",
-      "serve-static@<1.16.0": "^1.16.0",
       "cross-spawn@<6.0.6": "^6.0.6",
       "cross-spawn@>=7.0.0 <7.0.5": "^7.0.5",
       "nanoid@<3.3.8": "^3.3.8",
@@ -160,7 +154,7 @@
     },
     "peerDependencyRules": {
       "allowedVersions": {
-        "graphql-playground-middleware-express>express": "5"
+        "graphql-request>graphql": "17"
       }
     },
     "onlyBuiltDependencies": [
@@ -182,10 +176,9 @@
     ]
   },
   "dependencies": {
-    "@sentry/react": "^7.77.0",
-    "ajv": "8.18.0"
+    "ajv": "8.20.0"
   },
   "resolutions": {
-    "typescript": "5.2.2"
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   }
 }

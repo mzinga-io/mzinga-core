@@ -1,9 +1,9 @@
-import type { GeneratedTypes } from '../../..'
+import type { TypedCollections } from '../../..'
 import type { MzingaRequest } from '../../../express/types'
 import type { Collection } from '../../config/types'
 
 import { fieldsProjection } from 'graphql-fields-list'
-import type { GraphQLResolveInfo } from 'graphql/type'
+import type { GraphQLResolveInfo } from 'graphql'
 import { ParsedQs } from 'qs'
 import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
@@ -24,9 +24,9 @@ export type Resolver<T> = (
   info?: GraphQLResolveInfo,
 ) => Promise<T>
 
-export default function findByIDResolver<T extends keyof GeneratedTypes['collections']>(
+export default function findByIDResolver<T extends keyof TypedCollections>(
   collection: Collection,
-): Resolver<GeneratedTypes['collections'][T]> {
+): Resolver<TypedCollections[T]> {
   return async function resolver(_, args, context, info) {
     let { req } = context
     const locale = req.locale

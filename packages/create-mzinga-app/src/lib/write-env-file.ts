@@ -1,4 +1,5 @@
-import fs from 'fs-extra'
+import fs from 'node:fs'
+import fsp from 'node:fs/promises'
 import path from 'path'
 
 import type { ProjectTemplate } from '../types'
@@ -16,7 +17,7 @@ export async function writeEnvFile(args: {
   try {
     if (template.type === 'starter' && fs.existsSync(path.join(projectDir, '.env.example'))) {
       // Parse .env file into key/value pairs
-      const envFile = await fs.readFile(path.join(projectDir, '.env.example'), 'utf8')
+      const envFile = await fsp.readFile(path.join(projectDir, '.env.example'), 'utf8')
       const envWithValues: string[] = envFile
         .split('\n')
         .filter((e) => e)
@@ -38,10 +39,11 @@ export async function writeEnvFile(args: {
         })
 
       // Write new .env file
-      await fs.writeFile(path.join(projectDir, '.env'), envWithValues.join('\n'))
+      await fsp.writeFile(path.join(projectDir, '.env'), envWithValues.join('\n'))
     } else {
       const content = `MONGODB_URI=${databaseUri}\nPAYLOAD_SECRET=${payloadSecret}`
-      await fs.outputFile(`${projectDir}/.env`, content)
+      await fsp.mkdir(projectDir, { recursive: true })
+      await fsp.writeFile(`${projectDir}/.env`, content)
     }
 
     success('.env file created')

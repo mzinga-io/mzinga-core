@@ -1,4 +1,4 @@
-import type { GeneratedTypes, RequestContext } from '../../..'
+import type { RequestContext, TypedCollections } from '../../..'
 import type { MzingaRequest } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 
@@ -6,14 +6,14 @@ import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import verifyEmail from '../verifyEmail'
 
-export type Options<T extends keyof GeneratedTypes['collections']> = {
+export type Options<T extends keyof TypedCollections> = {
   collection: T
   context?: RequestContext
   req?: MzingaRequest
   token: string
 }
 
-async function localVerifyEmail<T extends keyof GeneratedTypes['collections']>(
+async function localVerifyEmail<T extends keyof TypedCollections>(
   payload: Payload,
   options: Options<T>,
 ): Promise<boolean> {

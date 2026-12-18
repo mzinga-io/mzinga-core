@@ -20,8 +20,6 @@ export const getExternalFile = async ({ data, req, uploadConfig }: Args): Promis
       fileURL = `${baseUrl}${url}`
     }
 
-    const { default: fetch } = (await import('node-fetch')) as any
-
     const headers = uploadConfig.externalFileHeaderFilter
       ? uploadConfig.externalFileHeaderFilter(headersToObject(req.headers))
       : {
@@ -30,13 +28,16 @@ export const getExternalFile = async ({ data, req, uploadConfig }: Args): Promis
 
     const res = await fetch(fileURL, {
       credentials: 'include',
-      headers,
+      // The global fetch would send a missing header as the string "undefined"
+      headers: Object.fromEntries(
+        Object.entries(headers).filter(([, value]) => value !== undefined),
+      ),
       method: 'GET',
     })
 
     if (!res.ok) throw new APIError(`Failed to fetch file from ${fileURL}`, res.status)
 
-    const data = await res.buffer()
+    const data = Buffer.from(await res.arrayBuffer())
 
     return {
       name: filename,

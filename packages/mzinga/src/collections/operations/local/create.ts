@@ -1,7 +1,7 @@
 import type { UploadedFile } from 'express-fileupload'
-import type { MarkOptional } from 'ts-essentials'
+import type { CreateData } from '../create'
 
-import type { GeneratedTypes } from '../../..'
+import type { TypedCollections } from '../../..'
 import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Document } from '../../../types'
@@ -12,16 +12,13 @@ import getFileByPath from '../../../uploads/getFileByPath'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import create from '../create'
 
-export type Options<TSlug extends keyof GeneratedTypes['collections']> = {
+export type Options<TSlug extends keyof TypedCollections> = {
   collection: TSlug
   /**
    * context, which will then be passed to req.context, which can be read by hooks
    */
   context?: RequestContext
-  data: MarkOptional<
-    GeneratedTypes['collections'][TSlug],
-    'createdAt' | 'id' | 'sizes' | 'updatedAt'
-  >
+  data: CreateData<TypedCollections[TSlug]>
   depth?: number
   disableVerificationEmail?: boolean
   draft?: boolean
@@ -36,10 +33,10 @@ export type Options<TSlug extends keyof GeneratedTypes['collections']> = {
   user?: Document
 }
 
-export default async function createLocal<TSlug extends keyof GeneratedTypes['collections']>(
+export default async function createLocal<TSlug extends keyof TypedCollections>(
   payload: Payload,
   options: Options<TSlug>,
-): Promise<GeneratedTypes['collections'][TSlug]> {
+): Promise<TypedCollections[TSlug]> {
   const {
     collection: collectionSlug,
     data,

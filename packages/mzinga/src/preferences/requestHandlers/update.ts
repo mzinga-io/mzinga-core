@@ -1,18 +1,17 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
-import type { GeneratedTypes } from '../..'
+import type { TypedCollections } from '../..'
 import type { MzingaRequest } from '../../express/types'
 
 import formatSuccessResponse from '../../express/responses/formatSuccess'
+import httpStatus from '../../utilities/httpStatus'
 import update from '../operations/update'
 
 export default async function updateHandler(
   req: MzingaRequest,
   res: Response,
   next: NextFunction,
-): Promise<Response<GeneratedTypes['collections']['_preference']> | void> {
+): Promise<Response<TypedCollections['payload-preferences']> | void> {
   try {
     const doc = await update({
       key: req.params.key as string,

@@ -1,4 +1,3 @@
-import { fromFile } from 'file-type'
 import fs from 'fs'
 import path from 'path'
 
@@ -11,7 +10,8 @@ const mimeTypeEstimate = {
 const getFileByPath = async (filePath: string): Promise<File> => {
   if (typeof filePath === 'string') {
     const data = fs.readFileSync(filePath)
-    const mimetype = fromFile(filePath)
+    const { fileTypeFromFile } = await import('file-type')
+    const mimetype = fileTypeFromFile(filePath)
     const { size } = fs.statSync(filePath)
 
     const name = path.basename(filePath)

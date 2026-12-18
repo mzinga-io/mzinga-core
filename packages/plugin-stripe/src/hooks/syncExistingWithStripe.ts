@@ -1,14 +1,11 @@
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'mzinga/types'
 
 import { APIError } from 'mzinga/errors'
-import Stripe from 'stripe'
 
 import type { StripeConfig } from '../types'
 
 import { deepen } from '../utilities/deepen'
-
-const stripeSecretKey = process.env.STRIPE_SECRET_KEY
-const stripe = new Stripe(stripeSecretKey || '', { apiVersion: '2022-08-01' })
+import { getStripe } from '../utilities/getStripe'
 
 type HookArgsWithCustomCollection = {
   collection: CollectionConfig
@@ -61,10 +58,9 @@ export const syncExistingWithStripe: CollectionBeforeChangeHookWithArgs = async 
             payload.logger.info(`- Syncing to Stripe resource with ID: '${data.stripeID}'...`)
 
           try {
-            const stripeResource = await stripe?.[syncConfig?.stripeResourceType]?.update(
-              data.stripeID,
-              syncedFields,
-            )
+            const stripeResource = await getStripe(stripeConfig?.stripeSecretKey)?.[
+              syncConfig?.stripeResourceType
+            ]?.update(data.stripeID, syncedFields)
 
             if (logs)
               payload.logger.info(

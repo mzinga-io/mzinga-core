@@ -1,7 +1,16 @@
 // Packages published as ES modules only. Jest runs the sources as CommonJS,
 // so these are transformed like the sources instead of being ignored.
 const esmPackages = [
+  // uploads (file-type and its dependencies), test helpers (get-port), plugin-oidc (jose)
+  '@borewit/text-codec',
+  '@tokenizer/inflate',
+  'file-type',
+  'get-port',
   'jose',
+  'range-parser',
+  'strtok3',
+  'token-types',
+  'uint8array-extras',
   '@faceless-ui/[^/]+',
   // admin panel version diffs and their dependencies
   'react-diff-viewer-continued',

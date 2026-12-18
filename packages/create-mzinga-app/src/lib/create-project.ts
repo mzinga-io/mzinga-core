@@ -1,20 +1,20 @@
-import chalk from 'chalk'
-import degit from 'degit'
-import execa from 'execa'
-import fse from 'fs-extra'
-import ora from 'ora'
+import { exec } from 'node:child_process'
+import fs from 'node:fs/promises'
+import { promisify } from 'node:util'
 import path from 'path'
 
 import type { CliArgs, DbDetails, PackageManager, ProjectTemplate } from '../types'
 
-import { error, success, warning } from '../utils/log'
+import { cloneTemplate } from '../utils/esm'
+import { readJson, writeJson } from '../utils/json'
+import { error, info, success, warning } from '../utils/log'
+import { styleText } from '../utils/style'
 import { configurePayloadConfig } from './configure-mzinga-config'
 
+const execAsync = promisify(exec)
+
 async function createOrFindProjectDir(projectDir: string): Promise<void> {
-  const pathExists = await fse.pathExists(projectDir)
-  if (!pathExists) {
-    await fse.mkdir(projectDir)
-  }
+  await fs.mkdir(projectDir, { recursive: true })
 }
 
 async function installDeps(args: {
@@ -35,8 +35,10 @@ async function installDeps(args: {
   }
 
   try {
-    await execa.command(installCmd, {
+    // Fixed command, no user input: a shell resolves npm.cmd/yarn.cmd/pnpm.cmd on Windows.
+    await execAsync(installCmd, {
       cwd: path.resolve(projectDir),
+      maxBuffer: 64 * 1024 * 1024,
     })
     return true
   } catch (err: unknown) {
@@ -57,27 +59,19 @@ export async function createProject(args: {
 
   await createOrFindProjectDir(projectDir)
 
-  console.log(`\n  Creating project in ${chalk.green(path.resolve(projectDir))}\n`)
+  console.log(`\n  Creating project in ${styleText('green', path.resolve(projectDir))}\n`)
   if ('url' in template) {
-    const emitter = degit(template.url)
-    await emitter.clone(projectDir)
+    await cloneTemplate(template.url, projectDir)
   }
-
-  const spinner = ora('Checking latest MZinga version...').start()
 
   await updatePackageJSON({ projectDir, projectName })
   await configurePayloadConfig({ dbDetails, projectDir })
 
   // Remove yarn.lock file. This is only desired in Payload Cloud.
-  const lockPath = path.resolve(projectDir, 'yarn.lock')
-  if (fse.existsSync(lockPath)) {
-    await fse.remove(lockPath)
-  }
+  await fs.rm(path.resolve(projectDir, 'yarn.lock'), { force: true })
 
-  spinner.text = 'Installing dependencies...'
+  if (!cliArgs['--no-deps']) info('Installing dependencies...')
   const result = await installDeps({ cliArgs, packageManager, projectDir })
-  spinner.stop()
-  spinner.clear()
   if (result) {
     success('Dependencies installed')
   } else {
@@ -92,9 +86,9 @@ export async function updatePackageJSON(args: {
   const { projectDir, projectName } = args
   const packageJsonPath = path.resolve(projectDir, 'package.json')
   try {
-    const packageObj = await fse.readJson(packageJsonPath)
+    const packageObj = await readJson(packageJsonPath)
     packageObj.name = projectName
-    await fse.writeJson(packageJsonPath, packageObj, { spaces: 2 })
+    await writeJson(packageJsonPath, packageObj)
   } catch (err: unknown) {
     warning('Unable to update name in package.json')
   }
