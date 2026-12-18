@@ -51,7 +51,7 @@ const mapFrontMatter = (frontMatter: Record<string, unknown>): Record<string, un
 
 const config: Config = {
   title: 'Mzinga',
-  tagline: 'Open source headless CMS and application framework',
+  tagline: 'Open source Data API platform',
   favicon: 'img/favicon.svg',
 
   url: 'https://docs.mzinga.io',
@@ -135,6 +135,7 @@ const config: Config = {
           items: [
             { label: 'What is Mzinga?', to: '/' },
             { label: 'Run Mzinga', to: '/run/overview' },
+            { label: 'Administration', to: '/administration/overview' },
             { label: 'Migrating to 2.0', to: '/upgrading/migrating-to-2.0' },
           ],
           title: 'Docs',
@@ -168,6 +169,12 @@ const config: Config = {
           to: '/',
         },
         { activeBaseRegex: '^/run/', label: 'Run Mzinga', position: 'left', to: '/run/overview' },
+        {
+          activeBaseRegex: '^/administration/',
+          label: 'Administration',
+          position: 'left',
+          to: '/administration/overview',
+        },
         {
           activeBaseRegex: `^/(${buildAndExtendDirs.join('|')})/`,
           label: 'Build and extend',

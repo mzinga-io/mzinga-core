@@ -1,7 +1,7 @@
 {
   "name": "mzinga",
   "version": "1.0.8-PullRequest0089.16",
-  "description": "Node, React and MongoDB Headless CMS and Application Framework",
+  "description": "Open source Data API platform on Node.js, MongoDB and React",
   "license": "MIT",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -196,6 +196,9 @@
   ],
   "keywords": [
     "mzinga",
+    "data api",
+    "api platform",
+    "backend",
     "cms",
     "content management",
     "framework",
