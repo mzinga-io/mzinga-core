@@ -1,0 +1,55 @@
+---
+title: Run Mzinga
+label: Overview
+order: 10
+desc: Mzinga is shipped as mzinga-apps, a ready-to-run application with pre-built container images and a Helm chart. Learn how to run it and how it is configured.
+keywords: run, install, deploy, docker, kubernetes, helm, container images, mzinga-apps, configuration, environment variables
+---
+
+The Mzinga product you download and run is [mzinga-apps](https://github.com/mzinga-io/mzinga-apps): a complete application built on the Mzinga packages, with MongoDB for data, optional Redis for caching and RabbitMQ for message-driven workflows. You don't need to write code to run it.
+
+| Way to run                                 | Use it for                        |
+| ------------------------------------------ | --------------------------------- |
+| [Container images](./container-images.mdx) | Any container platform            |
+| [Helm chart](./helm-chart.mdx)             | Kubernetes                        |
+| [Docker Compose](./docker-compose.mdx)     | Trying Mzinga on your own machine |
+
+If you want to build your own application on the Mzinga packages instead, see [Use the packages](../packages/installation.mdx).
+
+## How it is deployed
+
+A deployment runs the same Mzinga server in two workloads:
+
+- **api** serves the REST and GraphQL APIs.
+- **backoffice** serves the admin panel.
+
+Both use the same database and the same configuration, so access and single sign-on settings must have the same values on both.
+
+{/* TODO: describe the workloads from the mzinga-apps README once it documents the api/backoffice split; today only the Helm chart README states it. */}
+
+## Configuration
+
+mzinga-apps is configured with environment variables. The [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#basic-configuration) lists all of them; the main ones are:
+
+| Variable                    | Description                                                              | Required |
+| --------------------------- | ------------------------------------------------------------------------ | -------- |
+| `MONGODB_URI`               | MongoDB connection string.                                               | Yes      |
+| `PAYLOAD_SECRET`            | Secret used to sign sessions and derive encryption keys. Keep it stable. | Yes      |
+| `TENANT`                    | Tenant identifier.                                                       | Yes      |
+| `ENV`                       | Environment name, for example `prod` or `dev`.                           | Yes      |
+| `PORT`                      | Port the server listens on.                                              | No       |
+| `PAYLOAD_PUBLIC_SERVER_URL` | Public URL of the server, used for links.                                | No       |
+| `REDIS_URI`                 | Redis connection string, for the optional cache.                         | No       |
+
+{/* TODO: the mzinga-apps README still documents PAYLOAD_* names; update this table if apps 2.0 moves to the MZINGA_* names (see the 2.0 migration guide, "Environment variables"). */}
+
+Other features are configured with their own groups of variables, each described in the mzinga-apps README:
+
+- [Roles and access](https://github.com/mzinga-io/mzinga-apps#roles-and-access): which roles can open the admin panel and write content, API keys and single sign-on.
+- [File storage](https://github.com/mzinga-io/mzinga-apps#file-storage): local disk, Amazon S3 (or an S3-compatible service), Azure Blob Storage or Google Cloud Storage, with signed download URLs.
+- [Webhooks and event subscriptions](https://github.com/mzinga-io/mzinga-apps#webhook-notifications-in-mzinga): notify other systems when content changes, with guaranteed delivery through an outbox.
+
+<Banner type="warning">
+  Variables whose name starts with `PAYLOAD_PUBLIC_` are also sent to the browser. Never put
+  secrets in them.
+</Banner>
