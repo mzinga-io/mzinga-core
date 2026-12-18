@@ -3,8 +3,8 @@ import type { ParsedArgs } from 'minimist'
 import minimist from 'minimist'
 
 import payload from '..'
-import { readEnv } from '../utilities/env'
-import { prettySyncLoggerDestination } from '../utilities/logger'
+import { readEnv, reportDeprecatedEnv } from '../utilities/env'
+import Logger, { prettySyncLoggerDestination } from '../utilities/logger'
 
 /**
  * The default logger's options did not allow for forcing sync logging
@@ -37,12 +37,20 @@ export const migrate = async (parsedArgs: ParsedArgs): Promise<void> => {
 
   process.env.PAYLOAD_MIGRATING = 'true'
 
+  // The logger exists before init so that the deprecation warnings use it.
+  const logger = Logger(
+    'mzinga',
+    prettySyncLogger.loggerOptions,
+    prettySyncLogger.loggerDestination,
+  )
+  reportDeprecatedEnv(logger)
+
   // Barebones instance to access database adapter
   await payload.init({
     disableOnInit: true,
     local: true,
-    secret: readEnv('SECRET') || '--unused--',
-    ...prettySyncLogger,
+    logger,
+    secret: readEnv('SECRET', logger) || '--unused--',
   })
 
   const adapter = payload.db

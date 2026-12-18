@@ -41,10 +41,10 @@ const getTSConfigPaths = (): { outPath: string; srcPath: string } => {
  * @returns The absolute path to the Payload configuration file.
  * @throws An error if no configuration file is found.
  */
-const findConfig = (): string => {
+const findConfig = (logger?: { warn: (message: string) => void }): string => {
   // If the developer has specified a config path,
   // format it if relative and use it directly if absolute
-  const configPath = readEnv('CONFIG_PATH')
+  const configPath = readEnv('CONFIG_PATH', logger)
   if (configPath) {
     if (path.isAbsolute(configPath)) {
       return configPath

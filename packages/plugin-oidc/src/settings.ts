@@ -3,6 +3,8 @@
  * as deprecated fallback), provider presets and issuer discovery.
  */
 
+import { resetEnvDeprecationWarnings, warnDeprecatedEnvOnce } from 'mzinga/dist/utilities/env'
+
 export type OIDCProvider = 'generic' | 'keycloak' | 'zitadel'
 
 export type OIDCSettings = {
@@ -56,16 +58,16 @@ const PUBLIC_SETTINGS = {
   userInfoEndpoint: 'USER_INFO',
 } as const
 
-const warnedNames = new Set<string>()
-
+/**
+ * Warns once per name. Shares the set with Mzinga's startup report, so a
+ * name it already listed isn't reported again.
+ */
 const warnOnce = (logger: Logger | undefined, name: string, replacement: string) => {
-  if (!logger || warnedNames.has(name)) return
-  warnedNames.add(name)
-  logger.warn(`${name} is deprecated and will be removed in Mzinga 3.0: use ${replacement}.`)
+  if (logger) warnDeprecatedEnvOnce(name, replacement, logger)
 }
 
 /** Only for tests. */
-export const resetDeprecationWarnings = (): void => warnedNames.clear()
+export const resetDeprecationWarnings = (): void => resetEnvDeprecationWarnings()
 
 const nonEmpty = (value: string | undefined): string | undefined => {
   const trimmed = value?.trim()
