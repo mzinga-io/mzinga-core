@@ -661,13 +661,15 @@ As your admin customizations gets more complex you may want to share state betwe
 
 ### Styling Custom Components
 
-MZinga exports its SCSS variables and mixins for reuse in your own custom components. This is helpful in cases where you might want to style a custom input similarly to Mzinga's built-in styling, so it blends more thoroughly into the existing admin UI.
+Mzinga exports its SCSS variables and mixins for reuse in your own custom components. This is helpful in cases where you might want to style a custom input similarly to Mzinga's built-in styling, so it blends more thoroughly into the existing admin UI.
 
-To make use of MZinga SCSS variables / mixins to use directly in your own components, you can import them as follows:
+To make use of Mzinga SCSS variables / mixins to use directly in your own components, you can load them as follows:
 
+```scss
+@use 'mzinga/scss' as *;
 ```
-@import '~mzinga/scss';
-```
+
+`@import 'mzinga/scss';` also still works, with a Sass deprecation warning.
 
 ### Getting the current language
 

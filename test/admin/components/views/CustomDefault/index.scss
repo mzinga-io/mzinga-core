@@ -1,5 +1,5 @@
 // As this is the demo folder, we import Payload SCSS functions relatively.
-@import '../../../../../packages/mzinga/src/exports/scss.scss';
+@use '../../../../../packages/mzinga/src/exports/scss' as *;
 
 // In your own projects, you'd import as follows:
 // @import '~mzinga/scss';

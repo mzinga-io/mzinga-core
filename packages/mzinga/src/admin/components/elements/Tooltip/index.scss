@@ -1,4 +1,4 @@
-@import '../../../scss/styles.scss';
+@use '../../../scss/styles' as *;
 
 .tooltip {
   --caret-size: 6px;

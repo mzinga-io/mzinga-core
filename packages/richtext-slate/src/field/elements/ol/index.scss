@@ -1,4 +1,4 @@
-@import 'mzinga/scss';
+@use 'mzinga/scss' as *;
 
 .rich-text-ol {
   &[data-slate-node='element'] {

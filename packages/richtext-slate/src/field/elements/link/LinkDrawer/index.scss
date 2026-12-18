@@ -1,4 +1,4 @@
-@import 'mzinga/scss';
+@use 'mzinga/scss' as *;
 
 .rich-text-link-edit-modal {
   &__template {

@@ -1,4 +1,4 @@
-@import '../../../../../../scss/styles.scss';
+@use '../../../../../../scss/styles' as *;
 
 .text-diff {
   &__locale-label {

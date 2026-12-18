@@ -1,4 +1,4 @@
-@import '../../../../../../scss/styles.scss';
+@use '../../../../../../scss/styles' as *;
 
 $icon-width: base(1);
 $icon-margin: base(0.25);

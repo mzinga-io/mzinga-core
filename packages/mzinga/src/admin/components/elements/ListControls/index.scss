@@ -1,4 +1,4 @@
-@import '../../../scss/styles';
+@use '../../../scss/styles' as *;
 
 .list-controls {
   &__wrap {

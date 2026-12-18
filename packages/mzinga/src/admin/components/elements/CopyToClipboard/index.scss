@@ -1,4 +1,4 @@
-@import '../../../scss/styles.scss';
+@use '../../../scss/styles' as *;
 
 .copy-to-clipboard {
   @extend %btn-reset;

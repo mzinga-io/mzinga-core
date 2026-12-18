@@ -1,4 +1,5 @@
-@import 'vars';
+@use 'vars' as *;
+@use 'queries' as *;
 @import '~react-toastify/ReactToastify.css';
 
 .Toastify {

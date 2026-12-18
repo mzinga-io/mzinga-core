@@ -1,6 +1,6 @@
-@import '../admin/scss/vars';
-@import '../admin/scss/z-index';
-@import '../admin/scss/type';
-@import '../admin/scss/queries';
-@import '../admin/scss/resets';
-@import '../admin/scss/svg';
+@forward '../admin/scss/vars';
+@forward '../admin/scss/z-index';
+@forward '../admin/scss/type';
+@forward '../admin/scss/queries';
+@forward '../admin/scss/resets';
+@forward '../admin/scss/svg';

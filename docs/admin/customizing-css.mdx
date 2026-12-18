@@ -34,7 +34,7 @@ Since Mzinga 2.0 both bundlers compile SCSS with [Dart Sass 2](https://github.co
 - `@elseif` is no longer an alias of `@else if`.
 - The current working directory is no longer a load path: import with relative paths or package names, or add load paths in your bundler config.
 
-`@import` still works in Sass 2 (it is removed in Dart Sass 3). The admin styles still use it, so the bundlers silence the `import` deprecation warning for all SCSS they compile.
+The admin styles use Sass modules (`@use` and `@forward`). Load Mzinga's variables and mixins with `@use 'mzinga/scss' as *;`. `@import` still works in Sass 2 for your own stylesheets (it is removed in Dart Sass 3), and the bundler silences its deprecation warning; move to `@use` when you can.
 
 ### Overriding built-in styles
 
