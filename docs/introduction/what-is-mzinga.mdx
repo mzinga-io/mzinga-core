@@ -34,6 +34,14 @@ Out of the box, Mzinga gives you:
 - [Collections registered at runtime](../collections/live-collections.mdx), without restarting the server
 - [Plugins](../plugins/overview.mdx) for SEO, search, redirects, nested docs, forms, Sentry, OpenID Connect login and collection exports
 
+## Event driven
+
+Every change to your data can be published as an event, so other systems react as data changes instead of polling for it. Mzinga Apps sends events to **RabbitMQ** and to **HTTP webhooks**, in the [CloudEvents](https://cloudevents.io/) format, delivered at least once through a transactional outbox: an event is stored in the same transaction as the change, then delivered and retried until it arrives. Admins choose what is published with event subscriptions, in the backoffice or through the management API, without a restart. See [Events and event subscriptions](../administration/events.mdx).
+
+## Configured while it runs
+
+In Mzinga Apps, admins add their own collections ([custom entities](../administration/custom-entities.mdx)), event subscriptions, roles, API clients and access rules while the instance runs, from the backoffice or the [management API](../administration/overview.mdx#management-api). Most changes apply within seconds on every instance, without a release or a restart, and every change is recorded in an audit log.
+
 ## What is a Data API platform?
 
 A Data API platform takes care of the backend work every application needs around its data: storage, a consistent API, who may read or change what, validation, history, and notifying other systems when something changes. You define the data model; the platform provides the API and runs it.
@@ -43,6 +51,7 @@ Mzinga doesn't render pages or decide how your data is presented. That is the *h
 ## Why Mzinga?
 
 - **One API for many uses.** The same collections serve websites, apps, back-office tools and integrations, with access rules applied everywhere.
+- **Event driven.** Changes are published to RabbitMQ and webhooks, so integrations react in real time and reliably.
 - **Designed in code.** Collections, fields, access control and hooks are plain TypeScript, so they live in version control and are reviewed like the rest of your code. Editors use the admin panel without writing any code.
 - **Self-hosted.** Mzinga runs wherever you run Node.js and MongoDB, on your own servers or in your own cloud.
 - **Extensible.** Every part of Mzinga can be extended through hooks, custom endpoints, custom admin components and plugins.
@@ -52,5 +61,6 @@ Mzinga doesn't render pages or decide how your data is presented. That is the *h
 
 - Read about the [concepts](./concepts.mdx) Mzinga is built on.
 - [Run Mzinga](../run/overview.mdx) with the pre-built images or the Helm chart.
+- [Administer it](../administration/overview.mdx): custom entities, event subscriptions and the management API.
 - [Use the packages](../packages/installation.mdx) in your own project.
 - Upgrading from Mzinga 1.x? Read [Migrating to Mzinga 2.0](../upgrading/migrating-to-2.0.mdx).
