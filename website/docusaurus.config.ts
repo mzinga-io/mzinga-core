@@ -52,7 +52,7 @@ const mapFrontMatter = (frontMatter: Record<string, unknown>): Record<string, un
 
 const config: Config = {
   title: 'Mzinga',
-  tagline: 'Open source headless CMS and application framework',
+  tagline: 'Open source Data API platform',
   favicon: 'img/favicon.svg',
 
   url: 'https://docs.mzinga.io',

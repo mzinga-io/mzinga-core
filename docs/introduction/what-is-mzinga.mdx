@@ -3,11 +3,13 @@ title: What is Mzinga?
 label: What is Mzinga?
 slug: /
 order: 10
-desc: Mzinga is an open source, headless Content Management System (CMS) and application framework built on Node.js, Express, MongoDB and React.
-keywords: documentation, getting started, guide, Content Management System, cms, headless, javascript, node, react, express, mzinga
+desc: Mzinga is an open source backend platform that gives you a Data API from a schema you define, built on Node.js, Express, MongoDB and React.
+keywords: documentation, getting started, guide, Data API, API platform, backend, headless CMS, javascript, node, react, express, mzinga
 ---
 
-Mzinga is a headless CMS and application framework. You describe your data in a TypeScript config, and Mzinga gives you a database layer, APIs, authentication, access control and an admin panel for it. It runs inside your own Express app, so you can extend it with your own code wherever you need to.
+Mzinga is a backend platform for building **Data APIs**. You describe your data as collections and fields, and Mzinga gives you a database layer, REST and GraphQL APIs, authentication, access control, events and an admin panel to manage the data. Websites, mobile apps, internal tools, integrations and other services all read and write through the same API.
+
+Mzinga is often called a *headless CMS*, and it can be one: content for a website is just another kind of data. But it isn't limited to websites. Product catalogues, customer records, configuration, workflow data and anything else you can describe in collections get the same API, the same access rules and the same tooling.
 
 Mzinga started as a fork of [Payload](https://github.com/payloadcms/payload) v2 and is now developed independently, in the open. It is created and maintained by [Newesis Srl](https://www.newesis.com).
 
@@ -30,18 +32,17 @@ Out of the box, Mzinga gives you:
 - An [admin panel](../admin/overview.mdx) built with React and generated from your config, that you can extend with your own components
 - [Hooks](../hooks/overview.mdx) to run your own logic before and after every operation
 - [Collections registered at runtime](../collections/live-collections.mdx), without restarting the server
-- [Plugins](../plugins/overview.mdx) for SEO, search, redirects, nested docs, forms, Stripe, Sentry, OpenID Connect login and collection exports
+- [Plugins](../plugins/overview.mdx) for SEO, search, redirects, nested docs, forms, Sentry, OpenID Connect login and collection exports
 
-## What does "headless" mean?
+## What is a Data API platform?
 
-A headless CMS is a system that sticks to what it's good at: managing content. It gives editors an effective way to author and maintain content, but doesn't control how and where that content is used.
+A Data API platform takes care of the backend work every application needs around its data: storage, a consistent API, who may read or change what, validation, history, and notifying other systems when something changes. You define the data model; the platform provides the API and runs it.
 
-This keeps the editing experience focused, and leaves designers and developers free to build the front-end with any technology. Traditional content management systems bind the presentation of your content to its storage, which limits what you can build with it.
-
-Mzinga only serves your content through its APIs. Your websites, apps and other services read it from there, with the framework of your choice.
+Mzinga doesn't render pages or decide how your data is presented. That is the *headless* part: it only serves data through its APIs, and your websites, apps and services use it with whatever technology they are built on. Editors and operators work on the same data in the admin panel, without writing code.
 
 ## Why Mzinga?
 
+- **One API for many uses.** The same collections serve websites, apps, back-office tools and integrations, with access rules applied everywhere.
 - **Designed in code.** Collections, fields, access control and hooks are plain TypeScript, so they live in version control and are reviewed like the rest of your code. Editors use the admin panel without writing any code.
 - **Self-hosted.** Mzinga runs wherever you run Node.js and MongoDB, on your own servers or in your own cloud.
 - **Extensible.** Every part of Mzinga can be extended through hooks, custom endpoints, custom admin components and plugins.
