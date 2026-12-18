@@ -2,11 +2,11 @@
 title: TypeScript - Overview
 label: Overview
 order: 10
-desc: Payload is the most powerful TypeScript headless CMS available.
+desc: Mzinga is the most powerful TypeScript headless CMS available.
 keywords: headless cms, typescript, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
-Payload supports TypeScript natively, and not only that, the entirety of the CMS is built with TypeScript. To get started developing with Payload and TypeScript, you can use one of Payload's built-in boilerplates in one line via `create-mzinga-app`:
+Mzinga supports TypeScript natively, and not only that, the entirety of the CMS is built with TypeScript. To get started developing with Mzinga and TypeScript, you can use one of Mzinga's built-in boilerplates in one line via `create-mzinga-app`:
 
 ```
 npx create-mzinga-app@latest
@@ -52,9 +52,9 @@ The `mzinga` command compiles your config (and everything it imports) with the c
 
 TypeScript 6.0 deprecated, and TypeScript 7 removed, a set of compiler options: `baseUrl`, `moduleResolution: "node"` / `"node10"`, `target: "es5"`, `esModuleInterop: false` and others. TypeScript 6.0 and 7 also enable `noUncheckedSideEffectImports` by default, which reports side-effect imports of `.scss` or `.css` files (for example in custom admin components). Set `"noUncheckedSideEffectImports": false` in your `tsconfig.json`, or declare those modules, if you import styles that way.
 
-## Using Payload's Exported Types
+## Using Mzinga's Exported Types
 
-Payload exports a number of types that you may find useful while writing your own plugins, hooks, access control functions, custom views, GraphQL queries / mutations, or anything else.
+Mzinga exports a number of types that you may find useful while writing your own plugins, hooks, access control functions, custom views, GraphQL queries / mutations, or anything else.
 
 ##### Config Types
 

@@ -2,24 +2,24 @@
 title: Slate Rich Text
 label: Slate
 order: 20
-desc: The Slate editor has been supported by Payload since beta. It's very powerful and stores content as JSON, which unlocks a ton of power.
+desc: The Slate editor has been supported by Mzinga since beta. It's very powerful and stores content as JSON, which unlocks a ton of power.
 keywords: slatejs, slate, rich text, editor, headless cms
 ---
 
-The Slate editor has been supported by Payload since we released our initial beta. It's battle-tested and will continue to be supported into the future.
+The Slate editor has been supported by Mzinga since we released our initial beta. It's battle-tested and will continue to be supported into the future.
 
-If you are migrating a Payload project from 1.x or earlier, you can continue to use the Slate editor as long as you'd like.
+If you are migrating a Mzinga project from 1.x or earlier, you can continue to use the Slate editor as long as you'd like.
 
 To use the Slate editor, first you need to install it:
 
 ```
-npm install --save @payloadcms/richtext-slate
+npm install --save @mzinga/richtext-slate
 ```
 
-After installation, you can pass it to your top-level Payload config:
+After installation, you can pass it to your top-level Mzinga config:
 
 ```ts
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 import { slateEditor } from '@mzinga/richtext-slate'
 
 export default buildConfig({
@@ -34,7 +34,7 @@ export default buildConfig({
 And here's an example for how to install the Slate editor on a field-by-field basis, while customizing its options:
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 import { slateEditor } from '@mzinga/richtext-slate'
 
 export const Pages: CollectionConfig = {
@@ -65,7 +65,7 @@ export const Pages: CollectionConfig = {
 
 The `elements` property is used to specify which built-in or custom [SlateJS elements](https://docs.slatejs.org/concepts/02-nodes#element) should be made available to the field within the admin panel.
 
-The default `elements` available in Payload are:
+The default `elements` available in Mzinga are:
 
 - `h1`
 - `h2`
@@ -81,13 +81,13 @@ The default `elements` available in Payload are:
 - `indent`
 - [`relationship`](#relationship-element)
 - [`upload`](#upload-element)
-- [`textAlign`](#text-align)
+- [`textAlign`](#textalign-element)
 
 **`leaves`**
 
 The `leaves` property specifies built-in or custom [SlateJS leaves](https://docs.slatejs.org/concepts/08-rendering#leaves) to be enabled within the Admin panel.
 
-The default `leaves` available in Payload are:
+The default `leaves` available in Mzinga are:
 
 - `bold`
 - `code`
@@ -101,18 +101,9 @@ This allows [fields](/docs/fields/overview) to be saved as extra fields on a lin
 
 `link.fields` may either be an array of fields (in which case all fields defined in it will be appended below the default fields) or a function that accepts the default fields as only argument and returns an array defining the entirety of fields to be used (thus providing a mechanism of overriding the default fields).
 
-![RichText link fields](https://payloadcms.com/images/docs/fields/richText/rte-link-fields-modal.jpg)
-_RichText link with custom fields_
-
 **`upload.collections[collection-name].fields`**
 
 This allows [fields](/docs/fields/overview) to be saved as meta data on an upload field inside the Rich Text Editor. When this is present, the fields will render inside a modal that can be opened by clicking the "edit" button on the upload element.
-
-![RichText upload element](https://payloadcms.com/images/docs/fields/richText/rte-upload-element.jpg)
-_RichText field using the upload element_
-
-![RichText upload element modal](https://payloadcms.com/images/docs/fields/richText/rte-upload-fields-modal.jpg)
-_RichText upload element modal displaying fields from the config_
 
 ### Relationship element
 
@@ -168,7 +159,7 @@ Specifying custom `Type`s let you extend your custom elements by adding addition
 `collections/ExampleCollection.ts`
 
 ```ts
-import type { CollectionConfig } from 'payload/types'
+import type { CollectionConfig } from 'mzinga/types'
 
 import { slateEditor } from '@mzinga/richtext-slate'
 
@@ -320,11 +311,11 @@ Just remove the JSX and return HTML strings instead!
 
 ### Built-in SlateJS Plugins
 
-Payload comes with a few built-in SlateJS plugins which can be extended to make developing your own elements and leaves a bit easier.
+Mzinga comes with a few built-in SlateJS plugins which can be extended to make developing your own elements and leaves a bit easier.
 
 #### `shouldBreakOutOnEnter`
 
-Payload's built-in heading elements all allow a "hard return" to "break out" of the currently active element. For example, if you hit `enter` while typing an `h1`, the `h1` will be "broken out of" and you'll be able to continue writing as the default paragraph element.
+Mzinga's built-in heading elements all allow a "hard return" to "break out" of the currently active element. For example, if you hit `enter` while typing an `h1`, the `h1` will be "broken out of" and you'll be able to continue writing as the default paragraph element.
 
 If you want to utilize this functionality within your own custom elements, you can do so by adding a custom plugin to your `element` like the following "large body" element example:
 
@@ -355,7 +346,7 @@ export default {
 
 Above, you can see that we are creating a custom SlateJS element with a name of `large-body`. This might render a slightly larger body copy on the frontend of your app(s). We pass it a name, button, and element&mdash;but additionally, we pass it a `plugins` array containing a single SlateJS plugin.
 
-The plugin itself extends Payload's built-in `shouldBreakOutOnEnter` Slate function to add its own element name to the list of elements that should "break out" when the `enter` key is pressed.
+The plugin itself extends Mzinga's built-in `shouldBreakOutOnEnter` Slate function to add its own element name to the list of elements that should "break out" when the `enter` key is pressed.
 
 ### TypeScript
 

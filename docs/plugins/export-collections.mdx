@@ -1,0 +1,97 @@
+---
+title: Export Collections Plugin
+label: Export Collections
+order: 20
+desc: Add Export CSV and Export JSON buttons to the list view of your collections, with an export endpoint that applies your access control.
+keywords: plugins, export, csv, json, collections, list view, download, plugin
+---
+
+[![NPM](https://img.shields.io/npm/v/@mzinga/plugin-export-collections)](https://www.npmjs.com/package/@mzinga/plugin-export-collections)
+
+This plugin adds **Export CSV** and **Export JSON** buttons to the list view of your collections. The export uses the filters, search and sort currently applied to the list.
+
+<Banner type="info">
+  This plugin is completely open-source and the [source code can be found
+  here](https://github.com/mzinga-io/mzinga-core/tree/main/packages/plugin-export-collections). If
+  you need help, check out our [GitHub
+  Discussions](https://github.com/mzinga-io/mzinga-core/discussions). If you think you've found a
+  bug, please [open a new issue](https://github.com/mzinga-io/mzinga-core/issues/new/choose) with as
+  much detail as possible.
+</Banner>
+
+##### Core features
+
+- Adds the export buttons to the list view of every collection.
+- Adds a `GET /api/<collection-slug>/export?type=csv|json` endpoint to every collection, which the buttons call.
+- Only signed-in users can export, and the access control of the collection applies (read access, field access and the filters returned by read access), as for a normal list request.
+- The file is built in memory and returned in the response, never written to disk.
+- CSV cells that start with `=`, `+`, `-` or `@` are neutralized, so that spreadsheet apps don't run them as formulas.
+- [Collections registered at runtime](/docs/configuration/live-collections) get the buttons and the endpoint too.
+
+The plugin replaces `@newesissrl/payload-exportcollections-plugin`. If you are upgrading, see [Migrating from the 1.x plugin](#migrating-from-the-1x-plugin).
+
+## Installation
+
+Install the plugin using any JavaScript package manager like [Yarn](https://yarnpkg.com), [NPM](https://npmjs.com), or [PNPM](https://pnpm.io). Your project must also declare `react` 19 and `react-i18next` 18, which are peer dependencies of the plugin:
+
+```bash
+  yarn add @mzinga/plugin-export-collections
+```
+
+## Basic Usage
+
+In the `plugins` array of your [Mzinga config](/docs/configuration/overview), call the plugin with [options](#options):
+
+```ts
+import { exportCollectionsPlugin } from '@mzinga/plugin-export-collections'
+import { buildConfig } from 'mzinga/config'
+
+export default buildConfig({
+  // ...
+  plugins: [
+    exportCollectionsPlugin({
+      disabledCollections: ['users'],
+    }),
+  ],
+})
+```
+
+## Options
+
+All options are optional.
+
+| Option                | Default           | Description                                                                                                                        |
+| --------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `disabledCollections` | `[]`              | Slugs of the collections that get neither the buttons nor the endpoint.                                                            |
+| `componentPlacement`  | `BeforeListTable` | Where the buttons go in the list view: `BeforeList`, `BeforeListTable`, `AfterListTable` or `AfterList`.                           |
+| `maxDocs`             | `10000`           | Maximum number of documents in one export. When the limit cuts the export, the response has an `X-Export-Truncated` header.        |
+| `csvOptions`          |                   | Options passed to [`json-2-csv`](https://github.com/mrodrig/json-2-csv). `preventCsvInjection` is on unless you set it to `false`. |
+| `jsonReplacer`        |                   | Replacer function passed to `JSON.stringify` for JSON exports.                                                                     |
+
+<Banner type="warning">
+  The buttons take the place of any [custom component](/docs/admin/components) that the collection
+  sets at the same `componentPlacement`. Choose another placement if you already use that one.
+</Banner>
+
+A collection that already has a `GET` endpoint at `/export` is left unchanged.
+
+## Translations
+
+The button labels use the `general:export-list-csv`, `general:export-list-json` and `general:export-list-failed` translation keys, with English defaults. Add them to your [i18n config](/docs/configuration/i18n) to translate them.
+
+## Migrating from the 1.x plugin
+
+- Change the import from `@newesissrl/payload-exportcollections-plugin` to `@mzinga/plugin-export-collections`. The function name and its options are the same.
+- The `rootDir` option and the `LoadResult` type are gone: the export is returned in the response, never written to disk.
+
+See also [Migrating to Mzinga 2.0](/docs/getting-started/migrating-to-2.0#mzingaplugin-export-collections).
+
+## TypeScript
+
+```ts
+import type { ExportCollectionsPluginConfig, ExportFormat } from '@mzinga/plugin-export-collections'
+```
+
+## Licence
+
+The plugin is licensed under Apache-2.0, like the package it replaces.
