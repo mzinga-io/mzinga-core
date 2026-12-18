@@ -5,6 +5,11 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "license": "MIT",
+  "author": {
+    "email": "info@mzinga.io",
+    "name": "Mzinga",
+    "url": "https://mzinga.io"
+  },
   "homepage": "https://mzinga.io",
   "repository": {
     "type": "git",

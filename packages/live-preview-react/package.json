@@ -8,6 +8,11 @@
     "directory": "packages/live-preview-react"
   },
   "license": "MIT",
+  "author": {
+    "email": "info@mzinga.io",
+    "name": "Mzinga",
+    "url": "https://mzinga.io"
+  },
   "homepage": "https://mzinga.io",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

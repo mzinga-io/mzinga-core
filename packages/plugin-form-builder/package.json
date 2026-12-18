@@ -11,7 +11,11 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "license": "MIT",
-  "author": "dev@payloadcms.com",
+  "author": {
+    "email": "info@mzinga.io",
+    "name": "Mzinga",
+    "url": "https://mzinga.io"
+  },
   "scripts": {
     "build:swc": "swc ./src -d ./dist --strip-leading-paths --config-file .swcrc --ignore \"**/*.spec.ts\" --ignore \"**/*.spec.tsx\" --ignore \"**/*.spec.js\"",
     "build:types": "tsc --emitDeclarationOnly --outDir dist",

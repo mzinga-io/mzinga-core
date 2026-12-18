@@ -27,7 +27,11 @@
     "csv",
     "json"
   ],
-  "author": "Newesis Srl",
+  "author": {
+    "email": "info@mzinga.io",
+    "name": "Mzinga",
+    "url": "https://mzinga.io"
+  },
   "license": "Apache-2.0",
   "dependencies": {
     "json-2-csv": "^5.7.1",
