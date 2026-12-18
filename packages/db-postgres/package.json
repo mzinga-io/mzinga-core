@@ -25,10 +25,10 @@
     "version": "npm version"
   },
   "dependencies": {
-    "@libsql/client": "^0.15.15",
+    "@libsql/client": "^0.18.0",
     "console-table-printer": "2.16.1",
-    "drizzle-kit": "0.23.2",
-    "drizzle-orm": "0.32.1",
+    "drizzle-kit": "0.31.11",
+    "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
     "prompts": "2.4.2",
     "to-snake-case": "1.0.0",
