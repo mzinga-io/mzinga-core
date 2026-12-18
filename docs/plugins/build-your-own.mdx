@@ -143,7 +143,7 @@ For development and testing, you will likely need some data to work with. You ca
 In the plugin template, you can navigate to `dev/src/server.ts` and see an example seed function.
 
 ```
-if (process.env.PAYLOAD_SEED === 'true') {
+if (process.env.MZINGA_SEED === 'true') {
     await seed(payload)
 }
 ```

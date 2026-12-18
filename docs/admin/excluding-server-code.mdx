@@ -19,7 +19,7 @@ Say we have a collection called `Subscriptions` that has a `beforeChange` hook t
 ```ts
 // collections/Subscriptions/index.ts
 
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 import createStripeSubscription from './hooks/createStripeSubscription'
 
 export const Subscription: CollectionConfig = {
@@ -125,7 +125,7 @@ Aliasing with [Webpack](/docs/admin/webpack) can be done by:
 ```ts
 // payload.config.ts
 
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 import { webpackBundler } from '@mzinga/bundler-webpack'
 
 import { Subscriptions } from './collections/Subscriptions'
@@ -163,7 +163,7 @@ Aliasing with [Vite](/docs/admin/vite) can be done by:
 ```ts
 // payload.config.ts
 
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 import { viteBundler } from '@mzinga/bundler-vite'
 
 import { Subscriptions } from './collections/Subscriptions'

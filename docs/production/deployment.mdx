@@ -61,7 +61,7 @@ Payload provides the `build` NPM script. You can use it by adding a `script` to 
 {
   "name": "project-name-here",
   "scripts": {
-    "build": "payload build"
+    "build": "mzinga build"
   },
   "dependencies": {
     // your dependencies
@@ -216,12 +216,12 @@ on [How To Add Swap Space](https://www.digitalocean.com/community/tutorials/how-
 ## Docker
 
 This is an example of a multi-stage docker build of Payload for production. Ensure you are setting your environment
-variables on deployment, like `PAYLOAD_SECRET`, `PAYLOAD_CONFIG_PATH`, and `DATABASE_URI` if needed.
+variables on deployment, like `MZINGA_SECRET`, `MZINGA_CONFIG_PATH`, and `DATABASE_URI` if needed.
 
 ```dockerfile
-FROM node:18-alpine as base
+FROM node:22-alpine AS base
 
-FROM base as builder
+FROM base AS builder
 
 WORKDIR /home/node
 COPY package*.json ./
@@ -230,7 +230,7 @@ COPY . .
 RUN yarn install
 RUN yarn build
 
-FROM base as runtime
+FROM base AS runtime
 
 ENV NODE_ENV=production
 
@@ -254,8 +254,8 @@ Here is an example of a docker-compose.yml file that can be used for development
 version: '3'
 
 services:
-  payload:
-    image: node:18-alpine
+  mzinga:
+    image: node:22-alpine
     ports:
       - '3000:3000'
     volumes:
@@ -266,10 +266,10 @@ services:
     depends_on:
       - mongo
     environment:
-      DATABASE_URI: mongodb://mongo:27017/payload
+      DATABASE_URI: mongodb://mongo:27017/mzinga
       PORT: 3000
       NODE_ENV: development
-      PAYLOAD_SECRET: TESTING
+      MZINGA_SECRET: TESTING
 
   mongo:
     image: mongo:latest

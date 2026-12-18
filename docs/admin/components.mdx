@@ -43,7 +43,7 @@ Here is a full example showing how to swap some of these components for your own
 `payload.config.js`
 
 ```ts
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 
 import {
   MyCustomNav,
@@ -171,8 +171,8 @@ import {
   CustomSaveButtonProps,
   CustomSaveDraftButtonProps,
   CustomPublishButtonType,
-  CustomPreviewButtonProps,
-} from 'payload/types'
+} from 'mzinga/types'
+import type { CustomPreviewButtonProps } from 'mzinga/dist/admin/components/elements/types'
 
 export const CustomSaveButton: CustomSaveButtonProps = ({ DefaultButton, label, save }) => {
   return <DefaultButton label={label} save={save} />
@@ -516,7 +516,7 @@ These are the props that will be passed to your custom Cell to use in your own c
 
 ```tsx
 import React from 'react'
-import type { Props } from 'payload/components/views/Cell'
+import type { Props } from 'mzinga/components/views/Cell'
 import './index.scss'
 
 const baseClass = 'custom-cell'
@@ -537,7 +537,7 @@ When writing your own custom components you can make use of a number of hooks to
 When swapping out the `Field` component, you'll be responsible for sending and receiving the field's `value` from the form itself. To do so, import the `useField` hook as follows:
 
 ```tsx
-import { useField } from 'payload/components/forms'
+import { useField } from 'mzinga/components/forms'
 
 const CustomTextField: React.FC<{ path: string }> = ({ path }) => {
   // highlight-start
@@ -569,7 +569,7 @@ These are the props that will be passed to your custom Label.
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { getTranslation } from 'payload/utilities/getTranslation'
+import { getTranslation } from 'mzinga/utilities'
 
 type Props = {
   htmlFor?: string
@@ -631,7 +631,7 @@ With these properties you can add multiple components before and after the input
 
 ```tsx
 import React from 'react'
-import { Field } from 'payload/types'
+import { Field } from 'mzinga/types'
 
 import './style.scss'
 
@@ -708,7 +708,7 @@ const CustomComponent: React.FC = () => {
 In any custom component you can get the selected locale with `useLocale` hook. `useLocale` returns the full locale object, consisting of a `label`, `rtl`(right-to-left) property, and then `code`. Here is a simple example:
 
 ```tsx
-import { useLocale } from 'payload/components/utilities'
+import { useLocale } from 'mzinga/components/utilities'
 
 const Greeting: React.FC = () => {
   // highlight-start

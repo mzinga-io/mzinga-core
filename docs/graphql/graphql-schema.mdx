@@ -13,7 +13,7 @@ When working with GraphQL it is useful to have the schema for development of oth
 Run the following command in a Payload project to generate your project's GraphQL schema from Payload:
 
 ```
-payload generate:graphQLSchema
+mzinga generate:graphQLSchema
 ```
 
 You can run this command whenever you need to regenerate your GraphQL schema and output it to a file, and then you can use the schema for writing your own GraphQL elsewhere in other projects.
@@ -84,7 +84,7 @@ To add an NPM script to generate your types and show Payload where to find your 
 ```json
 {
   "scripts": {
-    "generate:graphQLSchema": "cross-env PAYLOAD_CONFIG_PATH=src/payload.config.ts payload generate:graphQLSchema"
+    "generate:graphQLSchema": "cross-env MZINGA_CONFIG_PATH=src/payload.config.ts mzinga generate:graphQLSchema"
   }
 }
 ```

@@ -19,7 +19,7 @@ The required `type` property on a field determines what values it can accept, ho
 **Simple collection with two fields:**
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 
 export const Page: CollectionConfig = {
   slug: 'pages',
@@ -103,7 +103,7 @@ There are two arguments available to custom validation functions.
 Example:
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 
 export const Orders: CollectionConfig = {
   slug: 'orders',
@@ -133,7 +133,7 @@ When supplying a field `validate` function, Payload will use yours in place of t
 For example:
 
 ```ts
-import { text } from 'payload/fields/validations'
+import { text } from 'mzinga/fields/validations'
 
 const field: Field = {
   name: 'notBad',
@@ -329,5 +329,5 @@ This component will count the number of characters entered, as well as display t
 You can import the internal Payload `Field` type as well as other common field types as follows:
 
 ```ts
-import type { Field } from 'payload/types'
+import type { Field } from 'mzinga/types'
 ```

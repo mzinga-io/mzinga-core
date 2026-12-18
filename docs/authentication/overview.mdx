@@ -39,7 +39,7 @@ Every Payload Collection can opt-in to supporting Authentication by specifying t
 Simple example collection:
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 
 export const Admins: CollectionConfig = {
   slug: 'admins',
@@ -146,7 +146,7 @@ To define domains that should allow users to identify themselves via the Payload
 `payload.config.ts`:
 
 ```ts
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 
 const config = buildConfig({
   collections: [

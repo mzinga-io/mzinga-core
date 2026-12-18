@@ -6,7 +6,7 @@ desc: Nested documents in a parent, child, and sibling relationship.
 keywords: plugins, nested, documents, parent, child, sibling, relationship
 ---
 
-[![NPM](https://img.shields.io/npm/v/@payloadcms/plugin-nested-docs)](https://www.npmjs.com/package/@payloadcms/plugin-nested-docs)
+[![NPM](https://img.shields.io/npm/v/@mzinga/plugin-nested-docs)](https://www.npmjs.com/package/@mzinga/plugin-nested-docs)
 
 This plugin allows you to easily nest the documents of your application inside of one another. It does so by adding a
 new `parent` field onto each of your documents that, when selected, attaches itself to the parent's tree. When you edit
@@ -48,7 +48,7 @@ Install the plugin using any JavaScript package manager like [Yarn](https://yarn
 or [PNPM](https://pnpm.io):
 
 ```bash
-  yarn add @payloadcms/plugin-nested-docs
+  yarn add @mzinga/plugin-nested-docs
 ```
 
 ## Basic Usage
@@ -57,7 +57,7 @@ In the `plugins` array of your [Payload config](https://payloadcms.com/docs/conf
 with [options](#options):
 
 ```ts
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 import nestedDocs from '@mzinga/plugin-nested-docs'
 
 const config = buildConfig({
@@ -176,7 +176,7 @@ You can also extend the built-in `parent` and `breadcrumbs` fields per collectio
 and `createBreadcrumbField` methods. They will merge your customizations overtop the plugin's base field configurations.
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 import { createParentField } from '@mzinga/plugin-nested-docs/fields'
 import { createBreadcrumbsField } from '@mzinga/plugin-nested-docs/fields'
 

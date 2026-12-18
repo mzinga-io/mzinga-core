@@ -57,7 +57,7 @@ Then, use the `useLivePreview` hook in your React component:
 ```tsx
 'use client'
 import { useLivePreview } from '@mzinga/live-preview-react'
-import { Page as PageType } from '@/payload-types'
+import { Page as PageType } from '@/mzinga-types'
 
 // Fetch the page in a server component, pass it to the client component, then thread it through the hook
 // The hook will take over from there and keep the preview in sync with the changes you make
@@ -69,7 +69,7 @@ export const PageClient: React.FC<{
 }> = ({ page: initialPage }) => {
   const { data } = useLivePreview<PageType>({
     initialData: initialPage,
-    serverURL: PAYLOAD_SERVER_URL,
+    serverURL: MZINGA_SERVER_URL,
     depth: 2,
   })
 
@@ -102,7 +102,7 @@ const props = defineProps<{ initialData: PageData }>()
 // The `data` property will contain the live data of the document only when viewed from the Preview view of the Admin UI.
 const { data } = useLivePreview<PageData>({
   initialData: props.initialData,
-  serverURL: '<PAYLOAD_SERVER_URL>',
+  serverURL: '<MZINGA_SERVER_URL>',
   depth: 2,
 })
 </script>
@@ -275,7 +275,7 @@ const { docs } = await payload.find({
 // Your hook
 const { data } = useLivePreview<PageType>({
   initialData: initialPage,
-  serverURL: PAYLOAD_SERVER_URL,
+  serverURL: MZINGA_SERVER_URL,
   depth: 1, // Ensure this matches the depth of your initial request
 })
 ```

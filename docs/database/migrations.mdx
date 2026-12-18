@@ -7,14 +7,14 @@ desc: Payload features first-party database migrations all done in TypeScript.
 ---
 
 Payload exposes a full suite of migration controls available for your use. Migration commands are accessible via
-the `npm run payload` command in your project directory.
+the `npm run mzinga` command in your project directory.
 
-Ensure you have an npm script called "payload" in your `package.json` file.
+Ensure you have an npm script called "mzinga" in your `package.json` file.
 
 ```json
 {
   "scripts": {
-    "payload": "cross-env PAYLOAD_CONFIG_PATH=src/payload.config.ts payload"
+    "mzinga": "cross-env MZINGA_CONFIG_PATH=src/payload.config.ts mzinga"
   }
 }
 ```
@@ -40,7 +40,7 @@ as `payload.create` and database adapter methods like `payload.db.create`.
 Here is an example migration file:
 
 ```ts
-import { MigrateUpArgs, MigrateDownArgs } from '@mzinga/your-db-adapter'
+import { MigrateUpArgs, MigrateDownArgs } from '@mzinga/db-mongodb'
 
 export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
   // Perform changes to your database here.
@@ -70,7 +70,7 @@ adapter.
 The `migrate` command will run any migrations that have not yet been run.
 
 ```text
-npm run payload migrate
+npm run mzinga migrate
 ```
 
 ### Create
@@ -79,7 +79,7 @@ Create a new migration file in the migrations directory. You can optionally name
 default, migrations will be named using a timestamp.
 
 ```text
-npm run payload migrate:create optional-name-here
+npm run mzinga migrate:create optional-name-here
 ```
 
 ### Status
@@ -87,10 +87,10 @@ npm run payload migrate:create optional-name-here
 The `migrate:status` command will check the status of migrations and output a table of which migrations have been run,
 and which migrations have not yet run.
 
-`payload migrate:status`
+`mzinga migrate:status`
 
 ```text
-npm run payload migrate:status
+npm run mzinga migrate:status
 ```
 
 ### Down
@@ -98,7 +98,7 @@ npm run payload migrate:status
 Roll back the last batch of migrations.
 
 ```text
-npm run payload migrate:down
+npm run mzinga migrate:down
 ```
 
 ### Refresh
@@ -106,7 +106,7 @@ npm run payload migrate:down
 Roll back all migrations that have been run, and run them again.
 
 ```text
-npm run payload migrate:refresh
+npm run mzinga migrate:refresh
 ```
 
 ### Reset
@@ -114,7 +114,7 @@ npm run payload migrate:refresh
 Roll back all migrations.
 
 ```text
-npm run payload migrate:reset
+npm run mzinga migrate:reset
 ```
 
 ### Fresh
@@ -122,5 +122,5 @@ npm run payload migrate:reset
 Drops all entities from the database and re-runs all migrations from scratch.
 
 ```text
-npm run payload migrate:fresh
+npm run mzinga migrate:fresh
 ```

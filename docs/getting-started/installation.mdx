@@ -36,7 +36,7 @@ Adding Payload to either a new or existing TypeScript + Express app is super str
 From there, the first step is writing a baseline config. Create a new `payload.config.ts` in your project's `/src` directory (or whatever your root TS dir is). The simplest config contains the following:
 
 ```js
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 
 export default buildConfig({
   // By default, Payload will boot up normally
@@ -80,7 +80,7 @@ const app = express()
 
 const start = async () => {
   await payload.init({
-    secret: process.env.PAYLOAD_SECRET,
+    secret: process.env.MZINGA_SECRET,
     express: app,
   })
 
@@ -92,11 +92,11 @@ const start = async () => {
 start()
 ```
 
-A quick reminder: in this configuration, we're making use of environmental variables, `process.env.PAYLOAD_SECRET`. Often, it's smart to store these values in an `.env` file at the root of your directory and set different values for each of your environments (local, stage, prod, etc). The `dotenv` package is very handy and works well alongside of Payload. A typical `.env` file will look like this:
+A quick reminder: in this configuration, we're making use of environmental variables, `process.env.MZINGA_SECRET`. Often, it's smart to store these values in an `.env` file at the root of your directory and set different values for each of your environments (local, stage, prod, etc). The `dotenv` package is very handy and works well alongside of Payload. A typical `.env` file will look like this:
 
 ```
 DATABASE_URI=mongodb://127.0.0.1/your-payload-app
-PAYLOAD_SECRET=your-payload-secret
+MZINGA_SECRET=your-payload-secret
 ```
 
 Here is a list of all properties available to pass through `payload.init`:

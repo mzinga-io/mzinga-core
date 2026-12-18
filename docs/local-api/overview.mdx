@@ -41,7 +41,7 @@ Example:
 
 ```ts
 import payload from 'mzinga'
-import { CollectionAfterChangeHook } from 'payload/types'
+import { CollectionAfterChangeHook } from 'mzinga/types'
 
 const afterChangeHook: CollectionAfterChangeHook = async () => {
   const posts = await payload.find({
@@ -439,7 +439,7 @@ import dotenv from 'dotenv'
 import path from 'path'
 import type { Payload } from 'mzinga'
 import payload from 'mzinga'
-import type { InitOptions } from 'payload/config'
+import type { InitOptions } from 'mzinga/config'
 import { seed as seedData } from './seed'
 
 dotenv.config({
@@ -461,8 +461,8 @@ export const getPayloadClient = async ({ initOptions, seed }: Args = {}): Promis
   if (!process.env.DATABASE_URI) {
     throw new Error('DATABASE_URI environment variable is missing')
   }
-  if (!process.env.PAYLOAD_SECRET) {
-    throw new Error('PAYLOAD_SECRET environment variable is missing')
+  if (!process.env.MZINGA_SECRET) {
+    throw new Error('MZINGA_SECRET environment variable is missing')
   }
   if (cached.client) {
     return cached.client
@@ -470,13 +470,13 @@ export const getPayloadClient = async ({ initOptions, seed }: Args = {}): Promis
   if (!cached.promise) {
     cached.promise = payload.init({
       mongoURL: process.env.DATABASE_URI,
-      secret: process.env.PAYLOAD_SECRET,
+      secret: process.env.MZINGA_SECRET,
       local: initOptions?.express ? false : true,
       ...(initOptions || {}),
     })
   }
   try {
-    process.env.PAYLOAD_DROP_DATABASE = seed ? 'true' : 'false'
+    process.env.MZINGA_DROP_DATABASE = seed ? 'true' : 'false'
     cached.client = await cached.promise
     if (seed) {
       payload.logger.info('---- SEEDING DATABASE ----')
@@ -506,11 +506,11 @@ dotenv.config({
   path: path.resolve(__dirname, '../.env'),
 })
 
-const { PAYLOAD_SECRET } = process.env
+const { MZINGA_SECRET } = process.env
 
 const doAction = async (): Promise<void> => {
   await payload.init({
-    secret: PAYLOAD_SECRET,
+    secret: MZINGA_SECRET,
     local: true, // Enables local mode, doesn't spin up a server or frontend
   })
 

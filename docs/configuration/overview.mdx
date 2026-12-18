@@ -53,7 +53,7 @@ _\* An asterisk denotes that a property is required._
 #### Simple example
 
 ```ts
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 import { mongooseAdapter } from '@mzinga/db-mongodb'
 
 import { viteBundler } from '@mzinga/bundler-vite'
@@ -177,14 +177,14 @@ Node.js 22, which Mzinga requires, has the `fetch` API built in, so you can use 
 You can import config types as follows:
 
 ```ts
-import { Config } from 'payload/config'
+import { Config } from 'mzinga/config'
 
 // This is the type used for an incoming Payload config.
 // Only the bare minimum properties are marked as required.
 ```
 
 ```ts
-import { SanitizedConfig } from 'payload/config'
+import { SanitizedConfig } from 'mzinga/config'
 
 // This is the type used after an incoming Payload config is fully sanitized.
 // Generally, this is only used internally by Payload.

@@ -59,7 +59,7 @@ If you are using your `payload-types.ts` file in other repos, though, it might b
 If you do disable the `declare` pattern, you'll need to manually add a `declare` statement to your code in order for Payload types to be recognized. Here's an example showing how to declare your types in your `payload.config.ts` file:
 
 ```ts
-import { Config } from './payload-types'
+import { Config } from './mzinga-types'
 
 declare module 'mzinga' {
   export interface GeneratedTypes extends Config {}
@@ -89,7 +89,7 @@ For example, let's look at the following simple Payload config:
 
 ```ts
 const config: Config = {
-  serverURL: process.env.PAYLOAD_PUBLIC_SERVER_URL,
+  serverURL: process.env.MZINGA_PUBLIC_SERVER_URL,
   admin: {
     user: 'users',
   }

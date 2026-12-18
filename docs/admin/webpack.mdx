@@ -13,7 +13,7 @@ Out of the box, the Webpack bundler supports common functionalities such as SCSS
 #### Installation
 
 ```bash
-yarn add @payloadcms/bundler-webpack
+yarn add @mzinga/bundler-webpack
 ```
 
 #### Import the bundler
@@ -21,7 +21,7 @@ yarn add @payloadcms/bundler-webpack
 ```ts
 // payload.config.ts
 
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 import { webpackBundler } from '@mzinga/bundler-webpack'
 
 export default buildConfig({
@@ -55,7 +55,7 @@ The function will receive the Webpack config as an argument and should return th
 ```ts
 // payload.config.ts
 
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 import { webpackBundler } from '@mzinga/bundler-webpack'
 
 export default buildConfig({

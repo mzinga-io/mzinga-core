@@ -32,7 +32,7 @@ Writing plugins is no more complex than writing regular JavaScript. If you know 
 The base Payload config allows for a `plugins` property which takes an `array` of [`Plugins`](https://github.com/mzinga-io/mzinga-core/blob/main/packages/mzinga/src/config/types.ts).
 
 ```js
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 // note: these plugins are not real (yet?)
 import addLastModified from 'payload-add-last-modified'
 import passwordProtect from 'payload-password-protect'
@@ -92,7 +92,7 @@ After all plugins are executed, the full config with all plugins will be sanitiz
 Here is an example for how to automatically add a `lastModifiedBy` field to all Payload collections using a Plugin written in TypeScript.
 
 ```ts
-import { Config, Plugin } from 'payload/config'
+import { Config, Plugin } from 'mzinga/config'
 
 const addLastModified: Plugin = (incomingConfig: Config): Config => {
   // Find all incoming auth-enabled collections

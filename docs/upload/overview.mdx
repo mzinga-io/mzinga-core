@@ -64,7 +64,7 @@ _An asterisk denotes that a property above is required._
 **Example Upload collection:**
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -114,7 +114,7 @@ Payload relies on the [`express-fileupload`](https://www.npmjs.com/package/expre
 A common example of what you might want to customize within Payload-wide Upload options would be to increase the allowed `fileSize` of uploads sent to Payload:
 
 ```ts
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 
 export default buildConfig({
   collections: [
@@ -217,7 +217,7 @@ You can specify how Payload retrieves admin thumbnails for your upload-enabled C
 **Example custom Admin thumbnail:**
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -251,7 +251,7 @@ Some example values are: `image/*`, `audio/*`, `video/*`, `image/png`, `applicat
 **Example mimeTypes usage:**
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 
 export const Media: CollectionConfig = {
   slug: 'media',

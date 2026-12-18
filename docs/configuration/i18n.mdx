@@ -13,7 +13,7 @@ While Payload's built-in features come translated, you may want to also translat
 Here is an example of a simple collection supporting both English and Spanish editors:
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 
 export const Articles: CollectionConfig = {
   slug: 'articles',
@@ -84,7 +84,7 @@ In your Payload config, you can add translations and customize the settings in `
 **Example Payload config extending i18n:**
 
 ```ts
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 
 export default buildConfig({
   //...
