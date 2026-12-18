@@ -34,13 +34,14 @@ Work through the steps in this order. Each one links to its section.
 
 ## Removed and replaced packages
 
-| 1.x package                                    | 2.0                                              |
-| ---------------------------------------------- | ------------------------------------------------ |
-| `@mzinga/db-postgres`                          | Removed. Use `@mzinga/db-mongodb`.               |
-| `@mzinga/plugin-cloud`                         | Removed. It targeted Payload's hosted service.   |
-| `@mzinga/richtext-lexical`                     | Removed. Use `@mzinga/richtext-slate`.           |
-| `@newesissrl/payload-zitadel-plugin`           | Replaced by `@mzinga/plugin-oidc`.               |
-| `@newesissrl/payload-exportcollections-plugin` | Replaced by `@mzinga/plugin-export-collections`. |
+| 1.x package                                    | 2.0                                                                                                                                                                               |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@mzinga/db-postgres`                          | Removed. Use `@mzinga/db-mongodb`.                                                                                                                                                |
+| `@mzinga/plugin-cloud`                         | Removed. It targeted Payload's hosted service.                                                                                                                                    |
+| `@mzinga/richtext-lexical`                     | Removed. Use `@mzinga/richtext-slate`.                                                                                                                                            |
+| `@newesissrl/payload-zitadel-plugin`           | Replaced by `@mzinga/plugin-oidc`.                                                                                                                                                |
+| `@newesissrl/payload-exportcollections-plugin` | Replaced by `@mzinga/plugin-export-collections`.                                                                                                                                  |
+| `create-mzinga-app`                            | Removed. Run [Mzinga Apps](https://github.com/mzinga-io/mzinga-apps), or add the packages to your own project as described in [Installation](/docs/getting-started/installation). |
 
 The 1.x versions of the removed packages stay on npm but don't work with Mzinga 2.0.
 
@@ -412,7 +413,6 @@ These fixes change what you may observe, without needing code changes:
 - The `mzinga` peer dependency of every `@mzinga/*` package matches the version being published, so strict installs no longer report peer conflicts.
 - Migration files created by `mzinga migrate:create` import `MigrateUpArgs` and `MigrateDownArgs` from `@mzinga/db-mongodb`. Change the import in migration files created with 1.x that import from `@payloadcms/db-mongodb`.
 - `@mzinga/bundler-webpack` no longer declares an `ajv` peer dependency.
-- `create-mzinga-app` writes `MZINGA_SECRET` and installs the `mzinga` and `@mzinga/*` versions matching its own release.
 - The relationship `min`/`max` deprecation warning starts with `(mzinga):` instead of `(payload):`. Update log filters that match it.
 
 ## Troubleshooting
