@@ -757,7 +757,4 @@ export type SanitizedConfig = {
 >
 
 export type EntityDescription =
-  | (() => string)
-  | React.ComponentType<any>
-  | Record<string, string>
-  | string
+  (() => string) | React.ComponentType<any> | Record<string, string> | string

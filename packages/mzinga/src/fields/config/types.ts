@@ -94,9 +94,7 @@ export type FilterOptionsProps<T = any> = {
 }
 
 export type FilterOptions<T = any> =
-  | ((options: FilterOptionsProps<T>) => Promise<Where | boolean> | Where | boolean)
-  | Where
-  | null
+  ((options: FilterOptionsProps<T>) => Promise<Where | boolean> | Where | boolean) | Where | null
 
 type Admin = {
   className?: string
@@ -537,10 +535,7 @@ export function valueIsValueWithRelation(value: unknown): value is ValueWithRela
 }
 
 export type RelationshipValue =
-  | (number | string)[]
-  | ValueWithRelation
-  | ValueWithRelation[]
-  | (number | string)
+  (number | string)[] | ValueWithRelation | ValueWithRelation[] | (number | string)
 
 export type RichTextField<Value extends object = any, AdapterProps = any, ExtraProperties = {}> = {
   admin?: {
@@ -789,8 +784,4 @@ export function fieldIsLocalized(field: Field | Tab): boolean {
 }
 
 export type HookName =
-  | 'afterChange'
-  | 'afterRead'
-  | 'beforeChange'
-  | 'beforeRead'
-  | 'beforeValidate'
+  'afterChange' | 'afterRead' | 'beforeChange' | 'beforeRead' | 'beforeValidate'

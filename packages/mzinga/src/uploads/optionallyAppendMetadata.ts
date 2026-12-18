@@ -3,8 +3,7 @@ import type { Sharp, Metadata as SharpMetadata } from 'sharp'
 import type { MzingaRequest } from '../types/index.js'
 
 export type WithMetadata =
-  | ((options: { metadata: SharpMetadata; req: MzingaRequest }) => Promise<boolean>)
-  | boolean
+  ((options: { metadata: SharpMetadata; req: MzingaRequest }) => Promise<boolean>) | boolean
 
 export async function optionallyAppendMetadata({
   req,

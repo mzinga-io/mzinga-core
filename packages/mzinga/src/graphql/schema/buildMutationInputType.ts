@@ -163,9 +163,7 @@ function buildMutationInputType(
     relationship: (inputObjectTypeConfig: InputObjectTypeConfig, field: RelationshipField) => {
       const { relationTo } = field
       type RelationshipInputType =
-        | GraphQLInputObjectType
-        | GraphQLList<GraphQLScalarType>
-        | GraphQLScalarType
+        GraphQLInputObjectType | GraphQLList<GraphQLScalarType> | GraphQLScalarType
       let type: RelationshipInputType
 
       if (Array.isArray(relationTo)) {

@@ -37,8 +37,8 @@ export const customRoutes = (props: {
       // This way we can easily iterate over the remaining views
       return Boolean(
         !internalViews.includes(viewKey as any) &&
-          typeof view !== 'function' &&
-          typeof view === 'object',
+        typeof view !== 'function' &&
+        typeof view === 'object',
       )
     })
     ?.map(([, view]) => view)

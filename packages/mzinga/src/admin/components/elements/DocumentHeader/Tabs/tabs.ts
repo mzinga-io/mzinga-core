@@ -26,7 +26,7 @@ export const tabs: Record<
       if (collection) {
         return Boolean(
           config?.admin?.livePreview?.collections?.includes(collection.slug) ||
-            collection?.admin?.livePreview,
+          collection?.admin?.livePreview,
         )
       }
 

@@ -490,11 +490,10 @@ export type CollectionConfig = {
   versions?: IncomingCollectionVersions | boolean
 }
 
-export interface SanitizedCollectionConfig
-  extends Omit<
-    DeepRequired<CollectionConfig>,
-    'auth' | 'endpoints' | 'fields' | 'upload' | 'versions'
-  > {
+export interface SanitizedCollectionConfig extends Omit<
+  DeepRequired<CollectionConfig>,
+  'auth' | 'endpoints' | 'fields' | 'upload' | 'versions'
+> {
   auth: Auth
   endpoints: Omit<Endpoint, 'root'>[] | false
   fields: Field[]
