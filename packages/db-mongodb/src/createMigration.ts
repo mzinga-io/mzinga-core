@@ -7,7 +7,7 @@ import path from 'path'
 const migrationTemplate = (upSQL?: string, downSQL?: string) => `import {
   MigrateUpArgs,
   MigrateDownArgs,
-} from "@payloadcms/db-mongodb";
+} from "@mzinga/db-mongodb";
 
 export async function up({ payload }: MigrateUpArgs): Promise<void> {
 ${upSQL ?? `  // Migration code`}
@@ -31,7 +31,7 @@ export const createMigration: CreateMigration = async function createMigration({
   let migrationFileContent: string | undefined
 
   // Check for predefined migration.
-  // Either passed in via --file or prefixed with @payloadcms/db-mongodb/
+  // Either passed in via --file or prefixed with @mzinga/db-mongodb/
   if (file || migrationName?.startsWith('@mzinga/db-mongodb/')) {
     if (!file) file = migrationName
 
