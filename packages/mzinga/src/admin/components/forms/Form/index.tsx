@@ -89,7 +89,7 @@ const Form: React.FC<Props> = (props) => {
 
   const formRef = useRef<HTMLFormElement>(null)
   const contextRef = useRef({} as FormContextType)
-  // The fields sent by the last successful save, until the saved document is reloaded
+  // The fields sent by the last successful save (and the id of the saved document), until it is reloaded
   const savedRef = useRef<{ fields: Fields; id: number | string; locale: string }>(undefined)
 
   let initialFieldState: Fields = {}
@@ -294,7 +294,9 @@ const Form: React.FC<Props> = (props) => {
 
         if (res.status < 400) {
           setSubmitted(false)
-          savedRef.current = { id, fields: sentFields, locale }
+          // A new document has no id yet: take it from the response, so that edits typed
+          // while the admin panel moves to the created document are kept too.
+          savedRef.current = { id: id ?? json?.doc?.id, fields: sentFields, locale }
 
           if (typeof onSuccess === 'function') onSuccess(json)
 

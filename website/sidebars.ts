@@ -43,7 +43,6 @@ const sidebars: SidebarsConfig = {
         section('Localization and i18n', 'localization'),
         section('Admin panel', 'admin'),
         section('Rich text', 'rich-text'),
-        section('Live preview', 'live-preview'),
         section('Database', 'database'),
         { type: 'doc', id: 'email/overview', label: 'Email' },
         section('TypeScript', 'typescript'),

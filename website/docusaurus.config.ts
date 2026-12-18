@@ -23,7 +23,6 @@ const buildAndExtendDirs = [
   'localization',
   'admin',
   'rich-text',
-  'live-preview',
   'database',
   'email',
   'typescript',

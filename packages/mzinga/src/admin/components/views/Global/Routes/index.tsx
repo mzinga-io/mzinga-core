@@ -6,7 +6,6 @@ import type { FieldTypes } from '../../../forms/field-types'
 import type { GlobalEditViewProps } from '../../types'
 
 import { useAuth } from '../../../utilities/Auth'
-import { useConfig } from '../../../utilities/Config'
 import NotFound from '../../NotFound'
 import { CustomGlobalComponent } from './CustomComponent'
 import { globalCustomRoutes } from './custom'
@@ -21,14 +20,7 @@ export const GlobalRoutes: React.FC<
 > = (props) => {
   const { global, permissions } = props
 
-  const {
-    admin: { livePreview },
-  } = useConfig()
-
   const { user } = useAuth()
-
-  const livePreviewEnabled =
-    livePreview?.globals?.some((c) => c === global.slug) || global?.admin?.livePreview
 
   // Descendant routes: paths are relative to the document route
   return (
@@ -64,13 +56,6 @@ export const GlobalRoutes: React.FC<
         key={`${global.slug}-view-version`}
         path="versions/:versionID"
       />
-      {livePreviewEnabled && (
-        <Route
-          element={<CustomGlobalComponent view="LivePreview" {...props} />}
-          key={`${global.slug}-live-preview`}
-          path="preview"
-        />
-      )}
       {globalCustomRoutes({
         global,
         permissions,
