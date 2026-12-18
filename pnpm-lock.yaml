@@ -693,9 +693,6 @@ importers:
       jsonwebtoken:
         specifier: 9.0.3
         version: 9.0.3
-      jwt-decode:
-        specifier: 4.0.0
-        version: 4.0.0
       md5:
         specifier: 2.3.0
         version: 2.3.0
