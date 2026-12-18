@@ -1,0 +1,5 @@
+{
+  // Editor and `pnpm typecheck` support only: Docusaurus compiles the site itself.
+  "extends": "@docusaurus/tsconfig",
+  "exclude": [".docusaurus", "build"]
+}

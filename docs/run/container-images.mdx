@@ -1,0 +1,43 @@
+---
+title: Container images
+label: Container images
+order: 20
+desc: Pre-built, public container images of mzinga-apps on the GitHub container registry, and the legacy registry kept for compatibility.
+keywords: docker, container images, ghcr, registry, mzinga-api, mzinga-backoffice
+---
+
+Every mzinga-apps release is published as two container images:
+
+| Image                                 | Serves                    |
+| ------------------------------------- | ------------------------- |
+| `ghcr.io/mzinga-io/mzinga-api`        | The REST and GraphQL APIs |
+| `ghcr.io/mzinga-io/mzinga-backoffice` | The admin panel           |
+
+From Mzinga 2.0 these images on the GitHub container registry are the official ones. They are public: you can pull them without an account.
+
+```bash
+docker pull ghcr.io/mzinga-io/mzinga-api:[VERSION]
+docker pull ghcr.io/mzinga-io/mzinga-backoffice:[VERSION]
+```
+
+Pin a version instead of using a moving tag such as `latest`, so that every restart runs the same code. The versions are listed in the [mzinga-apps releases](https://github.com/mzinga-io/mzinga-apps/releases).
+
+{/* TODO: document the tag scheme (for example 2.0.0, 2.0, latest) once the 2.0 image pipeline is released. */}
+
+The images need a MongoDB database and the environment variables described in [Run Mzinga](./overview.mdx#configuration).
+
+## Legacy registry
+
+Earlier releases were published only to the registry below. For compatibility, every build is still pushed there too:
+
+| Official image (2.0 and later)        | Legacy image                                         |
+| ------------------------------------- | ---------------------------------------------------- |
+| `ghcr.io/mzinga-io/mzinga-api`        | `newesissrl.azurecr.io/mzinga/payload/gh/api`        |
+| `ghcr.io/mzinga-io/mzinga-backoffice` | `newesissrl.azurecr.io/mzinga/payload/gh/backoffice` |
+
+<Banner type="warning">
+  The legacy registry will be removed at a later stage. Move your deployments to the
+  `ghcr.io/mzinga-io` images.
+</Banner>
+
+{/* TODO: state the removal date of the legacy registry once it is decided. */}

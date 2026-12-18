@@ -36,9 +36,9 @@ Mzinga reads these variables on the server. Each one is read under its `MZINGA_`
 
 | Variable                | Deprecated name          | Description                                                                                                 |
 | ----------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `MZINGA_CONFIG_PATH`    | `PAYLOAD_CONFIG_PATH`    | Path to your config file. [More](/docs/configuration/overview#overriding-the-config-location)               |
+| `MZINGA_CONFIG_PATH`    | `PAYLOAD_CONFIG_PATH`    | Path to your config file. [More](../configuration/overview.mdx#overriding-the-config-location)               |
 | `MZINGA_SECRET`         | `PAYLOAD_SECRET`         | Secret used by the `mzinga migrate` commands. Your server passes its own `secret` to `payload.init()`.      |
-| `MZINGA_TS_OUTPUT_PATH` | `PAYLOAD_TS_OUTPUT_PATH` | Where `mzinga generate:types` writes the generated types. [More](/docs/typescript/generating-types)         |
+| `MZINGA_TS_OUTPUT_PATH` | `PAYLOAD_TS_OUTPUT_PATH` | Where `mzinga generate:types` writes the generated types. [More](../typescript/generating-types.mdx)         |
 | `MZINGA_DROP_DATABASE`  | `PAYLOAD_DROP_DATABASE`  | Set to `true` to drop the database when Mzinga connects to it. Use it only for tests and local development. |
 
-See [Environment variables](/docs/getting-started/migrating-to-2.0#environment-variables) in the migration guide for the full list of renamed variables.
+See [Environment variables](../upgrading/migrating-to-2.0.mdx#environment-variables) in the migration guide for the full list of renamed variables.

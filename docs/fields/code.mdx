@@ -18,28 +18,28 @@ This field uses the `monaco-react` editor syntax highlighting.
 
 | Option             | Description                                                                                                                                                                 |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`name`** \*      | To be used as the property name when stored and retrieved from the database. [More](/docs/fields/overview#field-names)                                                      |
+| **`name`** \*      | To be used as the property name when stored and retrieved from the database. [More](./overview.mdx#field-names)                                                      |
 | **`label`**        | Text used as a field label in the Admin panel or an object with keys for each language.                                                                                     |
 | **`unique`**       | Enforce that each entry in the Collection has a unique value for this field.                                                                                                |
-| **`index`**        | Build an [index](/docs/database/overview) for this field to produce faster queries. Set this field to `true` if your users will perform queries on this field's data often. |
+| **`index`**        | Build an [index](../database/overview.mdx) for this field to produce faster queries. Set this field to `true` if your users will perform queries on this field's data often. |
 | **`minLength`**    | Used by the default validation function to ensure values are of a minimum character length.                                                                                 |
 | **`maxLength`**    | Used by the default validation function to ensure values are of a maximum character length.                                                                                 |
-| **`validate`**     | Provide a custom validation function that will be executed on both the Admin panel and the backend. [More](/docs/fields/overview#validation)                                |
-| **`saveToJWT`**    | If this field is top-level and nested in a config supporting [Authentication](/docs/authentication/config), include its data in the user JWT.                               |
-| **`hooks`**        | Provide field-based hooks to control logic for this field. [More](/docs/fields/overview#field-level-hooks)                                                                  |
-| **`access`**       | Provide field-based access control to denote what users can see and do with this field's data. [More](/docs/fields/overview#field-level-access-control)                     |
+| **`validate`**     | Provide a custom validation function that will be executed on both the Admin panel and the backend. [More](./overview.mdx#validation)                                |
+| **`saveToJWT`**    | If this field is top-level and nested in a config supporting [Authentication](../authentication/config.mdx), include its data in the user JWT.                               |
+| **`hooks`**        | Provide field-based hooks to control logic for this field. [More](./overview.mdx#field-level-hooks)                                                                  |
+| **`access`**       | Provide field-based access control to denote what users can see and do with this field's data. [More](./overview.mdx#field-level-access-control)                     |
 | **`hidden`**       | Restrict this field's visibility from all APIs entirely. Will still be saved to the database, but will not appear in any API or the Admin panel.                            |
-| **`defaultValue`** | Provide data to be used for this field's default value. [More](/docs/fields/overview#default-values)                                                                        |
-| **`localized`**    | Enable localization for this field. Requires [localization to be enabled](/docs/configuration/localization) in the Base config.                                             |
+| **`defaultValue`** | Provide data to be used for this field's default value. [More](./overview.mdx#default-values)                                                                        |
+| **`localized`**    | Enable localization for this field. Requires [localization to be enabled](../localization/overview.mdx) in the Base config.                                             |
 | **`required`**     | Require this field to have a value.                                                                                                                                         |
-| **`admin`**        | Admin-specific configuration. See below for [more detail](/docs/fields/overview#admin-config).                                                                              |
+| **`admin`**        | Admin-specific configuration. See below for [more detail](./overview.mdx#admin-config).                                                                              |
 | **`custom`**       | Extension point for adding custom data (e.g. for plugins)                                                                                                                   |
 
 _\* An asterisk denotes that a property is required._
 
 ### Admin Config
 
-In addition to the default [field admin config](/docs/fields/overview#admin-config), you can adjust the following properties:
+In addition to the default [field admin config](./overview.mdx#admin-config), you can adjust the following properties:
 
 | Option              | Description                                                                                                                                                                     |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

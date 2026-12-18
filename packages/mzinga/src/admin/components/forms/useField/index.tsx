@@ -13,7 +13,7 @@ import { useForm, useFormFields, useFormProcessing, useFormSubmitted } from '../
 /**
  * Get and set the value of a form field.
  *
- * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/admin/hooks.mdx#usefield
+ * @see https://docs.mzinga.io/admin/hooks#usefield
  */
 const useField = <T,>(options: Options): FieldType<T> => {
   const { condition, disableFormData = false, hasRows, path, validate } = options

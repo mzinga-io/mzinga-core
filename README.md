@@ -35,11 +35,11 @@ Instantly, the platform provisions a complete set of APIs for your new entity, w
 
 ## 🗒️ Documentation
 
-Check out the [Doc Directory](./docs) of the repo to find in-depth documentation for everything that the core solution offers.
+The documentation is published at [docs.mzinga.io](https://docs.mzinga.io). Its source is in the [docs directory](./docs) of this repository (the site itself is in [website](./website)).
 
 ### Upgrading to Mzinga 2.0
 
-Mzinga 2.0 has breaking changes (Node.js 22.12, Express 5, mongoose 9, React 19, `MZINGA_*` environment variables and more). Follow the [migration guide](./docs/getting-started/migrating-to-2.0.mdx) to upgrade a project from Mzinga 1.x.
+Mzinga 2.0 has breaking changes (Node.js 22.12, Express 5, mongoose 9, React 19, `MZINGA_*` environment variables and more). Follow the [migration guide](./docs/upgrading/migrating-to-2.0.mdx) to upgrade a project from Mzinga 1.x.
 
 
 ## 🙋 Contributing

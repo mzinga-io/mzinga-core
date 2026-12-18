@@ -6,7 +6,7 @@ desc: The Mzinga admin panel uses Webpack 5 and supports many common functionali
 keywords: admin, webpack, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
-Mzinga has a Webpack (v5) bundler that you can build the Admin panel with. For now, we recommended using it because it is stable. If you are feeling a bit more adventurous you can give the [Vite](/docs/admin/vite) bundler a shot.
+Mzinga has a Webpack (v5) bundler that you can build the Admin panel with. For now, we recommended using it because it is stable. If you are feeling a bit more adventurous you can give the [Vite](./vite.mdx) bundler a shot.
 
 Out of the box, the Webpack bundler supports common functionalities such as SCSS and Typescript, but there are many cases where you may need to add support for additional functionalities.
 
@@ -37,7 +37,7 @@ export default buildConfig({
   **Loaders in Mzinga 2.0:**
 
 The bundler uses `css-loader` 7, `mini-css-extract-plugin` 2, `postcss-loader` 8,
-`postcss-preset-env` 11, `sass-loader` 17 with [Dart Sass 2](/docs/admin/customizing-css#sass-2),
+`postcss-preset-env` 11, `sass-loader` 17 with [Dart Sass 2](./customizing-css.mdx#sass-2),
 `webpack-dev-middleware` 8 and `webpack-bundle-analyzer` 5. If your `admin.webpack` function
 changes the style rules, use the current loader options: `css-loader`'s `url` option takes
 `true`, `false` or `{ filter: (url, resourcePath) => boolean }` (a function on its own is

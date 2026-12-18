@@ -19,7 +19,7 @@ You can define Collection-level Access Control within each Collection's `access`
 
 #### Auth-enabled Controls
 
-If a Collection supports [`Authentication`](/docs/authentication/overview), the following Access Controls become available:
+If a Collection supports [`Authentication`](../authentication/overview.mdx), the following Access Controls become available:
 
 | Function                | Allows/Denies Access                                           |
 | ----------------------- | -------------------------------------------------------------- |
@@ -74,7 +74,7 @@ const PublicUsers = {
 
 ### Read
 
-Read access functions can return a boolean result or optionally return a [query constraint](/docs/queries/overview) which limits the documents that are returned to only those that match the constraint you provide. This can be helpful to restrict users' access to only certain documents however you specify.
+Read access functions can return a boolean result or optionally return a [query constraint](../queries/overview.mdx) which limits the documents that are returned to only those that match the constraint you provide. This can be helpful to restrict users' access to only certain documents however you specify.
 
 **Available argument properties:**
 
@@ -105,7 +105,7 @@ const canReadPage: Access = ({ req: { user } }) => {
 
 ### Update
 
-Update access functions can return a boolean result or optionally return a [query constraint](/docs/queries/overview) to limit the document(s) that can be updated by the currently authenticated user. For example, returning a `query` from the `update` Access Control is helpful in cases where you would like to restrict a user to only being able to update the documents containing a `createdBy` relationship field equal to the user's ID.
+Update access functions can return a boolean result or optionally return a [query constraint](../queries/overview.mdx) to limit the document(s) that can be updated by the currently authenticated user. For example, returning a `query` from the `update` Access Control is helpful in cases where you would like to restrict a user to only being able to update the documents containing a `createdBy` relationship field equal to the user's ID.
 
 **Available argument properties:**
 
@@ -132,7 +132,7 @@ const canUpdateUser: Access = ({ req: { user }, id }) => {
 
 ### Delete
 
-Similarly to the Update function, returns a boolean or a [query constraint](/docs/queries/overview) to limit which documents can be deleted by which users.
+Similarly to the Update function, returns a boolean or a [query constraint](../queries/overview.mdx) to limit which documents can be deleted by which users.
 
 **Available argument properties:**
 
@@ -167,7 +167,7 @@ const canDeleteCustomer: Access = async ({ req, id }) => {
 
 ### Admin
 
-If the Collection is [used to access the Mzinga Admin panel](/docs/admin/overview#the-admin-user-collection), the `Admin` Access Control function determines whether or not the currently logged in user can access the admin UI.
+If the Collection is [used to access the Mzinga Admin panel](../admin/overview.mdx#the-admin-user-collection), the `Admin` Access Control function determines whether or not the currently logged in user can access the admin UI.
 
 **Available argument properties:**
 
@@ -177,7 +177,7 @@ If the Collection is [used to access the Mzinga Admin panel](/docs/admin/overvie
 
 ### Unlock
 
-Determines which users can [unlock](/docs/authentication/operations#unlock) other users who may be blocked from authenticating successfully due to [failing too many login attempts](/docs/authentication/config#options).
+Determines which users can [unlock](../authentication/operations.mdx#unlock) other users who may be blocked from authenticating successfully due to [failing too many login attempts](../authentication/config.mdx#options).
 
 **Available argument properties:**
 

@@ -1,0 +1,55 @@
+---
+title: What is Mzinga?
+label: What is Mzinga?
+slug: /
+order: 10
+desc: Mzinga is an open source, headless Content Management System (CMS) and application framework built on Node.js, Express, MongoDB and React.
+keywords: documentation, getting started, guide, Content Management System, cms, headless, javascript, node, react, express, mzinga
+---
+
+Mzinga is a headless CMS and application framework. You describe your data in a TypeScript config, and Mzinga gives you a database layer, APIs, authentication, access control and an admin panel for it. It runs inside your own Express app, so you can extend it with your own code wherever you need to.
+
+Mzinga started as a fork of [Payload](https://github.com/payloadcms/payload) v2 and is now developed independently, in the open. It is created and maintained by [Newesis Srl](https://www.newesis.com).
+
+## The product and the packages
+
+Mzinga comes in two parts, both open source:
+
+- **[mzinga-apps](https://github.com/mzinga-io/mzinga-apps)** is the product: a complete application you download and run, shipped as pre-built public container images and a Helm chart. Start here if you want to use Mzinga. See [Run Mzinga](../run/overview.mdx).
+- **[mzinga-core](https://github.com/mzinga-io/mzinga-core)** is the set of npm packages (`mzinga` and `@mzinga/*`) that mzinga-apps is built on. Use them to extend Mzinga, write plugins or build your own application on top of it. See [Use the packages](../packages/installation.mdx) and the rest of these docs.
+
+Out of the box, Mzinga gives you:
+
+- Storage for your data in MongoDB, through `@mzinga/db-mongodb`
+- Full [REST](../rest-api/overview.mdx) and [GraphQL](../graphql/overview.mdx) APIs, and a [Local API](../local-api/overview.mdx) to use Mzinga directly from Node.js
+- [Authentication](../authentication/overview.mdx), with registration, email verification, login, password reset and API keys
+- [Access control](../access-control/overview.mdx) at the collection, document and field level
+- [File uploads](../upload/overview.mdx) and image resizing
+- [Versions, drafts and autosave](../versions/overview.mdx)
+- [Localization](../localization/overview.mdx) of your content and [i18n](../localization/i18n.mdx) of the admin panel
+- An [admin panel](../admin/overview.mdx) built with React and generated from your config, that you can extend with your own components
+- [Hooks](../hooks/overview.mdx) to run your own logic before and after every operation
+- [Collections registered at runtime](../collections/live-collections.mdx), without restarting the server
+- [Plugins](../plugins/overview.mdx) for SEO, search, redirects, nested docs, forms, Stripe, Sentry, OpenID Connect login and collection exports
+
+## What does "headless" mean?
+
+A headless CMS is a system that sticks to what it's good at: managing content. It gives editors an effective way to author and maintain content, but doesn't control how and where that content is used.
+
+This keeps the editing experience focused, and leaves designers and developers free to build the front-end with any technology. Traditional content management systems bind the presentation of your content to its storage, which limits what you can build with it.
+
+Mzinga only serves your content through its APIs. Your websites, apps and other services read it from there, with the framework of your choice.
+
+## Why Mzinga?
+
+- **Designed in code.** Collections, fields, access control and hooks are plain TypeScript, so they live in version control and are reviewed like the rest of your code. Editors use the admin panel without writing any code.
+- **Self-hosted.** Mzinga runs wherever you run Node.js and MongoDB, on your own servers or in your own cloud.
+- **Extensible.** Every part of Mzinga can be extended through hooks, custom endpoints, custom admin components and plugins.
+- **Open source.** Mzinga is MIT licensed and maintained in the open on GitHub.
+
+## Next steps
+
+- Read about the [concepts](./concepts.mdx) Mzinga is built on.
+- [Run Mzinga](../run/overview.mdx) with the pre-built images or the Helm chart.
+- [Use the packages](../packages/installation.mdx) in your own project.
+- Upgrading from Mzinga 1.x? Read [Migrating to Mzinga 2.0](../upgrading/migrating-to-2.0.mdx).

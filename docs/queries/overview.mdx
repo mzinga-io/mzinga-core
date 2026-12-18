@@ -11,7 +11,7 @@ Mzinga provides an extremely granular querying language through all APIs. Each A
 <Banner>
   **Here, "querying" relates to filtering or searching through documents within a Collection.** You
   can build queries to pass to Find operations as well as to [restrict which documents certain users
-  can access](/docs/access-control/overview) via access control functions.
+  can access](../access-control/overview.mdx) via access control functions.
 </Banner>
 
 ### Simple queries
@@ -66,7 +66,7 @@ The above example demonstrates a simple query but you can get much more complex.
 | `not_in`             | The value must NOT be within the provided comma-delimited list of values.                                                                                                         |
 | `all`                | The value must contain all values provided in the comma-delimited list.                                                                                                           |
 | `exists`             | Only return documents where the value either exists (`true`) or does not exist (`false`).                                                                                         |
-| `near`               | For distance related to a [point field](/docs/fields/point) comma separated as `<longitude>, <latitude>, <maxDistance in meters (nullable)>, <minDistance in meters (nullable)>`. |
+| `near`               | For distance related to a [point field](../fields/point.mdx) comma separated as `<longitude>, <latitude>, <maxDistance in meters (nullable)>, <minDistance in meters (nullable)>`. |
 
 <Banner type="success">
   **Tip**: If you know your users will be querying on certain fields a lot, you can add **index:
@@ -194,7 +194,7 @@ const getPosts = async () => {
 
 ## Sort
 
-Mzinga `find` queries support a `sort` parameter through all APIs. Pass the `name` of a top-level field to sort by that field in ascending order. Prefix the name of the field with a minus symbol ("-") to sort in descending order. Because sorting is handled by the database, the field you wish to sort on must be stored in the database to work; not a [virtual field](https://github.com/mzinga-io/mzinga-core/tree/main/examples/virtual-fields). It is recommended to enable indexing for the fields where sorting is used.
+Mzinga `find` queries support a `sort` parameter through all APIs. Pass the `name` of a top-level field to sort by that field in ascending order. Prefix the name of the field with a minus symbol ("-") to sort in descending order. Because sorting is handled by the database, the field you wish to sort on must be stored in the database to work; not a virtual field (a field computed in a hook and not stored). It is recommended to enable indexing for the fields where sorting is used.
 
 **REST example:**
 **`https://localhost:3000/api/posts?sort=-createdAt`**

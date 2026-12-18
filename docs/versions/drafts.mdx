@@ -12,8 +12,7 @@ Mzinga's Draft functionality builds on top of the Versions functionality to allo
 
 By enabling Versions with Drafts, your collections and globals can maintain _newer_, and _unpublished_ versions of your documents. It's perfect for cases where you might want to work on a document, update it and save your progress, but not necessarily make it publicly published right away. Drafts are extremely helpful when building preview implementations.
 
-![Drafts Enabled](/images/docs/drafts-enabled.png)
-_If Drafts are enabled, the typical Save button is replaced with new actions which allow you to either save a draft, or publish your changes._
+If Drafts are enabled, the typical Save button is replaced with new actions which allow you to either save a draft, or publish your changes.
 
 ### Options
 
@@ -21,7 +20,7 @@ Collections and Globals both support the same options for configuring drafts. Yo
 
 | Draft Option | Description                                                                                                                                                      |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `autosave`   | Enable `autosave` to automatically save progress while documents are edited. To enable, set to `true` or pass an object with [options](/docs/versions/autosave). |
+| `autosave`   | Enable `autosave` to automatically save progress while documents are edited. To enable, set to `true` or pass an object with [options](./autosave.mdx). |
 | `validate`   | Set `validate` to `true` to validate draft documents when saved. Default is `false`.                                                                             |
 
 ### Database changes
@@ -82,7 +81,7 @@ But, if you specify `draft` as `true`, Mzinga will automatically replace your pu
 
 ##### Restricting draft access
 
-You can use the `read` [Access Control](/docs/access-control/collections#read) method to restrict who is able to view drafts of your documents by simply returning a [query constraint](/docs/queries/overview) which restricts the documents that any given user is able to retrieve.
+You can use the `read` [Access Control](../access-control/collections.mdx#read) method to restrict who is able to view drafts of your documents by simply returning a [query constraint](../queries/overview.mdx) which restricts the documents that any given user is able to retrieve.
 
 Here is an example that utilizes the `_status` field to require a user to be logged in to retrieve drafts:
 
