@@ -62,7 +62,7 @@ Settings are read from environment variables; the plugin options (`auth`, `roles
 | `MZINGA_PUBLIC_COOKIE_DOMAIN`                                                                                | Cookie domain.                                                                                                                                                                                                        |
 | `MZINGA_PUBLIC_ENABLE_OIDC_PLUGIN`                                                                           | Switch read by the application to enable the plugin.                                                                                                                                                                  |
 | `OIDC_FIELDS_MAPPINGS`                                                                                       | JSON array of `{ "from": "<claim>", "to": "<field>", "decode": false }`, used when the `fieldsMappings` option isn't passed.                                                                                          |
-| `OIDC_SYNC_INTERVAL_MINUTES`                                                                                 | Minimum minutes between two profile and role updates of the same user (default `0`: on every request). The userinfo call still happens on every request.                                                              |
+| `OIDC_SYNC_INTERVAL_MINUTES`                                                                                 | Minimum minutes between two profile and role checks of the same user (default `0`: on every request). The user is written only when something changed. The userinfo call still happens on every request.              |
 
 ### Roles
 
@@ -74,6 +74,7 @@ Settings are read from environment variables; the plugin options (`auth`, `roles
 | `OIDC_MISSING_ROLES_POLICY` | `keep` (default): no known role leaves the user's roles unchanged. `default`: resets them to the `roles` field's default value.                                 |
 
 - The Zitadel `roles` metadata is a base64 value holding a comma-separated list or a JSON array.
+- At login, a roles claim missing from the userinfo response is read from the access token, when it's a JWT that passes the checks of bearer tokens (signature, issuer, expiry) with the same `sub` and, if it names one, this client as `azp`. Keycloak's realm roles reach the access token but not userinfo by default.
 - A claim value can be an array, a comma-separated string, a JSON array in a string, or an object whose keys are the roles (Zitadel project roles).
 - Roles that aren't options of the user collection's `roles` field are dropped with a warning; the login continues.
 - With the generic preset and no `OIDC_ROLES_*` settings, no roles are read and users keep the roles they have.
