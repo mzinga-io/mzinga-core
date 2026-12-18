@@ -1,4 +1,1 @@
-module.exports = {
-  root: true,
-  extends: ['./eslint-config/index.js'],
-}
+module.exports = require('./eslint-config/index.js')

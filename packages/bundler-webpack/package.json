@@ -60,44 +60,9 @@
     "@types/webpack-hot-middleware": "2.25.12",
     "mzinga": "workspace:*"
   },
-  "resolutions": {
-    "ajv": "8.18.0",
-    "webpack-dev-middleware/**/ajv": "8.14.0",
-    "css-minimizer-webpack-plugin/**/ajv": "8.14.0"
-  },
   "peerDependencies": {
     "mzinga": "workspace:^",
     "ajv": "8.20.0"
-  },
-  "overrides": {
-    "ajv": "8.18.0",
-    "webpack-dev-middleware": {
-      "ajv": "8.18.0",
-      "schema-utils": {
-        "ajv": "8.18.0"
-      }
-    },
-    "css-minimizer-webpack-plugin": {
-      "schema-utils": {
-        "ajv": "8.14.0"
-      }
-    }
-  },
-  "pnpm": {
-    "overrides": {
-      "ajv": "8.18.0",
-      "webpack-dev-middleware": {
-        "ajv": "8.18.0",
-        "schema-utils": {
-          "ajv": "8.18.0"
-        }
-      },
-      "css-minimizer-webpack-plugin": {
-        "schema-utils": {
-          "ajv": "8.14.0"
-        }
-      }
-    }
   },
   "publishConfig": {
     "main": "./dist/index.js",

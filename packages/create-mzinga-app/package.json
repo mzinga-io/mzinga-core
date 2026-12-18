@@ -34,7 +34,7 @@
     "prompts": "^2.4.2"
   },
   "devDependencies": {
-    "@types/jest": "^27.0.3",
+    "@types/jest": "30.0.0",
     "@types/node": "22.20.8",
     "@types/prompts": "^2.4.1"
   }
