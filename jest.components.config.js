@@ -11,7 +11,7 @@ module.exports = {
   testPathIgnorePatterns: ['node_modules', 'dist'],
   transformIgnorePatterns,
   testRegex:
-    '(/src/admin/.*|/plugin-export-collections/src/.*|/plugin-oidc/src/.*)\\.(test|spec)\\.[jt]sx?$',
+    '(/src/admin/.*|/plugin-export-collections/src/.*|/plugin-oidc/src/.*|/richtext-slate/src/.*)\\.(test|spec)\\.[jt]sx?$',
   testTimeout: 15000,
   transform: {
     '^.+\\.(t|j)sx?$': ['@swc/jest'],
