@@ -14,7 +14,7 @@ Mzinga 2.0 requires:
 - **MongoDB 4.4 or later** through `@mzinga/db-mongodb`. MongoDB is the only supported database. Transactions need a replica set, as before.
 - **TypeScript 5.6 to 6.0** installed as the `typescript` package. `mzinga` declares the peer dependency `typescript@>=5.6 <7`. You can still use TypeScript 7's `tsc` (see [TypeScript](#typescript)).
 
-Most deprecated names keep working through 2.x and log a warning: the `Payload*` type names, the `PAYLOAD_*` environment variables and the options of the replaced plugins. They will be removed in Mzinga 3.0.
+Most deprecated names keep working through 2.x: the `Payload*` type names, the `PAYLOAD_*` and `PAYLOAD_PUBLIC_*` environment variables and the options of the replaced plugins. Deprecated environment variables that are set are listed in one warning at startup. All of them will be removed in Mzinga 3.0.
 
 ## Upgrade checklist
 
@@ -30,7 +30,7 @@ Work through the steps in this order. Each one links to its section.
 1. Update code that uses mongoose models, the logger or the email transport directly ([database](#mongoose-9-and-mongodb-driver-7), [server libraries](#server-libraries)).
 1. Update custom admin components, rich text elements and SCSS ([admin panel](#admin-panel-react-19-and-react-router-7)).
 1. Update log queries and CSS overrides that use the `payload` name ([names](#logger-name-css-classes-and-branding)).
-1. Build (`mzinga build`), start the server and read the log: deprecated `PAYLOAD_*` server variables, Zitadel variables and removed `connectOptions` log a warning when they are read. `PAYLOAD_PUBLIC_*` variables and the deprecated type names don't, so search your code and deployment for them.
+1. Build (`mzinga build`), start the server and read the log: one warning at startup lists every deprecated environment variable that is set (`PAYLOAD_*`, `PAYLOAD_PUBLIC_*` and the Zitadel names), with its replacement. Removed `connectOptions` also log a warning. The deprecated type names don't, so search your code for them.
 
 ## Removed and replaced packages
 
@@ -64,8 +64,8 @@ import { OIDCRoutes, OIDCStrategyPlugin } from '@mzinga/plugin-oidc'
 ```
 
 - `ZitadelStrategyPlugin`, `ZitadelStrategy` and `ZitadelRoutes` become `OIDCStrategyPlugin`, `OIDCStrategy` and `OIDCRoutes`. The Zitadel names stay as deprecated aliases. The login button is `OIDCLoginButton`, and the `ui.LoginButton` option is optional.
-- `PAYLOAD_PUBLIC_ZITADEL_<NAME>` variables become `PAYLOAD_PUBLIC_OIDC_<NAME>` (or `MZINGA_PUBLIC_OIDC_<NAME>`), and `PAYLOAD_PUBLIC_ENABLE_ZITADEL_PLUGIN` becomes `PAYLOAD_PUBLIC_ENABLE_OIDC_PLUGIN`. The Zitadel names still work, with one warning each at startup.
-- Set `PAYLOAD_PUBLIC_OIDC_ISSUER` before the first login on 2.0. Users are matched by issuer and `sub`, and existing users get their issuer stored at their next login. With the issuer set, the endpoints are discovered and don't need their own variables.
+- `PAYLOAD_PUBLIC_ZITADEL_<NAME>` variables become `MZINGA_PUBLIC_OIDC_<NAME>` (`PAYLOAD_PUBLIC_OIDC_<NAME>` is also accepted), and `PAYLOAD_PUBLIC_ENABLE_ZITADEL_PLUGIN` becomes `MZINGA_PUBLIC_ENABLE_OIDC_PLUGIN`. The cookie domain is `MZINGA_PUBLIC_COOKIE_DOMAIN`. The old names still work and are listed in the startup warning.
+- Set `MZINGA_PUBLIC_OIDC_ISSUER` before the first login on 2.0. Users are matched by issuer and `sub`, and existing users get their issuer stored at their next login. With the issuer set, the endpoints are discovered and don't need their own variables.
 - Without `OIDC_PROVIDER`, a deployment that still uses the Zitadel variable names gets the `zitadel` preset, so its defaults don't change.
 - Requests without the OIDC session cookie are now handled by Mzinga's own strategies (JWT, API keys).
 
@@ -124,20 +124,24 @@ The old names still compile; switch to the new ones when you touch the code.
 
 ### Environment variables
 
-Mzinga reads the `MZINGA_` name first. If it is not set, it reads the old `PAYLOAD_` name and logs a deprecation warning once per variable.
+Mzinga reads the `MZINGA_` name first. If it is not set, it reads the old `PAYLOAD_` name. At startup, one warning lists every deprecated variable that is set, with its replacement. A command that reads a variable before its logger exists warns once on its own.
 
-| 1.x                        | 2.0                     | Old name in 2.x                                                             |
-| -------------------------- | ----------------------- | --------------------------------------------------------------------------- |
-| `PAYLOAD_CONFIG_PATH`      | `MZINGA_CONFIG_PATH`    | Works, warns                                                                |
-| `PAYLOAD_SECRET`           | `MZINGA_SECRET`         | Works, warns. Only the `mzinga migrate` commands read it.                   |
-| `PAYLOAD_TS_OUTPUT_PATH`   | `MZINGA_TS_OUTPUT_PATH` | Works, warns                                                                |
-| `PAYLOAD_DROP_DATABASE`    | `MZINGA_DROP_DATABASE`  | Works, warns                                                                |
-| `PAYLOAD_PUBLIC_<NAME>`    | `MZINGA_PUBLIC_<NAME>`  | Works, no warning. Each variable reaches the admin bundle under both names. |
-| `PAYLOAD_PUBLIC_ZITADEL_*` | `PAYLOAD_PUBLIC_OIDC_*` | Works, warns ([plugin-oidc](#mzingaplugin-oidc))                            |
+| 1.x                                                    | 2.0                                                  | Old name in 2.x                                                        |
+| ------------------------------------------------------ | ---------------------------------------------------- | ---------------------------------------------------------------------- |
+| `PAYLOAD_CONFIG_PATH`                                  | `MZINGA_CONFIG_PATH`                                 | Works, warns                                                           |
+| `PAYLOAD_SECRET`                                       | `MZINGA_SECRET`                                      | Works, warns. Only the `mzinga migrate` commands read it.              |
+| `PAYLOAD_TS_OUTPUT_PATH`                               | `MZINGA_TS_OUTPUT_PATH`                              | Works, warns                                                           |
+| `PAYLOAD_DROP_DATABASE`                                | `MZINGA_DROP_DATABASE`                               | Works, warns                                                           |
+| `PAYLOAD_ANALYZE_BUNDLE`                               | `MZINGA_ANALYZE_BUNDLE`                              | Works, warns                                                           |
+| `PAYLOAD_LOG_LEVEL` (plugin-oidc)                      | `MZINGA_LOG_LEVEL`                                   | Works, warns                                                           |
+| `PAYLOAD_PUBLIC_<NAME>`                                | `MZINGA_PUBLIC_<NAME>`                               | Works, warns. Each variable reaches the admin bundle under both names. |
+| `PAYLOAD_PUBLIC_ZITADEL_*`                             | `MZINGA_PUBLIC_OIDC_*`                               | Works, warns ([plugin-oidc](#mzingaplugin-oidc))                       |
+| `PAYLOAD_PUBLIC_ENABLE_ZITADEL_PLUGIN`                 | `MZINGA_PUBLIC_ENABLE_OIDC_PLUGIN`                   | Works, warns                                                           |
+| `PAYLOAD_TEST_MONGO_URL`, `PAYLOAD_TEST_MONGO_VERSION` | `MZINGA_TEST_MONGO_URL`, `MZINGA_TEST_MONGO_VERSION` | Works, warns. Used by the in-memory test database.                     |
 
 When both names are set, the `MZINGA_` value wins. For admin variables this means client code can read `process.env.MZINGA_PUBLIC_<NAME>` or `process.env.PAYLOAD_PUBLIC_<NAME>`, whichever name you set (see [Environment variables in the admin panel](/docs/admin/environment-vars)).
 
-Your config's `secret` comes from your own code (`secret: process.env.PAYLOAD_SECRET`, for example). Mzinga doesn't read that variable at startup, so rename it in your config and your deployment together, and set `MZINGA_SECRET` for the `mzinga migrate` commands.
+Your config's `secret` comes from your own code (`secret: process.env.PAYLOAD_SECRET`, for example). Mzinga doesn't read that variable at startup (the startup warning still lists it when it is set), so rename it in your config and your deployment together, and set `MZINGA_SECRET` for the `mzinga migrate` commands. `mzinga migrate` sets `MZINGA_MIGRATING` while it runs, and still sets `PAYLOAD_MIGRATING` for code that reads it.
 
 ### Auth cookie
 
@@ -376,7 +380,7 @@ If you have custom elements, leaves or Slate plugins, or anything else that impo
 ## Plugin SDKs
 
 - **Sentry plugin (Sentry 11).** `options.init` follows Sentry 11's `NodeOptions`. `options.requestHandler` is deprecated; use `options.init.dataCollection`. 4xx errors are only sent when their status is listed in `captureErrors`. For tracing, initialise Sentry before Mzinga starts (`node --import ./instrument.mjs`); the plugin reuses that client. See [Upgrading from Mzinga 1.x](/docs/plugins/sentry#upgrading-from-mzinga-1x) in the Sentry plugin docs.
-- **Stripe plugin (stripe 23).** Requests use Stripe API version `2026-11-18.endive` instead of `2022-08-01`: check your hooks and webhook handlers against Stripe's API changelog. The plugin reads `stripeSecretKey` from its options, with `STRIPE_SECRET_KEY` as fallback. See [Stripe API version](/docs/plugins/stripe#stripe-api-version).
+- **Stripe plugin (stripe 23).** Requests use Stripe API version `2026-11-18.endive` instead of `2022-08-01`: check your hooks and webhook handlers against Stripe's API changelog. The plugin reads `stripeSecretKey` from its options, with `STRIPE_SECRET_KEY` as fallback. See [Stripe API version](/docs/plugins/stripe#stripe-api-version). The REST proxy (`rest: true`, `/api/stripe/rest`) calls the requested Stripe method again, and `stripeProxy` is exported from `@mzinga/plugin-stripe`.
 - **Cloud storage plugin.** `@google-cloud/storage` 9 is supported (6 to 9 are accepted) and needs Node.js 22. Its `credentials` option logs a deprecation warning.
 
 ## ESLint config
@@ -406,6 +410,10 @@ These fixes change what you may observe, without needing code changes:
 - A nested `login` with a wrong password no longer rolls back the transaction of the operation it runs in. A top-level login still records the failed attempt.
 - Several GraphQL queries in one request no longer share a transaction by mistake, which could fail with `MongoServerError` on replica sets.
 - The `mzinga` peer dependency of every `@mzinga/*` package matches the version being published, so strict installs no longer report peer conflicts.
+- Migration files created by `mzinga migrate:create` import `MigrateUpArgs` and `MigrateDownArgs` from `@mzinga/db-mongodb`. Change the import in migration files created with 1.x that import from `@payloadcms/db-mongodb`.
+- `@mzinga/bundler-webpack` no longer declares an `ajv` peer dependency.
+- `create-mzinga-app` writes `MZINGA_SECRET` and installs the `mzinga` and `@mzinga/*` versions matching its own release.
+- The relationship `min`/`max` deprecation warning starts with `(mzinga):` instead of `(payload):`. Update log filters that match it.
 
 ## Troubleshooting
 
@@ -461,4 +469,4 @@ The nested operation shared the request's transaction and rolled it back. Either
 
 ### Deprecation warnings at startup
 
-`PAYLOAD_<NAME> is deprecated, use MZINGA_<NAME>` and `PAYLOAD_PUBLIC_ZITADEL_<NAME> is deprecated` warnings name the variable to rename ([Environment variables](#environment-variables)). `MongoDB connect option "..." is no longer supported by the driver and was ignored` names a `connectOptions` key you can remove.
+`Deprecated environment variables are set: PAYLOAD_X -> MZINGA_X, ...` lists every variable to rename, with its replacement ([Environment variables](#environment-variables)). A command that runs before its logger exists prints `<NAME> is deprecated, use <replacement>. PAYLOAD_* names will be removed in Mzinga 3.0.` instead. `MongoDB connect option "..." is no longer supported by the driver and was ignored` names a `connectOptions` key you can remove.
