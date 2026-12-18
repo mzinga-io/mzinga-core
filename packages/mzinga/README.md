@@ -42,16 +42,11 @@ Check out the [Doc Directory](https://github.com/mzinga-io/mzinga-core/tree/main
 
 If you want to add contributions to this repository, please follow the instructions in [contributing.md](https://github.com/mzinga-io/mzinga-core/blob/main/CONTRIBUTING.md).
 
-## 📚 Examples
+## 🚀 Run Mzinga
 
-The [Examples Directory](https://github.com/mzinga-io/mzinga-core/tree/main/examples) is a great resource for learning how to setup Mzinga-Core in a variety of different ways, but we encourage you to test the Mzinga-Apps repo, containing the extension to the Core platform. 
-You can find the source code but also the Helm Chart to deploy the application in Kubernetes using the official images built by Newesis Srl. 
+[Mzinga Apps](https://github.com/mzinga-io/mzinga-apps) is the Mzinga application built on these packages: the product to download and run. It is published as public container images (`ghcr.io/mzinga-io/mzinga-api` and `ghcr.io/mzinga-io/mzinga-backoffice`), with a [Helm chart](https://github.com/mzinga-io/helm-charts) to deploy it on Kubernetes.
 
-If you'd like to run the examples, you can either copy them to a folder outside this repo or run them directly by (1) navigating to the example's subfolder (`cd examples/your-example-folder`) and (2) using the `--ignore-workspace` flag to bypass workspace restrictions (e.g., `pnpm --ignore-workspace install` or `pnpm --ignore-workspace dev`).
-
-You can see more examples at:
-
-- [Examples Directory](https://github.com/mzinga-io/mzinga-core/tree/main/examples)
+The packages in this repository stay public on npm, so you can extend Mzinga or build your own application on them: see the [documentation](https://docs.mzinga.io).
 
 ## 🚨 Need help?
 

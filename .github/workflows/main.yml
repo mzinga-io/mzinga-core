@@ -404,7 +404,6 @@ jobs:
       fail-fast: false
       matrix:
         pkg:
-          - create-mzinga-app
           - plugin-cloud-storage
           - plugin-export-collections
           - plugin-form-builder
@@ -444,7 +443,6 @@ jobs:
 
       - name: Test ${{ matrix.pkg }}
         run: pnpm --filter ${{ matrix.pkg }} run test
-        if: matrix.pkg != 'create-mzinga-app' # degit doesn't work within GitHub Actions
 
   upload-test-results:
     needs: tests-e2e
