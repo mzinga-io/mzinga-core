@@ -5,9 +5,9 @@ import type { DbDetails } from '../types'
 
 import { readJson, writeJson } from '../utils/json'
 import { warning } from '../utils/log'
-import { bundlerPackages, dbPackages, editorPackages } from './packages'
+import { bundlerPackages, dbPackages, editorPackages, mzingaVersion } from './packages'
 
-/** Update payload config with necessary imports and adapters */
+/** Update the Mzinga config with the necessary imports and adapters */
 export async function configurePayloadConfig(args: {
   dbDetails: DbDetails | undefined
   projectDir: string
@@ -21,7 +21,13 @@ export async function configurePayloadConfig(args: {
   try {
     const packageObj = await readJson(packageJsonPath)
 
-    packageObj.dependencies['payload'] = '^2.0.0'
+    // Mzinga replaces `payload` and the `@payloadcms/*` packages.
+    Object.keys(packageObj.dependencies).forEach((name) => {
+      if (name === 'payload' || name.startsWith('@payloadcms/')) {
+        delete packageObj.dependencies[name]
+      }
+    })
+    packageObj.dependencies['mzinga'] = mzingaVersion
 
     const dbPackage = dbPackages[args.dbDetails.type]
     const bundlerPackage = bundlerPackages['webpack']
