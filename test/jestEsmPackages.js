@@ -1,0 +1,33 @@
+// Packages published as ES modules only. Jest runs the sources as CommonJS,
+// so these are transformed like the sources instead of being ignored.
+const esmPackages = [
+  'jose',
+  '@faceless-ui/[^/]+',
+  // admin panel version diffs and their dependencies
+  'react-diff-viewer-continued',
+  'stylis',
+  'diff',
+  'refractor',
+  'hastscript',
+  'comma-separated-tokens',
+  'hast-util-parse-selector',
+  'property-information',
+  'space-separated-tokens',
+  'parse-entities',
+  'character-entities-legacy',
+  'character-reference-invalid',
+  'decode-named-character-reference',
+  'character-entities',
+  'is-alphanumerical',
+  'is-alphabetical',
+  'is-decimal',
+  'is-hexadecimal',
+  // upload crop
+  'react-image-crop',
+]
+
+module.exports = {
+  transformIgnorePatterns: [
+    `/node_modules/(?!(\\.pnpm/[^/]+/node_modules/)?(${esmPackages.join('|')})/)`,
+  ],
+}

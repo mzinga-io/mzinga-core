@@ -1,3 +1,5 @@
+const { transformIgnorePatterns } = require('./test/jestEsmPackages')
+
 module.exports = {
   globalSetup: './test/jest.setup.ts',
   moduleNameMapper: {
@@ -19,10 +21,7 @@ module.exports = {
   ],
   // Starting a test server can take over 90 seconds on the shared CI runners.
   testTimeout: 180000,
-  // jose and @faceless-ui are ESM-only: transform them like the sources.
-  transformIgnorePatterns: [
-    '/node_modules/(?!(\\.pnpm/[^/]+/node_modules/)?(jose|@faceless-ui/[^/]+)/)',
-  ],
+  transformIgnorePatterns,
   transform: {
     '^.+\\.(t|j)sx?$': ['@swc/jest'],
   },
