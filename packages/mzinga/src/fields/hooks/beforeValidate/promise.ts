@@ -52,7 +52,7 @@ export const promise = async <T>({
     // Remove the key from siblingDocKeys
     // the goal is to keep any existing data present
     // before updating, for users that want to maintain
-    // external data in the same collections as Payload manages,
+    // external data in the same collections as Mzinga manages,
     // without having fields defined for them
     if (siblingDocKeys.has(field.name)) {
       siblingDocKeys.delete(field.name)

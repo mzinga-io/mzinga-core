@@ -24,7 +24,7 @@ const migrationDir = path.resolve(
 const databaseAdapters = {
   mongoose: mongooseAdapter({
     migrationDir,
-    url: 'mongodb://127.0.0.1/payloadtests',
+    url: 'mongodb://127.0.0.1/mzingatests',
     collation: {
       strength: 1,
     },
@@ -47,7 +47,7 @@ export function buildConfigWithDefaults(testConfig?: Partial<Config>): Promise<S
 
   config.admin = {
     autoLogin:
-      process.env.PAYLOAD_PUBLIC_DISABLE_AUTO_LOGIN === 'true'
+      process.env.MZINGA_PUBLIC_DISABLE_AUTO_LOGIN === 'true'
         ? false
         : {
             email: 'contact@mzinga.io',

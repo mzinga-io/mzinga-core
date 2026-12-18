@@ -14,7 +14,7 @@ If you find a vulnerability within the core MZinga repository, and we determine 
 
 ## Documentation edits
 
-MZinga documentation can be found directly within its codebase, and you can feel free to make changes / improvements to any of it through opening a PR. 
+MZinga documentation can be found directly within its codebase, and you can feel free to make changes / improvements to any of it through opening a PR.
 
 ## Building additional features
 
@@ -74,8 +74,8 @@ The default credentials are `contact@mzinga.io` as E-Mail and `test` as password
 If you wish to use your own MongoDB database for the `test` directory instead of using the in memory database, all you need to do is add the following env vars to the `test/dev.ts` file:
 
 - `process.env.NODE_ENV`
-- `process.env.PAYLOAD_TEST_MONGO_URL`
-- Simply set `process.env.NODE_ENV` to `test` and set `process.env.PAYLOAD_TEST_MONGO_URL` to your MongoDB URL e.g. `mongodb://127.0.0.1/your-test-db`.
+- `process.env.MZINGA_TEST_MONGO_URL`
+- Simply set `process.env.NODE_ENV` to `test` and set `process.env.MZINGA_TEST_MONGO_URL` to your MongoDB URL e.g. `mongodb://127.0.0.1/your-test-db`.
 
 ### Running the e2e and int tests
 

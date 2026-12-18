@@ -2,6 +2,7 @@ import type { SanitizedConfig } from 'mzinga/config'
 import type { Configuration } from 'webpack'
 
 import MiniCSSExtractPlugin from 'mini-css-extract-plugin'
+import { readEnv } from 'mzinga/dist/utilities/env'
 import { SwcMinifyWebpackPlugin } from 'swc-minify-webpack-plugin'
 import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer'
 
@@ -77,7 +78,7 @@ export const getProdConfig = (mzingaConfig: SanitizedConfig): Configuration => {
         filename: '[name].[contenthash].css',
         ignoreOrder: true,
       }),
-      ...(process.env.PAYLOAD_ANALYZE_BUNDLE ? [new BundleAnalyzerPlugin()] : []),
+      ...(readEnv('ANALYZE_BUNDLE') ? [new BundleAnalyzerPlugin()] : []),
     ],
     stats: 'errors-only',
   }

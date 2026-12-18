@@ -69,7 +69,7 @@ export type LivePreviewConfig = {
   }[]
   /**
    The URL of the frontend application. This will be rendered within an `iframe` as its `src`.
-   Payload will send a `window.postMessage()` to this URL with the document data in real-time.
+   Mzinga will send a `window.postMessage()` to this URL with the document data in real-time.
    The frontend application is responsible for receiving the message and updating the UI accordingly.
    Use the `useLivePreview` hook to get started in React applications.
    */
@@ -146,17 +146,17 @@ export type InitOptions = {
   disableOnInit?: boolean
 
   /**
-   * Configuration for Payload's email functionality
+   * Configuration for Mzinga's email functionality
    *
    * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/email/overview.mdx
    */
   email?: EmailOptions
 
-  /** Express app for Payload to use */
+  /** Express app for Mzinga to use */
   express?: Express
 
   /**
-   * Make Payload start in local-only mode.
+   * Make Mzinga start in local-only mode.
    *
    * This will bypass setting up REST and GraphQL API routes.
    * Express will not be required if set to `true`.
@@ -170,18 +170,18 @@ export type InitOptions = {
   logger?: MzingaLogger
   loggerDestination?: DestinationStream
   /**
-   * Specify options for the built-in Pino logger that Payload uses for internal logging.
+   * Specify options for the built-in Pino logger that Mzinga uses for internal logging.
    *
    * See Pino Docs for options: https://getpino.io/#/docs/api?id=options
    */
   loggerOptions?: LoggerOptions
 
   /**
-   * A function that is called immediately following startup that receives the Payload instance as it's only argument.
+   * A function that is called immediately following startup that receives the Mzinga instance as its only argument.
    */
   onInit?: (payload: Payload) => Promise<void> | void
 
-  /** Secure string that Payload will use for any encryption workflows */
+  /** Secure string that Mzinga will use for any encryption workflows */
   secret: string
 }
 
@@ -256,7 +256,7 @@ export type Endpoint = {
    */
   path: string
   /**
-   * Set to `true` to disable the Payload middleware for this endpoint
+   * Set to `true` to disable the Mzinga middleware for this endpoint
    * @default false
    */
   root?: boolean
@@ -540,15 +540,15 @@ export type Config = {
    */
   components?: { [key: string]: (() => React.JSX.Element) | React.JSX.Element }
   /**
-   * Prefix a string to all cookies that Payload sets.
+   * Prefix a string to all cookies that Mzinga sets.
    *
-   * @default "payload"
+   * @default "mzinga"
    */
   cookiePrefix?: string
   /** Either a whitelist array of URLS to allow CORS requests from, or a wildcard string ('*') to accept incoming requests from any domain. */
   cors?: '*' | string[]
 
-  /** A whitelist array of URLs to allow Payload cookies to be accepted from as a form of CSRF protection. */
+  /** A whitelist array of URLs to allow Mzinga cookies to be accepted from as a form of CSRF protection. */
   csrf?: string[]
 
   /** Extension point to add your custom data. */
@@ -574,7 +574,7 @@ export type Config = {
   /** Default richtext editor to use for richText fields */
   editor: RichTextAdapter<any, any, any>
   /**
-   * Email configuration options. This value is overridden by `email` in Payload.init if passed.
+   * Email configuration options. This value is overridden by `email` in payload.init if passed.
    *
    * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/email/overview.mdx
    */
@@ -633,7 +633,7 @@ export type Config = {
     schemaOutputFile?: string
   }
   /**
-   * Tap into Payload-wide hooks.
+   * Tap into Mzinga-wide hooks.
    *
    * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/hooks/overview.mdx
    */
@@ -676,10 +676,10 @@ export type Config = {
    * @default 10
    */
   maxDepth?: number
-  /** A function that is called immediately following startup that receives the Payload instance as its only argument. */
+  /** A function that is called immediately following startup that receives the Mzinga instance as its only argument. */
   onInit?: (payload: Payload) => Promise<void> | void
   /**
-   * An array of Payload plugins.
+   * An array of Mzinga plugins.
    *
    * @see https://github.com/mzinga-io/mzinga-core/blob/main/docs/plugins/overview.mdx
    */
@@ -699,7 +699,7 @@ export type Config = {
     trustProxy?: boolean
     window?: number
   }
-  /** Control the routing structure that Payload binds itself to. */
+  /** Control the routing structure that Mzinga binds itself to. */
   routes?: {
     /** @default "/admin" */
     admin?: string

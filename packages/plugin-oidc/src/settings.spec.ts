@@ -1,6 +1,8 @@
 /**
  * @jest-environment node
  */
+import { reportDeprecatedEnv } from 'mzinga/dist/utilities/env'
+
 import {
   clearDiscoveryCache,
   discover,
@@ -45,6 +47,34 @@ describe('readSettings', () => {
     readSettings({ PAYLOAD_PUBLIC_ZITADEL_CLIENT_ID: 'old' }, { warn })
     readSettings({ PAYLOAD_PUBLIC_ZITADEL_CLIENT_ID: 'old' }, { warn })
     expect(warn).toHaveBeenCalledTimes(1)
+  })
+
+  it("doesn't warn again for a name Mzinga's startup report listed", () => {
+    const warn = jest.fn()
+    const env = { PAYLOAD_PUBLIC_ZITADEL_CLIENT_ID: 'old' }
+    reportDeprecatedEnv({ warn }, env)
+    readSettings(env, { warn })
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0][0]).toContain(
+      'PAYLOAD_PUBLIC_ZITADEL_CLIENT_ID -> MZINGA_PUBLIC_OIDC_CLIENT_ID',
+    )
+  })
+
+  it('reads MZINGA_PUBLIC_ENABLE_OIDC_PLUGIN and MZINGA_PUBLIC_COOKIE_DOMAIN first', () => {
+    const settings = readSettings({
+      MZINGA_PUBLIC_COOKIE_DOMAIN: 'new.example.test',
+      MZINGA_PUBLIC_ENABLE_OIDC_PLUGIN: 'true',
+      PAYLOAD_PUBLIC_COOKIE_DOMAIN: 'old.example.test',
+      PAYLOAD_PUBLIC_ENABLE_OIDC_PLUGIN: 'false',
+    })
+    expect(settings.enabled).toBe(true)
+    expect(settings.cookieDomain).toBe('new.example.test')
+  })
+
+  it('names the MZINGA_PUBLIC_OIDC_ replacement of a Zitadel name', () => {
+    const warn = jest.fn()
+    readSettings({ PAYLOAD_PUBLIC_ZITADEL_CLIENT_ID: 'old' }, { warn })
+    expect(warn.mock.calls[0][0]).toContain('use MZINGA_PUBLIC_OIDC_CLIENT_ID')
   })
 
   it('reads the enable switch with the old name as fallback', () => {

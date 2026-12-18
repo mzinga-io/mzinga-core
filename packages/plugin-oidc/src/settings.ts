@@ -3,6 +3,8 @@
  * as deprecated fallback), provider presets and issuer discovery.
  */
 
+import { resetEnvDeprecationWarnings, warnDeprecatedEnvOnce } from 'mzinga/dist/utilities/env'
+
 export type OIDCProvider = 'generic' | 'keycloak' | 'zitadel'
 
 export type OIDCSettings = {
@@ -14,7 +16,7 @@ export type OIDCSettings = {
   cookieName: string
   cookieSameSite: 'lax' | 'none' | 'strict'
   cookieSecure: boolean
-  /** `true` when the plugin is switched on (`PAYLOAD_PUBLIC_ENABLE_OIDC_PLUGIN`). */
+  /** `true` when the plugin is switched on (`MZINGA_PUBLIC_ENABLE_OIDC_PLUGIN`). */
   enabled: boolean
   introspection: boolean
   introspectionEndpoint?: string
@@ -41,8 +43,8 @@ export const ZITADEL_DEFAULT_SCOPE = 'openid email profile urn:zitadel:iam:user:
 export const GENERIC_DEFAULT_SCOPE = 'openid email profile'
 
 /**
- * Public settings: the new `*_OIDC_*` name, then the 2.0 `MZINGA_PUBLIC_*`
- * spelling, then the deprecated Zitadel name.
+ * Public settings: `MZINGA_PUBLIC_OIDC_<NAME>`, then the deprecated
+ * `PAYLOAD_PUBLIC_OIDC_<NAME>` and `PAYLOAD_PUBLIC_ZITADEL_<NAME>`.
  */
 const PUBLIC_SETTINGS = {
   authorizeEndpoint: 'AUTHORIZE_ENDPOINT',
@@ -56,16 +58,16 @@ const PUBLIC_SETTINGS = {
   userInfoEndpoint: 'USER_INFO',
 } as const
 
-const warnedNames = new Set<string>()
-
+/**
+ * Warns once per name. Shares the set with Mzinga's startup report, so a
+ * name it already listed isn't reported again.
+ */
 const warnOnce = (logger: Logger | undefined, name: string, replacement: string) => {
-  if (!logger || warnedNames.has(name)) return
-  warnedNames.add(name)
-  logger.warn(`${name} is deprecated and will be removed in Mzinga 3.0: use ${replacement}.`)
+  if (logger) warnDeprecatedEnvOnce(name, replacement, logger)
 }
 
 /** Only for tests. */
-export const resetDeprecationWarnings = (): void => warnedNames.clear()
+export const resetDeprecationWarnings = (): void => resetEnvDeprecationWarnings()
 
 const nonEmpty = (value: string | undefined): string | undefined => {
   const trimmed = value?.trim()
@@ -78,8 +80,8 @@ export const readPublicSetting = (
   env: Env = process.env,
   logger?: Logger,
 ): string | undefined => {
-  const current = `PAYLOAD_PUBLIC_OIDC_${suffix}`
-  const value = nonEmpty(env[`MZINGA_PUBLIC_OIDC_${suffix}`]) ?? nonEmpty(env[current])
+  const current = `MZINGA_PUBLIC_OIDC_${suffix}`
+  const value = nonEmpty(env[current]) ?? nonEmpty(env[`PAYLOAD_PUBLIC_OIDC_${suffix}`])
   if (value !== undefined) return value
   const legacyName = `PAYLOAD_PUBLIC_ZITADEL_${suffix}`
   const legacy = nonEmpty(env[legacyName])
@@ -141,7 +143,7 @@ export const readSettings = (env: Env = process.env, logger?: Logger): OIDCSetti
     enabledValue === undefined &&
     nonEmpty(env.PAYLOAD_PUBLIC_ENABLE_ZITADEL_PLUGIN) !== undefined
   ) {
-    warnOnce(logger, 'PAYLOAD_PUBLIC_ENABLE_ZITADEL_PLUGIN', 'PAYLOAD_PUBLIC_ENABLE_OIDC_PLUGIN')
+    warnOnce(logger, 'PAYLOAD_PUBLIC_ENABLE_ZITADEL_PLUGIN', 'MZINGA_PUBLIC_ENABLE_OIDC_PLUGIN')
     enabled = parseBoolean(env.PAYLOAD_PUBLIC_ENABLE_ZITADEL_PLUGIN)
   }
 
@@ -152,7 +154,8 @@ export const readSettings = (env: Env = process.env, logger?: Logger): OIDCSetti
     authorizeEndpoint: read('authorizeEndpoint'),
     clientID: read('clientID'),
     clientSecret: nonEmpty(env.OIDC_CLIENT_SECRET),
-    cookieDomain: nonEmpty(env.PAYLOAD_PUBLIC_COOKIE_DOMAIN),
+    cookieDomain:
+      nonEmpty(env.MZINGA_PUBLIC_COOKIE_DOMAIN) ?? nonEmpty(env.PAYLOAD_PUBLIC_COOKIE_DOMAIN),
     cookieName: read('cookieName') ?? DEFAULT_COOKIE_NAME,
     cookieSameSite: parseSameSite(read('cookieSameSite')),
     cookieSecure: parseBoolean(read('cookieSecure')),

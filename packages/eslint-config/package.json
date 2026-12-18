@@ -1,7 +1,7 @@
 {
   "name": "@mzinga/eslint-config",
   "version": "1.0.8-PullRequest0089.16",
-  "description": "MZinga styles for ESLint and Prettier",
+  "description": "Mzinga styles for ESLint and Prettier",
   "license": "MIT",
   "homepage": "https://mzinga.io",
   "repository": {
@@ -11,7 +11,7 @@
   },
   "author": {
     "email": "info@mzinga.io",
-    "name": "MZinga",
+    "name": "Mzinga",
     "url": "https://mzinga.io"
   },
   "main": "index.js",

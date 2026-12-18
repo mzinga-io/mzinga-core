@@ -94,12 +94,12 @@ export const sanitizeFields = ({
       if (field.type === 'relationship') {
         if (field.min && !field.minRows) {
           console.warn(
-            `(payload): The "min" property is deprecated for the Relationship field "${field.name}" and will be removed in a future version. Please use "minRows" instead.`,
+            `(mzinga): The "min" property is deprecated for the Relationship field "${field.name}" and will be removed in a future version. Please use "minRows" instead.`,
           )
         }
         if (field.max && !field.maxRows) {
           console.warn(
-            `(payload): The "max" property is deprecated for the Relationship field "${field.name}" and will be removed in a future version. Please use "maxRows" instead.`,
+            `(mzinga): The "max" property is deprecated for the Relationship field "${field.name}" and will be removed in a future version. Please use "maxRows" instead.`,
           )
         }
         field.minRows = field.minRows || field.min

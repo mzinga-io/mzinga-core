@@ -7,7 +7,7 @@
     "url": "https://github.com/mzinga-io/mzinga-core.git",
     "directory": "packages/plugin-search"
   },
-  "description": "Search plugin for MZinga",
+  "description": "Search plugin for Mzinga",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -20,7 +20,7 @@
     "version": "npm version"
   },
   "keywords": [
-    "payload",
+    "mzinga",
     "cms",
     "plugin",
     "typescript",

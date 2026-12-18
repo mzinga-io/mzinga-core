@@ -1,7 +1,7 @@
 {
   "name": "@mzinga/live-preview-vue",
   "version": "1.0.8-PullRequest0089.16",
-  "description": "The official live preview Vue SDK for MZinga",
+  "description": "The official live preview Vue SDK for Mzinga",
   "repository": {
     "type": "git",
     "url": "https://github.com/mzinga-io/mzinga-core.git",

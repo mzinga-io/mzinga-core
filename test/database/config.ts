@@ -230,7 +230,7 @@ const createDatabaseTestConfig = async () => {
   if (process.env.PAYLOAD_DATABASE === 'mongoose' || !process.env.PAYLOAD_DATABASE) {
     configWithDefaults.db = mongooseAdapter({
       migrationDir,
-      url: 'mongodb://127.0.0.1/payloadtests',
+      url: 'mongodb://127.0.0.1/mzingatests',
       // Disable JSON parsing to retain existing data shape(s)
       jsonParse: false,
       // Disable strict mode for Mongoose

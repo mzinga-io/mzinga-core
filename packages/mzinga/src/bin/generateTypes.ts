@@ -10,8 +10,8 @@ import Logger from '../utilities/logger'
 
 export async function generateTypes(): Promise<void> {
   const logger = Logger()
-  const config = await loadConfig()
-  const outputFile = readEnv('TS_OUTPUT_PATH') || config.typescript.outputFile
+  const config = await loadConfig(logger)
+  const outputFile = readEnv('TS_OUTPUT_PATH', logger) || config.typescript.outputFile
 
   await payload.init({
     disableDBConnect: true,
