@@ -35,6 +35,7 @@ import { WatchFormErrors } from './WatchFormErrors'
 import { buildFieldSchemaMap } from './buildFieldSchemaMap'
 import buildInitialState from './buildInitialState'
 import buildStateFromSchema from './buildStateFromSchema'
+import { keepFieldsEditedAfterSave } from './keepFieldsEditedAfterSave'
 import {
   FormContext,
   FormFieldsContext,
@@ -88,6 +89,8 @@ const Form: React.FC<Props> = (props) => {
 
   const formRef = useRef<HTMLFormElement>(null)
   const contextRef = useRef({} as FormContextType)
+  // The fields sent by the last successful save, until the saved document is reloaded
+  const savedRef = useRef<{ fields: Fields; id: number | string; locale: string }>(undefined)
 
   let initialFieldState: Fields = {}
 
@@ -263,6 +266,7 @@ const Form: React.FC<Props> = (props) => {
       }
 
       const formData = contextRef.current.createFormData(overrides)
+      const sentFields = contextRef.current.fields
 
       try {
         const res = await requests[methodToUse.toLowerCase()](actionToUse, {
@@ -290,6 +294,7 @@ const Form: React.FC<Props> = (props) => {
 
         if (res.status < 400) {
           setSubmitted(false)
+          savedRef.current = { id, fields: sentFields, locale }
 
           if (typeof onSuccess === 'function') onSuccess(json)
 
@@ -385,6 +390,8 @@ const Form: React.FC<Props> = (props) => {
       dispatchFields,
       fields,
       handleResponse,
+      id,
+      locale,
       navigate,
       method,
       onSubmit,
@@ -633,9 +640,21 @@ const Form: React.FC<Props> = (props) => {
 
   useEffect(() => {
     if (initialState) {
+      // After a save of this document, keep what the user typed while it was being reloaded
+      const saved = savedRef.current
+      savedRef.current = undefined
+      const sameDocument = saved && saved.id === id && saved.locale === locale
+      const { editedAfterSave, state } = keepFieldsEditedAfterSave({
+        currentFields: contextRef.current.fields,
+        reloadedState: initialState,
+        sentFields: sameDocument ? saved.fields : undefined,
+      })
+
       contextRef.current = { ...initContextState } as FormContextType
-      dispatchFields({ type: 'REPLACE_STATE', state: initialState })
+      dispatchFields({ type: 'REPLACE_STATE', state })
+      if (editedAfterSave) setModified(true)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new initial state replaces the form state
   }, [initialState, dispatchFields])
 
   useEffect(() => {
