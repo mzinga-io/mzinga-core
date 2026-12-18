@@ -10,6 +10,7 @@ import { readJson, writeJson } from '../utils/json'
 import { error, info, success, warning } from '../utils/log'
 import { styleText } from '../utils/style'
 import { configurePayloadConfig } from './configure-mzinga-config'
+import { renameProjectEnvVariables } from './rename-env-variables'
 
 const execAsync = promisify(exec)
 
@@ -65,9 +66,10 @@ export async function createProject(args: {
   }
 
   await updatePackageJSON({ projectDir, projectName })
+  if (template.type === 'starter') await renameProjectEnvVariables(projectDir)
   await configurePayloadConfig({ dbDetails, projectDir })
 
-  // Remove yarn.lock file. This is only desired in Payload Cloud.
+  // Remove the template's yarn.lock: the dependencies changed.
   await fs.rm(path.resolve(projectDir, 'yarn.lock'), { force: true })
 
   if (!cliArgs['--no-deps']) info('Installing dependencies...')

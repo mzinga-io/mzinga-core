@@ -1,6 +1,6 @@
 {
   "name": "@mzinga/plugin-cloud-storage",
-  "description": "The official cloud storage plugin for MZinga",
+  "description": "The official cloud storage plugin for Mzinga",
   "version": "1.0.8-PullRequest0089.16",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

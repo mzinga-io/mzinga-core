@@ -43,7 +43,7 @@ if (process.env.MZINGA_DROP_DATABASE === 'false') {
 }
 
 if (process.argv.includes('--no-auto-login') && process.env.NODE_ENV !== 'production') {
-  process.env.PAYLOAD_PUBLIC_DISABLE_AUTO_LOGIN = 'true'
+  process.env.MZINGA_PUBLIC_DISABLE_AUTO_LOGIN = 'true'
 }
 
 const expressApp = express()

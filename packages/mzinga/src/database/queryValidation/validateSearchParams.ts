@@ -24,7 +24,7 @@ type Args = {
 }
 
 /**
- * Validate the Payload key / value / operator
+ * Validate the Mzinga key / value / operator
  */
 export async function validateSearchParam({
   collectionConfig,

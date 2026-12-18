@@ -7,5 +7,5 @@ module.exports = () => {
     console.log('\n\nNo database specified, using default')
   }
 
-  process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER = 's3'
+  process.env.MZINGA_PUBLIC_CLOUD_STORAGE_ADAPTER = 's3'
 }

@@ -58,13 +58,14 @@ export const connect: Connect = async function connect(this: MongooseAdapter, pa
   }
 
   if (process.env.NODE_ENV === 'test') {
-    if (process.env.PAYLOAD_TEST_MONGO_URL) {
-      urlToConnect = process.env.PAYLOAD_TEST_MONGO_URL
+    const testMongoURL = readEnv('TEST_MONGO_URL', this.payload.logger)
+    if (testMongoURL) {
+      urlToConnect = testMongoURL
       // One database per test worker: parallel suites drop their database at startup.
       const worker = process.env.JEST_WORKER_ID || process.env.TEST_WORKER_INDEX
       if (worker) connectionOptions.dbName = `mzingatest_${worker}`
     } else {
-      connectionOptions.dbName = 'payloadmemory'
+      connectionOptions.dbName = 'mzingamemory'
       connectionOptions.connectTimeoutMS = 1000
       const { MongoMemoryReplSet } = require('mongodb-memory-server')
 
@@ -72,11 +73,11 @@ export const connect: Connect = async function connect(this: MongooseAdapter, pa
       // to wait for (three members failed writes with "not primary").
       this.mongoMemoryServer = await MongoMemoryReplSet.create({
         binary: {
-          version: process.env.PAYLOAD_TEST_MONGO_VERSION || '6.0.14',
+          version: readEnv('TEST_MONGO_VERSION', this.payload.logger) || '6.0.14',
         },
         replSet: {
           count: 1,
-          dbName: 'payloadmemory',
+          dbName: 'mzingamemory',
           storageEngine: 'wiredTiger',
         },
       })

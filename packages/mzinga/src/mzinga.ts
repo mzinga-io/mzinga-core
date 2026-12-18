@@ -57,10 +57,11 @@ import { defaults as emailDefaults } from './email/defaults'
 import sendEmail from './email/sendEmail'
 import localGlobalOperations from './globals/operations/local'
 import registerGraphQLSchema from './graphql/registerSchema'
+import { reportDeprecatedEnv } from './utilities/env'
 import Logger from './utilities/logger'
 
 /**
- * @description Payload
+ * @description Mzinga
  */
 export class BasePayload {
   Mutation: { fields: { [key: string]: any }; name: string } = { name: 'Mutation', fields: {} }
@@ -322,12 +323,15 @@ export class BasePayload {
   }
 
   /**
-   * @description Initializes Payload
+   * @description Initializes Mzinga
    * @param options
    */
   async init(options: InitOptions): Promise<Payload> {
     this.logger =
       options.logger ?? Logger('mzinga', options.loggerOptions, options.loggerDestination)
+
+    // One warning that lists every deprecated variable still in use.
+    reportDeprecatedEnv(this.logger)
 
     if (!options.secret) {
       throw new Error('Error: missing secret key. A secret key is needed to secure Mzinga.')
@@ -339,7 +343,7 @@ export class BasePayload {
 
     if (options.config) {
       this.config = await options.config
-      const configPath = findConfig()
+      const configPath = findConfig(this.logger)
 
       this.config = {
         ...this.config,

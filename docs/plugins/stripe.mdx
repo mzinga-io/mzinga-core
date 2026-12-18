@@ -192,7 +192,7 @@ export const MyFunction = async () => {
 Alternatively, you can interface with the Stripe using the `stripeProxy`, which is exactly what the `/api/stripe/rest` endpoint does behind-the-scenes. Here's the same example as above, but piped through the proxy:
 
 ```ts
-import { stripeProxy } from '@mzinga/plugin-stripe/dist/utilities/stripeProxy'
+import { stripeProxy } from '@mzinga/plugin-stripe'
 
 export const MyFunction = async () => {
   try {

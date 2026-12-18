@@ -1,6 +1,6 @@
-# Payload Sentry Plugin
+# Mzinga Sentry Plugin
 
-This plugin allows you to integrate [Sentry](https://sentry.io/) seamlessly with your [Payload](https://github.com/mzinga-io/mzinga-core) application.
+This plugin allows you to integrate [Sentry](https://sentry.io/) seamlessly with your [Mzinga](https://github.com/mzinga-io/mzinga-core) application.
 
 - [Source code](https://github.com/mzinga-io/mzinga-core/tree/main/packages/plugin-sentry)
 - [Documentation](https://mzinga.io/docs/plugins/sentry)

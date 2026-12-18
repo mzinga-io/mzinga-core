@@ -4,7 +4,7 @@ import { ready, subscribe, unsubscribe } from '@mzinga/live-preview'
 import { onMounted, onUnmounted, ref } from 'vue'
 
 /**
- * Vue composable to implement MZinga Live Preview.
+ * Vue composable to implement Mzinga Live Preview.
  *
  * {@link https://mzinga.io/docs/live-preview/frontend View the documentation}
  */

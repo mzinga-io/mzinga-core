@@ -1,6 +1,6 @@
-# Payload Nested Docs Plugin
+# Mzinga Nested Docs Plugin
 
-A plugin for [Payload](https://github.com/mzinga-io/mzinga-core) to easily nest the documents of your application inside of one another.
+A plugin for [Mzinga](https://github.com/mzinga-io/mzinga-core) to easily nest the documents of your application inside of one another.
 
 - [Source code](https://github.com/mzinga-io/mzinga-core/tree/main/packages/plugin-nested-docs)
 - [Documentation](https://mzinga.io/docs/plugins/nested-docs)

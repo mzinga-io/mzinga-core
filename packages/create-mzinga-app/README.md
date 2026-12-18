@@ -1,6 +1,6 @@
-# Create MZinga App
+# Create Mzinga App
 
-CLI for easily starting new MZinga project
+CLI for easily starting new Mzinga project
 
 ## Usage
 
@@ -22,7 +22,7 @@ CLI for easily starting new MZinga project
         blank                       Blank Template
         website                     Website Template
         ecommerce                   E-commerce Template
-        plugin                      Template for creating a Payload plugin
+        plugin                      Template for creating a Mzinga plugin
 
       --use-npm                     Use npm to install dependencies
       --use-yarn                    Use yarn to install dependencies

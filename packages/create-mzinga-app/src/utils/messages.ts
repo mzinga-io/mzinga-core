@@ -14,7 +14,7 @@ const dim = (text: string): string => styleText('dim', text)
 const underline = (text: string): string => styleText('underline', text)
 
 export const welcomeMessage = `
-  ${styleText('green', "Welcome to MZinga. Let's create a project! ")}
+  ${styleText('green', "Welcome to Mzinga. Let's create a project! ")}
 `
 
 const spacer = ' '.repeat(8)

@@ -1,5 +1,6 @@
 import type { Payload } from 'mzinga'
 
+import { readEnv } from 'mzinga/dist/utilities/env'
 import { Strategy } from 'passport'
 import { pino } from 'pino'
 
@@ -76,7 +77,7 @@ export class OIDCStrategy extends Strategy {
     this.name = 'oidc'
     this.collectionSlug = collectionSlug
     this.logger = pino({
-      level: process.env.MZINGA_LOG_LEVEL || process.env.PAYLOAD_LOG_LEVEL || 'info',
+      level: readEnv('LOG_LEVEL') || 'info',
       name: 'oidc',
       ...options.loggerOptions,
     })
@@ -135,7 +136,7 @@ export class OIDCStrategy extends Strategy {
     const settings = await withDiscovery(this.settings)
     if (!settings.userInfoEndpoint) {
       this.logger.warn(
-        'No userinfo endpoint configured (PAYLOAD_PUBLIC_OIDC_USER_INFO or PAYLOAD_PUBLIC_OIDC_ISSUER)',
+        'No userinfo endpoint configured (MZINGA_PUBLIC_OIDC_USER_INFO or MZINGA_PUBLIC_OIDC_ISSUER)',
       )
       this.fail()
       return

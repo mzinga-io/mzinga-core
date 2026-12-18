@@ -7,7 +7,7 @@
     "url": "https://github.com/mzinga-io/mzinga-core.git",
     "directory": "packages/plugin-seo"
   },
-  "description": "SEO plugin for MZinga",
+  "description": "SEO plugin for Mzinga",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
@@ -22,7 +22,7 @@
     "version": "npm version"
   },
   "keywords": [
-    "payload",
+    "mzinga",
     "cms",
     "plugin",
     "typescript",

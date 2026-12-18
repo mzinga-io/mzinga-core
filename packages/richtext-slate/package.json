@@ -1,7 +1,7 @@
 {
   "name": "@mzinga/richtext-slate",
   "version": "1.0.8-PullRequest0089.16",
-  "description": "The officially supported Slate richtext adapter for MZinga",
+  "description": "The officially supported Slate richtext adapter for Mzinga",
   "repository": {
     "type": "git",
     "url": "https://github.com/mzinga-io/mzinga-core.git",

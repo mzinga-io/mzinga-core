@@ -1,6 +1,7 @@
 import type { CookieOptions, Express, Request, Response } from 'express'
 
 import payload from 'mzinga'
+import { readEnv } from 'mzinga/dist/utilities/env'
 import { pino } from 'pino'
 
 import type { OIDCSettings } from './settings'
@@ -71,7 +72,7 @@ export const OIDCRoutes = (
   options: OIDCRoutesOptions = {},
 ) => {
   const logger = pino({
-    level: process.env.MZINGA_LOG_LEVEL || process.env.PAYLOAD_LOG_LEVEL || 'info',
+    level: readEnv('LOG_LEVEL') || 'info',
     name: 'oidc-routes',
     ...loggerOptions,
   })
@@ -84,7 +85,7 @@ export const OIDCRoutes = (
   }
   const initial = baseSettings()
   if (!initial.redirectUri) {
-    throw new Error('OIDCRoutes needs a redirect URI (PAYLOAD_PUBLIC_OIDC_REDIRECT_URI)')
+    throw new Error('OIDCRoutes needs a redirect URI (MZINGA_PUBLIC_OIDC_REDIRECT_URI)')
   }
   const redirectURL = new URL(initial.redirectUri)
   const loginURL = new URL(loginUrlFor(redirectURL.toString()))
