@@ -10,7 +10,7 @@ export type PopulationsByCollection = {
   }>
 }
 
-// TODO: import this from `payload/admin/components/utilities/DocumentEvents/types.ts`
+// TODO: import this from `mzinga/admin/components/utilities/DocumentEvents/types.ts`
 export type UpdatedDocument = {
   entitySlug: string
   id?: number | string

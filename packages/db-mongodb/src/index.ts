@@ -90,7 +90,7 @@ export interface Args {
   globals?: {
     schemaOptions?: SchemaOptions
   }
-  /** Set to false to disable the automatic JSON stringify/parse of data queried by MongoDB. For example, if you have data not tracked by Payload such as `Date` fields and similar, you can use this option to ensure that existing `Date` properties remain as `Date` and not strings. */
+  /** Set to false to disable the automatic JSON stringify/parse of data queried by MongoDB. For example, if you have data not tracked by Mzinga such as `Date` fields and similar, you can use this option to ensure that existing `Date` properties remain as `Date` and not strings. */
   jsonParse?: boolean
   migrationDir?: string
   /** Define default Mongoose schema options for all schemas created.
@@ -235,7 +235,7 @@ export function mongooseAdapter({
  * Attempt to find migrations directory.
  *
  * Checks for the following directories in order:
- * - `migrationDir` argument from Payload config
+ * - `migrationDir` argument from Mzinga config
  * - `src/migrations`
  * - `dist/migrations`
  * - `migrations`

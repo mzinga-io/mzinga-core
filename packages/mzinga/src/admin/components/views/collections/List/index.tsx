@@ -98,7 +98,7 @@ const ListView: React.FC<ListIndexProps> = (props) => {
   }, [setStepNav, plural])
 
   // /////////////////////////////////////
-  // Set up Payload REST API query params
+  // Set up Mzinga REST API query params
   // /////////////////////////////////////
 
   const resetParams = useCallback<Props['resetParams']>(

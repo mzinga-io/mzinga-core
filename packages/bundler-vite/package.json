@@ -1,7 +1,7 @@
 {
   "name": "@mzinga/bundler-vite",
   "version": "1.0.8-PullRequest0089.16",
-  "description": "The officially supported Vite bundler adapter for MZinga",
+  "description": "The officially supported Vite bundler adapter for Mzinga",
   "repository": {
     "type": "git",
     "url": "https://github.com/mzinga-io/mzinga-core.git",
@@ -11,7 +11,7 @@
   "homepage": "https://mzinga.io",
   "author": {
     "email": "info@mzinga.io",
-    "name": "MZinga",
+    "name": "Mzinga",
     "url": "https://mzinga.io"
   },
   "main": "./dist/index.js",

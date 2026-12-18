@@ -420,7 +420,7 @@ export type CollectionConfig = {
       }
     | false
   /**
-   * Hooks to modify Payload functionality
+   * Hooks to modify Mzinga functionality
    */
   hooks?: {
     afterChange?: AfterChangeHook[]

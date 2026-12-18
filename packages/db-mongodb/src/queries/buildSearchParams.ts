@@ -23,7 +23,7 @@ const subQueryOptions = {
 }
 
 /**
- * Convert the Payload key / value / operator into a MongoDB query
+ * Convert the Mzinga key / value / operator into a MongoDB query
  */
 export async function buildSearchParam({
   collectionSlug,

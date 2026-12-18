@@ -100,7 +100,7 @@ export class Main {
         }
       }
 
-      success('MZinga project successfully created')
+      success('Mzinga project successfully created')
       console.log(successMessage(projectDir, packageManager))
     } catch (error: unknown) {
       console.log(error)

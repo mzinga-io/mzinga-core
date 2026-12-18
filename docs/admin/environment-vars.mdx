@@ -32,7 +32,7 @@ Each variable is available under both prefixes, so existing code that reads `pro
 
 ## Server environment variables
 
-Mzinga reads these variables on the server. Each one is read under its `MZINGA_` name first; if that is not set, the old `PAYLOAD_` name is read and a deprecation warning is logged once. The `PAYLOAD_` names will be removed in Mzinga 3.0.
+Mzinga reads these variables on the server. Each one is read under its `MZINGA_` name first; if that is not set, the old `PAYLOAD_` name is read. At startup, one warning lists every deprecated variable that is set, `PAYLOAD_PUBLIC_*` included. The `PAYLOAD_` names will be removed in Mzinga 3.0.
 
 | Variable                | Deprecated name          | Description                                                                                                 |
 | ----------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------- |

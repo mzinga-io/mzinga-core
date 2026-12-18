@@ -7,6 +7,7 @@ import path from 'path'
 
 import type { SanitizedConfig } from './types'
 
+import { reportDeprecatedEnv } from '../utilities/env'
 import Logger from '../utilities/logger'
 import { clientFiles } from './clientFiles'
 import findConfig from './find'
@@ -15,7 +16,8 @@ import validate from './validate'
 const loadConfig = async (logger?: pino.Logger): Promise<SanitizedConfig> => {
   const localLogger = logger ?? Logger()
 
-  const configPath = findConfig()
+  reportDeprecatedEnv(localLogger)
+  const configPath = findConfig(localLogger)
 
   clientFiles.forEach((ext) => {
     require.extensions[ext] = () => null

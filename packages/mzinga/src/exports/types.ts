@@ -1,4 +1,5 @@
 export type {
+  CustomPreviewButtonProps,
   CustomPublishButtonProps,
   CustomPublishButtonType,
   CustomSaveButtonProps,
