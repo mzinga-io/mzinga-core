@@ -46,7 +46,6 @@
     { "path": "./packages/plugin-relationship-object-ids" },
     { "path": "./packages/plugin-search" },
     { "path": "./packages/plugin-seo" },
-    { "path": "./packages/plugin-stripe" },
     { "path": "./packages/richtext-slate" }
   ]
 }

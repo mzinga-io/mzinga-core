@@ -43,7 +43,6 @@ body:
         - 'plugin: search'
         - 'plugin: sentry'
         - 'plugin: seo'
-        - 'plugin: stripe'
         - 'plugin: other'
     validations:
       required: true

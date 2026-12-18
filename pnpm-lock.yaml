@@ -1210,31 +1210,6 @@ importers:
         specifier: workspace:*
         version: link:../mzinga
 
-  packages/plugin-stripe:
-    dependencies:
-      react:
-        specifier: ^19.0.0
-        version: 19.3.1
-      stripe:
-        specifier: ^23.3.0
-        version: 23.4.0(@types/node@25.9.12)
-    devDependencies:
-      '@mzinga/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@types/express':
-        specifier: ^5.0.6
-        version: 5.0.6
-      '@types/react':
-        specifier: 19.3.4
-        version: 19.3.4
-      mzinga:
-        specifier: workspace:*
-        version: link:../mzinga
-      webpack:
-        specifier: 5.113.0
-        version: 5.113.0(@swc/core@1.16.31)(esbuild@0.25.11)
-
   packages/richtext-slate:
     dependencies:
       '@faceless-ui/modal':
@@ -8950,15 +8925,6 @@ packages:
   strip-json-comments@5.1.0:
     resolution: {integrity: sha512-ErcwpJBYr8EfX/Br7JauOIGXoRE92w0hVtuS9j92UFgbATxA+WRSIZksSUDzEeItfWB/0QCEprTZT55RSINUHQ==}
     engines: {node: '>=22'}
-
-  stripe@23.4.0:
-    resolution: {integrity: sha512-9TCSxe0M1pQheiq1CwF0at7AOLZn3FWQma5KOk3k239jNZRMbknTsMeNPQO2xCxXEzDAoYn9LNznScfroZq91A==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      '@types/node': '>=20'
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
 
   strnum@2.5.1:
     resolution: {integrity: sha512-UM4nTLWzQiDBseVxUGxN0wJzIk0UU89Qi7pKXz9qISo+lhviJikTuikBsK/oFRlpvYHvSdz0TVoLyQ+sEpYwxA==}
@@ -18440,10 +18406,6 @@ snapshots:
   strip-json-comments@3.1.1: {}
 
   strip-json-comments@5.1.0: {}
-
-  stripe@23.4.0(@types/node@25.9.12):
-    optionalDependencies:
-      '@types/node': 25.9.12
 
   strnum@2.5.1:
     dependencies:
