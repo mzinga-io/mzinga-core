@@ -2,15 +2,15 @@
 title: React Hooks
 label: React Hooks
 order: 30
-desc: Make use of all of the powerful React hooks that Payload provides.
+desc: Make use of all of the powerful React hooks that Mzinga provides.
 keywords: admin, components, custom, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
-Payload provides a variety of powerful hooks that can be used within your own React components. With them, you can interface with Payload itself and build just about any type of complex customization you can think of—directly in familiar React code.
+Mzinga provides a variety of powerful hooks that can be used within your own React components. With them, you can interface with Mzinga itself and build just about any type of complex customization you can think of—directly in familiar React code.
 
 ### useField
 
-The `useField` hook is used internally within every applicable Payload field component, and it manages sending and receiving a field's state from its parent form.
+The `useField` hook is used internally within every applicable Mzinga field component, and it manages sending and receiving a field's state from its parent form.
 
 Outside of internal use, its most common use-case is in custom `Field` components. When you build a custom React `Field` component, you'll be responsible for sending and receiving the field's `value` from the form itself. To do so, import the `useField` hook as follows:
 
@@ -368,6 +368,7 @@ export const CustomArrayManager = () => {
   const { addFieldRow } = useForm()
 
 return (
+
 <button
 type="button"
 onClick={() => {
@@ -460,6 +461,7 @@ export const CustomArrayManager = () => {
   const { removeFieldRow } = useForm()
 
 return (
+
 <button
 type="button"
 onClick={() => {
@@ -555,6 +557,7 @@ export const CustomArrayManager = () => {
   const { replaceFieldRow } = useForm()
 
 return (
+
 <button
 type="button"
 onClick={() => {
@@ -729,7 +732,7 @@ const Greeting: React.FC = () => {
 
 ### useConfig
 
-Used to easily fetch the full Payload config.
+Used to easily fetch the full Mzinga config.
 
 ```tsx
 import { useConfig } from 'mzinga/components/utilities'
@@ -761,7 +764,7 @@ const MyComponent: React.FC = () => {
 
 ### usePreferences
 
-Returns methods to set and get user preferences. More info can be found [here](https://payloadcms.com/docs/admin/preferences).
+Returns methods to set and get user preferences. More info can be found [here](/docs/admin/preferences).
 
 ### useTheme
 

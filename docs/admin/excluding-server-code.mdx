@@ -2,17 +2,17 @@
 title: Excluding server-only code from admin UI
 label: Excluding server code
 order: 70
-desc: Learn how to exclude server-only code from the Payload Admin UI bundle
+desc: Learn how to exclude server-only code from the Mzinga Admin UI bundle
 ---
 
-Because the Admin Panel browser bundle includes your Payload Config file, files using server-only modules need to be excluded.
+Because the Admin Panel browser bundle includes your Mzinga Config file, files using server-only modules need to be excluded.
 It's common for your config to rely on server only modules to perform logic in access control functions, hooks, and other contexts.
 
 Any file that imports a server-only module such as `fs`, `stripe`, `authorizenet`, `nodemailer`, etc. **cannot** be included in the browser bundle.
 
 #### Example Scenario
 
-Say we have a collection called `Subscriptions` that has a `beforeChange` hook that creates a Stripe subscription whenever a Subscription document is created in Payload.
+Say we have a collection called `Subscriptions` that has a `beforeChange` hook that creates a Stripe subscription whenever a Subscription document is created in Mzinga.
 
 **Collection config**:
 

@@ -7,18 +7,10 @@ keywords: blocks, fields, config, configuration, documentation, Content Manageme
 ---
 
 <Banner>
-  The Blocks field type is **incredibly powerful** and can be used as a
-  *layout builder* as well as to define any other flexible content model you can think of. It
-  stores an array of objects, where each object must match the shape of one of your provided block
-  configs.
+  The Blocks field type is **incredibly powerful** and can be used as a *layout builder* as well as
+  to define any other flexible content model you can think of. It stores an array of objects, where
+  each object must match the shape of one of your provided block configs.
 </Banner>
-
-<LightDarkImage
-srcLight="https://payloadcms.com/images/docs/fields/blocks.png"
-srcDark="https://payloadcms.com/images/docs/fields/blocks-dark.png"
-alt="Admin panel screenshot of add Blocks drawer view"
-caption="Admin panel screenshot of add Blocks drawer view"
-/>
 
 **Example uses:**
 
@@ -30,7 +22,7 @@ caption="Admin panel screenshot of add Blocks drawer view"
 ### Field config
 
 | Option             | Description                                                                                                                                                                                                                                                                        |
-|--------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`name`** \*      | To be used as the property name when stored and retrieved from the database. [More](/docs/fields/overview#field-names)                                                                                                                                                             |
 | **`label`**        | Text used as the heading in the Admin panel or an object with keys for each language. Auto-generated from name if not defined.                                                                                                                                                     |
 | **`blocks`** \*    | Array of [block configs](/docs/fields/blocks#block-configs) to be made available to this field.                                                                                                                                                                                    |
@@ -45,7 +37,7 @@ caption="Admin panel screenshot of add Blocks drawer view"
 | **`localized`**    | Enable localization for this field. Requires [localization to be enabled](/docs/configuration/localization) in the Base config. If enabled, a separate, localized set of all data within this field will be kept, so there is no need to specify each nested field as `localized`. |
 | **`unique`**       | Enforce that each entry in the Collection has a unique value for this field.                                                                                                                                                                                                       |
 | **`labels`**       | Customize the block row labels appearing in the Admin dashboard.                                                                                                                                                                                                                   |
-| **`admin`**        | Admin-specific configuration. See below for [more detail](#admin-config).                                                                                                                                                                                                          |
+| **`admin`**        | Admin-specific configuration. See below for [more detail](/docs/fields/overview#admin-config).                                                                                                                                                                                     |
 | **`custom`**       | Extension point for adding custom data (e.g. for plugins)                                                                                                                                                                                                                          |
 
 _\* An asterisk denotes that a property is required._
@@ -55,10 +47,10 @@ _\* An asterisk denotes that a property is required._
 In addition to the default [field admin config](/docs/fields/overview#admin-config), you can adjust the following
 properties:
 
-| Option              | Description                     |
-|---------------------|---------------------------------|
-| **`initCollapsed`** | Set the initial collapsed state |
-| **`isSortable`** | Disable block order sorting by setting this value to `false` |
+| Option              | Description                                                  |
+| ------------------- | ------------------------------------------------------------ |
+| **`initCollapsed`** | Set the initial collapsed state                              |
+| **`isSortable`**    | Disable block order sorting by setting this value to `false` |
 
 ### Block configs
 
@@ -67,15 +59,16 @@ Blocks are defined as separate configs of their own.
 <Banner type="success">
   **Tip:**
 
-  Best practice is to define each block config in its own file, and then import them into your
-  Blocks field as necessary. This way each block config can be easily shared between fields. For
-  instance, using the "layout builder" example, you might want to feature a few of the same blocks
-  in a Post collection as well as a Page collection. Abstracting into their own files trivializes
-  their reusability.
+Best practice is to define each block config in its own file, and then import them into your
+Blocks field as necessary. This way each block config can be easily shared between fields. For
+instance, using the "layout builder" example, you might want to feature a few of the same blocks
+in a Post collection as well as a Page collection. Abstracting into their own files trivializes
+their reusability.
+
 </Banner>
 
 | Option                     | Description                                                                                                                                                                         |
-|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`slug`** \*              | Identifier for this block type. Will be saved on each block as the `blockType` property.                                                                                            |
 | **`fields`** \*            | Array of fields to be stored in this block.                                                                                                                                         |
 | **`labels`**               | Customize the block labels that appear in the Admin dashboard. Auto-generated from slug if not defined.                                                                             |
@@ -83,12 +76,12 @@ Blocks are defined as separate configs of their own.
 | **`imageAltText`**         | Customize this block's image thumbnail alt text.                                                                                                                                    |
 | **`interfaceName`**        | Create a top level, reusable [Typescript interface](/docs/typescript/generating-types#custom-field-interfaces) & [GraphQL type](/docs/graphql/graphql-schema#custom-field-schemas). |
 | **`graphQL.singularName`** | Text to use for the GraphQL schema name. Auto-generated from slug if not defined. NOTE: this is set for deprecation, prefer `interfaceName`.                                        |
-| **`dbName`**               | Custom table name for this block type for SQL database adapters (ignored by MongoDB, the only adapter Mzinga supports). Auto-generated from slug if not defined.
+| **`dbName`**               | Custom table name for this block type for SQL database adapters (ignored by MongoDB, the only adapter Mzinga supports). Auto-generated from slug if not defined.                    |
 | **`custom`**               | Extension point for adding custom data (e.g. for plugins)                                                                                                                           |
 
 #### Auto-generated data per block
 
-In addition to the field data that you define on each block, Payload will store two additional properties on each block:
+In addition to the field data that you define on each block, Mzinga will store two additional properties on each block:
 
 **`blockType`**
 
@@ -145,7 +138,7 @@ export const ExampleCollection: CollectionConfig = {
 ### TypeScript
 
 As you build your own Block configs, you might want to store them in separate files but retain typing accordingly. To do
-so, you can import and use Payload's `Block` type:
+so, you can import and use Mzinga's `Block` type:
 
 ```ts
 import type { Block } from 'mzinga/types'

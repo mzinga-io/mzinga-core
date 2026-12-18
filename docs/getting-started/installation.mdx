@@ -2,18 +2,18 @@
 title: Installation
 label: Installation
 order: 30
-desc: To quickly get started with Payload, simply run npx create-mzinga-app or install from scratch.
+desc: Install Mzinga with npx create-mzinga-app or add it to an existing Express app. Needs Node.js 22.12 or later and MongoDB.
 keywords: documentation, getting started, guide, Content Management System, cms, headless, javascript, node, react, express
 ---
 
 #### Software Requirements
 
-Payload requires the following software:
+Mzinga requires the following software:
 
-- Any JavaScript package manager (Yarn, NPM, or pnpm)
+- Any JavaScript package manager (npm, pnpm or Yarn)
 - Node.js 22.12 or later
 - TypeScript 5.6 or later, installed as `typescript` in version 5.x or 6.0 (see [TypeScript version](/docs/typescript/overview#typescript-version) to use TypeScript 7)
-- Any [compatible database](/docs/database/overview) (MongoDB)
+- MongoDB 4.4 or later, the only [supported database](/docs/database/overview). [Transactions](/docs/database/transactions) need a replica set.
 
 <Banner type="warning">
   Before proceeding any further, please ensure that you have the above requirements met.
@@ -21,27 +21,50 @@ Payload requires the following software:
 
 ## Quickstart with create-mzinga-app
 
-To quickly scaffold a new Payload app in the fastest way possible, you can use [create-mzinga-app](https://www.npmjs.com/package/create-mzinga-app). To do so, run the following command:
+To scaffold a new Mzinga app in the fastest way possible, use [create-mzinga-app](https://www.npmjs.com/package/create-mzinga-app):
 
 ```
 npx create-mzinga-app@latest
 ```
 
-Then just follow the prompts! You'll get set up with a new folder and a functioning Payload app inside.
+Then follow the prompts. You'll get a new folder with a working Mzinga app inside.
 
 ## Adding to an existing app
 
-Adding Payload to either a new or existing TypeScript + Express app is super straightforward. To add to an existing app, just run `npm install --save --legacy-peer-deps payload`.
+Mzinga runs inside a TypeScript + Express app. To add it to a new or existing app, install `mzinga`, the MongoDB adapter, a bundler for the admin panel and the rich text editor:
 
-From there, the first step is writing a baseline config. Create a new `payload.config.ts` in your project's `/src` directory (or whatever your root TS dir is). The simplest config contains the following:
+```
+npm install mzinga @mzinga/db-mongodb @mzinga/bundler-webpack @mzinga/richtext-slate
+```
 
-```js
+Your project also declares the packages that Mzinga expects you to provide, at the same major versions Mzinga uses, so that only one copy of each is installed and bundled:
+
+```
+npm install express@5 react@19 react-dom@19
+npm install --save-dev typescript@6 @types/express @types/react@19 @types/react-dom@19
+```
+
+If your custom components use routing, add `react-router` 7 too (not `react-router-dom`). The full list, with the version for each package, is in [Dependencies your project declares](/docs/getting-started/migrating-to-2.0#dependencies-your-project-declares). Use the same version for `mzinga` and every `@mzinga/*` package.
+
+From there, the first step is writing a baseline config. Create a new `payload.config.ts` (or `mzinga.config.ts`) in your project's `/src` directory (or whatever your root TS dir is). The simplest config contains the following:
+
+```ts
+import { webpackBundler } from '@mzinga/bundler-webpack'
+import { mongooseAdapter } from '@mzinga/db-mongodb'
+import { slateEditor } from '@mzinga/richtext-slate'
 import { buildConfig } from 'mzinga/config'
 
 export default buildConfig({
-  // By default, Payload will boot up normally
+  admin: {
+    bundler: webpackBundler(),
+  },
+  db: mongooseAdapter({
+    url: process.env.DATABASE_URI,
+  }),
+  editor: slateEditor({}),
+  // By default, Mzinga will boot up normally
   // and you will be provided with a base `User` collection.
-  // But, here is where you define how you'd like Payload to work!
+  // But, here is where you define how you'd like Mzinga to work!
 })
 ```
 
@@ -51,9 +74,8 @@ Although this is just the bare minimum config, there are _many_ more options tha
 
 ### Server
 
-Now that you've got a baseline Payload config, it's time to initialize Payload. It requires an Express server that you provide, so if you're not familiar with how to set up a baseline Express server, please read up on exactly what Express is and why to use it. Express' own [Documentation](https://expressjs.com/en/starter/hello-world.html) is a good place to start. Otherwise, follow along below for how to build your own Express server to use with Payload.
+Now that you've got a baseline Mzinga config, it's time to initialize Mzinga. It requires an Express 5 server that you provide, so if you're not familiar with how to set up a baseline Express server, please read up on exactly what Express is and why to use it. Express' own [Documentation](https://expressjs.com/en/starter/hello-world.html) is a good place to start. Otherwise, follow along below for how to build your own Express server to use with Mzinga.
 
-1. Run `npm install --save --legacy-peer-deps express` if you have not done so already
 1. Create a new `server.ts` file in the root directory of your app
 1. Add the following code to `server.ts`:
 
@@ -67,9 +89,9 @@ app.listen(3000, async () => {
 })
 ```
 
-This server doesn't do anything just yet. But, after you have this in place, we can initialize Payload via its asynchronous `init()` method, which accepts a small set of arguments to tell it how to operate.
+This server doesn't do anything just yet. But, after you have this in place, we can initialize Mzinga via its asynchronous `init()` method, which accepts a small set of arguments to tell it how to operate.
 
-To initialize Payload, update your `server.ts` file to reflect the following code:
+To initialize Mzinga, update your `server.ts` file to reflect the following code:
 
 ```ts
 import express from 'express'
@@ -92,32 +114,32 @@ const start = async () => {
 start()
 ```
 
-A quick reminder: in this configuration, we're making use of environmental variables, `process.env.MZINGA_SECRET`. Often, it's smart to store these values in an `.env` file at the root of your directory and set different values for each of your environments (local, stage, prod, etc). The `dotenv` package is very handy and works well alongside of Payload. A typical `.env` file will look like this:
+A quick reminder: in this configuration, we're making use of environment variables, `process.env.MZINGA_SECRET` and `process.env.DATABASE_URI`. Often, it's smart to store these values in an `.env` file at the root of your directory and set different values for each of your environments (local, stage, prod, etc). The `dotenv` package is very handy and works well alongside of Mzinga. A typical `.env` file will look like this:
 
 ```
-DATABASE_URI=mongodb://127.0.0.1/your-payload-app
-MZINGA_SECRET=your-payload-secret
+DATABASE_URI=mongodb://127.0.0.1/your-mzinga-app
+MZINGA_SECRET=your-mzinga-secret
 ```
 
 Here is a list of all properties available to pass through `payload.init`:
 
 ##### secret
 
-**Required**. This is a secure string that will be used to authenticate with Payload. It can be random but should be at least 14 characters and be very difficult to guess.
+**Required**. This is a secure string that will be used to authenticate with Mzinga. It can be random but should be at least 14 characters and be very difficult to guess.
 
-Payload uses this secret key to generate secure user tokens (JWT). Behind the scenes, we do not use your secret key to encrypt directly - instead, we first take the secret key and create an encrypted string using the SHA-256 hash function. Then, we reduce the encrypted string to its first 32 characters. This final value is what Payload uses for encryption.
+Mzinga uses this secret key to generate secure user tokens (JWT). Behind the scenes, we do not use your secret key to encrypt directly - instead, we first take the secret key and create an encrypted string using the SHA-256 hash function. Then, we reduce the encrypted string to its first 32 characters. This final value is what Mzinga uses for encryption.
 
 ##### config
 
-Allows you to pass your config directly to the onInit function. The config passed here should match the payload.config file.
+Allows you to pass your config directly instead of letting Mzinga find your config file, for example in serverless environments. The config passed here should match your `payload.config.ts` (or `mzinga.config.ts`) file.
 
 ##### disableOnInit
 
-A boolean that disables running your `onInit` function when Payload starts up.
+A boolean that disables running your `onInit` function when Mzinga starts up.
 
 ##### disableDBConnect
 
-A boolean that disables the database connection when Payload starts up.
+A boolean that disables the database connection when Mzinga starts up.
 
 ##### email
 
@@ -125,37 +147,41 @@ An object used to configure SMTP. [Read more](/docs/email/overview).
 
 ##### express
 
-This is your Express app as shown above. Payload will tie into your existing `app` and scope all of its functionalities to sub-routers. By default, Payload will add an `/admin` router and an `/api` router, but you can customize these paths.
+This is your Express app as shown above. Mzinga will tie into your existing `app` and scope all of its functionalities to sub-routers. By default, Mzinga will add an `/admin` router and an `/api` router, but you can customize these paths.
 
 ##### local
 
-A boolean that when set to `true` tells Payload to start in local-only mode which will bypass setting up API routes. When set to `true`, `express` is not required. This is useful when running scripts that need to use Payload's [local-api](/docs/local-api/overview).
+A boolean that when set to `true` tells Mzinga to start in local-only mode which will bypass setting up API routes. When set to `true`, `express` is not required. This is useful when running scripts that need to use Mzinga's [local-api](/docs/local-api/overview).
+
+##### logger
+
+A logger you have already created, used instead of the built-in one. It must be compatible with Pino 10.
 
 ##### loggerDestination
 
-Specify destination stream for the built-in Pino logger that Payload uses for internal logging. See [Pino Docs](https://getpino.io/#/docs/api?id=pino-destination) for more info on what is available.
+Specify destination stream for the built-in Pino logger that Mzinga uses for internal logging. See [Pino Docs](https://getpino.io/#/docs/api?id=pino-destination) for more info on what is available.
 
 ##### loggerOptions
 
-Specify options for the built-in Pino logger that Payload uses for internal logging. See [Pino Docs](https://getpino.io/#/docs/api?id=options) for more info on what is available.
+Specify options for the built-in Pino logger that Mzinga uses for internal logging. See [Pino Docs](https://getpino.io/#/docs/api?id=options) for more info on what is available.
 
 <Banner type="info">
   Mzinga 2.0 uses Pino 10 and pino-pretty 13. A logger passed with the `logger` option must be a
-  Pino 10 logger. Pass objects and errors before the message, for example
-  `payload.logger.error({ err }, 'Could not sync')`: Pino ignores extra arguments after a message
-  without placeholders, and its types now reject them.
+  Pino 10 logger. Pass objects and errors before the message, for example `payload.logger.error(
+  {err}, 'Could not sync')`: Pino ignores extra arguments after a message without placeholders, and
+  its types now reject them.
 </Banner>
 
 ##### onInit
 
-A function that is called immediately following startup that receives the Payload instance as it's only argument.
+A function that is called immediately following startup that receives the Mzinga instance as its only argument.
 
 ### Test it out
 
-After you've gotten this far, it's time to boot up Payload. Start your project in your application's folder to get going.
+After you've gotten this far, it's time to boot up Mzinga. Start your project in your application's folder to get going.
 
-After it starts, you can go to `http://localhost:3000/admin` to create your first Payload user!
+After it starts, you can go to `http://localhost:3000/admin` to create your first Mzinga user!
 
 ### Docker
 
-Looking to deploy Payload with Docker? New projects with `create-mzinga-app` come with a Dockerfile and docker-compose.yml file ready to go. Examples of these files can be seen in our [Deployment docs](/docs/production/deployment#docker).
+Looking to deploy Mzinga with Docker? New projects with `create-mzinga-app` come with a Dockerfile and docker-compose.yml file ready to go. Examples of these files can be seen in our [Deployment docs](/docs/production/deployment#docker).

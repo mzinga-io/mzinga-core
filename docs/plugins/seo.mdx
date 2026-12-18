@@ -2,7 +2,7 @@
 title: SEO Plugin
 label: SEO
 order: 20
-desc: Manage SEO metadata from your Payload admin
+desc: Manage SEO metadata from your Mzinga admin
 keywords: plugins, seo, meta, search, engine, ranking, google
 ---
 
@@ -17,10 +17,10 @@ To help you visualize what your page might look like in a search engine, a previ
 <Banner type="info">
   This plugin is completely open-source and the [source code can be found
   here](https://github.com/mzinga-io/mzinga-core/tree/main/packages/plugin-seo). If you need help,
-  check out our [Community Help](https://payloadcms.com/community-help). If you think you've found a
-  bug, please [open a new
-  issue](https://github.com/mzinga-io/mzinga-core/issues/new?assignees=&labels=plugin%3A%20seo&template=bug_report.md&title=plugin-seo%3A)
-  with as much detail as possible.
+  check out our [GitHub Discussions](https://github.com/mzinga-io/mzinga-core/discussions). If you
+  think you've found a bug, please [open a new
+  issue](https://github.com/mzinga-io/mzinga-core/issues/new/choose) with as much detail as
+  possible.
 </Banner>
 
 ##### Core features
@@ -42,7 +42,7 @@ Install the plugin using any JavaScript package manager like [Yarn](https://yarn
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload config](https://payloadcms.com/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Mzinga config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```ts
 import { buildConfig } from 'mzinga/config';
@@ -102,7 +102,7 @@ Set the `uploadsCollection` to your application's upload-enabled collection slug
 
 ##### `tabbedUI`
 
-When the `tabbedUI` property is `true`, it appends an `SEO` tab onto your config using Payload's [Tabs Field](https://payloadcms.com/docs/fields/tabs). If your collection is not already tab-enabled, meaning the first field in your config is not of type `tabs`, then one will be created for you called `Content`. Defaults to `false`.
+When the `tabbedUI` property is `true`, it appends an `SEO` tab onto your config using Mzinga's [Tabs Field](/docs/fields/tabs). If your collection is not already tab-enabled, meaning the first field in your config is not of type `tabs`, then one will be created for you called `Content`. Defaults to `false`.
 
 <Banner type="info">
   If you wish to continue to use top-level or sidebar fields with `tabbedUI`, you must not let the
@@ -210,12 +210,8 @@ import {
   GenerateTitle,
   GenerateDescription,
   GenerateURL,
-} from '@mzinga/plugin-seo/types';
+} from '@mzinga/plugin-seo/types'
 ```
-
-## Examples
-
-The [Templates Directory](https://github.com/mzinga-io/mzinga-core/tree/main/templates) contains an official [Website Template](https://github.com/mzinga-io/mzinga-core/tree/main/templates/website) and [E-commerce Template](https://github.com/mzinga-io/mzinga-core/tree/main/templates/ecommerce) which demonstrates exactly how to configure this plugin in Payload and implement it on your front-end.
 
 ## Screenshots
 

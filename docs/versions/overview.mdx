@@ -7,11 +7,11 @@ keywords: version history, revisions, audit log, draft, publish, restore, autosa
 ---
 
 <Banner>
-  Payload's powerful Versions functionality allows you to keep a running history of changes over
-  time and extensible to fit any content publishing workflow.
+  Mzinga's powerful Versions functionality allows you to keep a running history of changes over time
+  and extensible to fit any content publishing workflow.
 </Banner>
 
-When enabled, Payload will automatically scaffold a new Collection in your database to store versions of your document(s) over time, and the Admin UI will be extended with additional views that allow you to browse document versions, view diffs in order to see exactly what has changed in your documents (and when they changed), and restore documents back to prior versions easily.
+When enabled, Mzinga will automatically scaffold a new Collection in your database to store versions of your document(s) over time, and the Admin UI will be extended with additional views that allow you to browse document versions, view diffs in order to see exactly what has changed in your documents (and when they changed), and restore documents back to prior versions easily.
 
 ![Versions](/images/docs/versions.png)
 _Comparing an old version to a newer version of a document_
@@ -37,7 +37,7 @@ Versions support a few different levels of functionality that each come with the
 
 ##### Versions enabled, drafts disabled
 
-If you enable versions but keep draft mode disabled, Payload will simply create a new version of a document each time you update a document. This is great for use cases where you need to retain a history of all document updates over time, but always want to treat the newest document version as the version that is "published".
+If you enable versions but keep draft mode disabled, Mzinga will simply create a new version of a document each time you update a document. This is great for use cases where you need to retain a history of all document updates over time, but always want to treat the newest document version as the version that is "published".
 
 For example, a use case for "versions enabled, drafts disabled" could be on a collection of users, where you might want to keep a version history (or audit log) of all changes ever made to users - but any changes to users should _always_ be treated as "published" and you have no need to maintain a "draft" version of a user.
 

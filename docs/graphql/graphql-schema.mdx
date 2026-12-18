@@ -6,11 +6,11 @@ desc: Output your own GraphQL schema based on your collections and globals to a 
 keywords: headless cms, typescript, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
-When working with GraphQL it is useful to have the schema for development of other projects that need to call on your GraphQL endpoint. In Payload the schema is controlled by your collections and globals and is made available to the developer or third parties, it is not necessary for developers using Payload to write schema types manually.
+When working with GraphQL it is useful to have the schema for development of other projects that need to call on your GraphQL endpoint. In Mzinga the schema is controlled by your collections and globals and is made available to the developer or third parties, it is not necessary for developers using Mzinga to write schema types manually.
 
 ### Schema generation script
 
-Run the following command in a Payload project to generate your project's GraphQL schema from Payload:
+Run the following command in a Mzinga project to generate your project's GraphQL schema from Mzinga:
 
 ```
 mzinga generate:graphQLSchema
@@ -67,19 +67,20 @@ type Collection1 {
 }
 ```
 
-The above example outputs all your definitions to a file relative from your payload config as `./graphql/schema.graphql`. By default, the file will be output to your current working directory as `schema.graphql`.
+The above example outputs all your definitions to a file relative from your Mzinga config as `./graphql/schema.graphql`. By default, the file will be output to your current working directory as `schema.graphql`.
 
 #### Adding an NPM script
 
 <Banner type="warning">
   **Important**
 
-  Payload needs to be able to find your config to generate your GraphQL schema.
+Mzinga needs to be able to find your config to generate your GraphQL schema.
+
 </Banner>
 
-Payload will automatically try and locate your config, but might not always be able to find it. For example, if you are working in a `/src` directory or similar, you need to tell Payload where to find your config manually by using an environment variable. If this applies to you, you can create an NPM script to make generating your types easier.
+Mzinga will automatically try and locate your config, but might not always be able to find it. For example, if you are working in a `/src` directory or similar, you need to tell Mzinga where to find your config manually by using an environment variable. If this applies to you, you can create an NPM script to make generating your types easier.
 
-To add an NPM script to generate your types and show Payload where to find your config, open your `package.json` and update the `scripts` property to the following:
+To add an NPM script to generate your types and show Mzinga where to find your config, open your `package.json` and update the `scripts` property to the following:
 
 ```json
 {

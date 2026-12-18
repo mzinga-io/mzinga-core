@@ -27,10 +27,10 @@ but different parents.
 <Banner type="info">
   This plugin is completely open-source and the [source code can be found
   here](https://github.com/mzinga-io/mzinga-core/tree/main/packages/plugin-nested-docs). If you need
-  help, check out our [Community Help](https://payloadcms.com/community-help). If you think you've
-  found a bug, please [open a new
-  issue](https://github.com/mzinga-io/mzinga-core/issues/new?assignees=&labels=plugin%3A%20nested-docs&template=bug_report.md&title=plugin-nested-docs%3A)
-  with as much detail as possible.
+  help, check out our [GitHub Discussions](https://github.com/mzinga-io/mzinga-core/discussions). If
+  you think you've found a bug, please [open a new
+  issue](https://github.com/mzinga-io/mzinga-core/issues/new/choose) with as much detail as
+  possible.
 </Banner>
 
 ##### Core features
@@ -53,7 +53,7 @@ or [PNPM](https://pnpm.io):
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload config](https://payloadcms.com/docs/configuration/overview), call the plugin
+In the `plugins` array of your [Mzinga config](/docs/configuration/overview), call the plugin
 with [options](#options):
 
 ```ts
@@ -223,9 +223,9 @@ If overriding the `name` of either `breadcrumbs` or `parent` fields, you must sp
 
 ## Localization
 
-This plugin supports localization by default. If the `localization` property is set in your Payload config,
-the `breadcrumbs` field is automatically localized. For more details on how localization works in Payload, see
-the [Localization](https://payloadcms.com/docs/configuration/localization) docs.
+This plugin supports localization by default. If the `localization` property is set in your Mzinga config,
+the `breadcrumbs` field is automatically localized. For more details on how localization works in Mzinga, see
+the [Localization](/docs/configuration/localization) docs.
 
 ## TypeScript
 
@@ -239,8 +239,4 @@ import { PluginConfig, GenerateURL, GenerateLabel } from '@mzinga/plugin-nested-
 
 The [Examples Directory](https://github.com/mzinga-io/mzinga-core/tree/main/examples) contains an
 official [Nested Docs Plugin Example](https://github.com/mzinga-io/mzinga-core/tree/main/examples/nested-docs) which
-demonstrates exactly how to configure this plugin in Payload and implement it on your front-end.
-The [Templates Directory](https://github.com/mzinga-io/mzinga-core/tree/main/templates) also contains an
-official [Website Template](https://github.com/mzinga-io/mzinga-core/tree/main/templates/website)
-and [E-commerce Template](https://github.com/mzinga-io/mzinga-core/tree/main/templates/ecommerce), both of which use this
-plugin.
+demonstrates exactly how to configure this plugin in Mzinga and implement it on your front-end.

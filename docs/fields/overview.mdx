@@ -2,13 +2,13 @@
 title: Fields Overview
 label: Overview
 order: 10
-desc: Fields are the building blocks of Payload, find out how to add or remove a field, change field type, add hooks, define access control and validation.
+desc: Fields are the building blocks of Mzinga, find out how to add or remove a field, change field type, add hooks, define access control and validation.
 keywords: overview, fields, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
 <Banner type="info">
-  Fields are the building blocks of Payload. Collections and Globals both use Fields to define the
-  shape of the data that they store. Payload offers a wide variety of field types - both simple and
+  Fields are the building blocks of Mzinga. Collections and Globals both use Fields to define the
+  shape of the data that they store. Mzinga offers a wide variety of field types - both simple and
   complex.
 </Banner>
 
@@ -62,24 +62,24 @@ export const Page: CollectionConfig = {
 
 ### Field-level hooks
 
-One of the most powerful parts about Payload is its ability for you to define field-level hooks that can control the logic of your fields to a fine-grained level. for more information about how to define field hooks, [click here](/docs/hooks/overview#field-hooks).
+One of the most powerful parts about Mzinga is its ability for you to define field-level hooks that can control the logic of your fields to a fine-grained level. for more information about how to define field hooks, [click here](/docs/hooks/fields).
 
 ### Field-level access control
 
-In addition to being able to define access control on a document-level, you can define extremely granular permissions on a field by field level. For more information about field-level access control, [click here](/docs/access-control/overview#fields).
+In addition to being able to define access control on a document-level, you can define extremely granular permissions on a field by field level. For more information about field-level access control, [click here](/docs/access-control/fields).
 
 ### Field names
 
 All fields require a `name` property. This is the key that will be used to store and retrieve the field's value in the database. This property must be unique within the Collection, Global, or nested group that it is defined in.
 
-Payload reserves various field names for internal use. Using reserved field names will result in your field being sanitized from the config.
+Mzinga reserves various field names for internal use. Using reserved field names will result in your field being sanitized from the config.
 
 The following field names are forbidden and cannot be used:
 
-  - `__v`
-  - `salt`
-  - `hash`
-  - `file`
+- `__v`
+- `salt`
+- `hash`
+- `file`
 
 ### Validation
 
@@ -90,15 +90,15 @@ There are two arguments available to custom validation functions.
 1. The value which is currently assigned to the field
 2. An optional object with dynamic properties for more complex validation having the following:
 
-| Property      | Description                                                                                                              |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `data`        | An object of the full collection or global document.                                                                     |
-| `siblingData` | An object of the document data limited to fields within the same parent to the field.                                    |
-| `operation`   | Will be "create" or "update" depending on the UI action or API call.                                                     |
-| `id`          | The value of the collection `id`, will be `undefined` on create request.                                                 |
-| `t`           | The function for translating text, [more](/docs/configuration/i18n).                                                     |
-| `user`        | The currently authenticated user object.                                                                                 |
-| `payload`     | If the `validate` function is being executed on the server, Payload will be exposed for easily running local operations. |
+| Property      | Description                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `data`        | An object of the full collection or global document.                                                                    |
+| `siblingData` | An object of the document data limited to fields within the same parent to the field.                                   |
+| `operation`   | Will be "create" or "update" depending on the UI action or API call.                                                    |
+| `id`          | The value of the collection `id`, will be `undefined` on create request.                                                |
+| `t`           | The function for translating text, [more](/docs/configuration/i18n).                                                    |
+| `user`        | The currently authenticated user object.                                                                                |
+| `payload`     | If the `validate` function is being executed on the server, Mzinga will be exposed for easily running local operations. |
 
 Example:
 
@@ -128,7 +128,7 @@ export const Orders: CollectionConfig = {
 }
 ```
 
-When supplying a field `validate` function, Payload will use yours in place of the default. To make use of the default field validation in your custom logic you can import, call and return the result as needed.
+When supplying a field `validate` function, Mzinga will use yours in place of the default. To make use of the default field validation in your custom logic you can import, call and return the result as needed.
 
 For example:
 
@@ -191,7 +191,7 @@ In addition to each field's base configuration, you can define specific traits a
 
 ### Custom components
 
-All Payload fields support the ability to swap in your own React components with ease. For more information, including examples, [click here](/docs/admin/components#fields).
+All Mzinga fields support the ability to swap in your own React components with ease. For more information, including examples, [click here](/docs/admin/components#fields).
 
 ### Conditional logic
 
@@ -326,7 +326,7 @@ This component will count the number of characters entered, as well as display t
 
 ### TypeScript
 
-You can import the internal Payload `Field` type as well as other common field types as follows:
+You can import the internal Mzinga `Field` type as well as other common field types as follows:
 
 ```ts
 import type { Field } from 'mzinga/types'

@@ -298,7 +298,7 @@ import { CollectionAfterForgotPasswordHook } from 'mzinga/types'
 
 const afterForgotPasswordHook: CollectionAfterForgotPasswordHook = async ({
   args, // arguments passed into the operation
-  context, 
+  context,
   collection, // The collection which this hook is being run on
 }) => {...}
 ```
@@ -312,7 +312,7 @@ import type { CollectionRefreshHook } from 'mzinga/types'
 
 const myRefreshHook: CollectionRefreshHook = async ({
   args, // arguments passed into the `refresh` operation
-  user, // the user as queried from the database 
+  user, // the user as queried from the database
 }) => {...}
 ```
 
@@ -325,13 +325,13 @@ import type { CollectionMeHook } from 'mzinga/types'
 
 const meHook: CollectionMeHook = async ({
   args, // arguments passed into the `me` operation
-  user, // the user as queried from the database 
+  user, // the user as queried from the database
 }) => {...}
 ```
 
 ## TypeScript
 
-Payload exports a type for each Collection hook which can be accessed as follows:
+Mzinga exports a type for each Collection hook which can be accessed as follows:
 
 ```ts
 import type {

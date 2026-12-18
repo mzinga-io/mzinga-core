@@ -1,0 +1,46 @@
+---
+title: What is Mzinga?
+label: What is Mzinga?
+order: 10
+desc: Mzinga is an open source, headless Content Management System (CMS) and application framework built on Node.js, Express, MongoDB and React.
+keywords: documentation, getting started, guide, Content Management System, cms, headless, javascript, node, react, express, mzinga
+---
+
+Mzinga is a headless CMS and application framework. You describe your data in a TypeScript config, and Mzinga gives you a database layer, APIs, authentication, access control and an admin panel for it. It runs inside your own Express app, so you can extend it with your own code wherever you need to.
+
+Mzinga started as a fork of [Payload](https://github.com/payloadcms/payload) v2 and is now developed independently, in the open, at [mzinga-io/mzinga-core](https://github.com/mzinga-io/mzinga-core). Everything in the core repository is open source.
+
+Out of the box, Mzinga gives you:
+
+- Storage for your data in MongoDB, through `@mzinga/db-mongodb`
+- Full [REST](/docs/rest-api/overview) and [GraphQL](/docs/graphql/overview) APIs, and a [Local API](/docs/local-api/overview) to use Mzinga directly from Node.js
+- [Authentication](/docs/authentication/overview), with registration, email verification, login, password reset and API keys
+- [Access control](/docs/access-control/overview) at the collection, document and field level
+- [File uploads](/docs/upload/overview) and image resizing
+- [Versions, drafts and autosave](/docs/versions/overview)
+- [Localization](/docs/configuration/localization) of your content and [i18n](/docs/configuration/i18n) of the admin panel
+- An [admin panel](/docs/admin/overview) built with React and generated from your config, that you can extend with your own components
+- [Hooks](/docs/hooks/overview) to run your own logic before and after every operation
+- [Collections registered at runtime](/docs/configuration/live-collections), without restarting the server
+- [Plugins](/docs/plugins/overview) for SEO, search, redirects, nested docs, forms, Stripe, Sentry, OpenID Connect login and collection exports
+
+## What does "headless" mean?
+
+A headless CMS is a system that sticks to what it's good at: managing content. It gives editors an effective way to author and maintain content, but doesn't control how and where that content is used.
+
+This keeps the editing experience focused, and leaves designers and developers free to build the front-end with any technology. Traditional content management systems bind the presentation of your content to its storage, which limits what you can build with it.
+
+Mzinga only serves your content through its APIs. Your websites, apps and other services read it from there, with the framework of your choice.
+
+## Why Mzinga?
+
+- **Designed in code.** Collections, fields, access control and hooks are plain TypeScript, so they live in version control and are reviewed like the rest of your code. Editors use the admin panel without writing any code.
+- **Self-hosted.** Mzinga runs wherever you run Node.js and MongoDB, on your own servers or in your own cloud.
+- **Extensible.** Every part of Mzinga can be extended through hooks, custom endpoints, custom admin components and plugins.
+- **Open source.** Mzinga is MIT licensed and maintained in the open on GitHub.
+
+## Next steps
+
+- Read about the [concepts](/docs/getting-started/concepts) Mzinga is built on.
+- [Install Mzinga](/docs/getting-started/installation) in a new or existing project.
+- Upgrading from Mzinga 1.x? Read [Migrating to Mzinga 2.0](/docs/getting-started/migrating-to-2.0).

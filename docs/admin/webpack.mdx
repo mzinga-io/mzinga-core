@@ -2,11 +2,11 @@
 title: Webpack
 label: Webpack
 order: 80
-desc: The Payload admin panel uses Webpack 5 and supports many common functionalities such as SCSS and Typescript out of the box to give you more freedom.
+desc: The Mzinga admin panel uses Webpack 5 and supports many common functionalities such as SCSS and Typescript out of the box to give you more freedom.
 keywords: admin, webpack, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
-Payload has a Webpack (v5) bundler that you can build the Admin panel with. For now, we recommended using it because it is stable. If you are feeling a bit more adventurous you can give the [Vite](/docs/admin/vite) bundler a shot.
+Mzinga has a Webpack (v5) bundler that you can build the Admin panel with. For now, we recommended using it because it is stable. If you are feeling a bit more adventurous you can give the [Vite](/docs/admin/vite) bundler a shot.
 
 Out of the box, the Webpack bundler supports common functionalities such as SCSS and Typescript, but there are many cases where you may need to add support for additional functionalities.
 
@@ -36,20 +36,21 @@ export default buildConfig({
 <Banner type="warning">
   **Loaders in Mzinga 2.0:**
 
-  The bundler uses `css-loader` 7, `mini-css-extract-plugin` 2, `postcss-loader` 8,
-  `postcss-preset-env` 11, `sass-loader` 17 with [Dart Sass 2](/docs/admin/customizing-css#sass-2),
-  `webpack-dev-middleware` 8 and `webpack-bundle-analyzer` 5. If your `admin.webpack` function
-  changes the style rules, use the current loader options: `css-loader`'s `url` option takes
-  `true`, `false` or `{ filter: (url, resourcePath) => boolean }` (a function on its own is
-  rejected), `css-loader` 7 uses named exports for CSS modules by default, and `sass-loader` only
-  supports the modern Sass API, so `sassOptions` take the [modern
-  options](https://sass-lang.com/documentation/js-api/interfaces/options/) (for example `loadPaths`
-  instead of `includePaths`).
+The bundler uses `css-loader` 7, `mini-css-extract-plugin` 2, `postcss-loader` 8,
+`postcss-preset-env` 11, `sass-loader` 17 with [Dart Sass 2](/docs/admin/customizing-css#sass-2),
+`webpack-dev-middleware` 8 and `webpack-bundle-analyzer` 5. If your `admin.webpack` function
+changes the style rules, use the current loader options: `css-loader`'s `url` option takes
+`true`, `false` or `{ filter: (url, resourcePath) => boolean }` (a function on its own is
+rejected), `css-loader` 7 uses named exports for CSS modules by default, and `sass-loader` only
+supports the modern Sass API, so `sassOptions` take the [modern
+options](https://sass-lang.com/documentation/js-api/interfaces/options/) (for example `loadPaths`
+instead of `includePaths`).
+
 </Banner>
 
 ### Extending Webpack
 
-If you need to extend the Webpack config, you can do so by passing a function to the `admin.webpack` property on your Payload config.
+If you need to extend the Webpack config, you can do so by passing a function to the `admin.webpack` property on your Mzinga config.
 The function will receive the Webpack config as an argument and should return the modified config.
 
 ```ts

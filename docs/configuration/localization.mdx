@@ -2,19 +2,19 @@
 title: Localization
 label: Localization
 order: 50
-desc: Add and maintain as many locales as you need by adding Localization to your Payload config, set options for default locale, fallbacks, fields and more.
+desc: Add and maintain as many locales as you need by adding Localization to your Mzinga config, set options for default locale, fallbacks, fields and more.
 keywords: localization, internationalization, i18n, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
-Payload features deep field-based localization support. Maintaining as many locales as you need is easy. All
+Mzinga features deep field-based localization support. Maintaining as many locales as you need is easy. All
 localization support is opt-in by default. To do so, follow the two steps below.
 
-### Enabling in the Payload config
+### Enabling in the Mzinga config
 
-Add the `localization` property to your Payload config to enable localization project-wide. You'll need to provide a
+Add the `localization` property to your Mzinga config to enable localization project-wide. You'll need to provide a
 list of all locales that you'd like to support as well as set a few other options.
 
-**Example Payload config set up for localization:**
+**Example Mzinga config set up for localization:**
 
 ```ts
 import { buildConfig } from 'mzinga/config'
@@ -31,7 +31,7 @@ export default buildConfig({
 })
 ```
 
-**Example Payload config set up for localization with full locales objects:**
+**Example Mzinga config set up for localization with full locales objects:**
 
 ```ts
 import { buildConfig } from 'mzinga/config'
@@ -60,7 +60,7 @@ export default buildConfig({
 })
 ```
 
-**Example Payload config set up for localization with full locales objects (
+**Example Mzinga config set up for localization with full locales objects (
 including [internationalization](/docs/configuration/i18n) support):**
 
 ```ts
@@ -106,7 +106,7 @@ language and country codes (ISO 3166‑1) such as `en-US`, `en-UK`, `es-MX`, etc
 ### Locale Properties:
 
 | Option               | Description                                                                                                                    |
-|----------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **`code`** \*        | Unique code to identify the language throughout the APIs for `locale` and `fallbackLocale`                                     |
 | **`label`**          | A string to use for the selector when choosing a language, or an object keyed on the i18n keys for different languages in use. |
 | **`rtl`**            | A boolean that when true will make the admin UI display in Right-To-Left.                                                      |
@@ -127,7 +127,7 @@ fall back to the fallback locale value. If this property is not enabled, the val
 
 ### Field by field localization
 
-Payload localization works on a **field** level—not a document level. In addition to configuring the base Payload config
+Mzinga localization works on a **field** level—not a document level. In addition to configuring the base Mzinga config
 to support localization, you need to specify each field that you would like to localize.
 
 **Here is an example of how to enable localization for a field:**
@@ -151,19 +151,21 @@ and `block`s.
 <Banner>
   **Note:**
 
-  Enabling localization for field types that support nested fields will automatically create
-  localized "sets" of all fields contained within the field. For example, if you have a page layout
-  using a blocks field type, you have the choice of either localizing the full layout, by enabling
-  localization on the top-level blocks field, or only certain fields within the layout.
+Enabling localization for field types that support nested fields will automatically create
+localized "sets" of all fields contained within the field. For example, if you have a page layout
+using a blocks field type, you have the choice of either localizing the full layout, by enabling
+localization on the top-level blocks field, or only certain fields within the layout.
+
 </Banner>
 
 <Banner type="warning">
   **Important:**
 
-  When converting an existing field to or from `localized: true` the data structure in the document
-  will change for this field and so existing data for this field will be lost. Before changing the
-  localization setting on fields with existing data, you may need to consider a field migration
-  strategy.
+When converting an existing field to or from `localized: true` the data structure in the document
+will change for this field and so existing data for this field will be lost. Before changing the
+localization setting on fields with existing data, you may need to consider a field migration
+strategy.
+
 </Banner>
 
 ### Retrieving localized docs
@@ -182,7 +184,7 @@ Specify your desired locale by providing the `locale` query parameter directly i
 **`?fallback-locale=`**
 
 Specify fallback locale to be used by providing the `fallback-locale` query parameter. This can be provided as either a
-valid locale as provided to your base Payload config, or `'null'`, `'false'`, or `'none'` to disable falling back.
+valid locale as provided to your base Mzinga config, or `'null'`, `'false'`, or `'none'` to disable falling back.
 
 **Example:**
 
@@ -204,11 +206,11 @@ The `fallbackLocale` arg will accept valid locales as well as `none` to disable 
 
 ```graphql
 query {
-    Posts(locale: de, fallbackLocale: none) {
-        docs {
-            title
-        }
+  Posts(locale: de, fallbackLocale: none) {
+    docs {
+      title
     }
+  }
 }
 ```
 
@@ -237,7 +239,8 @@ const posts = await payload.find({
 <Banner type="alert">
   **Tip:**
 
-  The REST and Local APIs can return all localization data in one request by passing 'all' or '*' as
-  the **locale** parameter. The response will be structured so that field values come
-  back as the full objects keyed for each locale instead of the single, translated value.
+The REST and Local APIs can return all localization data in one request by passing 'all' or '\*' as
+the **locale** parameter. The response will be structured so that field values come
+back as the full objects keyed for each locale instead of the single, translated value.
+
 </Banner>

@@ -2,24 +2,24 @@
 title: GraphQL Overview
 label: Overview
 order: 10
-desc: Payload ships with a fully featured and extensible GraphQL API, which can be used in addition to the REST and Local APIs to give you more flexibility.
+desc: Mzinga ships with a fully featured and extensible GraphQL API, which can be used in addition to the REST and Local APIs to give you more flexibility.
 keywords: graphql, resolvers, mutations, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
-In addition to its REST and Local APIs, Payload ships with a fully featured and extensible GraphQL API.
+In addition to its REST and Local APIs, Mzinga ships with a fully featured and extensible GraphQL API.
 
-By default, the GraphQL API is exposed via `/api/graphql`, but you can customize this URL via specifying your `routes` within the main Payload config.
+By default, the GraphQL API is exposed via `/api/graphql`, but you can customize this URL via specifying your `routes` within the main Mzinga config.
 
 The labels you provide for your Collections and Globals are used to name the GraphQL types that are created to correspond to your config. Special characters and spaces are removed.
 
 ## GraphQL Options
 
-At the top of your Payload config you can define all the options to manage GraphQL.
+At the top of your Mzinga config you can define all the options to manage GraphQL.
 
 | Option                          | Description                                                                                                                                                   |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mutations`                     | Any custom Mutations to be added in addition to what Payload provides. [More](/docs/graphql/extending)                                                        |
-| `queries`                       | Any custom Queries to be added in addition to what Payload provides. [More](/docs/graphql/extending)                                                          |
+| `mutations`                     | Any custom Mutations to be added in addition to what Mzinga provides. [More](/docs/graphql/extending)                                                         |
+| `queries`                       | Any custom Queries to be added in addition to what Mzinga provides. [More](/docs/graphql/extending)                                                           |
 | `maxComplexity`                 | A number used to set the maximum allowed complexity allowed by requests [More](/docs/graphql/overview#query-complexity-limits)                                |
 | `disablePlaygroundInProduction` | A boolean that if false will serve GraphiQL in production, defaults to true. [More](/docs/graphql/overview#graphiql)                                          |
 | `disable`                       | A boolean that if true will disable the GraphQL entirely, defaults to false.                                                                                  |
@@ -41,14 +41,14 @@ export const PublicUser: CollectionConfig = {
 }
 ```
 
-**Payload will automatically open up the following queries:**
+**Mzinga will automatically open up the following queries:**
 
-| Query Name              | Operation           |
-| ------------------      | ------------------- |
-| **`PublicUser`**        | `findByID`          |
-| **`PublicUsers`**       | `find`              |
-| **`countPublicUsers`**  | `count`             |
-| **`mePublicUser`**      | `me` auth operation |
+| Query Name             | Operation           |
+| ---------------------- | ------------------- |
+| **`PublicUser`**       | `findByID`          |
+| **`PublicUsers`**      | `find`              |
+| **`countPublicUsers`** | `count`             |
+| **`mePublicUser`**     | `me` auth operation |
 
 **And the following mutations:**
 
@@ -80,7 +80,7 @@ const Header: GlobalConfig = {
 }
 ```
 
-**Payload will open the following query:**
+**Mzinga will open the following query:**
 
 | Query Name   | Operation |
 | ------------ | --------- |
@@ -94,9 +94,9 @@ const Header: GlobalConfig = {
 
 ## Preferences
 
-User [preferences](/docs/admin/overview#preferences) for the admin panel are also available to GraphQL the same way as other collection schemas are generated. To query preferences you must supply an authorization token in the header and only the preferences of that user will be accessible.
+User [preferences](/docs/admin/preferences) for the admin panel are also available to GraphQL the same way as other collection schemas are generated. To query preferences you must supply an authorization token in the header and only the preferences of that user will be accessible.
 
-**Payload will open the following query:**
+**Mzinga will open the following query:**
 
 | Query Name       | Operation |
 | ---------------- | --------- |
@@ -122,13 +122,14 @@ Mzinga 2.0 replaced GraphQL Playground, which is no longer maintained, with Grap
 <Banner type="success">
   **Tip:**
 
-  To see more regarding how the above queries and mutations are used, visit GraphiQL
-  (by default at
-  [http://localhost:3000/api/graphql-playground](http://localhost:3000/api/graphql-playground))
-  while your server is running. There, you can use the documentation explorer to
-  see a ton of detail about how GraphQL operates within Payload.
+To see more regarding how the above queries and mutations are used, visit GraphiQL
+(by default at
+[http://localhost:3000/api/graphql-playground](http://localhost:3000/api/graphql-playground))
+while your server is running. There, you can use the documentation explorer to
+see a ton of detail about how GraphQL operates within Mzinga.
+
 </Banner>
 
 ## Query complexity limits
 
-Payload comes with a built-in query complexity limiter to prevent bad people from trying to slow down your server by running massive queries. To learn more, [click here](/docs/production/preventing-abuse#limiting-graphql-complexity).
+Mzinga comes with a built-in query complexity limiter to prevent bad people from trying to slow down your server by running massive queries. To learn more, [click here](/docs/production/preventing-abuse#limiting-graphql-complexity).

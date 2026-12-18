@@ -11,20 +11,13 @@ keywords: row, fields, config, configuration, documentation, Content Management 
   can place fields within a nice layout component that can be collapsed / expanded.
 </Banner>
 
-<LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/fields/collapsible.png"
-  srcDark="https://payloadcms.com/images/docs/fields/collapsible-dark.png"
-  alt="Shows a Collapsible field in the Payload admin panel"
-  caption="Admin panel screenshot of a Collapsible field"
-/>
-
 ### Config
 
 | Option          | Description                                                                                                                                                                  |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`label`** \*  | A label to render within the header of the collapsible component. This can be a string, function or react component. Function/components receive `({ data, path })` as args. |
 | **`fields`** \* | Array of field types to nest within this Collapsible.                                                                                                                        |
-| **`admin`**     | Admin-specific configuration. See below for [more detail](#admin-config).                                                                                                    |
+| **`admin`**     | Admin-specific configuration. See below for [more detail](/docs/fields/overview#admin-config).                                                                               |
 | **`custom`**    | Extension point for adding custom data (e.g. for plugins)                                                                                                                    |
 
 _\* An asterisk denotes that a property is required._

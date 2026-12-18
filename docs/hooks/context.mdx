@@ -3,7 +3,7 @@ title: Context
 label: Context
 order: 50
 desc: Context allows you to pass in extra data that can be shared between hooks
-keywords: hooks, context, payload context, payloadcontext, data, extra data, shared data, shared, extra
+keywords: hooks, context, mzinga context, data, extra data, shared data, shared, extra
 ---
 
 The `context` object in hooks is used to share data across different hooks. The persists throughout the entire lifecycle of a request and is available within every hook. This allows you to add logic to your hooks based on the request state by setting properties to `req.context` and using them elsewhere.
@@ -51,9 +51,7 @@ const Customer: CollectionConfig = {
       },
     ],
   },
-  fields: [
-    /* ... */
-  ],
+  fields: [/* ... */],
 }
 ```
 
@@ -80,9 +78,7 @@ const Customer: CollectionConfig = {
       },
     ],
   },
-  fields: [
-    /* ... */
-  ],
+  fields: [/* ... */],
 }
 ```
 
@@ -114,9 +110,7 @@ const MyCollection: CollectionConfig = {
       },
     ],
   },
-  fields: [
-    /* ... */
-  ],
+  fields: [/* ... */],
 }
 ```
 
