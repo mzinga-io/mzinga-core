@@ -218,9 +218,7 @@ jobs:
           - field-error-states
           - fields-relationship
           # - fields
-          # - live-preview
           - localization
-          # - plugin-nested-docs #TODO: temporarily disabled tests
           # - plugin-seo #TODO: temporarily disabled tests
           - refresh-permissions
           # - uploads
@@ -363,10 +361,7 @@ jobs:
         pkg:
           - db-mongodb
           - bundler-webpack
-          - bundler-vite
           - richtext-slate
-          - live-preview
-          - live-preview-react
 
     steps:
       - name: 'Cleanup build folder'
@@ -407,10 +402,7 @@ jobs:
           - plugin-cloud-storage
           - plugin-export-collections
           - plugin-form-builder
-          - plugin-nested-docs
           - plugin-oidc
-          - plugin-search
-          - plugin-sentry
           - plugin-seo
 
     steps:

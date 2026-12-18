@@ -55,16 +55,9 @@ module.exports = [
   },
   {
     name: 'mzinga/bundlers',
-    files: ['packages/bundler-vite/**/*.ts', 'packages/bundler-webpack/**/*.ts'],
+    files: ['packages/bundler-webpack/**/*.ts'],
     rules: {
       '@typescript-eslint/no-redundant-type-constituents': 'off',
-    },
-  },
-  {
-    name: 'mzinga/plugin-nested-docs',
-    files: ['packages/plugin-nested-docs/**/*.ts'],
-    rules: {
-      'perfectionist/sort-objects': 'off',
     },
   },
   {

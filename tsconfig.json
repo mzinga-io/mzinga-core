@@ -34,17 +34,11 @@
   "references": [
     // if your tsconfig is something different
     { "path": "./packages/db-mongodb" },
-    { "path": "./packages/live-preview" },
-    { "path": "./packages/live-preview-react" },
     { "path": "./packages/mzinga" },
     { "path": "./packages/plugin-cloud-storage" },
     { "path": "./packages/plugin-export-collections" },
     { "path": "./packages/plugin-form-builder" },
-    { "path": "./packages/plugin-nested-docs" },
     { "path": "./packages/plugin-oidc" },
-    { "path": "./packages/plugin-redirects" },
-    { "path": "./packages/plugin-relationship-object-ids" },
-    { "path": "./packages/plugin-search" },
     { "path": "./packages/plugin-seo" },
     { "path": "./packages/richtext-slate" }
   ]

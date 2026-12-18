@@ -24,7 +24,6 @@ import type {
   Endpoint,
   EntityDescription,
   GeneratePreviewURL,
-  LivePreviewConfig,
 } from '../../config/types'
 import type { DBIdentifierName } from '../../database/types'
 import type { MzingaRequest, RequestContext } from '../../express/types'
@@ -277,7 +276,6 @@ export type CollectionAdminOptions = {
                  * Replace or modify individual nested routes, or add new ones:
                  * + `Default` - `/admin/collections/:collection/:id`
                  * + `API` - `/admin/collections/:collection/:id/api`
-                 * + `LivePreview` - `/admin/collections/:collection/:id/preview`
                  * + `References` - `/admin/collections/:collection/:id/references`
                  * + `Relationships` - `/admin/collections/:collection/:id/relationships`
                  * + `Versions` - `/admin/collections/:collection/:id/versions`
@@ -286,7 +284,6 @@ export type CollectionAdminOptions = {
                  */
                 API?: AdminViewComponent | Partial<EditViewConfig>
                 Default?: AdminViewComponent | Partial<EditViewConfig>
-                LivePreview?: AdminViewComponent | Partial<EditViewConfig>
                 Version?: AdminViewComponent | Partial<EditViewConfig>
                 Versions?: AdminViewComponent | Partial<EditViewConfig>
                 // TODO: uncomment these as they are built
@@ -344,10 +341,6 @@ export type CollectionAdminOptions = {
    * Additional fields to be searched via the full text search
    */
   listSearchableFields?: string[]
-  /**
-   * Live preview options
-   */
-  livePreview?: LivePreviewConfig
   pagination?: {
     defaultLimit?: number
     limits?: number[]

@@ -97,13 +97,13 @@ The `rootDir` option and the `LoadResult` type are gone: the export is returned 
 | Package                                              | Version for Mzinga 2.0          | When                                                                                  |
 | ---------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- |
 | `express`                                            | 5.x                             | You create the Express app (`server.ts`). An Express 4 app doesn't work with 2.0.     |
-| `react`, `react-dom`                                 | 19.x                            | Always when you have custom admin components; peer of the plugins and `bundler-vite`. |
+| `react`, `react-dom`                                 | 19.x                            | Always when you have custom admin components; peer of the plugins. |
 | `@types/react`, `@types/react-dom`                   | 19.x                            | TypeScript projects with custom components.                                           |
 | `react-router`                                       | 7.x (same as `mzinga`)          | Custom components that use routing. Remove `react-router-dom`.                        |
 | `react-i18next`                                      | 18.x                            | Peer of `plugin-oidc` and `plugin-export-collections`; components that translate.     |
 | `slate`, `slate-react`, `slate-history`, `slate-dom` | 0.148.x                         | Custom rich text elements, leaves or plugins.                                         |
 | `slate-hyperscript`                                  | 0.138.x                         | If you use it.                                                                        |
-| `mongoose`                                           | 9.x                             | You import mongoose; peer of `plugin-relationship-object-ids`.                        |
+| `mongoose`                                           | 9.x                             | You import mongoose.                        |
 | `mongodb`                                            | 7.x (the version mongoose uses) | You use the driver directly. Two driver versions mean two BSON versions.              |
 | `graphql`                                            | 17.x                            | Custom scalars, codegen or other GraphQL libraries.                                   |
 | `nodemailer`                                         | 10.x                            | You build your own transport. Remove `@types/nodemailer`.                             |
@@ -379,7 +379,6 @@ If you have custom elements, leaves or Slate plugins, or anything else that impo
 ### SCSS and bundlers
 
 - **Dart Sass 2** compiles all admin SCSS. Replace `/` division with `math.div()` or `calc()`, and the removed colour functions (`darken()`, `lighten()`, `transparentize()`, ...) with `color.adjust()`, `color.scale()` or `color.channel()`. `@elseif` is gone, and the working directory is no longer a load path. `@import` still works. See [Sass 2](../admin/customizing-css.mdx#sass-2).
-- **Vite 8.** If you customise `admin.vite`, it receives and returns a Vite 8 config: `build.rolldownOptions` instead of `rollupOptions`, `optimizeDeps.rolldownOptions` instead of `esbuildOptions`, plugins that support Vite 8, and `export type` for type-only re-exports. See [Vite](../admin/vite.mdx).
 - **webpack loaders.** If your `admin.webpack` function changes the style rules: css-loader 7's `url` option takes `{ filter }`, not a function, and sass-loader 17 only takes the modern Sass options (`loadPaths`, not `includePaths`). Mzinga's own rules keep CSS modules on default exports, so `import classes from './x.module.scss'` keeps working. See [Webpack](../admin/webpack.mdx).
 
 ## Plugin SDKs

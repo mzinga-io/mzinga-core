@@ -2,14 +2,12 @@ import path from 'path'
 
 import type { Config, SanitizedConfig } from '../packages/mzinga/src/config/types'
 
-import { viteBundler } from '../packages/bundler-vite/src'
 import { webpackBundler } from '../packages/bundler-webpack/src'
 import { mongooseAdapter } from '../packages/db-mongodb/src'
 import { buildConfig as buildPayloadConfig } from '../packages/mzinga/src/config/build'
 import { slateEditor } from '../packages/richtext-slate/src'
 
 const bundlerAdapters = {
-  vite: viteBundler(),
   webpack: webpackBundler(),
 }
 
@@ -77,10 +75,6 @@ export function buildConfigWithDefaults(testConfig?: Partial<Config>): Promise<S
           ...existingConfig.resolve,
           alias: {
             ...existingConfig.resolve?.alias,
-            [path.resolve(__dirname, '../packages/bundler-vite/src/index')]: path.resolve(
-              __dirname,
-              '../packages/bundler-vite/mock.js',
-            ),
             [path.resolve(__dirname, '../packages/bundler-webpack/src/index')]: path.resolve(
               __dirname,
               '../packages/bundler-webpack/src/mocks/emptyModule.js',

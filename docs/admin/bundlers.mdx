@@ -5,20 +5,12 @@ order: 60
 desc: Bundlers are used to bundle the code that serves Mzinga's Admin Panel.
 ---
 
-Mzinga has two official bundlers, the [Webpack Bundler](./webpack.mdx) and the [Vite Bundler](./vite.mdx). You must install a bundler to use the admin panel.
+Mzinga's official bundler is the [Webpack Bundler](./webpack.mdx). You must install a bundler to use the admin panel.
 
 ##### Install a bundler
 
-Webpack (recommended):
-
 ```text
-yarn add @mzinga/bundler-webpack
-```
-
-Vite (beta):
-
-```text
-yarn add @mzinga/bundler-vite
+pnpm add @mzinga/bundler-webpack
 ```
 
 ##### Configure the bundler
@@ -28,12 +20,11 @@ yarn add @mzinga/bundler-vite
 
 import { buildConfig } from 'mzinga/config'
 import { webpackBundler } from '@mzinga/bundler-webpack'
-// import { viteBundler } from '@mzinga/bundler-vite'
 
 export default buildConfig({
   // highlight-start
   admin: {
-    bundler: webpackBundler(), // or viteBundler()
+    bundler: webpackBundler(),
   },
   // highlight-end
 })

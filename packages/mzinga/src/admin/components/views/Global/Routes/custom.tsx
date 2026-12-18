@@ -10,7 +10,6 @@ import Unauthorized from '../../Unauthorized'
 
 const internalViews: globalViewType[] = [
   'Default',
-  'LivePreview',
   'Version',
   'Versions',
   'Relationships',

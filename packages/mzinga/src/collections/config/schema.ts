@@ -1,11 +1,7 @@
 import joi from 'joi'
 
 import { endpointsSchema } from '../../config/schema'
-import {
-  componentSchema,
-  customViewSchema,
-  livePreviewSchema,
-} from '../../config/shared/componentSchema'
+import { componentSchema, customViewSchema } from '../../config/shared/componentSchema'
 
 const strategyBaseSchema = joi.object().keys({
   logout: joi.boolean(),
@@ -41,7 +37,6 @@ const collectionSchema = joi.object().keys({
           joi.object({
             API: joi.alternatives().try(componentSchema, customViewSchema),
             Default: joi.alternatives().try(componentSchema, customViewSchema),
-            LivePreview: joi.alternatives().try(componentSchema, customViewSchema),
             Version: joi.alternatives().try(componentSchema, customViewSchema),
             Versions: joi.alternatives().try(componentSchema, customViewSchema),
             // Relationships
@@ -70,7 +65,6 @@ const collectionSchema = joi.object().keys({
       beforeDuplicate: joi.func(),
     }),
     listSearchableFields: joi.array().items(joi.string()),
-    livePreview: joi.object(livePreviewSchema),
     pagination: joi.object({
       defaultLimit: joi.number(),
       limits: joi.array().items(joi.number()),

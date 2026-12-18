@@ -10,7 +10,6 @@ import Unauthorized from '../../../Unauthorized'
 
 const internalViews: collectionViewType[] = [
   'Default',
-  'LivePreview',
   'Version',
   'Versions',
   'Relationships',

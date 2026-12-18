@@ -7,8 +7,6 @@ import type SMTPConnection from 'nodemailer/lib/smtp-connection'
 import type { DestinationStream, LoggerOptions } from 'pino'
 import type React from 'react'
 import type { DeepRequired } from 'ts-essentials'
-// @ts-expect-error
-import type { InlineConfig } from 'vite'
 import type { Configuration } from 'webpack'
 
 import type { DocumentTab } from '../admin/components/elements/DocumentHeader/Tabs/types'
@@ -53,33 +51,6 @@ export type CollectionPluginHook = (
 
 export type Plugin = ((config: Config) => Config | Promise<Config>) & {
   collection?: CollectionPluginHook
-}
-
-export type LivePreviewConfig = {
-  /**
-   Device breakpoints to use for the `iframe` of the Live Preview window.
-   Options are displayed in the Live Preview toolbar.
-   The `responsive` breakpoint is included by default.
-   */
-  breakpoints?: {
-    height: number | string
-    label: string
-    name: string
-    width: number | string
-  }[]
-  /**
-   The URL of the frontend application. This will be rendered within an `iframe` as its `src`.
-   Mzinga will send a `window.postMessage()` to this URL with the document data in real-time.
-   The frontend application is responsible for receiving the message and updating the UI accordingly.
-   Use the `useLivePreview` hook to get started in React applications.
-   */
-  url?:
-    | ((args: {
-        data: Record<string, any>
-        documentInfo: ContextType
-        locale: Locale
-      }) => Promise<string> | string)
-    | string
 }
 
 type GeneratePreviewURLOptions = {
@@ -301,7 +272,7 @@ export type EditViewConfig =
 
 /**
  * Override existing views
- * i.e. Dashboard, Account, API, LivePreview, etc.
+ * i.e. Dashboard, Account, API, etc.
  * Path is not available here
  * All Tab properties become optional
  * i.e. you can change just the label, if desired
@@ -496,10 +467,6 @@ export type Config = {
     inactivityRoute?: string
     /** Replace the entirety of the index.html file used by the Admin panel. Reference the base index.html file to ensure your replacement has the appropriate HTML elements. */
     indexHTML?: string
-    livePreview?: {
-      collections?: string[]
-      globals?: string[]
-    } & LivePreviewConfig
     /** The route for the logout page. */
     logoutRoute?: string
     /** Base meta data to use for the Admin panel. Included properties are titleSuffix, ogImage, and favicon. */
@@ -524,8 +491,6 @@ export type Config = {
     }
     /** The slug of a Collection that you want be used to log in to the Admin dashboard. */
     user?: string
-    /** Customize the Vite config that's used to generate the Admin panel. */
-    vite?: (config: InlineConfig) => InlineConfig
     /** Customize the Webpack config that's used to generate the Admin panel. */
     webpack?: (config: Configuration) => Configuration
   }
