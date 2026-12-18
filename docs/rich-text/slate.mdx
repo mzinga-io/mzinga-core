@@ -364,3 +364,19 @@ If you are building your own custom Rich Text elements or leaves, you may benefi
 ```ts
 import type { RichTextCustomElement, RichTextCustomLeaf } from '@mzinga/richtext-slate'
 ```
+
+### Upgrading custom elements and leaves to Mzinga 2.0
+
+Mzinga 2.0 runs the Slate editor on Slate 0.148 (`slate`, `slate-react`, `slate-history` and `slate-dom` 0.148, `slate-hyperscript` 0.138; Mzinga 1.x: Slate 0.91 and slate-react 0.92). The stored JSON doesn't change: existing documents load and save as before, and no data migration is needed.
+
+If your project only configures the built-in elements and leaves, there is nothing to do. If it imports `slate`, `slate-react` or `slate-history` itself (custom elements, leaves, plugins, or a custom field that renders its own Slate editor):
+
+- Install the same versions as `@mzinga/richtext-slate`, plus `slate-dom`, which `slate-react` now needs as a peer dependency. Only one copy of each package must be bundled: with two copies of `slate-react`, `useSlate()` in your components doesn't find the editor.
+- If you render your own `<Slate>` component, rename its `value` prop to `initialValue`. `value` is now a controlled prop that applies every new array you pass as a change to the document.
+- Elements no longer re-render when the selection changes. A custom element that shows whether it is selected must read it with `useSelected()` / `useFocused()`, or subscribe to the selection with `useSlateSelection()`; reading `editor.selection` from `useSlateStatic()` while rendering is no longer kept up to date.
+- `decorate` functions are only re-run when the decorated node re-renders, not when its parent does. Make them depend only on the node they receive.
+- `Transforms.wrapNodes` and `Transforms.unwrapNodes` no longer include the next block when the selection ends at its very start. Pass `hanging: true` for the old behaviour.
+- Create editors with `createEditor()`: `BaseEditor` has new required methods (`setChildren`, `getSplitProperties`, `insertionPoint`, ...), so editors or test mocks built by hand must add them. `withReact()` expects an `Editor`, not a `BaseEditor`.
+- TypeScript: Slate's types use `Symbol.dispose`, so they need TypeScript 5.2 or later with `esnext` (or `esnext.disposable`) in `lib`, or `skipLibCheck`.
+
+See the [Slate changelogs](https://github.com/ianstormtaylor/slate/tree/main/packages) for all changes between these versions.
