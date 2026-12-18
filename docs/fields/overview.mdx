@@ -38,35 +38,35 @@ export const Page: CollectionConfig = {
 
 ### Field types
 
-- [Array](/docs/fields/array) - for repeating content, supports nested fields
-- [Blocks](/docs/fields/blocks) - block-based fields, allowing powerful layout creation
-- [Checkbox](/docs/fields/checkbox) - boolean true / false checkbox
-- [Code](/docs/fields/code) - code editor that saves a string to the database
-- [Collapsible](/docs/fields/collapsible) - used for admin layout, nest fields within a collapsible component
-- [Date](/docs/fields/date) - date / time field that saves a timestamp
-- [Email](/docs/fields/email) - validates the entry is a properly formatted email
-- [Group](/docs/fields/group) - nest fields within an object
-- [JSON](/docs/fields/json) - saves actual JSON in the database
-- [Number](/docs/fields/number) - field that enforces that its value be a number
-- [Point](/docs/fields/point) - geometric coordinates for location data
-- [Radio](/docs/fields/radio) - radio button group, allowing only one value to be selected
-- [Relationship](/docs/fields/relationship) - assign relationships to other collections
-- [Rich Text](/docs/fields/rich-text) - fully extensible Rich Text editor
-- [Row](/docs/fields/row) - used for admin field layout, no effect on data shape
-- [Select](/docs/fields/select) - dropdown / picklist style value selector
-- [Tabs](/docs/fields/tabs) - used for admin layout, nest fields within tabs
-- [Text](/docs/fields/text) - simple text input
-- [Textarea](/docs/fields/textarea) - allows a bit larger of a text editor
-- [Upload](/docs/fields/upload) - allows local file and image upload
-- [UI](/docs/fields/ui) - inject your own custom components and do whatever you need
+- [Array](./array.mdx) - for repeating content, supports nested fields
+- [Blocks](./blocks.mdx) - block-based fields, allowing powerful layout creation
+- [Checkbox](./checkbox.mdx) - boolean true / false checkbox
+- [Code](./code.mdx) - code editor that saves a string to the database
+- [Collapsible](./collapsible.mdx) - used for admin layout, nest fields within a collapsible component
+- [Date](./date.mdx) - date / time field that saves a timestamp
+- [Email](./email.mdx) - validates the entry is a properly formatted email
+- [Group](./group.mdx) - nest fields within an object
+- [JSON](./json.mdx) - saves actual JSON in the database
+- [Number](./number.mdx) - field that enforces that its value be a number
+- [Point](./point.mdx) - geometric coordinates for location data
+- [Radio](./radio.mdx) - radio button group, allowing only one value to be selected
+- [Relationship](./relationship.mdx) - assign relationships to other collections
+- [Rich Text](./rich-text.mdx) - fully extensible Rich Text editor
+- [Row](./row.mdx) - used for admin field layout, no effect on data shape
+- [Select](./select.mdx) - dropdown / picklist style value selector
+- [Tabs](./tabs.mdx) - used for admin layout, nest fields within tabs
+- [Text](./text.mdx) - simple text input
+- [Textarea](./textarea.mdx) - allows a bit larger of a text editor
+- [Upload](./upload.mdx) - allows local file and image upload
+- [UI](./ui.mdx) - inject your own custom components and do whatever you need
 
 ### Field-level hooks
 
-One of the most powerful parts about Mzinga is its ability for you to define field-level hooks that can control the logic of your fields to a fine-grained level. for more information about how to define field hooks, [click here](/docs/hooks/fields).
+One of the most powerful parts about Mzinga is its ability for you to define field-level hooks that can control the logic of your fields to a fine-grained level. for more information about how to define field hooks, [click here](../hooks/fields.mdx).
 
 ### Field-level access control
 
-In addition to being able to define access control on a document-level, you can define extremely granular permissions on a field by field level. For more information about field-level access control, [click here](/docs/access-control/fields).
+In addition to being able to define access control on a document-level, you can define extremely granular permissions on a field by field level. For more information about field-level access control, [click here](../access-control/fields.mdx).
 
 ### Field names
 
@@ -96,7 +96,7 @@ There are two arguments available to custom validation functions.
 | `siblingData` | An object of the document data limited to fields within the same parent to the field.                                   |
 | `operation`   | Will be "create" or "update" depending on the UI action or API call.                                                    |
 | `id`          | The value of the collection `id`, will be `undefined` on create request.                                                |
-| `t`           | The function for translating text, [more](/docs/configuration/i18n).                                                    |
+| `t`           | The function for translating text, [more](../localization/i18n.mdx).                                                    |
 | `user`        | The currently authenticated user object.                                                                                |
 | `payload`     | If the `validate` function is being executed on the server, Mzinga will be exposed for easily running local operations. |
 
@@ -191,7 +191,7 @@ In addition to each field's base configuration, you can define specific traits a
 
 ### Custom components
 
-All Mzinga fields support the ability to swap in your own React components with ease. For more information, including examples, [click here](/docs/admin/components#fields).
+All Mzinga fields support the ability to swap in your own React components with ease. For more information, including examples, [click here](../admin/components.mdx#fields).
 
 ### Conditional logic
 

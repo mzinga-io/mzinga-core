@@ -74,8 +74,8 @@ You can also pass a function in order to dynamically format URLs. This function 
 | Path               | Description                                                                                                       |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | **`data`**         | The data of the document being edited. This includes changes that have not yet been saved.                        |
-| **`documentInfo`** | Information about the document being edited like collection slug. [More details](../admin/hooks#usedocumentinfo). |
-| **`locale`**       | The locale currently being edited (if applicable). [More details](../configuration/localization).                 |
+| **`documentInfo`** | Information about the document being edited like collection slug. [More details](../admin/hooks.mdx#usedocumentinfo). |
+| **`locale`**       | The locale currently being edited (if applicable). [More details](../localization/overview.mdx).                 |
 
 Here is an example of using a function that returns a dynamic URL:
 
@@ -155,6 +155,3 @@ You may also explicitly resize the Live Preview by using the corresponding input
 
 If you prefer to freely resize the Live Preview without the use of breakpoints, you can open it in a new window by clicking the button in the toolbar. This will close the iframe and open a new window which can be resized as you wish. Closing it will automatically re-open the iframe.
 
-## Example
-
-For a working demonstration of this, check out the official [Live Preview Example](https://github.com/mzinga-io/mzinga-core/tree/main/examples/live-preview/payload).

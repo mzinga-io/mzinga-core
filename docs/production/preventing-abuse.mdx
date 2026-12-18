@@ -42,11 +42,11 @@ Querying a collection and automatically including related documents via `depth` 
 
 ### Cross-Site Request Forgery (CSRF)
 
-CSRF prevention will verify the authenticity of each request to your API to prevent a malicious action from another site from authorized users. See how to configure CSRF [here](/docs/authentication/overview#csrf-protection).
+CSRF prevention will verify the authenticity of each request to your API to prevent a malicious action from another site from authorized users. See how to configure CSRF [here](../authentication/overview.mdx#csrf-protection).
 
 ### Cross Origin Resource Sharing (CORS)
 
-To securely allow headless operation you will need to configure the allowed origins for requests to be able to use the Mzinga API. You can see how to set CORS as well as other payload configuration settings [here](/docs/configuration/overview)
+To securely allow headless operation you will need to configure the allowed origins for requests to be able to use the Mzinga API. You can see how to set CORS as well as other payload configuration settings [here](../configuration/overview.mdx)
 
 ### Limiting GraphQL Complexity
 
@@ -62,8 +62,8 @@ If you do not need GraphQL it is advised that you disable it altogether with the
 
 Mzinga does not execute uploaded files on the server, but depending on your setup it may be used to transmit and store potentially dangerous files. If your configuration allows file uploads there is the potential that a bad actor uploads a malicious file that is then served to other users. Consider the following ways to mitigate the risks.
 
-First, enable email [verification](/docs/authentication/config#email-verification) when users are allowed to register new accounts and add other bot prevention services.
+First, enable email [verification](../authentication/config.mdx#email-verification) when users are allowed to register new accounts and add other bot prevention services.
 
 Review that `create` and `update` access on file upload collections are as restrictive as your application needs allow. Consider limiting `read` access of uploaded user's files and how you might limit user uploaded files from being served outside of Mzinga.
 
-You can also add a [3rd party library](https://github.com/Cisco-Talos/clamav) to scan files in a [hook](/docs/hooks/collections) or have antivirus software in place.
+You can also add a [3rd party library](https://github.com/Cisco-Talos/clamav) to scan files in a [hook](../hooks/collections.mdx) or have antivirus software in place.

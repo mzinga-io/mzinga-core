@@ -41,11 +41,11 @@ Work through the steps in this order. Each one links to its section.
 | `@mzinga/richtext-lexical`                     | Removed. Use `@mzinga/richtext-slate`.                                                                                                                                            |
 | `@newesissrl/payload-zitadel-plugin`           | Replaced by `@mzinga/plugin-oidc`.                                                                                                                                                |
 | `@newesissrl/payload-exportcollections-plugin` | Replaced by `@mzinga/plugin-export-collections`.                                                                                                                                  |
-| `create-mzinga-app`                            | Removed. Run [Mzinga Apps](https://github.com/mzinga-io/mzinga-apps), or add the packages to your own project as described in [Installation](/docs/getting-started/installation). |
+| `create-mzinga-app`                            | Removed. Run [Mzinga Apps](https://github.com/mzinga-io/mzinga-apps), or add the packages to your own project as described in [Use the packages](../packages/installation.mdx). |
 
 The 1.x versions of the removed packages stay on npm but don't work with Mzinga 2.0.
 
-**PostgreSQL.** There is no migration path inside Mzinga: move your data to MongoDB before upgrading, and configure `mongooseAdapter` as described in [MongoDB](/docs/database/mongodb).
+**PostgreSQL.** There is no migration path inside Mzinga: move your data to MongoDB before upgrading, and configure `mongooseAdapter` as described in [MongoDB](../database/mongodb.mdx).
 
 **Lexical.** Projects that use `lexicalEditor()` must switch to `slateEditor()` from `@mzinga/richtext-slate` and convert the rich text they have stored. Mzinga doesn't ship a converter. `@mzinga/plugin-form-builder` still renders Lexical JSON in confirmation emails, so forms created with Lexical keep working there.
 
@@ -140,7 +140,7 @@ Mzinga reads the `MZINGA_` name first. If it is not set, it reads the old `PAYLO
 | `PAYLOAD_PUBLIC_ENABLE_ZITADEL_PLUGIN`                 | `MZINGA_PUBLIC_ENABLE_OIDC_PLUGIN`                   | Works, warns                                                           |
 | `PAYLOAD_TEST_MONGO_URL`, `PAYLOAD_TEST_MONGO_VERSION` | `MZINGA_TEST_MONGO_URL`, `MZINGA_TEST_MONGO_VERSION` | Works, warns. Used by the in-memory test database.                     |
 
-When both names are set, the `MZINGA_` value wins. For admin variables this means client code can read `process.env.MZINGA_PUBLIC_<NAME>` or `process.env.PAYLOAD_PUBLIC_<NAME>`, whichever name you set (see [Environment variables in the admin panel](/docs/admin/environment-vars)).
+When both names are set, the `MZINGA_` value wins. For admin variables this means client code can read `process.env.MZINGA_PUBLIC_<NAME>` or `process.env.PAYLOAD_PUBLIC_<NAME>`, whichever name you set (see [Environment variables in the admin panel](../admin/environment-vars.mdx)).
 
 Your config's `secret` comes from your own code (`secret: process.env.PAYLOAD_SECRET`, for example). Mzinga doesn't read that variable at startup (the startup warning still lists it when it is set), so rename it in your config and your deployment together, and set `MZINGA_SECRET` for the `mzinga migrate` commands. `mzinga migrate` sets `MZINGA_MIGRATING` while it runs, and still sets `PAYLOAD_MIGRATING` for code that reads it.
 
@@ -160,7 +160,7 @@ Update any client, proxy rule or test that reads or sets `payload-token` directl
 ### Logger name, CSS classes and branding
 
 - The default logger name is `mzinga` (was `payload`). Update log queries, dashboards and alerts that filter on the name. A logger passed in `loggerOptions.name` keeps its own name.
-- The admin modal classes use the `mzinga__` prefix (`.mzinga__modal-item`, `.mzinga__modal-container--enterDone`, ...) instead of `payload__`, and the account settings block is `.mzinga-settings` instead of `.payload-settings`. Update CSS overrides that target them ([Customizing CSS](/docs/admin/customizing-css)).
+- The admin modal classes use the `mzinga__` prefix (`.mzinga__modal-item`, `.mzinga__modal-container--enterDone`, ...) instead of `payload__`, and the account settings block is `.mzinga-settings` instead of `.payload-settings`. Update CSS overrides that target them ([Customizing CSS](../admin/customizing-css.mdx)).
 - The admin theme preference is stored in local storage as `mzinga-theme`. The old `payload-theme` value is still read, so users keep their theme.
 - The admin page title suffix defaults to `- Mzinga`, and the default email sender name is `Mzinga`. Set `admin.meta.titleSuffix` and `email.fromName` to choose your own.
 
@@ -198,7 +198,7 @@ What changes for your code:
 - **`GeneratedTypes` is an empty interface** until your types augment it. Code that read `GeneratedTypes['collections']` or `GeneratedTypes['globals']` should use the new `TypedCollections` and `TypedGlobals` types exported by `mzinga`. They resolve to your generated types, or to loose defaults when there are none.
 - **`BasePayload` has no type parameter.** Replace `BasePayload<GeneratedTypes>` with `BasePayload`.
 
-See [Generating types](/docs/typescript/generating-types) and [Context](/docs/hooks/context).
+See [Generating types](../typescript/generating-types.mdx) and [Context](../hooks/context.mdx).
 
 ## TypeScript
 
@@ -224,7 +224,7 @@ If you move your project to TypeScript 6 or 7:
 
 Custom database adapters that augment `DatabaseAdapter` now merge with an interface that extends `BaseDatabaseAdapter`, and `BaseDatabaseAdapter.sessions` values are typed `unknown`.
 
-See [TypeScript version](/docs/typescript/overview#typescript-version).
+See [TypeScript version](../typescript/overview.mdx#typescript-version).
 
 ## Mongoose 9 and MongoDB driver 7
 
@@ -265,7 +265,7 @@ Operations that share a `req` share its transaction: nested operations run by ho
 
 If you call the transaction utilities yourself, `initTransaction` returns a `TransactionToken` or `false` instead of a boolean. Pass the token on: `killTransaction(req, token, error)` in `catch`, `commitTransaction(req, token)` when done. Calls without a token still work, but `commitTransaction(req)` can now throw `TransactionRolledBackError`. Transactions you manage yourself with `payload.db.beginTransaction()`, `commitTransaction()` and `rollbackTransaction()` are not affected.
 
-See [Failures in nested operations](/docs/database/transactions#failures-in-nested-operations).
+See [Failures in nested operations](../database/transactions.mdx#failures-in-nested-operations).
 
 ## Express 5
 
@@ -307,13 +307,13 @@ A named wildcard's value is an array of path segments, not `req.params[0]`. Regu
 - Static uploads no longer serve dotfiles. Set `upload.staticOptions.dotfiles` to serve them.
 - Rate limiting uses express-rate-limit 8. `rateLimit.max: 0` still disables it; IPv6 clients are limited per /56 subnet.
 
-See [Custom endpoints](/docs/rest-api/overview#custom-endpoints) and [Express](/docs/configuration/express).
+See [Custom endpoints](../rest-api/overview.mdx#custom-endpoints) and [Express](../configuration/express.mdx).
 
 ## GraphQL
 
 - **GraphQL.js 17.** If your project depends on `graphql` directly (custom scalars, codegen, other GraphQL libraries), upgrade it to 17 so only one copy is installed, and check that those libraries support it. The `GraphQL` argument of `graphQL.queries` and `graphQL.mutations` is GraphQL.js 17.
-- **Query complexity.** Introspection fields now count towards `graphQL.maxComplexity`. The standard introspection query scores about 230, so keep `maxComplexity` above that if IDEs or code generators introspect your API. Requests are also capped at 10,000 fields and fragments. See [Limiting GraphQL complexity](/docs/production/preventing-abuse#limiting-graphql-complexity).
-- **GraphiQL replaces GraphQL Playground** at the same route (`routes.graphQLPlayground`, default `/api/graphql-playground`). `graphQL.disablePlaygroundInProduction` keeps its name and default. GraphiQL loads from `https://esm.sh`: if you send a Content Security Policy on that route, allow it for scripts, styles and workers. Saved Playground tabs don't carry over. See [GraphiQL](/docs/graphql/overview#graphiql).
+- **Query complexity.** Introspection fields now count towards `graphQL.maxComplexity`. The standard introspection query scores about 230, so keep `maxComplexity` above that if IDEs or code generators introspect your API. Requests are also capped at 10,000 fields and fragments. See [Limiting GraphQL complexity](../production/preventing-abuse.mdx#limiting-graphql-complexity).
+- **GraphiQL replaces GraphQL Playground** at the same route (`routes.graphQLPlayground`, default `/api/graphql-playground`). `graphQL.disablePlaygroundInProduction` keeps its name and default. GraphiQL loads from `https://esm.sh`: if you send a Content Security Policy on that route, allow it for scripts, styles and workers. Saved Playground tabs don't carry over. See [GraphiQL](../graphql/overview.mdx#graphiql).
 
 ## Server libraries
 
@@ -327,7 +327,7 @@ payload.logger.error('Could not sync', err)
 payload.logger.error({ err }, 'Could not sync')
 ```
 
-**Email (nodemailer 10).** If you build your own transport, use nodemailer 10 and remove `@types/nodemailer`: nodemailer ships its own types. `SanitizedConfig.email` is typed as an optional `EmailOptions`. See [Email](/docs/email/overview).
+**Email (nodemailer 10).** If you build your own transport, use nodemailer 10 and remove `@types/nodemailer`: nodemailer ships its own types. `SanitizedConfig.email` is typed as an optional `EmailOptions`. See [Email](../email/overview.mdx).
 
 **fetch.** Mzinga no longer installs `isomorphic-fetch`. Use the global `fetch` of Node.js 22.
 
@@ -335,16 +335,16 @@ payload.logger.error({ err }, 'Could not sync')
 
 **http-status 2 and joi 18.** If you import them yourself, upgrade them too.
 
-**Jest.** Uploads detect file types with `file-type`, which is an ES module. Jest suites that upload files must transform it and its dependencies with `transformIgnorePatterns` (see [Building plugins](/docs/plugins/build-your-own#testing)).
+**Jest.** Uploads detect file types with `file-type`, which is an ES module. Jest suites that upload files must transform it and its dependencies with `transformIgnorePatterns` (see [Building plugins](../plugins/build-your-own.mdx#testing)).
 
 ## Admin panel: React 19 and React Router 7
 
-The admin panel runs on React 19 and React Router 7 (1.x: React 18 and React Router 5). Projects and plugins with custom components need these changes; the full list is in [Upgrading custom components from Mzinga 1.x](/docs/admin/components#upgrading-custom-components-from-mzinga-1x).
+The admin panel runs on React 19 and React Router 7 (1.x: React 18 and React Router 5). Projects and plugins with custom components need these changes; the full list is in [Upgrading custom components from Mzinga 1.x](../admin/components.mdx#upgrading-custom-components-from-mzinga-1x).
 
 - Install `react` and `react-dom` 19 and follow the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide): no `defaultProps` on function components, `useRef()` needs an argument, `JSX` is `React.JSX`.
 - Replace `react-router-dom` with `react-router` 7 and import from `react-router`.
 - `useHistory()` becomes `useNavigate()`, `<Redirect>` becomes `<Navigate replace>`, `<Switch>` becomes `<Routes>`, `useRouteMatch()` becomes `useParams()` or `useMatch()`.
-- Custom views no longer receive `match`, `location` and `history` props: use the hooks. View paths use the React Router 7 syntax; without `exact`, a view also matches nested paths. See [Views](/docs/admin/components#views).
+- Custom views no longer receive `match`, `location` and `history` props: use the hooks. View paths use the React Router 7 syntax; without `exact`, a view also matches nested paths. See [Views](../admin/components.mdx#views).
 - `<NavLink>` has no `activeClassName`: it sets the `active` class itself, or pass a function to `className`.
 - The function returned by `useNavigate()` changes when the location changes. An effect that lists `navigate` in its dependencies runs again after every navigation, so guard effects that navigate (for example, redirect only once).
 
@@ -364,24 +364,24 @@ navigate('/admin/collections/posts', { state: { from: 'dashboard' } })
 
 **Admin libraries.** If your components import these libraries directly, move to the versions Mzinga uses: `@faceless-ui/modal` 3, `@faceless-ui/window-info` 3, `@faceless-ui/scroll-info` 2, `react-toastify` 11, `react-datepicker` 9 with `date-fns` 4, `@dnd-kit/sortable` 10, `react-i18next` 18 with `i18next` 27, and `react-helmet-async` instead of `react-helmet`. For `react-toastify`, check its [release notes](https://github.com/fkhadra/react-toastify/releases): for example, `ToastContainer` takes an `aria-label` in its types.
 
-**i18n.** i18next 27 needs v4 plural keys (`key_one`, `key_other`), `initImmediate` is now `initAsync`, and `TFunction` is imported from `i18next`. See [Upgrading from Mzinga 1.x](/docs/configuration/i18n#upgrading-from-mzinga-1x) in the i18n docs.
+**i18n.** i18next 27 needs v4 plural keys (`key_one`, `key_other`), `initImmediate` is now `initAsync`, and `TFunction` is imported from `i18next`. See [Upgrading from Mzinga 1.x](../localization/i18n.mdx#upgrading-from-mzinga-1x) in the i18n docs.
 
 ### Rich text (Slate 0.148)
 
 `@mzinga/richtext-slate` runs on Slate 0.148. Stored rich text doesn't change: existing documents load and save as before, with no data migration. Projects that only configure the built-in elements and leaves need no changes.
 
-If you have custom elements, leaves or Slate plugins, or anything else that imports `slate`, `slate-react` or `slate-history`: install the same versions as the plugin plus `slate-dom`, rename `value` to `initialValue` on any `<Slate>` you render, and read selection state with `useSelected()` / `useFocused()`. The full list is in [Upgrading custom elements and leaves to Mzinga 2.0](/docs/rich-text/slate#upgrading-custom-elements-and-leaves-to-mzinga-20).
+If you have custom elements, leaves or Slate plugins, or anything else that imports `slate`, `slate-react` or `slate-history`: install the same versions as the plugin plus `slate-dom`, rename `value` to `initialValue` on any `<Slate>` you render, and read selection state with `useSelected()` / `useFocused()`. The full list is in [Upgrading custom elements and leaves to Mzinga 2.0](../rich-text/slate.mdx#upgrading-custom-elements-and-leaves-to-mzinga-20).
 
 ### SCSS and bundlers
 
-- **Dart Sass 2** compiles all admin SCSS. Replace `/` division with `math.div()` or `calc()`, and the removed colour functions (`darken()`, `lighten()`, `transparentize()`, ...) with `color.adjust()`, `color.scale()` or `color.channel()`. `@elseif` is gone, and the working directory is no longer a load path. `@import` still works. See [Sass 2](/docs/admin/customizing-css#sass-2).
-- **Vite 8.** If you customise `admin.vite`, it receives and returns a Vite 8 config: `build.rolldownOptions` instead of `rollupOptions`, `optimizeDeps.rolldownOptions` instead of `esbuildOptions`, plugins that support Vite 8, and `export type` for type-only re-exports. See [Vite](/docs/admin/vite).
-- **webpack loaders.** If your `admin.webpack` function changes the style rules: css-loader 7's `url` option takes `{ filter }`, not a function, and sass-loader 17 only takes the modern Sass options (`loadPaths`, not `includePaths`). Mzinga's own rules keep CSS modules on default exports, so `import classes from './x.module.scss'` keeps working. See [Webpack](/docs/admin/webpack).
+- **Dart Sass 2** compiles all admin SCSS. Replace `/` division with `math.div()` or `calc()`, and the removed colour functions (`darken()`, `lighten()`, `transparentize()`, ...) with `color.adjust()`, `color.scale()` or `color.channel()`. `@elseif` is gone, and the working directory is no longer a load path. `@import` still works. See [Sass 2](../admin/customizing-css.mdx#sass-2).
+- **Vite 8.** If you customise `admin.vite`, it receives and returns a Vite 8 config: `build.rolldownOptions` instead of `rollupOptions`, `optimizeDeps.rolldownOptions` instead of `esbuildOptions`, plugins that support Vite 8, and `export type` for type-only re-exports. See [Vite](../admin/vite.mdx).
+- **webpack loaders.** If your `admin.webpack` function changes the style rules: css-loader 7's `url` option takes `{ filter }`, not a function, and sass-loader 17 only takes the modern Sass options (`loadPaths`, not `includePaths`). Mzinga's own rules keep CSS modules on default exports, so `import classes from './x.module.scss'` keeps working. See [Webpack](../admin/webpack.mdx).
 
 ## Plugin SDKs
 
-- **Sentry plugin (Sentry 11).** `options.init` follows Sentry 11's `NodeOptions`. `options.requestHandler` is deprecated; use `options.init.dataCollection`. 4xx errors are only sent when their status is listed in `captureErrors`. For tracing, initialise Sentry before Mzinga starts (`node --import ./instrument.mjs`); the plugin reuses that client. See [Upgrading from Mzinga 1.x](/docs/plugins/sentry#upgrading-from-mzinga-1x) in the Sentry plugin docs.
-- **Stripe plugin (stripe 23).** Requests use Stripe API version `2026-11-18.endive` instead of `2022-08-01`: check your hooks and webhook handlers against Stripe's API changelog. The plugin reads `stripeSecretKey` from its options, with `STRIPE_SECRET_KEY` as fallback. See [Stripe API version](/docs/plugins/stripe#stripe-api-version). The REST proxy (`rest: true`, `/api/stripe/rest`) calls the requested Stripe method again, and `stripeProxy` is exported from `@mzinga/plugin-stripe`.
+- **Sentry plugin (Sentry 11).** `options.init` follows Sentry 11's `NodeOptions`. `options.requestHandler` is deprecated; use `options.init.dataCollection`. 4xx errors are only sent when their status is listed in `captureErrors`. For tracing, initialise Sentry before Mzinga starts (`node --import ./instrument.mjs`); the plugin reuses that client. See [Upgrading from Mzinga 1.x](../plugins/sentry.mdx#upgrading-from-mzinga-1x) in the Sentry plugin docs.
+- **Stripe plugin (stripe 23).** Requests use Stripe API version `2026-11-18.endive` instead of `2022-08-01`: check your hooks and webhook handlers against Stripe's API changelog. The plugin reads `stripeSecretKey` from its options, with `STRIPE_SECRET_KEY` as fallback. See [Stripe API version](../plugins/stripe.mdx#stripe-api-version). The REST proxy (`rest: true`, `/api/stripe/rest`) calls the requested Stripe method again, and `stripeProxy` is exported from `@mzinga/plugin-stripe`.
 - **Cloud storage plugin.** `@google-cloud/storage` 9 is supported (6 to 9 are accepted) and needs Node.js 22. Its `credentials` option logs a deprecation warning.
 
 ## ESLint config
@@ -398,7 +398,7 @@ Type-aware rules use typescript-eslint's project service, so linted files must b
 
 ## New: collections registered at runtime
 
-`payload.collectionsRegistry` registers, updates and removes plain collections (not auth, not upload) while Mzinga runs, without a restart. It is opt-in: nothing changes until you call it. Plugins can add a per-collection `collection` hook so that runtime collections get their changes too; plugins without it keep working for the collections in your config and are skipped, with a warning, for runtime ones. `@mzinga/plugin-export-collections` implements it. See [Live collections](/docs/configuration/live-collections) and [Per-collection hook](/docs/plugins/build-your-own#per-collection-hook).
+`payload.collectionsRegistry` registers, updates and removes plain collections (not auth, not upload) while Mzinga runs, without a restart. It is opt-in: nothing changes until you call it. Plugins can add a per-collection `collection` hook so that runtime collections get their changes too; plugins without it keep working for the collections in your config and are skipped, with a warning, for runtime ones. `@mzinga/plugin-export-collections` implements it. See [Live collections](../collections/live-collections.mdx) and [Per-collection hook](../plugins/build-your-own.mdx#per-collection-hook).
 
 ## Behaviour changes
 
@@ -423,7 +423,7 @@ A custom endpoint uses Express 4 route syntax. The error names the endpoint. Nam
 
 ### Webpack fails to bundle mongoose or mongodb
 
-The admin bundle reaches server-only code that imports `mongoose` or `mongodb` (for example a hook that creates an ObjectId), and webpack reports errors for Node.js modules that mongoose 9 and driver 7 load. Since 2.0, `mzinga build` fails in that case. Keep server code out of the admin bundle ([Excluding server code](/docs/admin/excluding-server-code)), or alias the packages to nothing:
+The admin bundle reaches server-only code that imports `mongoose` or `mongodb` (for example a hook that creates an ObjectId), and webpack reports errors for Node.js modules that mongoose 9 and driver 7 load. Since 2.0, `mzinga build` fails in that case. Keep server code out of the admin bundle ([Excluding server code](../admin/excluding-server-code.mdx)), or alias the packages to nothing:
 
 ```ts
 export default buildConfig({

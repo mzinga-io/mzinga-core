@@ -1,10 +1,12 @@
 ---
-title: Installation
-label: Installation
+title: Use the packages in your own project
+label: Use the packages
 order: 30
-desc: Install Mzinga with npx create-mzinga-app or add it to an existing Express app. Needs Node.js 22.12 or later and MongoDB.
+desc: Add the Mzinga packages to your own Express app to build on Mzinga. Needs Node.js 22.12 or later and MongoDB.
 keywords: documentation, getting started, guide, Content Management System, cms, headless, javascript, node, react, express
 ---
+
+The Mzinga packages (`mzinga` and `@mzinga/*` on npm) are what [mzinga-apps](https://github.com/mzinga-io/mzinga-apps) is built on. Use them to build your own application on Mzinga, or to develop plugins. If you only want to run Mzinga, use the pre-built mzinga-apps images instead: see [Run Mzinga](../run/overview.mdx).
 
 #### Software Requirements
 
@@ -12,24 +14,14 @@ Mzinga requires the following software:
 
 - Any JavaScript package manager (npm, pnpm or Yarn)
 - Node.js 22.12 or later
-- TypeScript 5.6 or later, installed as `typescript` in version 5.x or 6.0 (see [TypeScript version](/docs/typescript/overview#typescript-version) to use TypeScript 7)
-- MongoDB 4.4 or later, the only [supported database](/docs/database/overview). [Transactions](/docs/database/transactions) need a replica set.
+- TypeScript 5.6 or later, installed as `typescript` in version 5.x or 6.0 (see [TypeScript version](../typescript/overview.mdx#typescript-version) to use TypeScript 7)
+- MongoDB 4.4 or later, the only [supported database](../database/overview.mdx). [Transactions](../database/transactions.mdx) need a replica set.
 
 <Banner type="warning">
   Before proceeding any further, please ensure that you have the above requirements met.
 </Banner>
 
-## Quickstart with create-mzinga-app
-
-To scaffold a new Mzinga app in the fastest way possible, use [create-mzinga-app](https://www.npmjs.com/package/create-mzinga-app):
-
-```
-npx create-mzinga-app@latest
-```
-
-Then follow the prompts. You'll get a new folder with a working Mzinga app inside.
-
-## Adding to an existing app
+## Install the packages
 
 Mzinga runs inside a TypeScript + Express app. To add it to a new or existing app, install `mzinga`, the MongoDB adapter, a bundler for the admin panel and the rich text editor:
 
@@ -44,7 +36,7 @@ npm install express@5 react@19 react-dom@19
 npm install --save-dev typescript@6 @types/express @types/react@19 @types/react-dom@19
 ```
 
-If your custom components use routing, add `react-router` 7 too (not `react-router-dom`). The full list, with the version for each package, is in [Dependencies your project declares](/docs/getting-started/migrating-to-2.0#dependencies-your-project-declares). Use the same version for `mzinga` and every `@mzinga/*` package.
+If your custom components use routing, add `react-router` 7 too (not `react-router-dom`). The full list, with the version for each package, is in [Dependencies your project declares](../upgrading/migrating-to-2.0.mdx#dependencies-your-project-declares). Use the same version for `mzinga` and every `@mzinga/*` package.
 
 From there, the first step is writing a baseline config. Create a new `payload.config.ts` (or `mzinga.config.ts`) in your project's `/src` directory (or whatever your root TS dir is). The simplest config contains the following:
 
@@ -68,9 +60,9 @@ export default buildConfig({
 })
 ```
 
-Write the above code into your newly created config file. This baseline config will automatically provide you with a default `User` collection. For more information about users and authentication, including how to provide your own user config, jump to the [Authentication](/docs/authentication/config) section.
+Write the above code into your newly created config file. This baseline config will automatically provide you with a default `User` collection. For more information about users and authentication, including how to provide your own user config, jump to the [Authentication](../authentication/config.mdx) section.
 
-Although this is just the bare minimum config, there are _many_ more options that you can control here. To reference the full config and all of its options, [click here](/docs/configuration/overview).
+Although this is just the bare minimum config, there are _many_ more options that you can control here. To reference the full config and all of its options, [click here](../configuration/overview.mdx).
 
 ### Server
 
@@ -143,7 +135,7 @@ A boolean that disables the database connection when Mzinga starts up.
 
 ##### email
 
-An object used to configure SMTP. [Read more](/docs/email/overview).
+An object used to configure SMTP. [Read more](../email/overview.mdx).
 
 ##### express
 
@@ -151,7 +143,7 @@ This is your Express app as shown above. Mzinga will tie into your existing `app
 
 ##### local
 
-A boolean that when set to `true` tells Mzinga to start in local-only mode which will bypass setting up API routes. When set to `true`, `express` is not required. This is useful when running scripts that need to use Mzinga's [local-api](/docs/local-api/overview).
+A boolean that when set to `true` tells Mzinga to start in local-only mode which will bypass setting up API routes. When set to `true`, `express` is not required. This is useful when running scripts that need to use Mzinga's [local-api](../local-api/overview.mdx).
 
 ##### logger
 
@@ -184,4 +176,4 @@ After it starts, you can go to `http://localhost:3000/admin` to create your firs
 
 ### Docker
 
-Looking to deploy Mzinga with Docker? New projects with `create-mzinga-app` come with a Dockerfile and docker-compose.yml file ready to go. Examples of these files can be seen in our [Deployment docs](/docs/production/deployment#docker).
+Looking to deploy your project with Docker? Example Dockerfile and docker-compose.yml files are in the [Deployment docs](../production/deployment.mdx#docker).

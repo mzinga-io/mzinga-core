@@ -6,7 +6,7 @@ desc: Easily build and manage forms from the admin panel. Send dynamic, personal
 keywords: plugins, plugin, form, forms, form builder
 ---
 
-[![NPM](https://img.shields.io/npm/v/@mzinga/plugin-form-builder)](https://www.npmjs.com/package/@mzinga/plugin-form-builder)
+[`@mzinga/plugin-form-builder` on npm](https://www.npmjs.com/package/@mzinga/plugin-form-builder)
 
 This plugin allows you to build and manage custom forms directly within the admin panel. Instead of hard-coding a new form into your website or application every time you need one, admins can simply define the schema for each form they need on-the-fly, and your front-end can map over this schema, render its own UI components, and match your brand's design system.
 
@@ -41,7 +41,7 @@ yarn add @mzinga/plugin-form-builder
 
 ## Basic Usage
 
-In the `plugins` array of your [Mzinga config](/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Mzinga config](../configuration/overview.mdx), call the plugin with [options](#options):
 
 ```ts
 import { buildConfig } from 'mzinga/config'
@@ -68,7 +68,7 @@ export default config
 
 #### `fields` (option)
 
-The `fields` property is an object of field types to allow your admin editors to build forms with. To override default settings, pass either a boolean value or a partial [Mzinga Block](/docs/fields/blocks#block-configs) _keyed to the block's slug_. See [Fields](#fields) for more details.
+The `fields` property is an object of field types to allow your admin editors to build forms with. To override default settings, pass either a boolean value or a partial [Mzinga Block](../fields/blocks.mdx#block-configs) _keyed to the block's slug_. See [Fields](#fields) for more details.
 
 ```ts
 // payload.config.ts
@@ -103,7 +103,7 @@ formBuilder({
 
 #### `beforeEmail`
 
-The `beforeEmail` property is a [beforeChange](/docs/hooks/globals#beforechange) hook that is called just after emails are prepared, but before they are sent. This is a great place to inject your own HTML template to add custom styles.
+The `beforeEmail` property is a [beforeChange](../hooks/globals.mdx#beforechange) hook that is called just after emails are prepared, but before they are sent. This is a great place to inject your own HTML template to add custom styles.
 
 ```ts
 // payload.config.ts
@@ -121,7 +121,7 @@ formBuilder({
 
 #### `formOverrides`
 
-Override anything on the `forms` collection by sending a [Mzinga Collection Config](/docs/configuration/collections) to the `formOverrides` property.
+Override anything on the `forms` collection by sending a [Mzinga Collection Config](../collections/overview.mdx) to the `formOverrides` property.
 
 ```ts
 // payload.config.ts
@@ -145,10 +145,10 @@ formBuilder({
 
 #### `formSubmissionOverrides`
 
-Override anything on the `form-submissions` collection by sending a [Mzinga Collection Config](/docs/configuration/collections) to the `formSubmissionOverrides` property.
+Override anything on the `form-submissions` collection by sending a [Mzinga Collection Config](../collections/overview.mdx) to the `formSubmissionOverrides` property.
 
 <Banner type="warning">
-  By default, this plugin relies on [Mzinga access control](/docs/access-control/collections) to
+  By default, this plugin relies on [Mzinga access control](../access-control/collections.mdx) to
   restrict the `update` and `read` operations on the `form-submissions` collection. This is because
   _anyone_ should be able to create a form submission, even from a public-facing website, but _no
   one_ should be able to update a submission one it has been created, or read a submission unless
@@ -167,7 +167,7 @@ formBuilder({
 
 #### `handlePayment`
 
-The `handlePayment` property is a [beforeChange](/docs/hooks/globals#beforechange) hook that is called upon form submission. You can integrate into any third-party payment processing API here to accept payment based on form input. You can use the `getPaymentTotal` function to calculate the total cost after all conditions have been applied. This is only applicable if the form has enabled the `payment` field.
+The `handlePayment` property is a [beforeChange](../hooks/globals.mdx#beforechange) hook that is called upon form submission. You can integrate into any third-party payment processing API here to accept payment based on form input. You can use the `getPaymentTotal` function to calculate the total cost after all conditions have been applied. This is only applicable if the form has enabled the `payment` field.
 
 First import the utility function. This will execute all of the price conditions that you have set in your form's `payment` field and returns the total price.
 
@@ -197,7 +197,7 @@ formBuilder({
 
 ## Fields
 
-Each field represents a form input. To override default settings pass either a boolean value or a partial [Mzinga Block](/docs/fields/blocks) _keyed to the block's slug_. See [Field Overrides](#field-overrides) for more details on how to do this.
+Each field represents a form input. To override default settings pass either a boolean value or a partial [Mzinga Block](../fields/blocks.mdx) _keyed to the block's slug_. See [Field Overrides](#field-overrides) for more details on how to do this.
 
 <Banner type="info">
   **Note:** "Fields" here is in reference to the _fields to build forms with_, not to be confused
@@ -337,7 +337,7 @@ Each of the `priceConditions` are executed by the `getPaymentTotal` utility that
 
 #### Field Overrides
 
-You can provide your own custom fields by passing a new [Mzinga Block](/docs/fields/blocks#block-configs) object into `fields`. You can override or extend any existing fields by first importing the `fields` from the plugin:
+You can provide your own custom fields by passing a new [Mzinga Block](../fields/blocks.mdx#block-configs) object into `fields`. You can override or extend any existing fields by first importing the `fields` from the plugin:
 
 ```ts
 import { fields } from '@mzinga/plugin-form-builder'
@@ -363,7 +363,7 @@ formBuilder({
 
 ## Email
 
-This plugin relies on the [email configuration](/docs/email/overview) defined in your `payload.init()`. It will read from your config and attempt to send your emails using the credentials provided.
+This plugin relies on the [email configuration](../email/overview.mdx) defined in your `payload.init()`. It will read from your config and attempt to send your emails using the credentials provided.
 
 ## TypeScript
 
@@ -381,10 +381,6 @@ import {
 } from "@mzinga/plugin-form-builder/types";
 ```
 
-## Examples
-
-The [Examples Directory](https://github.com/mzinga-io/mzinga-core/tree/main/examples) contains an official [Form Builder Plugin Example](https://github.com/mzinga-io/mzinga-core/tree/main/examples/form-builder) which demonstrates exactly how to configure this plugin in Mzinga and implement it on your front-end.
-
 ## Troubleshooting
 
 Below are some common troubleshooting tips. To help other developers, please contribute to this section as you troubleshoot your own application.
@@ -395,14 +391,14 @@ Below are some common troubleshooting tips. To help other developers, please con
 
 ## Screenshots
 
-![screenshot 1](https://github.com/mzinga-io/mzinga-core/blob/main/packages/plugin-form-builder/images/screenshot-1.jpg?raw=true)
+![screenshot 1](../../packages/plugin-form-builder/images/screenshot-1.jpg)
 
-![screenshot 2](https://github.com/mzinga-io/mzinga-core/blob/main/packages/plugin-form-builder/images/screenshot-2.jpg?raw=true)
+![screenshot 2](../../packages/plugin-form-builder/images/screenshot-2.jpg)
 
-![screenshot 3](https://github.com/mzinga-io/mzinga-core/blob/main/packages/plugin-form-builder/images/screenshot-3.jpg?raw=true)
+![screenshot 3](../../packages/plugin-form-builder/images/screenshot-3.jpg)
 
-![screenshot 4](https://github.com/mzinga-io/mzinga-core/blob/main/packages/plugin-form-builder/images/screenshot-4.jpg?raw=true)
+![screenshot 4](../../packages/plugin-form-builder/images/screenshot-4.jpg)
 
-![screenshot 5](https://github.com/mzinga-io/mzinga-core/blob/main/packages/plugin-form-builder/images/screenshot-5.jpg?raw=true)
+![screenshot 5](../../packages/plugin-form-builder/images/screenshot-5.jpg)
 
-![screenshot 6](https://github.com/mzinga-io/mzinga-core/blob/main/packages/plugin-form-builder/images/screenshot-6.jpg?raw=true)
+![screenshot 6](../../packages/plugin-form-builder/images/screenshot-6.jpg)

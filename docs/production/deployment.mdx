@@ -23,8 +23,7 @@ to consider these main aspects:
 ## Basics
 
 In order for Mzinga to run, it requires both the server code and the built admin panel. These will be the `dist`
-and `build` directories by default. If you've used `create-mzinga-app` to create your project, executing the `build`
-npm script will build both and output these directories.
+and `build` directories by default. See [Building the Admin panel](#building-the-admin-panel) below.
 
 ## Security
 
@@ -76,19 +75,19 @@ created in the `build` directory.
 
 Make sure you set the environment variable `NODE_ENV` to `production`. Based on this variable, many Node packages
 automatically optimize themselves. In production, Mzinga automatically disables
-[GraphiQL](/docs/graphql/overview#graphiql), serves a production-ready version of the Admin
+[GraphiQL](../graphql/overview.mdx#graphiql), serves a production-ready version of the Admin
 panel, and other changes.
 
 ##### Secure Cookie Settings
 
 You should be using an SSL certificate for production Mzinga instances, which means you
-can [enable secure cookies](/docs/authentication/config) in your Authentication-enabled Collection configs.
+can [enable secure cookies](../authentication/config.mdx) in your Authentication-enabled Collection configs.
 
 ##### Preventing API Abuse
 
 Mzinga comes with a robust set of built-in anti-abuse measures, such as locking out users after X amount of failed
 login attempts, request rate limiting, GraphQL query complexity limits, max `depth` settings, and
-more. [Click here to learn more](/docs/production/preventing-abuse).
+more. [Click here to learn more](./preventing-abuse.mdx).
 
 ## MongoDB
 
@@ -129,12 +128,12 @@ unsupported `$facet` aggregation.
 ##### CosmosDB
 
 When using Azure Cosmos DB, an index is needed for any field you may want to sort on. To add the sort index for all
-fields that may be sorted in the admin UI use the <a href="/docs/configuration/overview">indexSortableFields</a>
+fields that may be sorted in the admin UI use the [`indexSortableFields`](../configuration/overview.mdx)
 configuration option.
 
 ## File storage
 
-If you are using Mzinga to [manage file uploads](/docs/upload/overview), you need to consider where your uploaded files
+If you are using Mzinga to [manage file uploads](../upload/overview.mdx), you need to consider where your uploaded files
 will be permanently stored. If you do not use Mzinga for file uploads, then this section does not impact your app
 whatsoever.
 

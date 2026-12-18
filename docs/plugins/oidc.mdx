@@ -6,7 +6,7 @@ desc: Log in to the Mzinga admin panel and call the APIs with an OpenID Connect 
 keywords: plugins, oidc, openid connect, sso, single sign-on, zitadel, keycloak, authentication, login, bearer token, plugin
 ---
 
-[![NPM](https://img.shields.io/npm/v/@mzinga/plugin-oidc)](https://www.npmjs.com/package/@mzinga/plugin-oidc)
+[`@mzinga/plugin-oidc` on npm](https://www.npmjs.com/package/@mzinga/plugin-oidc)
 
 This plugin adds OpenID Connect (OIDC) login to the Mzinga admin panel. It works with Zitadel, Keycloak and other OIDC providers, and lets API clients call the REST and GraphQL APIs with an access token issued by the provider.
 
@@ -40,7 +40,7 @@ Install the plugin using any JavaScript package manager like [Yarn](https://yarn
 
 ## Basic Usage
 
-The plugin has two parts: `OIDCStrategyPlugin`, which you add to the `plugins` array of your [Mzinga config](/docs/configuration/overview), and `OIDCRoutes`, which mounts the login and callback routes on your Express app.
+The plugin has two parts: `OIDCStrategyPlugin`, which you add to the `plugins` array of your [Mzinga config](../configuration/overview.mdx), and `OIDCRoutes`, which mounts the login and callback routes on your Express app.
 
 ```ts
 // payload.config.ts
@@ -221,7 +221,7 @@ Behaviour changes:
 - `*_COOKIE_SECURE=false` now turns the `Secure` flag off. 1.x treated any non-empty value as true.
 - The plugin no longer replaces the whole `i18n` config.
 
-See also [Migrating to Mzinga 2.0](/docs/getting-started/migrating-to-2.0#mzingaplugin-oidc).
+See also [Migrating to Mzinga 2.0](../upgrading/migrating-to-2.0.mdx#mzingaplugin-oidc).
 
 ## TypeScript
 
