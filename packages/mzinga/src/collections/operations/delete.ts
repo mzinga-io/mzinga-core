@@ -1,4 +1,4 @@
-import type { GeneratedTypes } from '../..'
+import type { TypedCollections } from '../..'
 import type { AccessResult } from '../../config/types'
 import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
@@ -28,12 +28,12 @@ export type Arguments = {
   where: Where
 }
 
-async function deleteOperation<TSlug extends keyof GeneratedTypes['collections']>(
+async function deleteOperation<TSlug extends keyof TypedCollections>(
   incomingArgs: Arguments,
 ): Promise<{
-  docs: GeneratedTypes['collections'][TSlug][]
+  docs: TypedCollections[TSlug][]
   errors: {
-    id: GeneratedTypes['collections'][TSlug]['id']
+    id: TypedCollections[TSlug]['id']
     message: string
   }[]
 }> {
@@ -113,10 +113,10 @@ async function deleteOperation<TSlug extends keyof GeneratedTypes['collections']
     }
     let docs
     if (collectionConfig?.db?.find) {
-      const result = await collectionConfig.db.find<GeneratedTypes['collections'][TSlug]>(dbArgs)
+      const result = await collectionConfig.db.find<TypedCollections[TSlug]>(dbArgs)
       docs = result.docs
     } else {
-      const result = await payload.db.find<GeneratedTypes['collections'][TSlug]>(dbArgs)
+      const result = await payload.db.find<TypedCollections[TSlug]>(dbArgs)
       docs = result.docs
     }
 
@@ -271,7 +271,7 @@ async function deleteOperation<TSlug extends keyof GeneratedTypes['collections']
     // afterOperation - Collection
     // /////////////////////////////////////
 
-    result = await buildAfterOperation<GeneratedTypes['collections'][TSlug]>({
+    result = await buildAfterOperation<TypedCollections[TSlug]>({
       args,
       collection: collectionConfig,
       operation: 'delete',

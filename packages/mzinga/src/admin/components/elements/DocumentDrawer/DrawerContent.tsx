@@ -1,4 +1,3 @@
-import { useModal } from '@faceless-ui/modal'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
@@ -7,6 +6,7 @@ import type { CollectionPermission } from '../../../../auth'
 import type { Fields } from '../../forms/Form/types'
 import type { DocumentDrawerProps } from './types'
 
+import { useModal } from '../../../utilities/esm/facelessModal'
 import { baseClass } from '.'
 import { getTranslation } from '../../../../utilities/getTranslation'
 import useMzingaAPI from '../../../hooks/useMzingaAPI'

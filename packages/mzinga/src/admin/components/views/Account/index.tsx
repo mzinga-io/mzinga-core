@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router'
 
 import type { CollectionPermission } from '../../../../auth'
 import type { Fields } from '../../forms/Form/types'
@@ -19,7 +19,7 @@ import RenderCustomComponent from '../../utilities/RenderCustomComponent'
 import DefaultAccount from './Default'
 
 const AccountView: React.FC = () => {
-  const { state: locationState } = useLocation<{ data: unknown }>()
+  const locationState = useLocation().state as { data: unknown } | null
   const { code: locale } = useLocale()
   const { setStepNav } = useStepNav()
   const { user } = useAuth()

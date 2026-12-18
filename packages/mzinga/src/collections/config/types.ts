@@ -3,7 +3,7 @@ import type { Response } from 'express'
 import type { GraphQLInputObjectType, GraphQLNonNull, GraphQLObjectType } from 'graphql'
 import type { DeepRequired } from 'ts-essentials'
 
-import type { DatabaseAdapter, GeneratedTypes } from '../..'
+import type { DatabaseAdapter, TypedCollections } from '../..'
 import type {
   CustomPreviewButtonProps,
   CustomPublishButtonType,
@@ -516,10 +516,10 @@ export type Collection = {
   }
 }
 
-export type BulkOperationResult<TSlug extends keyof GeneratedTypes['collections']> = {
-  docs: GeneratedTypes['collections'][TSlug][]
+export type BulkOperationResult<TSlug extends keyof TypedCollections> = {
+  docs: TypedCollections[TSlug][]
   errors: {
-    id: GeneratedTypes['collections'][TSlug]['id']
+    id: TypedCollections[TSlug]['id']
     message: string
   }[]
 }

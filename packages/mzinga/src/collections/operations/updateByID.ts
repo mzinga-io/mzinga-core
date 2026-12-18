@@ -2,9 +2,10 @@ import type { DeepPartial } from 'ts-essentials'
 
 import type { FindOneArgs } from '../../database/types'
 import type { MzingaRequest } from '../../express/types'
-import type { GeneratedTypes } from '../../index'
+import type { TypedCollections } from '../../index'
 import type { TransactionToken } from '../../utilities/initTransaction'
 import type { Collection } from '../config/types'
+import type { CreateUpdateType } from './create'
 
 import executeAccess from '../../auth/executeAccess'
 import { generatePasswordSaltHash } from '../../auth/strategies/local/generatePasswordSaltHash'
@@ -27,7 +28,7 @@ import { getLatestCollectionVersion } from '../../versions/getLatestCollectionVe
 import { saveVersion } from '../../versions/saveVersion'
 import { buildAfterOperation } from './utils'
 
-export type Arguments<T extends { [field: number | string | symbol]: unknown }> = {
+export type Arguments<T extends CreateUpdateType> = {
   autosave?: boolean
   collection: Collection
   data: DeepPartial<T>
@@ -41,9 +42,9 @@ export type Arguments<T extends { [field: number | string | symbol]: unknown }> 
   showHiddenFields?: boolean
 }
 
-async function updateByID<TSlug extends keyof GeneratedTypes['collections']>(
-  incomingArgs: Arguments<GeneratedTypes['collections'][TSlug]>,
-): Promise<GeneratedTypes['collections'][TSlug]> {
+async function updateByID<TSlug extends keyof TypedCollections>(
+  incomingArgs: Arguments<TypedCollections[TSlug]>,
+): Promise<TypedCollections[TSlug]> {
   let args = incomingArgs
 
   let shouldCommit: TransactionToken | false = false
@@ -175,7 +176,7 @@ async function updateByID<TSlug extends keyof GeneratedTypes['collections']>(
     // beforeValidate - Fields
     // /////////////////////////////////////
 
-    data = await beforeValidate<DeepPartial<GeneratedTypes['collections'][TSlug]>>({
+    data = await beforeValidate<DeepPartial<TypedCollections[TSlug]>>({
       id,
       collection: collectionConfig,
       context: req.context,
@@ -235,7 +236,7 @@ async function updateByID<TSlug extends keyof GeneratedTypes['collections']>(
     // beforeChange - Fields
     // /////////////////////////////////////
 
-    let result = await beforeChange<GeneratedTypes['collections'][TSlug]>({
+    let result = await beforeChange<TypedCollections[TSlug]>({
       id,
       collection: collectionConfig,
       context: req.context,
@@ -342,7 +343,7 @@ async function updateByID<TSlug extends keyof GeneratedTypes['collections']>(
     // afterChange - Fields
     // /////////////////////////////////////
 
-    result = await afterChange<GeneratedTypes['collections'][TSlug]>({
+    result = await afterChange<TypedCollections[TSlug]>({
       collection: collectionConfig,
       context: req.context,
       data,
@@ -375,7 +376,7 @@ async function updateByID<TSlug extends keyof GeneratedTypes['collections']>(
     // afterOperation - Collection
     // /////////////////////////////////////
 
-    result = await buildAfterOperation<GeneratedTypes['collections'][TSlug]>({
+    result = await buildAfterOperation<TypedCollections[TSlug]>({
       args,
       collection: collectionConfig,
       operation: 'updateByID',

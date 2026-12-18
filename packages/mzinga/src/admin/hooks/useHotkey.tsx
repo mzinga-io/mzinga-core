@@ -1,7 +1,7 @@
 /* eslint-disable no-shadow */
-import { useModal } from '@faceless-ui/modal'
 import { useCallback, useEffect } from 'react'
 
+import { useModal } from '../utilities/esm/facelessModal'
 import { setsAreEqual } from '../utilities/setsAreEqual'
 
 // Required to be outside of hook, else debounce would be necessary

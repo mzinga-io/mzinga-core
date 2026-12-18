@@ -33,6 +33,10 @@ export const getBaseConfig = (mzingaConfig: SanitizedConfig): Configuration => {
     entry: {
       main: [adminFolderPath],
     },
+    ignoreWarnings: [
+      // react-datepicker loads its optional date-fns-tz peer with require(variable)
+      { message: /Critical dependency/, module: /react-datepicker/ },
+    ],
     module: {
       rules: [
         {

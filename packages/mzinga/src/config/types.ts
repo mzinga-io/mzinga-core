@@ -538,7 +538,7 @@ export type Config = {
   /**
    * Replace the built-in components with custom ones
    */
-  components?: { [key: string]: (() => JSX.Element) | JSX.Element }
+  components?: { [key: string]: (() => React.JSX.Element) | React.JSX.Element }
   /**
    * Prefix a string to all cookies that Payload sets.
    *
@@ -743,13 +743,18 @@ export type SanitizedConfig = {
   email?: EmailOptions
   endpoints: Endpoint[]
   globals: SanitizedGlobalConfig[]
+  /** i18next options. Not deep-required: they include DOM types (the language detector's `htmlTag`). */
+  i18n: i18nInitOptions
   localization: SanitizedLocalizationConfig | false
   paths: {
     config: string
     configDir: string
     rawConfig: string
   }
-} & Omit<DeepRequired<Config>, 'collections' | 'email' | 'endpoint' | 'globals' | 'localization'>
+} & Omit<
+  DeepRequired<Config>,
+  'collections' | 'email' | 'endpoint' | 'globals' | 'i18n' | 'localization'
+>
 
 export type EntityDescription =
   | (() => string)

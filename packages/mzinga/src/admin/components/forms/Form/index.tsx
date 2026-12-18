@@ -6,7 +6,7 @@ import isDeepEqual from 'deep-equal'
 import { serialize } from 'object-to-formdata'
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { toast } from 'react-toastify'
 
 import type { Field } from '../../../../fields/config/types'
@@ -73,7 +73,7 @@ const Form: React.FC<Props> = (props) => {
     waitForAutocomplete,
   } = props
 
-  const history = useHistory()
+  const navigate = useNavigate()
   const { code: locale } = useLocale()
   const { i18n, t } = useTranslation('general')
   const { refreshCookie, user } = useAuth()
@@ -89,7 +89,7 @@ const Form: React.FC<Props> = (props) => {
   const formRef = useRef<HTMLFormElement>(null)
   const contextRef = useRef({} as FormContextType)
 
-  let initialFieldState = {}
+  let initialFieldState: Fields = {}
 
   if (formattedInitialData) initialFieldState = formattedInitialData
   if (initialState) initialFieldState = initialState
@@ -310,7 +310,7 @@ const Form: React.FC<Props> = (props) => {
               }
             }
 
-            history.push(destination)
+            navigate({ pathname: destination.pathname }, { state: destination.state })
           } else if (!disableSuccessStatus) {
             toast.success(json.message || t('submissionSuccessful'), { autoClose: 3000 })
           }
@@ -385,7 +385,7 @@ const Form: React.FC<Props> = (props) => {
       dispatchFields,
       fields,
       handleResponse,
-      history,
+      navigate,
       method,
       onSubmit,
       onSuccess,

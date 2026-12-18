@@ -1,7 +1,7 @@
-import { useWindowInfo } from '@faceless-ui/window-info'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useWindowInfo } from '../../../../utilities/esm/facelessWindowInfo'
 import { usePreferences } from '../../../utilities/Preferences'
 import { useNav } from '../context'
 import './index.scss'

@@ -1,4 +1,4 @@
-import type { GeneratedTypes, RequestContext } from '../../..'
+import type { RequestContext, TypedCollections } from '../../..'
 import type { MzingaRequest } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Result } from '../forgotPassword'
@@ -7,7 +7,7 @@ import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import forgotPassword from '../forgotPassword'
 
-export type Options<T extends keyof GeneratedTypes['collections']> = {
+export type Options<T extends keyof TypedCollections> = {
   collection: T
   context?: RequestContext
   data: {
@@ -18,7 +18,7 @@ export type Options<T extends keyof GeneratedTypes['collections']> = {
   req?: MzingaRequest
 }
 
-async function localForgotPassword<T extends keyof GeneratedTypes['collections']>(
+async function localForgotPassword<T extends keyof TypedCollections>(
   payload: Payload,
   options: Options<T>,
 ): Promise<Result> {

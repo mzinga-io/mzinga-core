@@ -32,6 +32,7 @@
     "test:e2e:debug": "cross-env PWDEBUG=1 DISABLE_LOGGING=true playwright test",
     "test:e2e:headed": "cross-env DISABLE_LOGGING=true playwright test --headed",
     "test:int": "cross-env DISABLE_LOGGING=true jest --forceExit --detectOpenHandles",
+    "test:types": "tsc -p test/generated-types/tsconfig.json && tsc -p test/generated-types/tsconfig.untyped.json && tsc6 -p test/generated-types/tsconfig.json && tsc6 -p test/generated-types/tsconfig.untyped.json",
     "translateNewKeys": "pnpm --filter mzinga run translateNewKeys",
     "version:all": "pnpm --filter \"./packages/**\" version"
   },
@@ -44,8 +45,9 @@
     "@swc/cli": "0.8.2",
     "@swc/jest": "0.2.39",
     "@swc/register": "0.1.10",
-    "@testing-library/jest-dom": "5.17.0",
-    "@testing-library/react": "13.4.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
     "@types/concat-stream": "^2.0.1",
     "@types/fs-extra": "^11.0.2",
     "@types/jest": "30.0.0",
@@ -53,10 +55,9 @@
     "@types/node": "22.20.8",
     "@types/prompts": "^2.4.5",
     "@types/qs": "6.15.1",
-    "@types/react": "18.3.1",
+    "@types/react": "19.3.4",
     "@types/semver": "^7.8.0",
     "@types/shelljs": "0.10.1",
-    "@types/testing-library__jest-dom": "5.14.8",
     "@typescript/native": "npm:typescript@7.0.2",
     "add-stream": "^1.0.0",
     "chalk": "6.0.1",
@@ -102,9 +103,9 @@
     "typescript-eslint": "8.76.0"
   },
   "peerDependencies": {
-    "react": "18.3.1",
-    "react-i18next": "11.18.6",
-    "react-router-dom": "5.3.4"
+    "react": "19.3.1",
+    "react-i18next": "18.0.3",
+    "react-router": "7.18.8"
   },
   "pnpm": {
     "overrides": {
@@ -156,7 +157,9 @@
       "allowedVersions": {
         "graphql-request>graphql": "17",
         "eslint-plugin-jsx-a11y>eslint": "10",
-        "eslint-plugin-react>eslint": "10"
+        "eslint-plugin-react>eslint": "10",
+        "sass-loader>sass": "2",
+        "vite>sass": "2"
       }
     },
     "onlyBuiltDependencies": [

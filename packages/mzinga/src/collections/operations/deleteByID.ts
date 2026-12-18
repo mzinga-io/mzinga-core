@@ -1,4 +1,4 @@
-import type { GeneratedTypes } from '../..'
+import type { TypedCollections } from '../..'
 import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 import type { TransactionToken } from '../../utilities/initTransaction'
@@ -26,7 +26,7 @@ export type Arguments = {
   showHiddenFields?: boolean
 }
 
-async function deleteByID<TSlug extends keyof GeneratedTypes['collections']>(
+async function deleteByID<TSlug extends keyof TypedCollections>(
   incomingArgs: Arguments,
 ): Promise<Document> {
   let args = incomingArgs
@@ -218,7 +218,7 @@ async function deleteByID<TSlug extends keyof GeneratedTypes['collections']>(
     // afterOperation - Collection
     // /////////////////////////////////////
 
-    result = await buildAfterOperation<GeneratedTypes['collections'][TSlug]>({
+    result = await buildAfterOperation<TypedCollections[TSlug]>({
       args,
       collection: collectionConfig,
       operation: 'deleteByID',

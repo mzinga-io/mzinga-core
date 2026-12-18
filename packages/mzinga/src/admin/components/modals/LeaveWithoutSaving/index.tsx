@@ -1,8 +1,8 @@
-import { Modal, useModal } from '@faceless-ui/modal'
 import React, { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import NavigationPrompt from 'react-router-navigation-prompt'
+import { useBlocker } from 'react-router'
 
+import { Modal, useModal } from '../../../utilities/esm/facelessModal'
 import Button from '../../elements/Button'
 import { useFormModified } from '../../forms/Form/context'
 import { useAuth } from '../../utilities/Auth'
@@ -53,12 +53,34 @@ const Component: React.FC<{
 export const LeaveWithoutSaving: React.FC = () => {
   const modified = useFormModified()
   const { user } = useAuth()
+  const when = Boolean(modified && user)
+
+  const blocker = useBlocker(when)
+
+  // Ask the browser to confirm before reloading or closing the tab
+  useEffect(() => {
+    if (!when) return undefined
+
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      // Some browsers still need returnValue to show the prompt
+      e.returnValue = ''
+    }
+
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [when])
+
+  // Let navigations through once the form is no longer modified (e.g. after saving)
+  useEffect(() => {
+    if (blocker.state === 'blocked' && !when) blocker.proceed()
+  }, [blocker, when])
 
   return (
-    <NavigationPrompt renderIfNotActive when={Boolean(modified && user)}>
-      {({ isActive, onCancel, onConfirm }) => (
-        <Component isActive={isActive} onCancel={onCancel} onConfirm={onConfirm} />
-      )}
-    </NavigationPrompt>
+    <Component
+      isActive={blocker.state === 'blocked'}
+      onCancel={() => blocker.state === 'blocked' && blocker.reset()}
+      onConfirm={() => blocker.state === 'blocked' && blocker.proceed()}
+    />
   )
 }

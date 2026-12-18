@@ -1,19 +1,24 @@
 /* eslint-disable no-param-reassign */
 import type { SanitizedConfig } from 'mzinga/config'
 // @ts-expect-error
-import type { InlineConfig } from 'vite'
+import type { InlineConfig, PluginOption } from 'vite'
 
 import image from '@rollup/plugin-image'
-import react from '@vitejs/plugin-react'
 import path from 'path'
-import virtual from 'vite-plugin-virtual'
 import { publicEnv } from 'mzinga/dist/utilities/env'
 
 const mockModulePath = path.resolve(__dirname, './mocks/emptyModule.js')
 const mockDotENVPath = path.resolve(__dirname, './mocks/dotENV.js')
 
+const emptyNodeBuiltins = ['crypto', 'http', 'https']
+const emptyModulePrefix = '\0mzinga-empty:'
+
 export const getViteConfig = async (mzingaConfig: SanitizedConfig): Promise<InlineConfig> => {
   const { createLogger, searchForWorkspaceRoot } = await import('vite')
+  // ESM-only, loaded here (not at import time) with require(esm). Required untyped: its type
+  // declarations need a newer TypeScript than this package is built with.
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const react: () => PluginOption[] = require('@vitejs/plugin-react')
   const { default: getPort } = await import('get-port')
 
   const logger = createLogger('warn', { allowClearScreen: false, prefix: '[VITE-WARNING]' })
@@ -66,11 +71,12 @@ export const getViteConfig = async (mzingaConfig: SanitizedConfig): Promise<Inli
     'module.hot': 'undefined',
     'process.argv': '[]',
     'process.cwd': 'function () { return "/" }',
-    'process?.cwd': 'function () { return "/" }',
   }
 
   const exposed = publicEnv()
   Object.keys(process.env).forEach((key) => {
+    // Vite sets NODE_ENV from the mode: blanking it would bundle React's development build
+    if (key === 'NODE_ENV') return
     define[`process.env.${key}`] = `''`
   })
   Object.entries(exposed).forEach(([key, val]) => {
@@ -83,9 +89,17 @@ export const getViteConfig = async (mzingaConfig: SanitizedConfig): Promise<Inli
       chunkSizeWarningLimit: 4000,
       emptyOutDir: true,
       outDir: mzingaConfig.admin.buildPath,
-      rollupOptions: {
+      rolldownOptions: {
         plugins: [image()],
         treeshake: true,
+      },
+    },
+    css: {
+      preprocessorOptions: {
+        scss: {
+          // The admin styles still use `@import`, which Dart Sass 3 removes
+          silenceDeprecations: ['import'],
+        },
       },
     },
     customLogger: logger,
@@ -127,11 +141,19 @@ export const getViteConfig = async (mzingaConfig: SanitizedConfig): Promise<Inli
           return null
         },
       },
-      virtual({
-        crypto: 'export default {}',
-        http: 'export default {}',
-        https: 'export default {}',
-      }),
+      {
+        // Node built-ins the admin bundle can reach but never uses in the browser
+        name: 'empty-node-builtins',
+        enforce: 'pre',
+        load(id) {
+          if (id.startsWith(emptyModulePrefix)) return 'export default {}'
+          return null
+        },
+        resolveId(source) {
+          if (emptyNodeBuiltins.includes(source)) return `${emptyModulePrefix}${source}`
+          return null
+        },
+      },
       react(),
     ],
     resolve: {

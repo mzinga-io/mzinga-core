@@ -1,8 +1,8 @@
-import type { TFunction } from 'react-i18next'
+import type { TFunction } from 'i18next'
 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useRouteMatch } from 'react-router-dom'
+import { Link, useParams } from 'react-router'
 
 import type { SanitizedCollectionConfig } from '../../../../collections/config/types'
 import type { SanitizedGlobalConfig } from '../../../../globals/config/types'
@@ -25,9 +25,7 @@ const CreatedAtCell: React.FC<CreatedAtCellProps> = ({ id, collection, date, glo
     admin: { dateFormat },
     routes: { admin },
   } = useConfig()
-  const {
-    params: { id: docID },
-  } = useRouteMatch<{ id: string }>()
+  const { id: docID } = useParams<{ id: string }>()
 
   const { i18n } = useTranslation()
 

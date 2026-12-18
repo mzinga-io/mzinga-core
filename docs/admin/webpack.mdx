@@ -33,6 +33,20 @@ export default buildConfig({
 })
 ```
 
+<Banner type="warning">
+  **Loaders in Mzinga 2.0:**
+
+  The bundler uses `css-loader` 7, `mini-css-extract-plugin` 2, `postcss-loader` 8,
+  `postcss-preset-env` 11, `sass-loader` 17 with [Dart Sass 2](/docs/admin/customizing-css#sass-2),
+  `webpack-dev-middleware` 8 and `webpack-bundle-analyzer` 5. If your `admin.webpack` function
+  changes the style rules, use the current loader options: `css-loader`'s `url` option takes
+  `true`, `false` or `{ filter: (url, resourcePath) => boolean }` (a function on its own is
+  rejected), `css-loader` 7 uses named exports for CSS modules by default, and `sass-loader` only
+  supports the modern Sass API, so `sassOptions` take the [modern
+  options](https://sass-lang.com/documentation/js-api/interfaces/options/) (for example `loadPaths`
+  instead of `includePaths`).
+</Banner>
+
 ### Extending Webpack
 
 If you need to extend the Webpack config, you can do so by passing a function to the `admin.webpack` property on your Payload config.

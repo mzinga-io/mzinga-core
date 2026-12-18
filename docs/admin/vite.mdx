@@ -35,7 +35,20 @@ export default buildConfig({
 
 Vite works fundamentally differently than Webpack. In development mode, it will first pre-bundle any of your dependencies that are CommonJS-only, and then it'll leverage ESM directly in your browser for a better HMR experience.
 
-It then uses Rollup to create production builds of your admin UI. With Vite, you should see a decent performance boost—especially after your first cold start. However, that first cold start might take a few more seconds.
+It then uses Rolldown to create production builds of your admin UI. With Vite, you should see a decent performance boost—especially after your first cold start. However, that first cold start might take a few more seconds.
+
+<Banner type="warning">
+  **Vite 8:**
+
+  Since Mzinga 2.0 the bundler runs on [Vite 8](https://vite.dev/guide/migration) and
+  `@vitejs/plugin-react` 6. Vite 8 bundles with Rolldown and pre-bundles dependencies with Rolldown
+  instead of esbuild. The config that `admin.vite` receives and returns is a Vite 8 config: set
+  build options under `build.rolldownOptions` (the old `build.rollupOptions` is a deprecated alias),
+  use `optimizeDeps.rolldownOptions` instead of `optimizeDeps.esbuildOptions`, and use Vite 8
+  compatible plugins. `vite-plugin-virtual` is no longer used: `crypto`, `http` and `https` are
+  replaced with empty modules by a built-in plugin. Re-exports of types must use `export type`, as
+  Rolldown fails the build on a name that has no runtime value.
+</Banner>
 
 <Banner type="warning">
   In most cases, Vite should work out of the box. But existing Payload plugins may need to make
@@ -96,7 +109,7 @@ export const buildConfig({
 
 **Vite aliases do not get applied to pre-bundled dependencies.**
 
-This especially affects plugins, as plugins will be pre-bundled by Vite using `esbuild`. To get around this and support Vite, plugin authors need to configure an alias to their plugin at the top level, so that the alias will work accordingly.
+This especially affects plugins, as plugins will be pre-bundled by Vite using Rolldown. To get around this and support Vite, plugin authors need to configure an alias to their plugin at the top level, so that the alias will work accordingly.
 
 Here's an example. Say your plugin is called `payload-plugin-cool`. It's imported as follows:
 

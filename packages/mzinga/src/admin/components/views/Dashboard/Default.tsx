@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 
 import type { EntityToGroup, Group } from '../../../utilities/groupNavItems'
 import type { Props } from './types'
@@ -18,7 +18,7 @@ const baseClass = 'dashboard'
 const Dashboard: React.FC<Props> = (props) => {
   const { collections, globals, permissions, user } = props
 
-  const { push } = useHistory()
+  const navigate = useNavigate()
   const { i18n, t } = useTranslation('general')
 
   const {
@@ -87,7 +87,7 @@ const Dashboard: React.FC<Props> = (props) => {
                   if (type === EntityType.collection) {
                     title = getTranslation(entity.labels.plural, i18n)
                     buttonAriaLabel = t('showAllLabel', { label: title })
-                    onClick = () => push({ pathname: `${admin}/collections/${entity.slug}` })
+                    onClick = () => navigate({ pathname: `${admin}/collections/${entity.slug}` })
                     createHREF = `${admin}/collections/${entity.slug}/create`
                     hasCreatePermission =
                       permissions?.collections?.[entity.slug]?.create?.permission
@@ -96,7 +96,7 @@ const Dashboard: React.FC<Props> = (props) => {
                   if (type === EntityType.global) {
                     title = getTranslation(entity.label, i18n)
                     buttonAriaLabel = t('editLabel', { label: getTranslation(entity.label, i18n) })
-                    onClick = () => push({ pathname: `${admin}/globals/${entity.slug}` })
+                    onClick = () => navigate({ pathname: `${admin}/globals/${entity.slug}` })
                   }
 
                   return (

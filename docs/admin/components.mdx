@@ -100,15 +100,15 @@ To swap out any of these views, simply pass in your custom component to the `adm
 }
 ```
 
-For more granular control, pass a configuration object instead. Each view corresponds to its own `<Route />` component in [React Router v5](https://v5.reactrouter.com). Payload exposes all of the properties of React Router:
+For more granular control, pass a configuration object instead. Each view becomes a `<Route />` of [React Router 7](https://reactrouter.com/start/declarative/routing), mounted under the admin route:
 
-| Property           | Description                                                                                                                  |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| **`Component`** \* | Pass in the component that should be rendered when a user navigates to this route.                                           |
-| **`path`** \*      | React Router `path`. [See the React Router docs](https://v5.reactrouter.com/web/api/Route/path-string-string) for more info. |
-| **`exact`**        | React Router `exact` property. [More](https://v5.reactrouter.com/web/api/Route/exact-bool)                                   |
-| **`strict`**       | React Router `strict` property. [More](https://v5.reactrouter.com/web/api/Route/strict-bool)                                 |
-| **`sensitive`**    | React Router `sensitive` property. [More](https://v5.reactrouter.com/web/api/Route/sensitive-bool)                           |
+| Property           | Description                                                                                                                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`Component`** \* | Pass in the component that should be rendered when a user navigates to this route.                                                                                                             |
+| **`path`** \*      | React Router 7 path, relative to the admin route. Supports dynamic segments (`/:id`), optional segments (`/:id?`) and a trailing splat (`/*`); no regular expressions. [More](https://reactrouter.com/start/declarative/routing#dynamic-segments) |
+| **`exact`**        | Match the path exactly. Without it, the view also matches every URL that starts with the path (Mzinga appends `/*` to the path).                                                               |
+| **`sensitive`**    | Match the path case-sensitively (React Router's `caseSensitive`).                                                                                                                              |
+| **`strict`**       | Deprecated, has no effect: React Router 7 ignores trailing slashes.                                                                                                                            |
 
 _\* An asterisk denotes that a property is required._
 
@@ -136,7 +136,7 @@ To add a _new_ view to the Admin Panel, simply add another key to the `views` ob
 <Banner type="warning">
   **Note:**
 
-Routes are cascading. This means that unless explicitly given the `exact` property, they will match on URLs that simply _start_ with the route's path. This is helpful when creating catch-all routes in your application. Alternatively, you could define your nested route _before_ your parent route.
+Unless given the `exact` property, a view matches every URL that _starts_ with its path, which is helpful for catch-all routes. The order of the views doesn't matter: React Router 7 ranks routes and picks the most specific one, so `/my-view/details` wins over `/my-view` whatever order you declare them in.
 
 </Banner>
 
@@ -446,7 +446,7 @@ export const MyCollection: SanitizedCollectionConfig = {
 
 ### Building a custom view component
 
-Your custom view components will be given all the props that a React Router `<Route />` typically would receive, as well as two props from Payload:
+Your custom view components receive two props from Mzinga. Read the URL with React Router's hooks (`useParams`, `useLocation`, `useNavigate`) imported from `react-router`:
 
 | Prop                    | Description                                                                  |
 | ----------------------- | ---------------------------------------------------------------------------- |
@@ -723,3 +723,27 @@ const Greeting: React.FC = () => {
   return <span> {trans[locale.code]} </span>
 }
 ```
+
+## Upgrading custom components from Mzinga 1.x
+
+Mzinga 2.0 runs the admin panel on React 19 and React Router 7 (Mzinga 1.x: React 18 and React Router 5). Plugins and projects with custom components need these changes:
+
+**React 19**
+
+- Install `react` and `react-dom` 19 (and `@types/react` / `@types/react-dom` 19). Plugins built for Mzinga 2.0 declare a `react` `^19` peer.
+- Follow the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide): no `defaultProps` on function components (use default parameters), no `propTypes` checks, no string refs or legacy context, `ReactDOM.render` is `createRoot`.
+- TypeScript: `useRef()` needs an argument (`useRef<T>(undefined)`), and the global `JSX` namespace is `React.JSX`.
+
+**React Router 7**
+
+- Add `react-router` 7 to your project (the same major as Mzinga, so that a single copy is bundled) and import from `react-router` instead of `react-router-dom`.
+- `useHistory()` is gone: use `useNavigate()`. `history.push(path, state)` becomes `navigate(path, { state })`, `history.replace(path)` becomes `navigate(path, { replace: true })`, and `history.location` is `useLocation()`.
+- `<Redirect to="..." />` becomes `<Navigate replace to="..." />`, `<Switch>` becomes `<Routes>`, and `<Route>` takes an `element` instead of `component`, `render` or children.
+- `useRouteMatch()` is gone: read params with `useParams()`, or match a pattern with `useMatch()`.
+- `<NavLink activeClassName="active">`: drop `activeClassName` (`active` is the default class) or pass a function to `className`.
+- Custom views no longer receive Route props (`match`, `location`, `history`); use the hooks above. Custom view paths use the React Router 7 syntax (see [Views](#views)).
+- The `match` argument of document tab `href` and `isActive` functions is a `DocumentTabMatch` (`{ url, params, path, isExact }`). `match.url` is still the document's edit URL. A custom tab component receives `collection`, `global` and `id` and can build the same URL: `` `${routes.admin}/collections/${collection.slug}/${id}` ``.
+
+**Admin libraries**
+
+The admin panel ships React 19 versions of its libraries. If your components import them directly, update your own dependencies too: `@faceless-ui/modal` 3, `@faceless-ui/window-info` 3 and `@faceless-ui/scroll-info` 2 (ES modules only), `react-toastify` 11, `react-datepicker` 9 with `date-fns` 4, `@dnd-kit/sortable` 10, `react-i18next` 18 with `i18next` 27 (see [i18n](../configuration/i18n#upgrading-from-mzinga-1x)). `react-helmet` was replaced by `react-helmet-async`, and `react-router-navigation-prompt` is no longer installed.

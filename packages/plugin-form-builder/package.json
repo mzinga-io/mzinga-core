@@ -23,7 +23,7 @@
   },
   "peerDependencies": {
     "mzinga": "workspace:^",
-    "react": "18.3.1"
+    "react": "^19.0.0"
   },
   "dependencies": {
     "deepmerge": "^4.2.2",
@@ -33,7 +33,7 @@
     "@types/escape-html": "^1.0.4",
     "@mzinga/eslint-config": "workspace:*",
     "@types/express": "^5.0.6",
-    "@types/react": "18.3.1",
+    "@types/react": "19.3.4",
     "copyfiles": "^2.4.1",
     "cross-env": "^10.1.0",
     "nodemon": "3.1.14",

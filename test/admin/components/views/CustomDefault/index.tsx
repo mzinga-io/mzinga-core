@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { Redirect } from 'react-router-dom'
+import { Navigate } from 'react-router'
 
 import type { AdminViewComponent } from '../../../../../packages/mzinga/src/config/types'
 
@@ -42,7 +42,7 @@ const CustomDefaultView: AdminViewComponent = ({ canAccessAdmin, user }) => {
   // If an unauthorized user tries to navigate straight to this page,
   // Boot 'em out
   if (!user || (user && !canAccessAdmin)) {
-    return <Redirect to={`${adminRoute}/unauthorized`} />
+    return <Navigate replace to={`${adminRoute}/unauthorized`} />
   }
 
   return (

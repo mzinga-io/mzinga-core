@@ -1,13 +1,13 @@
-import { useModal } from '@faceless-ui/modal'
 import qs from 'qs'
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory, useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router'
 import { toast } from 'react-toastify'
 
 import type { Permissions, User } from '../../../../auth/types'
 import type { AuthContext } from './types'
 
+import { useModal } from '../../../utilities/esm/facelessModal'
 import { requests } from '../../../api'
 import useDebounce from '../../../hooks/useDebounce'
 import { useConfig } from '../Config'
@@ -22,7 +22,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [tokenExpiration, setTokenExpiration] = useState<number>()
   const [strategy, setStrategy] = useState<string>()
   const { pathname } = useLocation()
-  const { push } = useHistory()
+  const navigate = useNavigate()
 
   const config = useConfig()
 
@@ -38,7 +38,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { closeAllModals, openModal } = useModal()
   const [lastLocationChange, setLastLocationChange] = useState(0)
   const debouncedLocationChange = useDebounce(lastLocationChange, 10000)
-  const userIDRef = React.useRef<null | number | string>()
+  const userIDRef = React.useRef<null | number | string>(undefined)
 
   const id = user?.id
 
@@ -87,12 +87,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const redirectParam = `?redirect=${encodeURIComponent(
         window.location.pathname.replace(admin, ''),
       )}`
-      push(`${admin}${logoutInactivityRoute}${redirectParam}`)
+      void navigate(`${admin}${logoutInactivityRoute}${redirectParam}`)
     } else {
-      push(`${admin}${logoutInactivityRoute}`)
+      void navigate(`${admin}${logoutInactivityRoute}`)
     }
     closeAllModals()
-  }, [push, admin, logoutInactivityRoute, closeAllModals])
+  }, [navigate, admin, logoutInactivityRoute, closeAllModals])
 
   const revokeTokenAndExpire = useCallback(() => {
     setTokenInMemory(undefined)

@@ -9,7 +9,7 @@ import { CollectionsRegistry } from './collections/registry'
 import crypto from 'crypto'
 import path from 'path'
 
-import type { DatabaseAdapter, GeneratedTypes } from '.' // Must import from Payload to support declare module
+import type { DatabaseAdapter, TypedCollections, TypedGlobals } from '.' // Must import from Payload to support declare module
 import type { Result as ForgotPasswordResult } from './auth/operations/forgotPassword'
 import type { Options as ForgotPasswordOptions } from './auth/operations/local/forgotPassword'
 import type { Options as LoginOptions } from './auth/operations/local/login'
@@ -62,7 +62,7 @@ import Logger from './utilities/logger'
 /**
  * @description Payload
  */
-export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
+export class BasePayload {
   Mutation: { fields: { [key: string]: any }; name: string } = { name: 'Mutation', fields: {} }
 
   Query: { fields: { [key: string]: any }; name: string } = { name: 'Query', fields: {} }
@@ -83,7 +83,7 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    * @param options
    * @returns count of documents satisfying query
    */
-  count = async <T extends keyof TGeneratedTypes['collections']>(
+  count = async <T extends keyof TypedCollections>(
     options: CountOptions<T>,
   ): Promise<{ totalDocs: number }> => {
     const { count } = localOperations
@@ -95,9 +95,9 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    * @param options
    * @returns created document
    */
-  create = async <T extends keyof TGeneratedTypes['collections']>(
+  create = async <T extends keyof TypedCollections>(
     options: CreateOptions<T>,
-  ): Promise<TGeneratedTypes['collections'][T]> => {
+  ): Promise<TypedCollections[T]> => {
     const { create } = localOperations
     return create<T>(this, options)
   }
@@ -127,23 +127,23 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    * @param options
    * @returns documents satisfying query
    */
-  find = async <T extends keyof TGeneratedTypes['collections']>(
+  find = async <T extends keyof TypedCollections>(
     options: FindOptions<T>,
-  ): Promise<PaginatedDocs<TGeneratedTypes['collections'][T]>> => {
+  ): Promise<PaginatedDocs<TypedCollections[T]>> => {
     const { find } = localOperations
     return find<T>(this, options)
   }
 
-  findByID = async <T extends keyof TGeneratedTypes['collections']>(
+  findByID = async <T extends keyof TypedCollections>(
     options: FindByIDOptions<T>,
-  ): Promise<TGeneratedTypes['collections'][T]> => {
+  ): Promise<TypedCollections[T]> => {
     const { findByID } = localOperations
     return findByID<T>(this, options)
   }
 
-  findGlobal = async <T extends keyof TGeneratedTypes['globals']>(
+  findGlobal = async <T extends keyof TypedGlobals>(
     options: FindGlobalOptions<T>,
-  ): Promise<TGeneratedTypes['globals'][T]> => {
+  ): Promise<TypedGlobals[T]> => {
     const { findOne } = localGlobalOperations
     return findOne<T>(this, options)
   }
@@ -153,9 +153,9 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    * @param options
    * @returns global version with specified ID
    */
-  findGlobalVersionByID = async <T extends keyof TGeneratedTypes['globals']>(
+  findGlobalVersionByID = async <T extends keyof TypedGlobals>(
     options: FindGlobalVersionByIDOptions<T>,
-  ): Promise<TypeWithVersion<TGeneratedTypes['globals'][T]>> => {
+  ): Promise<TypeWithVersion<TypedGlobals[T]>> => {
     const { findVersionByID } = localGlobalOperations
     return findVersionByID<T>(this, options)
   }
@@ -165,9 +165,9 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    * @param options
    * @returns versions satisfying query
    */
-  findGlobalVersions = async <T extends keyof TGeneratedTypes['globals']>(
+  findGlobalVersions = async <T extends keyof TypedGlobals>(
     options: FindGlobalVersionsOptions<T>,
-  ): Promise<PaginatedDocs<TypeWithVersion<TGeneratedTypes['globals'][T]>>> => {
+  ): Promise<PaginatedDocs<TypeWithVersion<TypedGlobals[T]>>> => {
     const { findVersions } = localGlobalOperations
     return findVersions<T>(this, options)
   }
@@ -177,9 +177,9 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    * @param options
    * @returns version with specified ID
    */
-  findVersionByID = async <T extends keyof TGeneratedTypes['collections']>(
+  findVersionByID = async <T extends keyof TypedCollections>(
     options: FindVersionByIDOptions<T>,
-  ): Promise<TypeWithVersion<TGeneratedTypes['collections'][T]>> => {
+  ): Promise<TypeWithVersion<TypedCollections[T]>> => {
     const { findVersionByID } = localOperations
     return findVersionByID<T>(this, options)
   }
@@ -189,14 +189,14 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    * @param options
    * @returns versions satisfying query
    */
-  findVersions = async <T extends keyof TGeneratedTypes['collections']>(
+  findVersions = async <T extends keyof TypedCollections>(
     options: FindVersionsOptions<T>,
-  ): Promise<PaginatedDocs<TypeWithVersion<TGeneratedTypes['collections'][T]>>> => {
+  ): Promise<PaginatedDocs<TypeWithVersion<TypedCollections[T]>>> => {
     const { findVersions } = localOperations
     return findVersions<T>(this, options)
   }
 
-  forgotPassword = async <T extends keyof TGeneratedTypes['collections']>(
+  forgotPassword = async <T extends keyof TypedCollections>(
     options: ForgotPasswordOptions<T>,
   ): Promise<ForgotPasswordResult> => {
     const { forgotPassword } = localOperations.auth
@@ -213,9 +213,9 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
 
   logger: pino.Logger
 
-  login = async <T extends keyof TGeneratedTypes['collections']>(
+  login = async <T extends keyof TypedCollections>(
     options: LoginOptions<T>,
-  ): Promise<{ user: TGeneratedTypes['collections'][T] } & LoginResult> => {
+  ): Promise<{ user: TypedCollections[T] } & LoginResult> => {
     const { login } = localOperations.auth
     return login<T>(this, options)
   }
@@ -226,7 +226,7 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    * @returns document with specified ID
    */
 
-  resetPassword = async <T extends keyof TGeneratedTypes['collections']>(
+  resetPassword = async <T extends keyof TypedCollections>(
     options: ResetPasswordOptions<T>,
   ): Promise<ResetPasswordResult> => {
     const { resetPassword } = localOperations.auth
@@ -238,9 +238,9 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    * @param options
    * @returns version with specified ID
    */
-  restoreGlobalVersion = async <T extends keyof TGeneratedTypes['globals']>(
+  restoreGlobalVersion = async <T extends keyof TypedGlobals>(
     options: RestoreGlobalVersionOptions<T>,
-  ): Promise<TGeneratedTypes['globals'][T]> => {
+  ): Promise<TypedGlobals[T]> => {
     const { restoreVersion } = localGlobalOperations
     return restoreVersion<T>(this, options)
   }
@@ -250,9 +250,9 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    * @param options
    * @returns version with specified ID
    */
-  restoreVersion = async <T extends keyof TGeneratedTypes['collections']>(
+  restoreVersion = async <T extends keyof TypedCollections>(
     options: RestoreVersionOptions<T>,
-  ): Promise<TGeneratedTypes['collections'][T]> => {
+  ): Promise<TypedCollections[T]> => {
     const { restoreVersion } = localOperations
     return restoreVersion<T>(this, options)
   }
@@ -274,23 +274,23 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
     localeInputType?: any
   }
 
-  unlock = async <T extends keyof TGeneratedTypes['collections']>(
+  unlock = async <T extends keyof TypedCollections>(
     options: UnlockOptions<T>,
   ): Promise<boolean> => {
     const { unlock } = localOperations.auth
     return unlock(this, options)
   }
 
-  updateGlobal = async <T extends keyof TGeneratedTypes['globals']>(
+  updateGlobal = async <T extends keyof TypedGlobals>(
     options: UpdateGlobalOptions<T>,
-  ): Promise<TGeneratedTypes['globals'][T]> => {
+  ): Promise<TypedGlobals[T]> => {
     const { update } = localGlobalOperations
     return update<T>(this, options)
   }
 
   validationRules: (args: OperationArgs<any>) => ValidationRule[]
 
-  verifyEmail = async <T extends keyof TGeneratedTypes['collections']>(
+  verifyEmail = async <T extends keyof TypedCollections>(
     options: VerifyEmailOptions<T>,
   ): Promise<boolean> => {
     const { verifyEmail } = localOperations.auth
@@ -306,17 +306,17 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    * @param options
    * @returns Updated document(s)
    */
-  delete<T extends keyof TGeneratedTypes['collections']>(
+  delete<T extends keyof TypedCollections>(
     options: DeleteByIDOptions<T>,
-  ): Promise<TGeneratedTypes['collections'][T]>
+  ): Promise<TypedCollections[T]>
 
-  delete<T extends keyof TGeneratedTypes['collections']>(
+  delete<T extends keyof TypedCollections>(
     options: DeleteManyOptions<T>,
   ): Promise<BulkOperationResult<T>>
 
-  delete<T extends keyof TGeneratedTypes['collections']>(
+  delete<T extends keyof TypedCollections>(
     options: DeleteOptions<T>,
-  ): Promise<BulkOperationResult<T> | TGeneratedTypes['collections'][T]> {
+  ): Promise<BulkOperationResult<T> | TypedCollections[T]> {
     const { deleteLocal } = localOperations
     return deleteLocal<T>(this, options)
   }
@@ -403,7 +403,7 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
     return this
   }
 
-  update<T extends keyof TGeneratedTypes['collections']>(
+  update<T extends keyof TypedCollections>(
     options: UpdateManyOptions<T>,
   ): Promise<BulkOperationResult<T>>
 
@@ -412,19 +412,19 @@ export class BasePayload<TGeneratedTypes extends GeneratedTypes> {
    * @param options
    * @returns Updated document(s)
    */
-  update<T extends keyof TGeneratedTypes['collections']>(
+  update<T extends keyof TypedCollections>(
     options: UpdateByIDOptions<T>,
-  ): Promise<TGeneratedTypes['collections'][T]>
+  ): Promise<TypedCollections[T]>
 
-  update<T extends keyof TGeneratedTypes['collections']>(
+  update<T extends keyof TypedCollections>(
     options: UpdateOptions<T>,
-  ): Promise<BulkOperationResult<T> | TGeneratedTypes['collections'][T]> {
+  ): Promise<BulkOperationResult<T> | TypedCollections[T]> {
     const { update } = localOperations
     return update<T>(this, options)
   }
 }
 
-export type Payload = BasePayload<GeneratedTypes>
+export type Payload = BasePayload
 
 let cached = global._payload
 
@@ -439,7 +439,7 @@ export const getPayload = async (options: InitOptions): Promise<Payload> => {
   }
 
   if (!cached.promise) {
-    cached.promise = new BasePayload<GeneratedTypes>().init(options)
+    cached.promise = new BasePayload().init(options)
   }
 
   try {

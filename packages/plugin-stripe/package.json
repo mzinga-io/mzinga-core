@@ -34,7 +34,7 @@
   "license": "MIT",
   "peerDependencies": {
     "mzinga": "workspace:^",
-    "react": "18.3.1"
+    "react": "^19.0.0"
   },
   "dependencies": {
     "stripe": "^23.3.0"
@@ -42,7 +42,7 @@
   "devDependencies": {
     "@mzinga/eslint-config": "workspace:*",
     "@types/express": "^5.0.6",
-    "@types/react": "18.3.1",
+    "@types/react": "19.3.4",
     "mzinga": "workspace:*",
     "webpack": "5.113.0"
   },

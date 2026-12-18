@@ -1,10 +1,10 @@
-import { Modal, useModal } from '@faceless-ui/modal'
 import React from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 
 import type { Props } from './types'
 
+import { Modal, useModal } from '../../../utilities/esm/facelessModal'
 import MinimalTemplate from '../../templates/Minimal'
 import { useDocumentInfo } from '../../utilities/DocumentInfo'
 import Button from '../Button'

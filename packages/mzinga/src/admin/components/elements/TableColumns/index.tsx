@@ -59,7 +59,7 @@ export const TableColumnsProvider: React.FC<{
   collection,
 }) => {
   const preferenceKey = `${collection.slug}-list`
-  const prevCollection = useRef<SanitizedCollectionConfig['slug']>()
+  const prevCollection = useRef<SanitizedCollectionConfig['slug']>(undefined)
   const hasInitialized = useRef(false)
   const { getPreference, setPreference } = usePreferences()
   const [formattedFields] = useState<Field[]>(() => formatFields(collection))
