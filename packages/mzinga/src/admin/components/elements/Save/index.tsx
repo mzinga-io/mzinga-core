@@ -1,7 +1,7 @@
 import React, { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import useHotkey from '../../../hooks/useHotkey'
+import { useSaveHotkey } from '../../../hooks/useSaveHotkey'
 import { useForm, useFormModified } from '../../forms/Form/context'
 import FormSubmit from '../../forms/Submit'
 import { useEditDepth } from '../../utilities/EditDepth'
@@ -26,18 +26,7 @@ const DefaultSaveButton: React.FC<DefaultSaveButtonProps> = ({ label, save }) =>
 
   const forceDisable = operation === 'update' && !modified
 
-  useHotkey({ cmdCtrlKey: true, editDepth, keyCodes: ['s'] }, (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-
-    if (forceDisable) {
-      return
-    }
-
-    if (ref?.current) {
-      ref.current.click()
-    }
-  })
+  useSaveHotkey({ disabled: forceDisable, editDepth, onSave: () => ref.current?.click() })
 
   return (
     <FormSubmit buttonId="action-save" onClick={save} ref={ref} size="small" type="button">
