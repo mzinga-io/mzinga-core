@@ -65,6 +65,35 @@ export async function saveDocAndAssert(
   }
 }
 
+/**
+ * Runs `action` (typically filling fields) and waits for the admin panel to autosave the change:
+ * the PATCH of an existing document or the POST of a global with `autosave=true` whose body
+ * contains every value in `values`. Waiting for the request instead of a fixed time keeps the
+ * tests independent of the autosave interval. Matching the values skips other autosaves, such as
+ * the one that follows a locale change.
+ */
+export async function waitForAutosave(
+  page: Page,
+  values: string[],
+  action: () => Promise<void>,
+): Promise<void> {
+  const autosaved = page.waitForResponse(
+    (res) => {
+      const req = res.request()
+      const method = req.method()
+      const body = req.postData() ?? ''
+      return (
+        res.url().includes('autosave=true') &&
+        (method === 'PATCH' || (method === 'POST' && res.url().includes('/globals/'))) &&
+        values.every((value) => body.includes(JSON.stringify(value)))
+      )
+    },
+    { timeout: 30000 },
+  )
+  await action()
+  expect((await autosaved).ok()).toBe(true)
+}
+
 export async function openNav(page: Page): Promise<void> {
   // check to see if the nav is already open and if not, open it
   // use the `--nav-open` modifier class to check if the nav is open
