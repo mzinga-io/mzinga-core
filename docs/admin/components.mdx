@@ -270,10 +270,6 @@ Here's an example of how you can customize nested views within the `Edit` view i
             Component: MyCustomAPIView,
             actions: [CollectionAPIButton], // Custom actions for API view
           },
-          LivePreview: {
-            Component: MyCustomLivePreviewView,
-            actions: [CollectionLivePreviewButton], // Custom actions for Live Preview
-          },
           Version: {
             Component: MyCustomVersionView,
             actions: [CollectionVersionButton], // Custom actions for Version view
@@ -356,10 +352,6 @@ Here's how you can customize nested views within the `Edit` view in Globals, inc
             Component: MyCustomGlobalAPIView,
             actions: [GlobalAPIButton], // Custom actions for API view
           },
-          LivePreview: {
-            Component: MyCustomGlobalLivePreviewView,
-            actions: [GlobalLivePreviewButton], // Custom actions for Live Preview
-          },
           Version: {
             Component: MyCustomGlobalVersionView,
             actions: [GlobalVersionButton], // Custom actions for Version view
@@ -387,7 +379,6 @@ You can easily swap individual collection or global edit views. To do this, pass
 | **`Versions`**    | The Versions view is used to view the version history of a single document. [More details](../versions/overview.mdx)                     |
 | **`Version`**     | The Version view is used to view a single version of a single document for a given collection. [More details](../versions/overview.mdx). |
 | **`API`**         | The API view is used to display the REST API JSON response for a given document.                                            |
-| **`LivePreview`** | The LivePreview view is used to display the Live Preview interface. [More details](../live-preview/overview.mdx)                         |
 
 Here is an example:
 
@@ -404,7 +395,6 @@ export const MyCollection: SanitizedCollectionConfig = {
           Versions: MyCustomVersionsTab,
           Version: MyCustomVersionTab,
           API: MyCustomAPITab,
-          LivePreview: MyCustomLivePreviewTab,
         },
       },
     },

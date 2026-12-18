@@ -1,7 +1,7 @@
 import joi from 'joi'
 
 import { adminViewSchema } from './shared/adminViewSchema'
-import { componentSchema, livePreviewSchema } from './shared/componentSchema'
+import { componentSchema } from './shared/componentSchema'
 
 const component = joi.alternatives().try(joi.object().unknown(), joi.func())
 
@@ -67,11 +67,6 @@ export default joi.object({
     disable: joi.bool(),
     inactivityRoute: joi.string(),
     indexHTML: joi.string(),
-    livePreview: joi.object({
-      ...livePreviewSchema,
-      collections: joi.array().items(joi.string()),
-      globals: joi.array().items(joi.string()),
-    }),
     logoutRoute: joi.string(),
     meta: joi.object().keys({
       favicon: joi.string(),
@@ -79,7 +74,6 @@ export default joi.object({
       titleSuffix: joi.string(),
     }),
     user: joi.string(),
-    vite: joi.func(),
     webpack: joi.func(),
   }),
   collections: joi.array(),

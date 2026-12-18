@@ -56,14 +56,13 @@ _\* An asterisk denotes that a property is required._
 import { buildConfig } from 'mzinga/config'
 import { mongooseAdapter } from '@mzinga/db-mongodb'
 
-import { viteBundler } from '@mzinga/bundler-vite'
 import { webpackBundler } from '@mzinga/bundler-webpack'
 
 import { slateEditor } from '@mzinga/richtext-slate'
 
 export default buildConfig({
   admin: {
-    bundler: webpackBundler(), // or viteBundler()
+    bundler: webpackBundler(),
   },
   db: mongooseAdapter({}),
   editor: slateEditor({}),

@@ -6,7 +6,6 @@ import type { FieldTypes } from '../../../../forms/field-types'
 import type { CollectionEditViewProps } from '../../../types'
 
 import { useAuth } from '../../../../utilities/Auth'
-import { useConfig } from '../../../../utilities/Config'
 import NotFound from '../../../NotFound'
 import { CustomCollectionComponent } from './CustomComponent'
 import { collectionCustomRoutes } from './custom'
@@ -21,14 +20,7 @@ export const CollectionRoutes: React.FC<
 > = (props) => {
   const { collection, permissions } = props
 
-  const {
-    admin: { livePreview },
-  } = useConfig()
-
   const { user } = useAuth()
-
-  const livePreviewEnabled =
-    livePreview?.collections?.some((c) => c === collection.slug) || collection?.admin?.livePreview
 
   // Descendant routes: paths are relative to the document route
   return (
@@ -68,13 +60,6 @@ export const CollectionRoutes: React.FC<
         key={`${collection.slug}-view-version`}
         path="versions/:versionID"
       />
-      {livePreviewEnabled && (
-        <Route
-          element={<CustomCollectionComponent view="LivePreview" {...props} />}
-          key={`${collection.slug}-live-preview`}
-          path="preview"
-        />
-      )}
       {collectionCustomRoutes({
         collection,
         permissions,

@@ -15,7 +15,6 @@ import type {
   Endpoint,
   EntityDescription,
   GeneratePreviewURL,
-  LivePreviewConfig,
 } from '../../config/types'
 import type { DBIdentifierName } from '../../database/types'
 import type { MzingaRequest, RequestContext } from '../../express/types'
@@ -111,7 +110,6 @@ export type GlobalAdminOptions = {
                  * Replace or modify individual nested routes, or add new ones:
                  * + `Default` - `/admin/globals/:slug`
                  * + `API` - `/admin/globals/:id/api`
-                 * + `LivePreview` - `/admin/globals/:id/preview`
                  * + `References` - `/admin/globals/:id/references`
                  * + `Relationships` - `/admin/globals/:id/relationships`
                  * + `Versions` - `/admin/globals/:id/versions`
@@ -120,7 +118,6 @@ export type GlobalAdminOptions = {
                  */
                 API?: AdminViewComponent | Partial<EditViewConfig>
                 Default?: AdminViewComponent | Partial<EditViewConfig>
-                LivePreview?: AdminViewComponent | Partial<EditViewConfig>
                 Version?: AdminViewComponent | Partial<EditViewConfig>
                 Versions?: AdminViewComponent | Partial<EditViewConfig>
                 // TODO: uncomment these as they are built
@@ -155,10 +152,6 @@ export type GlobalAdminOptions = {
    * Hide the API URL within the Edit view
    */
   hideAPIURL?: boolean
-  /**
-   * Live preview options
-   */
-  livePreview?: LivePreviewConfig
   /**
    * Function to generate custom preview URL
    */
