@@ -1,6 +1,6 @@
 'use client'
 
-import type { BaseEditor, BaseOperation } from 'slate'
+import type { BaseEditor, BaseOperation, Descendant } from 'slate'
 import type { HistoryEditor } from 'slate-history'
 import type { ReactEditor } from 'slate-react'
 
@@ -341,9 +341,12 @@ const RichText: React.FC<FieldProps> = (props) => {
         />
         <Slate
           editor={editor}
-          key={JSON.stringify({ initialValue, path })} // makes sure slate is completely re-rendered when initialValue changes, bypassing the slate-internal value memoization. That way, external changes to the form will update the editor
+          // Slate is used uncontrolled: `initialValue` is only read when the editor mounts.
+          // The key makes sure Slate is completely re-rendered when the form's initial value
+          // changes, so external changes to the form (reset, load another version) update the editor.
+          initialValue={valueToRender as Descendant[]}
+          key={JSON.stringify({ initialValue, path })}
           onChange={handleChange}
-          value={valueToRender as any[]}
         >
           <div className={`${baseClass}__wrapper`}>
             {elements?.length + leaves?.length > 0 && (
