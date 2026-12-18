@@ -50,8 +50,7 @@ export const withLinks = (incomingEditor: Editor): Editor => {
  */
 export function transformExtraFields(
   customFieldSchema:
-    | ((args: { config: SanitizedConfig; defaultFields: Field[]; i18n: i18n }) => Field[])
-    | Field[],
+    ((args: { config: SanitizedConfig; defaultFields: Field[]; i18n: i18n }) => Field[]) | Field[],
   config: SanitizedConfig,
   i18n: i18n,
 ): Field[] {

@@ -57,8 +57,7 @@ export type DocumentTabConfig = {
   label?: ((args: { t: (key: string) => string }) => string) | string
   newTab?: boolean
   pillLabel?:
-    | ((args: { versions: ReturnType<typeof useDocumentInfo>['versions'] }) => string)
-    | string
+    ((args: { versions: ReturnType<typeof useDocumentInfo>['versions'] }) => string) | string
 }
 
 export type DocumentTabComponent = React.ComponentType<

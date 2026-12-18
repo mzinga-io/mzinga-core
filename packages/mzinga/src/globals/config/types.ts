@@ -207,8 +207,10 @@ export type GlobalConfig = {
   versions?: IncomingGlobalVersions | boolean
 }
 
-export interface SanitizedGlobalConfig
-  extends Omit<DeepRequired<GlobalConfig>, 'endpoints' | 'fields' | 'versions'> {
+export interface SanitizedGlobalConfig extends Omit<
+  DeepRequired<GlobalConfig>,
+  'endpoints' | 'fields' | 'versions'
+> {
   endpoints: Omit<Endpoint, 'root'>[] | false
   fields: Field[]
   versions: SanitizedGlobalVersions
