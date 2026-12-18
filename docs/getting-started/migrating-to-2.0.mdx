@@ -1,0 +1,464 @@
+---
+title: Migrating to Mzinga 2.0
+label: Migrating to 2.0
+order: 40
+desc: Upgrade a project from Mzinga 1.x to Mzinga 2.0, step by step, with every breaking change and what to do about it.
+keywords: migration, upgrade, mzinga 2.0, breaking changes, express 5, mongoose 9, react 19, documentation, getting started
+---
+
+Mzinga 2.0 is the first major release since Mzinga forked Payload v2. It removes the remaining Payload names, drops the packages Mzinga no longer supports, and moves every dependency to a current major version (Express 5, mongoose 9, GraphQL 17, React 19 and others). This page is for developers who run a project on `mzinga` 1.x, or on code derived from Payload 2.x, and upgrade it to 2.0.
+
+Mzinga 2.0 requires:
+
+- **Node.js 22.12 or later.**
+- **MongoDB 4.4 or later** through `@mzinga/db-mongodb`. MongoDB is the only supported database. Transactions need a replica set, as before.
+- **TypeScript 5.6 to 6.0** installed as the `typescript` package. `mzinga` declares the peer dependency `typescript@>=5.6 <7`. You can still use TypeScript 7's `tsc` (see [TypeScript](#typescript)).
+
+Most deprecated names keep working through 2.x and log a warning: the `Payload*` type names, the `PAYLOAD_*` environment variables and the options of the replaced plugins. They will be removed in Mzinga 3.0.
+
+## Upgrade checklist
+
+Work through the steps in this order. Each one links to its section.
+
+1. Upgrade Node.js to 22.12 or later, and check that your MongoDB server is 4.4 or later.
+1. Set `mzinga` and every `@mzinga/*` package to the same 2.0 version. Remove the [packages that no longer exist](#removed-and-replaced-packages) and install their replacements.
+1. Update the [dependencies your project declares itself](#dependencies-your-project-declares): `express` 5, `react` 19, `react-router` 7 instead of `react-router-dom`, and the others you import directly.
+1. Keep `typescript` between 5.6 and 6.0 and update your `tsconfig.json` ([TypeScript](#typescript)).
+1. Rename `PAYLOAD_*` environment variables to `MZINGA_*` ([environment variables](#environment-variables)).
+1. Regenerate your types with `mzinga generate:types` and fix `declare module 'payload'` ([generated types](#generated-types)).
+1. Update custom endpoint paths and Express middleware ([Express 5](#express-5)).
+1. Update code that uses mongoose models, the logger or the email transport directly ([database](#mongoose-9-and-mongodb-driver-7), [server libraries](#server-libraries)).
+1. Update custom admin components, rich text elements and SCSS ([admin panel](#admin-panel-react-19-and-react-router-7)).
+1. Update log queries and CSS overrides that use the `payload` name ([names](#logger-name-css-classes-and-branding)).
+1. Build (`mzinga build`), start the server and read the log: deprecated `PAYLOAD_*` server variables, Zitadel variables and removed `connectOptions` log a warning when they are read. `PAYLOAD_PUBLIC_*` variables and the deprecated type names don't, so search your code and deployment for them.
+
+## Removed and replaced packages
+
+| 1.x package                                    | 2.0                                              |
+| ---------------------------------------------- | ------------------------------------------------ |
+| `@mzinga/db-postgres`                          | Removed. Use `@mzinga/db-mongodb`.               |
+| `@mzinga/plugin-cloud`                         | Removed. It targeted Payload's hosted service.   |
+| `@mzinga/richtext-lexical`                     | Removed. Use `@mzinga/richtext-slate`.           |
+| `@newesissrl/payload-zitadel-plugin`           | Replaced by `@mzinga/plugin-oidc`.               |
+| `@newesissrl/payload-exportcollections-plugin` | Replaced by `@mzinga/plugin-export-collections`. |
+
+The 1.x versions of the removed packages stay on npm but don't work with Mzinga 2.0.
+
+**PostgreSQL.** There is no migration path inside Mzinga: move your data to MongoDB before upgrading, and configure `mongooseAdapter` as described in [MongoDB](/docs/database/mongodb).
+
+**Lexical.** Projects that use `lexicalEditor()` must switch to `slateEditor()` from `@mzinga/richtext-slate` and convert the rich text they have stored. Mzinga doesn't ship a converter. `@mzinga/plugin-form-builder` still renders Lexical JSON in confirmation emails, so forms created with Lexical keep working there.
+
+**Telemetry.** Mzinga sends no telemetry. The `telemetry` config option is still accepted but has no effect; remove it when convenient.
+
+### `@mzinga/plugin-oidc`
+
+`@mzinga/plugin-oidc` is a provider-neutral OpenID Connect plugin that replaces the Zitadel plugin. It works with Zitadel, Keycloak and other providers, and also accepts bearer access tokens from the provider for the REST and GraphQL APIs.
+
+```ts
+// 1.x
+import { ZitadelStrategyPlugin } from '@newesissrl/payload-zitadel-plugin/dist/plugins/ZitadelStrategyPlugin'
+import { ZitadelRoutes } from '@newesissrl/payload-zitadel-plugin/dist/routes'
+
+// 2.0
+import { OIDCRoutes, OIDCStrategyPlugin } from '@mzinga/plugin-oidc'
+```
+
+- `ZitadelStrategyPlugin`, `ZitadelStrategy` and `ZitadelRoutes` become `OIDCStrategyPlugin`, `OIDCStrategy` and `OIDCRoutes`. The Zitadel names stay as deprecated aliases. The login button is `OIDCLoginButton`, and the `ui.LoginButton` option is optional.
+- `PAYLOAD_PUBLIC_ZITADEL_<NAME>` variables become `PAYLOAD_PUBLIC_OIDC_<NAME>` (or `MZINGA_PUBLIC_OIDC_<NAME>`), and `PAYLOAD_PUBLIC_ENABLE_ZITADEL_PLUGIN` becomes `PAYLOAD_PUBLIC_ENABLE_OIDC_PLUGIN`. The Zitadel names still work, with one warning each at startup.
+- Set `PAYLOAD_PUBLIC_OIDC_ISSUER` before the first login on 2.0. Users are matched by issuer and `sub`, and existing users get their issuer stored at their next login. With the issuer set, the endpoints are discovered and don't need their own variables.
+- Without `OIDC_PROVIDER`, a deployment that still uses the Zitadel variable names gets the `zitadel` preset, so its defaults don't change.
+- Requests without the OIDC session cookie are now handled by Mzinga's own strategies (JWT, API keys).
+
+The full mapping, every variable and the other behaviour changes are in the plugin's [README](https://github.com/mzinga-io/mzinga-core/tree/main/packages/plugin-oidc#migrating-from-newesissrlpayload-zitadel-plugin).
+
+### `@mzinga/plugin-export-collections`
+
+Change the import; the function name and its options are the same:
+
+```ts
+// 1.x
+import { exportCollectionsPlugin } from '@newesissrl/payload-exportcollections-plugin'
+
+// 2.0
+import { exportCollectionsPlugin } from '@mzinga/plugin-export-collections'
+```
+
+The `rootDir` option and the `LoadResult` type are gone: the export is returned in the response, never written to disk. The button labels use the `general:export-list-csv`, `general:export-list-json` and `general:export-list-failed` translation keys. All options are described in the plugin's [README](https://github.com/mzinga-io/mzinga-core/tree/main/packages/plugin-export-collections#options).
+
+## Dependencies your project declares
+
+`mzinga` installs most of what it needs. Your own `package.json` must still declare the packages your code imports, at versions that match Mzinga's, so that only one copy is installed and bundled. If you install with `legacy-peer-deps` (npm) or otherwise don't install peer dependencies automatically, you also have to declare the peer dependencies of the `@mzinga/*` packages you use.
+
+| Package                                              | Version for Mzinga 2.0          | When                                                                                  |
+| ---------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- |
+| `express`                                            | 5.x                             | You create the Express app (`server.ts`). An Express 4 app doesn't work with 2.0.     |
+| `react`, `react-dom`                                 | 19.x                            | Always when you have custom admin components; peer of the plugins and `bundler-vite`. |
+| `@types/react`, `@types/react-dom`                   | 19.x                            | TypeScript projects with custom components.                                           |
+| `react-router`                                       | 7.x (same as `mzinga`)          | Custom components that use routing. Remove `react-router-dom`.                        |
+| `react-i18next`                                      | 18.x                            | Peer of `plugin-oidc` and `plugin-export-collections`; components that translate.     |
+| `slate`, `slate-react`, `slate-history`, `slate-dom` | 0.148.x                         | Custom rich text elements, leaves or plugins.                                         |
+| `slate-hyperscript`                                  | 0.138.x                         | If you use it.                                                                        |
+| `mongoose`                                           | 9.x                             | You import mongoose; peer of `plugin-relationship-object-ids`.                        |
+| `mongodb`                                            | 7.x (the version mongoose uses) | You use the driver directly. Two driver versions mean two BSON versions.              |
+| `graphql`                                            | 17.x                            | Custom scalars, codegen or other GraphQL libraries.                                   |
+| `nodemailer`                                         | 10.x                            | You build your own transport. Remove `@types/nodemailer`.                             |
+| `typescript`                                         | 5.6 to 6.0                      | Peer of `mzinga`.                                                                     |
+
+Mzinga 2.0 no longer installs these packages. If your code imported them without declaring them, add them to your `package.json` or replace them: `jwt-decode`, `uuid` (use `crypto.randomUUID()`), `find-up`, `mkdirp` (use `fs.mkdirSync(dir, { recursive: true })`), `scmp` (use `crypto.timingSafeEqual`), `isomorphic-fetch` (use the global `fetch`), `body-parser` (use `express.json()` and `express.urlencoded()`), `react-router-dom`, `react-helmet` (now `react-helmet-async`), `react-router-navigation-prompt` and `graphql-playground-middleware-express`. `@mzinga/db-mongodb` no longer installs `bson-objectid`, `http-status`, `uuid` or `get-port`.
+
+## Names
+
+Mzinga 2.0 removes the Payload names from its public API. On purpose, a few names stay as they are: `req.payload`, the `payload` Local API instance, the `Payload` class, the `payload-preferences` and `payload-migrations` collections, and `payload.config.ts` as a config file name (`mzinga.config.ts` is found too). Your data needs no migration.
+
+### Types and hooks
+
+| 2.0             | Deprecated alias (removed in 3.0) | Import from                    |
+| --------------- | --------------------------------- | ------------------------------ |
+| `MzingaRequest` | `PayloadRequest`                  | `mzinga/types`                 |
+| `MzingaHandler` | `PayloadHandler`                  | `mzinga/config`                |
+| `useMzingaAPI`  | `usePayloadAPI`                   | `mzinga/components/hooks`      |
+| `MzingaLogger`  | `PayloadLogger`                   | `mzinga/dist/utilities/logger` |
+| `MzingaBundler` | `PayloadBundler`                  | `mzinga/dist/bundlers/types`   |
+
+The old names still compile; switch to the new ones when you touch the code.
+
+### Environment variables
+
+Mzinga reads the `MZINGA_` name first. If it is not set, it reads the old `PAYLOAD_` name and logs a deprecation warning once per variable.
+
+| 1.x                        | 2.0                     | Old name in 2.x                                                             |
+| -------------------------- | ----------------------- | --------------------------------------------------------------------------- |
+| `PAYLOAD_CONFIG_PATH`      | `MZINGA_CONFIG_PATH`    | Works, warns                                                                |
+| `PAYLOAD_SECRET`           | `MZINGA_SECRET`         | Works, warns. Only the `mzinga migrate` commands read it.                   |
+| `PAYLOAD_TS_OUTPUT_PATH`   | `MZINGA_TS_OUTPUT_PATH` | Works, warns                                                                |
+| `PAYLOAD_DROP_DATABASE`    | `MZINGA_DROP_DATABASE`  | Works, warns                                                                |
+| `PAYLOAD_PUBLIC_<NAME>`    | `MZINGA_PUBLIC_<NAME>`  | Works, no warning. Each variable reaches the admin bundle under both names. |
+| `PAYLOAD_PUBLIC_ZITADEL_*` | `PAYLOAD_PUBLIC_OIDC_*` | Works, warns ([plugin-oidc](#mzingaplugin-oidc))                            |
+
+When both names are set, the `MZINGA_` value wins. For admin variables this means client code can read `process.env.MZINGA_PUBLIC_<NAME>` or `process.env.PAYLOAD_PUBLIC_<NAME>`, whichever name you set (see [Environment variables in the admin panel](/docs/admin/environment-vars)).
+
+Your config's `secret` comes from your own code (`secret: process.env.PAYLOAD_SECRET`, for example). Mzinga doesn't read that variable at startup, so rename it in your config and your deployment together, and set `MZINGA_SECRET` for the `mzinga migrate` commands.
+
+### Auth cookie
+
+The default `cookiePrefix` is now `mzinga`, so the auth cookie is `mzinga-token` instead of `payload-token`. Every logged-in user is logged out once after the upgrade. To keep the old name, set it in your config:
+
+```ts
+export default buildConfig({
+  cookiePrefix: 'payload',
+  // ...
+})
+```
+
+Update any client, proxy rule or test that reads or sets `payload-token` directly.
+
+### Logger name, CSS classes and branding
+
+- The default logger name is `mzinga` (was `payload`). Update log queries, dashboards and alerts that filter on the name. A logger passed in `loggerOptions.name` keeps its own name.
+- The admin modal classes use the `mzinga__` prefix (`.mzinga__modal-item`, `.mzinga__modal-container--enterDone`, ...) instead of `payload__`, and the account settings block is `.mzinga-settings` instead of `.payload-settings`. Update CSS overrides that target them ([Customizing CSS](/docs/admin/customizing-css)).
+- The admin theme preference is stored in local storage as `mzinga-theme`. The old `payload-theme` value is still read, so users keep their theme.
+- The admin page title suffix defaults to `- Mzinga`, and the default email sender name is `Mzinga`. Set `admin.meta.titleSuffix` and `email.fromName` to choose your own.
+
+## Generated types
+
+`mzinga generate:types` now writes `mzinga-types.ts` (was `payload-types.ts`) unless `typescript.outputFile` or `MZINGA_TS_OUTPUT_PATH` is set. Set `typescript.outputFile` if you want to keep the old file name.
+
+The generated file now augments the `mzinga` module. In 1.x it declared `module 'payload'`, which had no effect, so the Local API was never typed by your generated types:
+
+```ts
+// 1.x
+declare module 'payload' {
+  export interface GeneratedTypes extends Config {}
+}
+
+// 2.0
+declare module 'mzinga' {
+  export interface GeneratedTypes extends Config {}
+}
+```
+
+Regenerate your types, and change `declare module 'payload'` to `declare module 'mzinga'` wherever you write it yourself (with `typescript.declare: false`, or for `RequestContext`). For `RequestContext`, declare the interface directly instead of extending an imported one:
+
+```ts
+declare module 'mzinga' {
+  export interface RequestContext {
+    myObject?: string
+  }
+}
+```
+
+What changes for your code:
+
+- **The Local API is strongly typed.** Collection and global slugs are checked, and documents have their generated types. Calls that compiled before may now report type errors, for example a slug held in a plain `string` variable.
+- **`GeneratedTypes` is an empty interface** until your types augment it. Code that read `GeneratedTypes['collections']` or `GeneratedTypes['globals']` should use the new `TypedCollections` and `TypedGlobals` types exported by `mzinga`. They resolve to your generated types, or to loose defaults when there are none.
+- **`BasePayload` has no type parameter.** Replace `BasePayload<GeneratedTypes>` with `BasePayload`.
+
+See [Generating types](/docs/typescript/generating-types) and [Context](/docs/hooks/context).
+
+## TypeScript
+
+Mzinga's type declarations need TypeScript 5.6 or later.
+
+The `mzinga` command loads your config through `@swc-node/register`, which uses the TypeScript JavaScript API. TypeScript 7 has no such API, so the package installed as `typescript` must be 5.6 to 6.0. To use TypeScript 7's `tsc`, install it next to the 6.0 API:
+
+```json
+{
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}
+```
+
+The `mzinga` command now compiles your config with your project's compiler options (`paths`, `jsx`, `target`, `esModuleInterop`, which defaults to `true`). It reads the file named by `SWC_NODE_PROJECT` or `TS_NODE_PROJECT`, otherwise the nearest `tsconfig.json`. In 1.x the tsconfig was ignored, so check that your tsconfig works for the config and everything it imports.
+
+If you move your project to TypeScript 6 or 7:
+
+- remove compiler options they no longer accept (`baseUrl`, `moduleResolution: "node"`, `target: "es5"`, ...);
+- set `"noUncheckedSideEffectImports": false` if you import `.scss` or `.css` files for their side effects.
+
+Custom database adapters that augment `DatabaseAdapter` now merge with an interface that extends `BaseDatabaseAdapter`, and `BaseDatabaseAdapter.sessions` values are typed `unknown`.
+
+See [TypeScript version](/docs/typescript/overview#typescript-version).
+
+## Mongoose 9 and MongoDB driver 7
+
+`@mzinga/db-mongodb` moves from mongoose 6 (driver 4) to mongoose 9 (driver 7). If you only configure the adapter, check `connectOptions`. If your code uses the adapter's mongoose models directly (`payload.db.collections[slug]`, `payload.db.versions[slug]`, `payload.db.globals`) in endpoints, hooks or scripts, follow the mongoose [7](https://mongoosejs.com/docs/migrating_to_7.html), [8](https://mongoosejs.com/docs/migrating_to_8.html) and [9](https://mongoosejs.com/docs/migrating_to_9.html) migration guides. The changes you are most likely to meet:
+
+- Callbacks are removed: use promises.
+- `Model.count()`, `remove()` and `update()` are gone: use `countDocuments()`, `deleteOne()` / `deleteMany()` and `updateOne()` / `updateMany()`.
+- `rawResult: true` is now `includeResultMetadata: true`.
+- `new: true` is now `returnDocument: 'after'`.
+- Create ObjectIds with `new mongoose.Types.ObjectId()`.
+- TypeScript: `FilterQuery` is now `QueryFilter`.
+
+```ts
+// 1.x
+const result = await payload.db.collections.posts.findOneAndUpdate(filter, update, {
+  new: true,
+  rawResult: true,
+})
+
+// 2.0
+const result = await payload.db.collections.posts.findOneAndUpdate(filter, update, {
+  includeResultMetadata: true,
+  returnDocument: 'after',
+})
+```
+
+**`connectOptions`** go to driver 7. The `ssl*` options are replaced by `tls*` options (see the [driver upgrade notes](https://www.mongodb.com/docs/drivers/node/current/upgrade/)). Options that had no effect since driver 4 (`useNewUrlParser`, `useUnifiedTopology`, `useCreateIndex`, `useFindAndModify`, `keepAlive`, `keepAliveInitialDelay`) are removed from the options with a warning, so old configs still start.
+
+**Server code in the admin bundle.** If a file that the admin bundle imports also imports `mongoose` or `mongodb`, webpack now fails to build it: alias them out (see [Troubleshooting](#webpack-fails-to-bundle-mongoose-or-mongodb)).
+
+## Transactions
+
+Operations that share a `req` share its transaction: nested operations run by hooks, and Local API calls made in parallel with the same `req`. Three changes:
+
+- A shared transaction is committed when the **last** operation using it finishes. In 1.x the operation that started it committed it, so parallel operations (`Promise.all` over `payload.create({ req, ... })`) could fail with `MongoServerError: Given transaction number ... does not match any in-progress transactions`.
+- Database calls that share a transaction run one after another. Calls without a transaction still run concurrently.
+- **If one operation fails and rolls the transaction back, the others now fail too**, with `TransactionRolledBackError` (from `mzinga/errors`, status 500, the first error in `cause`). This happens even if your hook catches the nested error. In 1.x the other operations reported success although nothing they wrote was saved. Until those operations finish, further database calls with the same `req` fail too. Don't pass `req` to writes that must be kept whatever happens to the request.
+
+If you call the transaction utilities yourself, `initTransaction` returns a `TransactionToken` or `false` instead of a boolean. Pass the token on: `killTransaction(req, token, error)` in `catch`, `commitTransaction(req, token)` when done. Calls without a token still work, but `commitTransaction(req)` can now throw `TransactionRolledBackError`. Transactions you manage yourself with `payload.db.beginTransaction()`, `commitTransaction()` and `rollbackTransaction()` are not affected.
+
+See [Failures in nested operations](/docs/database/transactions#failures-in-nested-operations).
+
+## Express 5
+
+Mzinga runs on Express 5. Read the [Express 5 migration guide](https://expressjs.com/en/guide/migrating-5.html) for your own routes and middleware; the changes that affect Mzinga projects are below.
+
+**Custom endpoint paths** use the Express 5 route syntax (path-to-regexp 8). Mzinga refuses to start, naming the endpoint, if a path uses the old syntax.
+
+| 1.x              | 2.0                                                                       |
+| ---------------- | ------------------------------------------------------------------------- |
+| `/files/*`       | `/files/*path` (one or more segments) or `/files{/*path}` (also `/files`) |
+| `/:id/:version?` | `/:id{/:version}`                                                         |
+| `/:id(\d+)`      | Not supported: validate the parameter in the handler                      |
+
+```ts
+// 1.x
+{
+  path: '/files/*',
+  method: 'get',
+  handler: (req, res) => res.send(req.params[0]),
+}
+
+// 2.0
+{
+  path: '/files/*path',
+  method: 'get',
+  handler: (req, res) => res.send((req.params.path as string[]).join('/')),
+}
+```
+
+A named wildcard's value is an array of path segments, not `req.params[0]`. Regular expressions and the characters `( ) [ ] ? + !` are not allowed in paths. In TypeScript, `req.params` values are typed as either a string or an array of strings: cast single-segment parameters.
+
+**Other changes:**
+
+- Errors thrown by `async` handlers go to the error handler: you no longer need a `try` / `catch` that calls `next(err)`.
+- In Express 5 `req.query` is a read-only getter. Inside Mzinga's routes (`postMiddleware`, endpoints, hooks, GraphQL) it is still parsed with `qs` and can be changed. In `preMiddleware`, `root: true` endpoints and your own routes it is read-only and uses Express 5's simple parser, without nested keys such as `where[title][equals]`: call `app.set('query parser', 'extended')` on your app if you need them.
+- `req.body` is `undefined` when no body was parsed, except in Mzinga's routes, where it is still an empty object.
+- `res.send(status)`, `res.json(obj, status)`, `res.redirect('back')`, `req.param()` and `app.del()` are gone. Use `res.sendStatus(status)`, `res.status(status).json(obj)`, `req.get('Referrer')`, `req.params` / `req.body` / `req.query`, and `app.delete()`.
+- Custom upload `handlers` are mounted on `/:filename{/*splat}`: `req.params.filename` is the first path segment, and any further segments are in `req.params.splat`.
+- Static uploads no longer serve dotfiles. Set `upload.staticOptions.dotfiles` to serve them.
+- Rate limiting uses express-rate-limit 8. `rateLimit.max: 0` still disables it; IPv6 clients are limited per /56 subnet.
+
+See [Custom endpoints](/docs/rest-api/overview#custom-endpoints) and [Express](/docs/configuration/express).
+
+## GraphQL
+
+- **GraphQL.js 17.** If your project depends on `graphql` directly (custom scalars, codegen, other GraphQL libraries), upgrade it to 17 so only one copy is installed, and check that those libraries support it. The `GraphQL` argument of `graphQL.queries` and `graphQL.mutations` is GraphQL.js 17.
+- **Query complexity.** Introspection fields now count towards `graphQL.maxComplexity`. The standard introspection query scores about 230, so keep `maxComplexity` above that if IDEs or code generators introspect your API. Requests are also capped at 10,000 fields and fragments. See [Limiting GraphQL complexity](/docs/production/preventing-abuse#limiting-graphql-complexity).
+- **GraphiQL replaces GraphQL Playground** at the same route (`routes.graphQLPlayground`, default `/api/graphql-playground`). `graphQL.disablePlaygroundInProduction` keeps its name and default. GraphiQL loads from `https://esm.sh`: if you send a Content Security Policy on that route, allow it for scripts, styles and workers. Saved Playground tabs don't carry over. See [GraphiQL](/docs/graphql/overview#graphiql).
+
+## Server libraries
+
+**Logging (Pino 10).** `payload.logger` is a Pino 10 logger, and a logger passed with the `logger` option must be Pino 10 compatible. Pass objects and errors before the message. TypeScript rejects the old form, and Pino ignored the extra argument anyway:
+
+```ts
+// 1.x
+payload.logger.error('Could not sync', err)
+
+// 2.0
+payload.logger.error({ err }, 'Could not sync')
+```
+
+**Email (nodemailer 10).** If you build your own transport, use nodemailer 10 and remove `@types/nodemailer`: nodemailer ships its own types. `SanitizedConfig.email` is typed as an optional `EmailOptions`. See [Email](/docs/email/overview).
+
+**fetch.** Mzinga no longer installs `isomorphic-fetch`. Use the global `fetch` of Node.js 22.
+
+**dotenv 18.** `node -r dotenv/config` still loads `.env` from the working directory, but it no longer reads `dotenv_config_*` command-line options and is quiet by default. To choose a file, use `dotenv run --file <path> -- <command>` or call `config({ path })` yourself.
+
+**http-status 2 and joi 18.** If you import them yourself, upgrade them too.
+
+**Jest.** Uploads detect file types with `file-type`, which is an ES module. Jest suites that upload files must transform it and its dependencies with `transformIgnorePatterns` (see [Building plugins](/docs/plugins/build-your-own#testing)).
+
+## Admin panel: React 19 and React Router 7
+
+The admin panel runs on React 19 and React Router 7 (1.x: React 18 and React Router 5). Projects and plugins with custom components need these changes; the full list is in [Upgrading custom components from Mzinga 1.x](/docs/admin/components#upgrading-custom-components-from-mzinga-1x).
+
+- Install `react` and `react-dom` 19 and follow the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide): no `defaultProps` on function components, `useRef()` needs an argument, `JSX` is `React.JSX`.
+- Replace `react-router-dom` with `react-router` 7 and import from `react-router`.
+- `useHistory()` becomes `useNavigate()`, `<Redirect>` becomes `<Navigate replace>`, `<Switch>` becomes `<Routes>`, `useRouteMatch()` becomes `useParams()` or `useMatch()`.
+- Custom views no longer receive `match`, `location` and `history` props: use the hooks. View paths use the React Router 7 syntax; without `exact`, a view also matches nested paths. See [Views](/docs/admin/components#views).
+- `<NavLink>` has no `activeClassName`: it sets the `active` class itself, or pass a function to `className`.
+- The function returned by `useNavigate()` changes when the location changes. An effect that lists `navigate` in its dependencies runs again after every navigation, so guard effects that navigate (for example, redirect only once).
+
+```tsx
+// 1.x
+import { useHistory } from 'react-router-dom'
+
+const history = useHistory()
+history.push('/admin/collections/posts', { from: 'dashboard' })
+
+// 2.0
+import { useNavigate } from 'react-router'
+
+const navigate = useNavigate()
+navigate('/admin/collections/posts', { state: { from: 'dashboard' } })
+```
+
+**Admin libraries.** If your components import these libraries directly, move to the versions Mzinga uses: `@faceless-ui/modal` 3, `@faceless-ui/window-info` 3, `@faceless-ui/scroll-info` 2, `react-toastify` 11, `react-datepicker` 9 with `date-fns` 4, `@dnd-kit/sortable` 10, `react-i18next` 18 with `i18next` 27, and `react-helmet-async` instead of `react-helmet`. For `react-toastify`, check its [release notes](https://github.com/fkhadra/react-toastify/releases): for example, `ToastContainer` takes an `aria-label` in its types.
+
+**i18n.** i18next 27 needs v4 plural keys (`key_one`, `key_other`), `initImmediate` is now `initAsync`, and `TFunction` is imported from `i18next`. See [Upgrading from Mzinga 1.x](/docs/configuration/i18n#upgrading-from-mzinga-1x) in the i18n docs.
+
+### Rich text (Slate 0.148)
+
+`@mzinga/richtext-slate` runs on Slate 0.148. Stored rich text doesn't change: existing documents load and save as before, with no data migration. Projects that only configure the built-in elements and leaves need no changes.
+
+If you have custom elements, leaves or Slate plugins, or anything else that imports `slate`, `slate-react` or `slate-history`: install the same versions as the plugin plus `slate-dom`, rename `value` to `initialValue` on any `<Slate>` you render, and read selection state with `useSelected()` / `useFocused()`. The full list is in [Upgrading custom elements and leaves to Mzinga 2.0](/docs/rich-text/slate#upgrading-custom-elements-and-leaves-to-mzinga-20).
+
+### SCSS and bundlers
+
+- **Dart Sass 2** compiles all admin SCSS. Replace `/` division with `math.div()` or `calc()`, and the removed colour functions (`darken()`, `lighten()`, `transparentize()`, ...) with `color.adjust()`, `color.scale()` or `color.channel()`. `@elseif` is gone, and the working directory is no longer a load path. `@import` still works. See [Sass 2](/docs/admin/customizing-css#sass-2).
+- **Vite 8.** If you customise `admin.vite`, it receives and returns a Vite 8 config: `build.rolldownOptions` instead of `rollupOptions`, `optimizeDeps.rolldownOptions` instead of `esbuildOptions`, plugins that support Vite 8, and `export type` for type-only re-exports. See [Vite](/docs/admin/vite).
+- **webpack loaders.** If your `admin.webpack` function changes the style rules: css-loader 7's `url` option takes `{ filter }`, not a function, and sass-loader 17 only takes the modern Sass options (`loadPaths`, not `includePaths`). Mzinga's own rules keep CSS modules on default exports, so `import classes from './x.module.scss'` keeps working. See [Webpack](/docs/admin/webpack).
+
+## Plugin SDKs
+
+- **Sentry plugin (Sentry 11).** `options.init` follows Sentry 11's `NodeOptions`. `options.requestHandler` is deprecated; use `options.init.dataCollection`. 4xx errors are only sent when their status is listed in `captureErrors`. For tracing, initialise Sentry before Mzinga starts (`node --import ./instrument.mjs`); the plugin reuses that client. See [Upgrading from Mzinga 1.x](/docs/plugins/sentry#upgrading-from-mzinga-1x) in the Sentry plugin docs.
+- **Stripe plugin (stripe 23).** Requests use Stripe API version `2026-11-18.endive` instead of `2022-08-01`: check your hooks and webhook handlers against Stripe's API changelog. The plugin reads `stripeSecretKey` from its options, with `STRIPE_SECRET_KEY` as fallback. See [Stripe API version](/docs/plugins/stripe#stripe-api-version).
+- **Cloud storage plugin.** `@google-cloud/storage` 9 is supported (6 to 9 are accepted) and needs Node.js 22. Its `credentials` option logs a deprecation warning.
+
+## ESLint config
+
+`@mzinga/eslint-config` is a flat config for ESLint 10. Replace `extends: ['@mzinga']` in `.eslintrc.*` with an `eslint.config.js`:
+
+```js
+const mzinga = require('@mzinga/eslint-config')
+
+module.exports = [...mzinga, { languageOptions: { parserOptions: { tsconfigRootDir: __dirname } } }]
+```
+
+Type-aware rules use typescript-eslint's project service, so linted files must be part of a `tsconfig.json`. typescript-eslint needs the TypeScript 5.6 to 6.0 API. ESLint 10 needs Node.js 22.13 or later (or 24 and later). Rules under `import/` are now `import-x/`, `node/` rules are now `n/`, and `jest/no-if` is `jest/no-conditional-in-test`. Nothing changes at runtime.
+
+## New: collections registered at runtime
+
+`payload.collectionsRegistry` registers, updates and removes plain collections (not auth, not upload) while Mzinga runs, without a restart. It is opt-in: nothing changes until you call it. Plugins can add a per-collection `collection` hook so that runtime collections get their changes too; plugins without it keep working for the collections in your config and are skipped, with a warning, for runtime ones. `@mzinga/plugin-export-collections` implements it. See [Live collections](/docs/configuration/live-collections) and [Per-collection hook](/docs/plugins/build-your-own#per-collection-hook).
+
+## Behaviour changes
+
+These fixes change what you may observe, without needing code changes:
+
+- Values typed in the admin panel while a saved document reloads are kept, instead of being overwritten by the reloaded document.
+- A field named `id` inside a `group` field or a named tab is now stored. In 1.x it was silently dropped. A top-level `id` field still sets the document ID.
+- `mzinga build` exits with code 1 when the webpack admin build fails. In 1.x it reported success, so check CI pipelines that relied on that.
+- `migrate:refresh` commits each down step.
+- A nested `login` with a wrong password no longer rolls back the transaction of the operation it runs in. A top-level login still records the failed attempt.
+- Several GraphQL queries in one request no longer share a transaction by mistake, which could fail with `MongoServerError` on replica sets.
+- The `mzinga` peer dependency of every `@mzinga/*` package matches the version being published, so strict installs no longer report peer conflicts.
+
+## Troubleshooting
+
+### Mzinga refuses to start: "has a path that Express 5 doesn't accept"
+
+A custom endpoint uses Express 4 route syntax. The error names the endpoint. Name wildcards (`/*path` or `/{*path}` instead of `*`), write optional parameters as `{/:param}`, and remove regular expressions. See [Express 5](#express-5). Routes you add to your own Express app fail at startup for the same reason, with a path-to-regexp `PathError` such as `Missing parameter name at index 1: *` or `Unexpected ? at index 13`.
+
+### Webpack fails to bundle mongoose or mongodb
+
+The admin bundle reaches server-only code that imports `mongoose` or `mongodb` (for example a hook that creates an ObjectId), and webpack reports errors for Node.js modules that mongoose 9 and driver 7 load. Since 2.0, `mzinga build` fails in that case. Keep server code out of the admin bundle ([Excluding server code](/docs/admin/excluding-server-code)), or alias the packages to nothing:
+
+```ts
+export default buildConfig({
+  admin: {
+    webpack: (config) => ({
+      ...config,
+      resolve: {
+        ...config.resolve,
+        alias: {
+          ...config.resolve?.alias,
+          mongodb: false,
+          mongoose: false,
+        },
+      },
+    }),
+  },
+})
+```
+
+### `Cannot find module 'jwt-decode'` (MODULE_NOT_FOUND)
+
+Your code, or a library you use, imported a package that Mzinga 1.x installed and 2.0 doesn't. Add it to your `package.json`, or replace it. The list is under [Dependencies your project declares](#dependencies-your-project-declares).
+
+### The `mzinga` command fails to start after installing TypeScript 7
+
+TypeScript 7 is installed as `typescript`. Install TypeScript 6.0 as `typescript` and TypeScript 7 as `@typescript/native` ([TypeScript](#typescript)).
+
+### Everyone is logged out after the upgrade
+
+The auth cookie is now `mzinga-token`. This happens once. Set `cookiePrefix: 'payload'` to keep the old cookie ([Auth cookie](#auth-cookie)).
+
+### Type errors in Local API calls after regenerating types
+
+The generated types now apply to the Local API. Fix the reported slugs and data, or type slug variables with `keyof TypedCollections` ([Generated types](#generated-types)).
+
+### "Invalid hook call" or `useSlate()` finds no editor
+
+Two copies of React, React Router or `slate-react` are bundled. Declare the versions Mzinga uses in your `package.json` ([Dependencies your project declares](#dependencies-your-project-declares)) and check with `npm ls react react-router slate-react` (or `pnpm why`) that only one version is installed.
+
+### A hook catches an error but the operation still fails with `TransactionRolledBackError`
+
+The nested operation shared the request's transaction and rolled it back. Either let the error fail the operation, or run the nested write without `req` if it must not be part of the transaction ([Transactions](#transactions)).
+
+### Deprecation warnings at startup
+
+`PAYLOAD_<NAME> is deprecated, use MZINGA_<NAME>` and `PAYLOAD_PUBLIC_ZITADEL_<NAME> is deprecated` warnings name the variable to rename ([Environment variables](#environment-variables)). `MongoDB connect option "..." is no longer supported by the driver and was ignored` names a `connectOptions` key you can remove.
