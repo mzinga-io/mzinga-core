@@ -141,4 +141,4 @@ export * from '../types'
 
 export { validOperators } from '../types/constants'
 
-export { FileData, ImageSize, IncomingUploadType } from '../uploads/types'
+export type { FileData, ImageSize, IncomingUploadType } from '../uploads/types'
