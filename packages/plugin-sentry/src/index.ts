@@ -1,2 +1,2 @@
 export { sentry } from './plugin'
-export type { PluginOptions } from './types'
+export type { PluginOptions, RequestHandlerOptions } from './types'

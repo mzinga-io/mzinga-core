@@ -12,7 +12,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "pnpm build:swc && pnpm build:types",
-    "build:swc": "swc ./src -d ./dist --config-file .swcrc",
+    "build:swc": "swc ./src -d ./dist --strip-leading-paths --config-file .swcrc",
     "build:types": "tsc --emitDeclarationOnly --outDir dist",
     "clean": "rimraf {dist,*.tsbuildinfo}",
     "test": "echo 'No tests available.'",
@@ -37,14 +37,13 @@
     "react": "18.3.1"
   },
   "dependencies": {
-    "stripe": "^10.2.0"
+    "stripe": "^23.3.0"
   },
   "devDependencies": {
     "@mzinga/eslint-config": "workspace:*",
     "@types/express": "^5.0.6",
     "@types/react": "18.3.1",
     "mzinga": "workspace:*",
-    "prettier": "^2.7.1",
     "webpack": "5.113.0"
   },
   "files": [

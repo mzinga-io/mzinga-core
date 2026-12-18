@@ -1,7 +1,8 @@
-import slugify from '@sindresorhus/slugify'
 import prompts from 'prompts'
 
 import type { CliArgs, DbDetails, DbType } from '../types'
+
+import { slugify } from '../utils/esm'
 
 type DbChoice = {
   dbConnectionPrefix: `${string}/`
@@ -57,7 +58,7 @@ export async function selectDb(args: CliArgs, projectName: string): Promise<DbDe
     {
       name: 'value',
       initial: `${dbChoice.dbConnectionPrefix}${
-        projectName === '.' ? `mzinga-${getRandomDigitSuffix()}` : slugify(projectName)
+        projectName === '.' ? `mzinga-${getRandomDigitSuffix()}` : await slugify(projectName)
       }`,
       message: `Enter ${dbChoice.title.split(' ')[0]} connection string`, // strip beta from title
       type: 'text',

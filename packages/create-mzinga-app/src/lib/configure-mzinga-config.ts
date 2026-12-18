@@ -1,8 +1,9 @@
-import fse from 'fs-extra'
+import fs from 'node:fs'
 import path from 'path'
 
 import type { DbDetails } from '../types'
 
+import { readJson, writeJson } from '../utils/json'
 import { warning } from '../utils/log'
 import { bundlerPackages, dbPackages, editorPackages } from './packages'
 
@@ -18,7 +19,7 @@ export async function configurePayloadConfig(args: {
   // Update package.json
   const packageJsonPath = path.resolve(args.projectDir, 'package.json')
   try {
-    const packageObj = await fse.readJson(packageJsonPath)
+    const packageObj = await readJson(packageJsonPath)
 
     packageObj.dependencies['payload'] = '^2.0.0'
 
@@ -37,7 +38,7 @@ export async function configurePayloadConfig(args: {
     packageObj.dependencies[bundlerPackage.packageName] = bundlerPackage.version
     packageObj.dependencies[editorPackage.packageName] = editorPackage.version
 
-    await fse.writeJson(packageJsonPath, packageObj, { spaces: 2 })
+    await writeJson(packageJsonPath, packageObj)
   } catch (err: unknown) {
     warning('Unable to update name in package.json')
   }
@@ -53,7 +54,7 @@ export async function configurePayloadConfig(args: {
     let mzingaConfigPath: string | undefined
 
     possiblePaths.forEach((p) => {
-      if (fse.pathExistsSync(p) && !mzingaConfigPath) {
+      if (fs.existsSync(p) && !mzingaConfigPath) {
         mzingaConfigPath = p
       }
     })
@@ -63,7 +64,7 @@ export async function configurePayloadConfig(args: {
       return
     }
 
-    const configContent = fse.readFileSync(mzingaConfigPath, 'utf-8')
+    const configContent = fs.readFileSync(mzingaConfigPath, 'utf-8')
     const configLines = configContent.split('\n')
 
     const dbReplacement = dbPackages[args.dbDetails.type]
@@ -112,7 +113,7 @@ export async function configurePayloadConfig(args: {
       )
     }
 
-    fse.writeFileSync(mzingaConfigPath, configLines.join('\n'))
+    fs.writeFileSync(mzingaConfigPath, configLines.join('\n'))
   } catch (err: unknown) {
     warning('Unable to update mzinga.config.ts with plugins')
   }

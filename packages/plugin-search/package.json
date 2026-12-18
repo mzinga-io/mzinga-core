@@ -12,7 +12,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "pnpm build:swc && pnpm build:types",
-    "build:swc": "swc ./src -d ./dist --config-file .swcrc",
+    "build:swc": "swc ./src -d ./dist --strip-leading-paths --config-file .swcrc",
     "build:types": "tsc --emitDeclarationOnly --outDir dist",
     "clean": "rimraf {dist,*.tsbuildinfo}",
     "prepublishOnly": "pnpm clean && pnpm build",
@@ -35,7 +35,7 @@
     "react": "18.3.1"
   },
   "dependencies": {
-    "ts-deepmerge": "^2.0.1"
+    "ts-deepmerge": "^8.0.0"
   },
   "devDependencies": {
     "@mzinga/eslint-config": "workspace:*",
