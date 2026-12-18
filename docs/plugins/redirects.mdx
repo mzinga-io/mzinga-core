@@ -2,11 +2,11 @@
 title: Redirects Plugin
 label: Redirects
 order: 20
-desc: Automatically create redirects for your Payload application
-keywords: plugins, redirects, redirect, plugin, payload, cms, seo, indexing, search, search engine
+desc: Automatically create redirects for your Mzinga application
+keywords: plugins, redirects, redirect, plugin, mzinga, cms, seo, indexing, search, search engine
 ---
 
-[![NPM](https://img.shields.io/npm/v/@payloadcms/plugin-redirects)](https://www.npmjs.com/package/@payloadcms/plugin-redirects)
+[![NPM](https://img.shields.io/npm/v/@mzinga/plugin-redirects)](https://www.npmjs.com/package/@mzinga/plugin-redirects)
 
 This plugin allows you to easily manage redirects for your application from within your admin panel. It does so by adding a `redirects` collection to your config that allows you specify a redirect from one URL to another. Your front-end application can use this data to automatically redirect users to the correct page using proper HTTP status codes. This is useful for SEO, indexing, and search engine ranking when re-platforming or when changing your URL structure.
 
@@ -15,10 +15,10 @@ For example, if you have a page at `/about` and you want to change it to `/about
 <Banner type="info">
   This plugin is completely open-source and the [source code can be found
   here](https://github.com/mzinga-io/mzinga-core/tree/main/packages/plugin-redirects). If you need
-  help, check out our [Community Help](https://payloadcms.com/community-help). If you think you've
-  found a bug, please [open a new
-  issue](https://github.com/mzinga-io/mzinga-core/issues/new?assignees=&labels=plugin%3A%25redirects&template=bug_report.md&title=plugin-redirects%3A)
-  with as much detail as possible.
+  help, check out our [GitHub Discussions](https://github.com/mzinga-io/mzinga-core/discussions). If
+  you think you've found a bug, please [open a new
+  issue](https://github.com/mzinga-io/mzinga-core/issues/new/choose) with as much detail as
+  possible.
 </Banner>
 
 ##### Core features
@@ -32,15 +32,15 @@ For example, if you have a page at `/about` and you want to change it to `/about
 Install the plugin using any JavaScript package manager like [Yarn](https://yarnpkg.com), [NPM](https://npmjs.com), or [PNPM](https://pnpm.io):
 
 ```bash
-  yarn add @payloadcms/plugin-redirects
+  yarn add @mzinga/plugin-redirects
 ```
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload config](https://payloadcms.com/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Mzinga config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```ts
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 import redirects from '@mzinga/plugin-redirects'
 
 const config = buildConfig({
@@ -77,4 +77,4 @@ import { PluginConfig } from '@mzinga/plugin-redirects/types'
 
 ## Examples
 
-The [Examples Directory](https://github.com/mzinga-io/mzinga-core/tree/main/examples) contains an official [Redirects Plugin Example](https://github.com/mzinga-io/mzinga-core/tree/main/examples/redirects) which demonstrates exactly how to configure this plugin in Payload and implement it on your front-end. The [Templates Directory](https://github.com/mzinga-io/mzinga-core/tree/main/templates) also contains an official [Website Template](https://github.com/mzinga-io/mzinga-core/tree/main/templates/website) and [E-commerce Template](https://github.com/mzinga-io/mzinga-core/tree/main/templates/ecommere), both of which use this plugin.
+The [Examples Directory](https://github.com/mzinga-io/mzinga-core/tree/main/examples) contains an official [Redirects Plugin Example](https://github.com/mzinga-io/mzinga-core/tree/main/examples/redirects) which demonstrates exactly how to configure this plugin in Mzinga and implement it on your front-end. The [Templates Directory](https://github.com/mzinga-io/mzinga-core/tree/main/templates) also contains an official [Website Template](https://github.com/mzinga-io/mzinga-core/tree/main/templates/website) and [E-commerce Template](https://github.com/mzinga-io/mzinga-core/tree/main/templates/ecommere), both of which use this plugin.

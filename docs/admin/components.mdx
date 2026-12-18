@@ -6,7 +6,7 @@ desc: Fully customize your Admin Panel by swapping in your own React components.
 keywords: admin, components, custom, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
-While designing the Payload Admin panel, we determined it should be as minimal and straightforward as possible to allow easy customization and control. There are many times where you may want to completely control how a whole view or a field works. You might even want to add in new views entirely. In order for Payload to support this level of customization without introducing versioning / future-proofing issues, Payload provides for a pattern to supply your own React components via your Payload config.
+While designing the Mzinga Admin panel, we determined it should be as minimal and straightforward as possible to allow easy customization and control. There are many times where you may want to completely control how a whole view or a field works. You might even want to add in new views entirely. In order for Mzinga to support this level of customization without introducing versioning / future-proofing issues, Mzinga provides for a pattern to supply your own React components via your Mzinga config.
 
 To swap in your own React component, first, consult the list of available component overrides below. Determine the scope that corresponds to what you are trying to accomplish, and then author your React component accordingly.
 
@@ -20,7 +20,7 @@ accepts.
 
 ### Base Component Overrides
 
-You can override a set of admin panel-wide components by providing a component to your base Payload config's `admin.components` property. The following options are available:
+You can override a set of admin panel-wide components by providing a component to your base Mzinga config's `admin.components` property. The following options are available:
 
 | Path                  | Description                                                                                                                                                                                                  |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -34,16 +34,16 @@ You can override a set of admin panel-wide components by providing a component t
 | **`logout.Button`**   | A custom React component.                                                                                                                                                                                    |
 | **`graphics.Icon`**   | Used as a graphic within the `Nav` component. Often represents a condensed version of a full logo.                                                                                                           |
 | **`graphics.Logo`**   | The full logo to be used in contexts like the `Login` view.                                                                                                                                                  |
-| **`providers`**       | Define your own provider components that will wrap the Payload Admin UI. [More](#custom-providers)                                                                                                           |
-| **`actions`**         | Array of custom components to be rendered in the Payload Admin UI header, providing additional interactivity and functionality.                                                                              |
-| **`views`**           | Override or create new views within the Payload Admin UI. [More](#views)                                                                                                                                     |
+| **`providers`**       | Define your own provider components that will wrap the Mzinga Admin UI. [More](#custom-providers)                                                                                                            |
+| **`actions`**         | Array of custom components to be rendered in the Mzinga Admin UI header, providing additional interactivity and functionality.                                                                               |
+| **`views`**           | Override or create new views within the Mzinga Admin UI. [More](#views)                                                                                                                                      |
 
 Here is a full example showing how to swap some of these components for your own.
 
 `payload.config.js`
 
 ```ts
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 
 import {
   MyCustomNav,
@@ -76,14 +76,14 @@ export default buildConfig({
 
 #### Views
 
-You can easily swap entire views with your own by using the `admin.components.views` property. At the root level, Payload renders the following views by default, all of which can be overridden:
+You can easily swap entire views with your own by using the `admin.components.views` property. At the root level, Mzinga renders the following views by default, all of which can be overridden:
 
 | Property        | Description                                                                   |
 | --------------- | ----------------------------------------------------------------------------- |
 | **`Account`**   | The Account view is used to show the currently logged in user's Account page. |
 | **`Dashboard`** | The main landing page of the Admin panel.                                     |
 
-To swap out any of these views, simply pass in your custom component to the `admin.components.views` property of your Payload config. For example:
+To swap out any of these views, simply pass in your custom component to the `admin.components.views` property of your Mzinga config. For example:
 
 ```ts
 // payload.config.ts
@@ -102,13 +102,13 @@ To swap out any of these views, simply pass in your custom component to the `adm
 
 For more granular control, pass a configuration object instead. Each view becomes a `<Route />` of [React Router 7](https://reactrouter.com/start/declarative/routing), mounted under the admin route:
 
-| Property           | Description                                                                                                                                                                                    |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`Component`** \* | Pass in the component that should be rendered when a user navigates to this route.                                                                                                             |
+| Property           | Description                                                                                                                                                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`Component`** \* | Pass in the component that should be rendered when a user navigates to this route.                                                                                                                                                                |
 | **`path`** \*      | React Router 7 path, relative to the admin route. Supports dynamic segments (`/:id`), optional segments (`/:id?`) and a trailing splat (`/*`); no regular expressions. [More](https://reactrouter.com/start/declarative/routing#dynamic-segments) |
-| **`exact`**        | Match the path exactly. Without it, the view also matches every URL that starts with the path (Mzinga appends `/*` to the path).                                                               |
-| **`sensitive`**    | Match the path case-sensitively (React Router's `caseSensitive`).                                                                                                                              |
-| **`strict`**       | Deprecated, has no effect: React Router 7 ignores trailing slashes.                                                                                                                            |
+| **`exact`**        | Match the path exactly. Without it, the view also matches every URL that starts with the path (Mzinga appends `/*` to the path).                                                                                                                  |
+| **`sensitive`**    | Match the path case-sensitively (React Router's `caseSensitive`).                                                                                                                                                                                 |
+| **`strict`**       | Deprecated, has no effect: React Router 7 ignores trailing slashes.                                                                                                                                                                               |
 
 _\* An asterisk denotes that a property is required._
 
@@ -158,7 +158,7 @@ You can override components on a collection-by-collection basis via the `admin.c
 | **`edit.SaveDraftButton`** | Replace the default `Save Draft` button with a custom component. Drafts must be enabled and autosave must be disabled. |
 | **`edit.PublishButton`**   | Replace the default `Publish` button with a custom component. Drafts must be enabled.                                  |
 | **`edit.PreviewButton`**   | Replace the default `Preview` button with a custom component.                                                          |
-| **`views`**                | Override or create new views within the Payload Admin UI. [More](#collection-views)                                    |
+| **`views`**                | Override or create new views within the Mzinga Admin UI. [More](#collection-views)                                     |
 
 Here is a full example showing how to swap some of these components for your own:
 
@@ -171,8 +171,8 @@ import {
   CustomSaveButtonProps,
   CustomSaveDraftButtonProps,
   CustomPublishButtonType,
-  CustomPreviewButtonProps,
-} from 'payload/types'
+} from 'mzinga/types'
+import type { CustomPreviewButtonProps } from 'mzinga/dist/admin/components/elements/types'
 
 export const CustomSaveButton: CustomSaveButtonProps = ({ DefaultButton, label, save }) => {
   return <DefaultButton label={label} save={save} />
@@ -222,14 +222,14 @@ export const MyCollection: SanitizedCollectionConfig = {
 
 #### Collection views
 
-To swap out entire views on collections, you can use the `admin.components.views` property on the collection's config. Payload renders the following views by default, all of which can be overridden:
+To swap out entire views on collections, you can use the `admin.components.views` property on the collection's config. Mzinga renders the following views by default, all of which can be overridden:
 
 | Property   | Description                                                               |
 | ---------- | ------------------------------------------------------------------------- |
 | **`Edit`** | The Edit view is used to edit a single document for a given collection.   |
 | **`List`** | The List view is used to show a list of documents for a given collection. |
 
-To swap out any of these views, simply pass in your custom component to the `admin.components.views` property of your Payload config. This will replace the entire view, including the page breadcrumbs, title, tabs, etc, _as well as all nested routes_.
+To swap out any of these views, simply pass in your custom component to the `admin.components.views` property of your Mzinga config. This will replace the entire view, including the page breadcrumbs, title, tabs, etc, _as well as all nested routes_.
 
 ```ts
 // Collection.ts
@@ -306,17 +306,17 @@ As with Collections, you can override components on a global-by-global basis via
 | **`elements.SaveDraftButton`** | Replace the default `Save Draft` button with a custom component. Drafts must be enabled and autosave must be disabled. |
 | **`elements.PublishButton`**   | Replace the default `Publish` button with a custom component. Drafts must be enabled.                                  |
 | **`elements.PreviewButton`**   | Replace the default `Preview` button with a custom component.                                                          |
-| **`views`**                    | Override or create new views within the Payload Admin UI. [More](#global-views)                                        |
+| **`views`**                    | Override or create new views within the Mzinga Admin UI. [More](#global-views)                                         |
 
 #### Global views
 
-To swap out views for globals, you can use the `admin.components.views` property on the global's config. Payload renders the following views by default, all of which can be overridden:
+To swap out views for globals, you can use the `admin.components.views` property on the global's config. Mzinga renders the following views by default, all of which can be overridden:
 
 | Property   | Description                                                         |
 | ---------- | ------------------------------------------------------------------- |
 | **`Edit`** | The Edit view is used to edit a single document for a given Global. |
 
-To swap out any of these views, simply pass in your custom component to the `admin.components.views` property of your Payload config. This will replace the entire view, including the page breadcrumbs, title, and tabs, _as well as all nested views_.
+To swap out any of these views, simply pass in your custom component to the `admin.components.views` property of your Mzinga config. This will replace the entire view, including the page breadcrumbs, title, and tabs, _as well as all nested views_.
 
 ```ts
 // Global.ts
@@ -379,7 +379,7 @@ You can also add _new_ tabs to the `Edit` view by adding another key to the `com
 
 ### Custom Tabs
 
-You can easily swap individual collection or global edit views. To do this, pass an _object_ to the `admin.components.views.Edit` property of the config. Payload renders the following views by default, all of which can be overridden:
+You can easily swap individual collection or global edit views. To do this, pass an _object_ to the `admin.components.views.Edit` property of the config. Mzinga renders the following views by default, all of which can be overridden:
 
 | Property          | Description                                                                                                                 |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -463,16 +463,16 @@ have certain access rights, you should handle that within your view component yo
 
 #### Example
 
-You can find examples of custom views in the [Payload source code `/test/admin/components/views` folder](https://github.com/mzinga-io/mzinga-core/tree/main/test/admin/components/views). There, you'll find two custom views:
+You can find examples of custom views in the [Mzinga source code `/test/admin/components/views` folder](https://github.com/mzinga-io/mzinga-core/tree/main/test/admin/components/views). There, you'll find two custom views:
 
-1. A custom view that uses the `DefaultTemplate`, which is the built-in Payload template that displays the sidebar and "eyebrow nav"
+1. A custom view that uses the `DefaultTemplate`, which is the built-in Mzinga template that displays the sidebar and "eyebrow nav"
 1. A custom view that uses the `MinimalTemplate` - which is just a centered template used for things like logging in or out
 
-To see how to pass in your custom views to create custom views of your own, take a look at the `admin.components.views` property of the [Payload test admin config](https://github.com/mzinga-io/mzinga-core/blob/main/test/admin/config.ts).
+To see how to pass in your custom views to create custom views of your own, take a look at the `admin.components.views` property of the [Mzinga test admin config](https://github.com/mzinga-io/mzinga-core/blob/main/test/admin/config.ts).
 
 ### Fields
 
-All Payload fields support the ability to swap in your own React components. So, for example, instead of rendering a default Text input, you might need to render a color picker that provides the editor with a custom color picker interface to restrict the data entered to colors only.
+All Mzinga fields support the ability to swap in your own React components. So, for example, instead of rendering a default Text input, you might need to render a color picker that provides the editor with a custom color picker interface to restrict the data entered to colors only.
 
 <Banner type="success">
   **Tip:**
@@ -516,7 +516,7 @@ These are the props that will be passed to your custom Cell to use in your own c
 
 ```tsx
 import React from 'react'
-import type { Props } from 'payload/components/views/Cell'
+import type { Props } from 'mzinga/components/views/Cell'
 import './index.scss'
 
 const baseClass = 'custom-cell'
@@ -537,7 +537,7 @@ When writing your own custom components you can make use of a number of hooks to
 When swapping out the `Field` component, you'll be responsible for sending and receiving the field's `value` from the form itself. To do so, import the `useField` hook as follows:
 
 ```tsx
-import { useField } from 'payload/components/forms'
+import { useField } from 'mzinga/components/forms'
 
 const CustomTextField: React.FC<{ path: string }> = ({ path }) => {
   // highlight-start
@@ -569,7 +569,7 @@ These are the props that will be passed to your custom Label.
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { getTranslation } from 'payload/utilities/getTranslation'
+import { getTranslation } from 'mzinga/utilities'
 
 type Props = {
   htmlFor?: string
@@ -631,7 +631,7 @@ With these properties you can add multiple components before and after the input
 
 ```tsx
 import React from 'react'
-import { Field } from 'payload/types'
+import { Field } from 'mzinga/types'
 
 import './style.scss'
 
@@ -662,7 +662,7 @@ export default titleField
 
 ## Custom providers
 
-As your admin customizations gets more complex you may want to share state between fields or other components. You can add custom providers to add your own context to any Payload app for use in other custom components within the admin panel. Within your config add `admin.components.providers`, these can be used to share context or provide other custom functionality. Read the [React context](https://reactjs.org/docs/context.html) docs to learn more.
+As your admin customizations gets more complex you may want to share state between fields or other components. You can add custom providers to add your own context to any Mzinga app for use in other custom components within the admin panel. Within your config add `admin.components.providers`, these can be used to share context or provide other custom functionality. Read the [React context](https://reactjs.org/docs/context.html) docs to learn more.
 
 <Banner type="warning">
   **Reminder:** Don't forget to pass the **children** prop through the provider component for the
@@ -671,7 +671,7 @@ As your admin customizations gets more complex you may want to share state betwe
 
 ### Styling Custom Components
 
-MZinga exports its SCSS variables and mixins for reuse in your own custom components. This is helpful in cases where you might want to style a custom input similarly to Payload's built-in styling, so it blends more thoroughly into the existing admin UI.
+MZinga exports its SCSS variables and mixins for reuse in your own custom components. This is helpful in cases where you might want to style a custom input similarly to Mzinga's built-in styling, so it blends more thoroughly into the existing admin UI.
 
 To make use of MZinga SCSS variables / mixins to use directly in your own components, you can import them as follows:
 
@@ -681,7 +681,7 @@ To make use of MZinga SCSS variables / mixins to use directly in your own compon
 
 ### Getting the current language
 
-When developing custom components you can support multiple languages to be consistent with Payload's i18n support. The best way to do this is to add your translation resources to the [i18n configuration](https://payloadcms.com/docs/configuration/i18n) and import `useTranslation` from `react-i18next` in your components.
+When developing custom components you can support multiple languages to be consistent with Mzinga's i18n support. The best way to do this is to add your translation resources to the [i18n configuration](/docs/configuration/i18n) and import `useTranslation` from `react-i18next` in your components.
 
 For example:
 
@@ -708,7 +708,7 @@ const CustomComponent: React.FC = () => {
 In any custom component you can get the selected locale with `useLocale` hook. `useLocale` returns the full locale object, consisting of a `label`, `rtl`(right-to-left) property, and then `code`. Here is a simple example:
 
 ```tsx
-import { useLocale } from 'payload/components/utilities'
+import { useLocale } from 'mzinga/components/utilities'
 
 const Greeting: React.FC = () => {
   // highlight-start

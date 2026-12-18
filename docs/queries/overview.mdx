@@ -2,16 +2,16 @@
 title: Querying your Documents
 label: Overview
 order: 10
-desc: Payload provides a querying language through all APIs, allowing you to filter or search through documents within a Collection.
+desc: Mzinga provides a querying language through all APIs, allowing you to filter or search through documents within a Collection.
 keywords: query, documents, overview, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
-Payload provides an extremely granular querying language through all APIs. Each API takes the same syntax and fully supports all options.
+Mzinga provides an extremely granular querying language through all APIs. Each API takes the same syntax and fully supports all options.
 
 <Banner>
-  **Here, "querying" relates to filtering or searching through documents within a Collection.**
-  You can build queries to pass to Find operations as well as to [restrict which documents certain
-  users can access](/docs/access-control/overview) via access control functions.
+  **Here, "querying" relates to filtering or searching through documents within a Collection.** You
+  can build queries to pass to Find operations as well as to [restrict which documents certain users
+  can access](/docs/access-control/overview) via access control functions.
 </Banner>
 
 ### Simple queries
@@ -19,7 +19,7 @@ Payload provides an extremely granular querying language through all APIs. Each 
 For example, say you have a collection as follows:
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 
 export const Post: CollectionConfig = {
   slug: 'posts',
@@ -69,9 +69,8 @@ The above example demonstrates a simple query but you can get much more complex.
 | `near`               | For distance related to a [point field](/docs/fields/point) comma separated as `<longitude>, <latitude>, <maxDistance in meters (nullable)>, <minDistance in meters (nullable)>`. |
 
 <Banner type="success">
-  **Tip**:
-  If you know your users will be querying on certain fields a lot, you can add **index: true**
-  to a field's config which will speed up searches using that field immensely.
+  **Tip**: If you know your users will be querying on certain fields a lot, you can add **index:
+  true** to a field's config which will speed up searches using that field immensely.
 </Banner>
 
 ### And / Or Logic
@@ -140,7 +139,7 @@ query {
 
 ### REST Queries
 
-With the REST API, you can use the full power of Payload queries as well but they become a bit more unwieldy the more complex that they get.
+With the REST API, you can use the full power of Mzinga queries as well but they become a bit more unwieldy the more complex that they get.
 
 Simple queries are fairly straightforward to write. To understand the syntax, you need to understand how Express and similar languages would go about parsing a complex URL search string into a JSON object. For example, the above [simple query](#simple-queries) would be parsed into a string like this:
 
@@ -195,7 +194,7 @@ const getPosts = async () => {
 
 ## Sort
 
-Payload `find` queries support a `sort` parameter through all APIs. Pass the `name` of a top-level field to sort by that field in ascending order. Prefix the name of the field with a minus symbol ("-") to sort in descending order. Because sorting is handled by the database, the field you wish to sort on must be stored in the database to work; not a [virtual field](https://payloadcms.com/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges). It is recommended to enable indexing for the fields where sorting is used.
+Mzinga `find` queries support a `sort` parameter through all APIs. Pass the `name` of a top-level field to sort by that field in ascending order. Prefix the name of the field with a minus symbol ("-") to sort in descending order. Because sorting is handled by the database, the field you wish to sort on must be stored in the database to work; not a [virtual field](https://github.com/mzinga-io/mzinga-core/tree/main/examples/virtual-fields). It is recommended to enable indexing for the fields where sorting is used.
 
 **REST example:**
 **`https://localhost:3000/api/posts?sort=-createdAt`**

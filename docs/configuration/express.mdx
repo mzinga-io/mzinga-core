@@ -2,20 +2,20 @@
 title: Express
 label: Express
 order: 60
-desc: Payload utilizes Express middleware packages, you can customize how they work by passing in configuration options.
+desc: Mzinga utilizes Express middleware packages, you can customize how they work by passing in configuration options.
 keywords: config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
-Payload utilizes a few Express-specific middleware packages within its own routers. You can customize how they work by passing in configuration options to the main Payload config's `express` property.
+Mzinga utilizes a few Express-specific middleware packages within its own routers. You can customize how they work by passing in configuration options to the main Mzinga config's `express` property.
 
 ### Custom Middleware
 
-Payload allows you to pass in custom Express middleware to be used on all of the routes it opens. This is useful for adding logging or any other custom functionality to your endpoints.
+Mzinga allows you to pass in custom Express middleware to be used on all of the routes it opens. This is useful for adding logging or any other custom functionality to your endpoints.
 
 There are 2 exposed properties. Each property is an array of middleware functions.
 
-- `preMiddleware` - runs before any of the Payload middleware
-- `postMiddleware` - runs after all of the Payload middleware
+- `preMiddleware` - runs before any of the Mzinga middleware
+- `postMiddleware` - runs after all of the Mzinga middleware
 
 ```ts
 {
@@ -45,21 +45,22 @@ const requestLoggerMiddleware = (req, res, next) => {
 <Banner type="warning">
   **Express 5:**
 
-  Mzinga 2.0 runs on Express 5. In Express 5 `req.query` is a getter that parses the URL on
-  every read: assigning it throws, and changes to the returned object are lost. Mzinga parses the
-  query string with `qs` and stores it on the request after the `preMiddleware` have run, so
-  `postMiddleware`, endpoints and hooks can read and change `req.query` as before. `preMiddleware`,
-  `root` endpoints and your own routes see Express 5's default "simple" parser, which doesn't
-  support nested keys such as `where[title][equals]`: set `app.set('query parser', 'extended')` on
-  your Express app if they need them. Express 5 leaves `req.body` undefined when no body was
-  parsed; in Mzinga's routes it is still an empty object from `postMiddleware` on.
+Mzinga 2.0 runs on Express 5. In Express 5 `req.query` is a getter that parses the URL on
+every read: assigning it throws, and changes to the returned object are lost. Mzinga parses the
+query string with `qs` and stores it on the request after the `preMiddleware` have run, so
+`postMiddleware`, endpoints and hooks can read and change `req.query` as before. `preMiddleware`,
+`root` endpoints and your own routes see Express 5's default "simple" parser, which doesn't
+support nested keys such as `where[title][equals]`: set `app.set('query parser', 'extended')` on
+your Express app if they need them. Express 5 leaves `req.body` undefined when no body was
+parsed; in Mzinga's routes it is still an empty object from `postMiddleware` on.
+
 </Banner>
 
 ### JSON
 
-`express.json()` is used to parse JSON body content into JavaScript objects accessible on the Express `req`. Payload allows you to customize all of the `json` method's options. Common examples of customization use-cases are increasing the max allowed JSON body size which defaults to `2MB`.
+`express.json()` is used to parse JSON body content into JavaScript objects accessible on the Express `req`. Mzinga allows you to customize all of the `json` method's options. Common examples of customization use-cases are increasing the max allowed JSON body size which defaults to `2MB`.
 
-**Example payload.config.js for how to increase the max JSON size allowed to be sent to Payload endpoints:**
+**Example payload.config.js for how to increase the max JSON size allowed to be sent to Mzinga endpoints:**
 
 ```js
 {
@@ -75,9 +76,9 @@ You can find a list of all available options that are able to be passed to `expr
 
 ### Compression
 
-Payload uses the `compression` package to optimize transfer size for all of the routes it opens, and you can pass customization options through the Payload config.
+Mzinga uses the `compression` package to optimize transfer size for all of the routes it opens, and you can pass customization options through the Mzinga config.
 
-To customize compression options, pass an object to the Payload config's `express` property.
+To customize compression options, pass an object to the Mzinga config's `express` property.
 
 **Example payload.config.js:**
 

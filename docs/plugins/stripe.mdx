@@ -6,30 +6,30 @@ desc: Easily accept payments with Stripe
 keywords: plugins, stripe, payments, ecommerce
 ---
 
-[![NPM](https://img.shields.io/npm/v/@payloadcms/plugin-stripe)](https://www.npmjs.com/package/@payloadcms/plugin-stripe)
+[![NPM](https://img.shields.io/npm/v/@mzinga/plugin-stripe)](https://www.npmjs.com/package/@mzinga/plugin-stripe)
 
-With this plugin you can easily integrate [Stripe](https://stripe.com) into Payload. Simply provide your Stripe credentials and this plugin will open up a two-way communication channel between the two platforms. This enables you to easily sync data back and forth, as well as proxy the Stripe REST API through Payload's access control. Use this plugin to completely offload billing to Stripe and retain full control over your application's data.
+With this plugin you can easily integrate [Stripe](https://stripe.com) into Mzinga. Simply provide your Stripe credentials and this plugin will open up a two-way communication channel between the two platforms. This enables you to easily sync data back and forth, as well as proxy the Stripe REST API through Mzinga's access control. Use this plugin to completely offload billing to Stripe and retain full control over your application's data.
 
 For example, you might be building an e-commerce or SaaS application, where you have a `products` or a `plans` collection that requires either a one-time payment or a subscription. You can to tie each of these products to Stripe, then easily subscribe to billing-related events to perform your application's business logic, such as active purchases or subscription cancellations.
 
-To build a checkout flow on your front-end you can either use [Stripe Checkout](https://stripe.com/payments/checkout), or you can also build a completely custom checkout experience from scratch using [Stripe Web Elements](https://stripe.com/docs/payments/elements). Then to build fully custom, secure customer dashboards, you can leverage Payload's access control to restrict access to your Stripe resources so your users never have to leave your site to manage their accounts.
+To build a checkout flow on your front-end you can either use [Stripe Checkout](https://stripe.com/payments/checkout), or you can also build a completely custom checkout experience from scratch using [Stripe Web Elements](https://stripe.com/docs/payments/elements). Then to build fully custom, secure customer dashboards, you can leverage Mzinga's access control to restrict access to your Stripe resources so your users never have to leave your site to manage their accounts.
 
-The beauty of this plugin is the entirety of your application's content and business logic can be handled in Payload while Stripe handles solely the billing and payment processing. You can build a completely proprietary application that is endlessly customizable and extendable, on APIs and databases that you own. Hosted services like Shopify or BigCommerce might fracture your application's content then charge you for access.
+The beauty of this plugin is the entirety of your application's content and business logic can be handled in Mzinga while Stripe handles solely the billing and payment processing. You can build a completely proprietary application that is endlessly customizable and extendable, on APIs and databases that you own. Hosted services like Shopify or BigCommerce might fracture your application's content then charge you for access.
 
 <Banner type="info">
   This plugin is completely open-source and the [source code can be found
   here](https://github.com/mzinga-io/mzinga-core/tree/main/packages/plugin-stripe). If you need
-  help, check out our [Community Help](https://payloadcms.com/community-help). If you think you've
-  found a bug, please [open a new
-  issue](https://github.com/mzinga-io/mzinga-core/issues/new?assignees=&labels=plugin%3A%20stripe&template=bug_report.md&title=plugin-stripe%3A)
-  with as much detail as possible.
+  help, check out our [GitHub Discussions](https://github.com/mzinga-io/mzinga-core/discussions). If
+  you think you've found a bug, please [open a new
+  issue](https://github.com/mzinga-io/mzinga-core/issues/new/choose) with as much detail as
+  possible.
 </Banner>
 
 ##### Core features
 
 - Hides your Stripe credentials when shipping SaaS applications
-- Allows restricted keys through [Payload access control](https://payloadcms.com/docs/access-control/overview)
-- Enables a two-way communication channel between Stripe and Payload
+- Allows restricted keys through [Mzinga access control](/docs/access-control/overview)
+- Enables a two-way communication channel between Stripe and Mzinga
 - Proxies the [Stripe REST API](https://stripe.com/docs/api)
 - Proxies [Stripe webhooks](https://stripe.com/docs/webhooks)
 - Automatically syncs data between the two platforms
@@ -39,15 +39,15 @@ The beauty of this plugin is the entirety of your application's content and busi
 Install the plugin using any JavaScript package manager like [Yarn](https://yarnpkg.com), [NPM](https://npmjs.com), or [PNPM](https://pnpm.io):
 
 ```bash
-  yarn add @payloadcms/plugin-stripe
+  yarn add @mzinga/plugin-stripe
 ```
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload config](https://payloadcms.com/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Mzinga config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```ts
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 import stripePlugin from '@mzinga/plugin-stripe'
 
 const config = buildConfig({
@@ -78,14 +78,14 @@ _\* An asterisk denotes that a property is required._
 
 The following custom endpoints are automatically opened for you:
 
-| Endpoint           | Method | Description                                                                                                                                                                                                                                |
-| ------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/api/stripe/rest` | `POST` | Proxies the [Stripe REST API](https://stripe.com/docs/api) behind [Payload access control](https://payloadcms.com/docs/access-control/overview) and returns the result. See the [REST Proxy](#stripe-rest-proxy) section for more details. |
-| `/stripe/webhooks` | `POST` | Handles all Stripe webhook events                                                                                                                                                                                                          |
+| Endpoint           | Method | Description                                                                                                                                                                                                         |
+| ------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/stripe/rest` | `POST` | Proxies the [Stripe REST API](https://stripe.com/docs/api) behind [Mzinga access control](/docs/access-control/overview) and returns the result. See the [REST Proxy](#stripe-rest-proxy) section for more details. |
+| `/stripe/webhooks` | `POST` | Handles all Stripe webhook events                                                                                                                                                                                   |
 
 ##### Stripe REST Proxy
 
-If `rest` is true, proxies the [Stripe REST API](https://stripe.com/docs/api) behind [Payload access control](https://payloadcms.com/docs/access-control/overview) and returns the result. If you need to proxy the API server-side, use the [stripeProxy](#node) function.
+If `rest` is true, proxies the [Stripe REST API](https://stripe.com/docs/api) behind [Mzinga access control](/docs/access-control/overview) and returns the result. If you need to proxy the API server-side, use the [stripeProxy](#node) function.
 
 ```ts
 const res = await fetch(`/api/stripe/rest`, {
@@ -109,13 +109,13 @@ const res = await fetch(`/api/stripe/rest`, {
 <Banner type="info">
   **Note:**
 
-The `/api` part of these routes may be different based on the settings defined in your Payload config.
+The `/api` part of these routes may be different based on the settings defined in your Mzinga config.
 
 </Banner>
 
 ## Webhooks
 
-[Stripe webhooks](https://stripe.com/docs/webhooks) are used to sync from Stripe to Payload. Webhooks listen for events on your Stripe account so you can trigger reactions to them. Follow the steps below to enable webhooks.
+[Stripe webhooks](https://stripe.com/docs/webhooks) are used to sync from Stripe to Mzinga. Webhooks listen for events on your Stripe account so you can trigger reactions to them. Follow the steps below to enable webhooks.
 
 Development:
 
@@ -132,7 +132,7 @@ Production:
 1. Then, handle these events using the `webhooks` portion of this plugin's config:
 
 ```ts
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 import stripePlugin from '@mzinga/plugin-stripe'
 
 const config = buildConfig({
@@ -192,7 +192,7 @@ export const MyFunction = async () => {
 Alternatively, you can interface with the Stripe using the `stripeProxy`, which is exactly what the `/api/stripe/rest` endpoint does behind-the-scenes. Here's the same example as above, but piped through the proxy:
 
 ```ts
-import { stripeProxy } from '@mzinga/plugin-stripe'
+import { stripeProxy } from '@mzinga/plugin-stripe/dist/utilities/stripeProxy'
 
 export const MyFunction = async () => {
   try {
@@ -221,7 +221,7 @@ export const MyFunction = async () => {
 
 ## Sync
 
-This option will setup a basic sync between Payload collections and Stripe resources for you automatically. It will create all the necessary hooks and webhooks handlers, so the only thing you have to do is map your Payload fields to their corresponding Stripe properties. As documents are created, updated, and deleted from either Stripe or Payload, the changes are reflected on either side.
+This option will setup a basic sync between Mzinga collections and Stripe resources for you automatically. It will create all the necessary hooks and webhooks handlers, so the only thing you have to do is map your Mzinga fields to their corresponding Stripe properties. As documents are created, updated, and deleted from either Stripe or Mzinga, the changes are reflected on either side.
 
 <Banner type="info">
   **Note:**
@@ -231,7 +231,7 @@ If you wish to enable a _two-way_ sync, be sure to setup [`webhooks`](#webhooks)
 </Banner>
 
 ```ts
-import { buildConfig } from 'payload/config'
+import { buildConfig } from 'mzinga/config'
 import stripePlugin from '@mzinga/plugin-stripe'
 
 const config = buildConfig({
@@ -246,7 +246,7 @@ const config = buildConfig({
           stripeResourceTypeSingular: 'customer',
           fields: [
             {
-              fieldPath: 'name', // this is a field on your own Payload config
+              fieldPath: 'name', // this is a field on your own Mzinga config
               stripeProperty: 'name', // use dot notation, if applicable
             },
           ],
@@ -298,7 +298,3 @@ import {
   ...
 } from '@mzinga/plugin-stripe/types';
 ```
-
-## Examples
-
-The [Templates Directory](https://github.com/mzinga-io/mzinga-core/tree/main/templates) contains an official [E-commerce Template](https://github.com/mzinga-io/mzinga-core/tree/main/templates/ecommerce) which demonstrates exactly how to configure this plugin in Payload and implement it on your front-end. You can also check out [How to Build An E-Commerce Site With Next.js](https://payloadcms.com/blog/how-to-build-an-e-commerce-site-with-nextjs) post for a bit more context around this template.

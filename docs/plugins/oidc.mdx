@@ -1,0 +1,243 @@
+---
+title: OpenID Connect Plugin
+label: OpenID Connect
+order: 20
+desc: Log in to the Mzinga admin panel and call the APIs with an OpenID Connect provider such as Zitadel or Keycloak.
+keywords: plugins, oidc, openid connect, sso, single sign-on, zitadel, keycloak, authentication, login, bearer token, plugin
+---
+
+[![NPM](https://img.shields.io/npm/v/@mzinga/plugin-oidc)](https://www.npmjs.com/package/@mzinga/plugin-oidc)
+
+This plugin adds OpenID Connect (OIDC) login to the Mzinga admin panel. It works with Zitadel, Keycloak and other OIDC providers, and lets API clients call the REST and GraphQL APIs with an access token issued by the provider.
+
+<Banner type="info">
+  This plugin is completely open-source and the [source code can be found
+  here](https://github.com/mzinga-io/mzinga-core/tree/main/packages/plugin-oidc). If you need help,
+  check out our [GitHub Discussions](https://github.com/mzinga-io/mzinga-core/discussions). If you
+  think you've found a bug, please [open a new
+  issue](https://github.com/mzinga-io/mzinga-core/issues/new/choose) with as much detail as
+  possible.
+</Banner>
+
+##### Core features
+
+- Authorization code flow with PKCE, and a `state` bound to a signed, httpOnly cookie.
+- The access token is kept in an httpOnly cookie. On each request the plugin loads the userinfo and logs the matching Mzinga user in.
+- Users are found by issuer and `sub`, created at their first login, and their profile and roles are kept in sync.
+- Roles come from the Zitadel `roles` metadata or from any claim (Keycloak realm or client roles, groups), with an optional mapping.
+- API clients, including service accounts, can call the REST and GraphQL APIs with an access token from the provider (`Authorization: Bearer <token>`).
+- A login button on the admin login page, translated in English and Italian.
+
+The plugin replaces `@newesissrl/payload-zitadel-plugin`. If you are upgrading, see [Migrating from the Zitadel plugin](#migrating-from-the-zitadel-plugin).
+
+## Installation
+
+Install the plugin using any JavaScript package manager like [Yarn](https://yarnpkg.com), [NPM](https://npmjs.com), or [PNPM](https://pnpm.io). Your project must also declare `react` 19 and `react-i18next` 18, which are peer dependencies of the plugin:
+
+```bash
+  yarn add @mzinga/plugin-oidc
+```
+
+## Basic Usage
+
+The plugin has two parts: `OIDCStrategyPlugin`, which you add to the `plugins` array of your [Mzinga config](/docs/configuration/overview), and `OIDCRoutes`, which mounts the login and callback routes on your Express app.
+
+```ts
+// payload.config.ts
+import { OIDCStrategyPlugin } from '@mzinga/plugin-oidc'
+import { buildConfig } from 'mzinga/config'
+
+export default buildConfig({
+  // ...
+  plugins: [
+    OIDCStrategyPlugin({
+      fieldsMappings: [
+        { from: 'given_name', to: 'firstName' },
+        { from: 'family_name', to: 'lastName' },
+      ],
+    }),
+  ],
+})
+```
+
+```ts
+// server.ts
+import { OIDCRoutes } from '@mzinga/plugin-oidc'
+import express from 'express'
+import payload from 'mzinga'
+
+const app = express()
+
+OIDCRoutes(app)
+
+const start = async () => {
+  await payload.init({
+    express: app,
+    secret: process.env.MZINGA_SECRET,
+  })
+
+  app.listen(3000)
+}
+
+start()
+```
+
+Then set at least the issuer, the client ID and the redirect URI (see [Configuration](#configuration)):
+
+```
+MZINGA_PUBLIC_OIDC_ISSUER=https://auth.example.com
+MZINGA_PUBLIC_OIDC_CLIENT_ID=[CLIENT_ID]
+MZINGA_PUBLIC_OIDC_REDIRECT_URI=https://admin.example.com/oauth/oidc/callback
+```
+
+The plugin is applied to the collection set in `admin.user`. Without a redirect URI it logs a warning and leaves your config unchanged.
+
+The login route is the sibling `login` path of the redirect URI: with `https://admin.example.com/oauth/oidc/callback` as redirect URI, the login button links to `https://admin.example.com/oauth/oidc/login`. Register the redirect URI in your provider, as a public client with PKCE.
+
+## Options
+
+All options are optional. Options override the matching environment variables.
+
+| Option               | Description                                                                                                                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auth`               | Overrides of the provider settings: `audience`, `authorizeEndpoint`, `clientID`, `introspection`, `introspectionEndpoint`, `issuer`, `jwksUri`, `organizationId`, `redirectUri` and `scope`.                                                                             |
+| `fieldsMappings`     | Array of `{ from, to, decode }` that copies userinfo claims to fields of the user. `decode: true` decodes a base64 value. Falls back to `OIDC_FIELDS_MAPPINGS`.                                                                                                          |
+| `roles`              | Where roles come from: `{ source, claim, mapping }`. Falls back to the `OIDC_ROLES_*` variables, then to the provider preset. See [Roles](#roles).                                                                                                                       |
+| `missingRolesPolicy` | `keep` (default) leaves the user's roles unchanged when the provider sends no known role. `default` resets them to the default value of the `roles` field. Falls back to `OIDC_MISSING_ROLES_POLICY`.                                                                    |
+| `resolveRoles`       | `async ({ claims, payload, roles }) => string[]`. Maps roles in code after `OIDC_ROLES_MAPPING`, for example through role aliases stored in a collection. Applies to logins and to bearer tokens.                                                                        |
+| `serviceAccounts`    | `{ isServiceAccount, resolve }`. Accepts bearer tokens of service accounts. See [Bearer tokens](#bearer-tokens).                                                                                                                                                         |
+| `ui`                 | `{ beforeOrAfterLogin, LoginButton, loginButtonLabel }`. Places the login button `'after'` (default) or `'before'` the login form, replaces the button factory (default `OIDCLoginButton`), and sets its label: a translation key of the `oidc` namespace or plain text. |
+| `loggerOptions`      | Pino options for the plugin's logger.                                                                                                                                                                                                                                    |
+
+`OIDCRoutes(app, loggerOptions?, options?)` takes the same provider settings as `auth`, plus `tokenEndpoint` and `secret`, the key that signs the login cookie (default: the secret passed to `payload.init()`).
+
+## Configuration
+
+The plugin reads its settings from environment variables. Each `MZINGA_PUBLIC_OIDC_<NAME>` variable can also be set as `PAYLOAD_PUBLIC_OIDC_<NAME>`; when both are set, the `MZINGA_PUBLIC_` value wins.
+
+| Variable                                                                                                     | Description                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OIDC_PROVIDER`                                                                                              | Preset: `generic` (default), `zitadel` or `keycloak`. A preset only sets defaults (scope, roles source). Deployments that still use the `PAYLOAD_PUBLIC_ZITADEL_*` names get the `zitadel` preset unless this is set. |
+| `MZINGA_PUBLIC_OIDC_ISSUER`                                                                                  | Issuer URL. The endpoints are loaded from `<issuer>/.well-known/openid-configuration` (cached for an hour) unless set explicitly. Also stored on users next to `sub`.                                                 |
+| `MZINGA_PUBLIC_OIDC_CLIENT_ID`                                                                               | Client ID of the application in the provider (public client with PKCE).                                                                                                                                               |
+| `MZINGA_PUBLIC_OIDC_REDIRECT_URI`                                                                            | Callback URL registered in the provider. Required.                                                                                                                                                                    |
+| `MZINGA_PUBLIC_OIDC_AUTHORIZE_ENDPOINT`, `MZINGA_PUBLIC_OIDC_TOKEN_ENDPOINT`, `MZINGA_PUBLIC_OIDC_USER_INFO` | Explicit endpoints. They override discovery.                                                                                                                                                                          |
+| `MZINGA_PUBLIC_OIDC_SCOPE`                                                                                   | Requested scope. Default: `openid email profile`, plus `urn:zitadel:iam:user:metadata` with the Zitadel preset.                                                                                                       |
+| `MZINGA_PUBLIC_OIDC_ORGANIZATION_ID`                                                                         | Zitadel preset only: adds the organization scope to the login request.                                                                                                                                                |
+| `MZINGA_PUBLIC_OIDC_COOKIE_NAME`                                                                             | Session cookie name. Default: `idp_token`.                                                                                                                                                                            |
+| `MZINGA_PUBLIC_OIDC_COOKIE_SAMESITE`                                                                         | `lax` (default), `strict` or `none`.                                                                                                                                                                                  |
+| `MZINGA_PUBLIC_OIDC_COOKIE_SECURE`                                                                           | `true` to set the `Secure` flag. Only `true`, `1`, `yes` and `on` count as true.                                                                                                                                      |
+| `PAYLOAD_PUBLIC_COOKIE_DOMAIN`                                                                               | Cookie domain.                                                                                                                                                                                                        |
+| `MZINGA_PUBLIC_ENABLE_OIDC_PLUGIN`                                                                           | Switch your application can read to decide whether to add the plugin.                                                                                                                                                 |
+| `OIDC_FIELDS_MAPPINGS`                                                                                       | JSON array of `{ "from": "<claim>", "to": "<field>", "decode": false }`, used when the `fieldsMappings` option isn't passed.                                                                                          |
+| `OIDC_SYNC_INTERVAL_MINUTES`                                                                                 | Minimum minutes between two profile and role updates of the same user. Default: `0`, on every request. The userinfo call still happens on every request.                                                              |
+
+### Roles
+
+| Variable                    | Description                                                                                                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OIDC_ROLES_SOURCE`         | `zitadel-metadata` (default of the Zitadel preset) or `claim` (default otherwise).                                                                              |
+| `OIDC_ROLES_CLAIM`          | Claim path for `claim`: `realm_access.roles` (default of the Keycloak preset), `resource_access.<client>.roles`, `urn:zitadel:iam:org:project:roles`, `groups`. |
+| `OIDC_ROLES_MAPPING`        | JSON object from provider roles to Mzinga roles, for example `{"realm-admin":"admin","staff":["editor"]}`. Unmapped roles pass through.                         |
+| `OIDC_MISSING_ROLES_POLICY` | `keep` (default): when no known role is sent, the user's roles stay unchanged. `default`: they are reset to the default value of the `roles` field.             |
+
+- The Zitadel `roles` metadata is a base64 value holding a comma-separated list or a JSON array.
+- A claim value can be an array, a comma-separated string, a JSON array in a string, or an object whose keys are the roles (Zitadel project roles).
+- Roles that aren't options of the `roles` field of the user collection are dropped with a warning; the login continues.
+- With the generic preset and no `OIDC_ROLES_*` settings, no roles are read and users keep the roles they have.
+
+```ts
+OIDCStrategyPlugin({
+  resolveRoles: async ({ payload, roles }) => {
+    const { docs } = await payload.find({ collection: 'role-aliases', limit: 100 })
+    return roles.map((role) => docs.find((alias) => alias.name === role)?.role ?? role)
+  },
+})
+```
+
+### Users and identities
+
+- The plugin adds three read-only fields to the user collection: `sub`, `oidcIssuer` and `oidcLastSync`. They can't be written through the API.
+- Users are found by `sub` and issuer. Users that have a `sub` but no issuer (created before Mzinga 2.0) are matched to the configured issuer and get it at their next login. Without a configured issuer, users are matched by `sub` only.
+- An existing account is linked by email only when the provider marks the email as verified, and never when that account already belongs to another issuer.
+- Logins are refused when several users match the same identity, and when the email of a new user is already taken by an account that isn't linked.
+- Claims never overwrite protected fields (`id`, `password`, `roles`, `sub`, API keys, login attempts and similar).
+- Requests without the OIDC session cookie are left to Mzinga's own strategies (JWT, API keys).
+
+## Bearer tokens
+
+API clients can send an access token issued by the provider: `Authorization: Bearer <token>`. The bearer strategy is added when both the issuer and an audience are configured.
+
+| Variable                      | Description                                                                                                                                                             |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OIDC_AUDIENCE`               | Required. The audience the access tokens must carry (Keycloak: add an audience mapper to the client; Zitadel: the project ID). Tokens for another audience are refused. |
+| `OIDC_JWKS_URI`               | Keys used to verify JWT access tokens. Default: `jwks_uri` from discovery.                                                                                              |
+| `OIDC_INTROSPECTION`          | `true` to accept opaque (non-JWT) tokens through the introspection endpoint.                                                                                            |
+| `OIDC_INTROSPECTION_ENDPOINT` | Default: `introspection_endpoint` from discovery.                                                                                                                       |
+| `OIDC_CLIENT_SECRET`          | Client secret used, with the client ID, to call the introspection endpoint. Keep it in a secret store, never in your code.                                              |
+
+- JWT access tokens are verified locally: signature with an asymmetric algorithm (RS, PS, ES or EdDSA; `none` and HMAC are refused), issuer, audience, expiry and not-before, with 30 seconds of clock tolerance.
+- Opaque tokens are introspected with the client credentials. Results are cached for up to 60 seconds, never beyond the expiry of the token.
+- A token from the configured issuer that fails a check ends the request unauthenticated. Tokens from other issuers, Mzinga's own tokens and API keys are left to the other strategies.
+- The claims of the token find, create and sync the user as a login does, with the same rules for identities and roles. When the token has no `email` claim (Zitadel access tokens never do), the profile is read from the userinfo endpoint with the same token, at most once a minute per token.
+- A token that still has no email, or has a Keycloak `service-account-` username, belongs to a service account (client credentials). Service accounts never create users, and are refused unless `serviceAccounts.resolve` returns a principal:
+
+```ts
+OIDCStrategyPlugin({
+  serviceAccounts: {
+    // Optional: replaces the default test described above.
+    isServiceAccount: (claims) => claims.client_id === 'reporting',
+    resolve: async ({ claims, payload, roles }) => {
+      const { docs } = await payload.find({
+        collection: 'api-clients',
+        where: { clientId: { equals: claims.client_id ?? claims.sub } },
+      })
+      return docs[0] ? { ...docs[0], collection: 'api-clients', roles } : null
+    },
+  },
+})
+```
+
+## Migrating from the Zitadel plugin
+
+`@mzinga/plugin-oidc` replaces `@newesissrl/payload-zitadel-plugin`:
+
+| 1.x                                                                     | 2.0                                                                                                                                |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `@newesissrl/payload-zitadel-plugin/dist/plugins/ZitadelStrategyPlugin` | `OIDCStrategyPlugin` from `@mzinga/plugin-oidc` (`ZitadelStrategyPlugin` stays as a deprecated alias)                              |
+| `@newesissrl/payload-zitadel-plugin/dist/routes` (`ZitadelRoutes`)      | `OIDCRoutes` (`ZitadelRoutes` alias)                                                                                               |
+| `@newesissrl/payload-zitadel-plugin/dist/components/LoginButton`        | `OIDCLoginButton`. The `ui.LoginButton` option is now optional                                                                     |
+| `ZitadelStrategy`                                                       | `OIDCStrategy`. Its constructor takes `(payload, collectionSlug, options)`                                                         |
+| `PAYLOAD_PUBLIC_ZITADEL_<NAME>`                                         | `MZINGA_PUBLIC_OIDC_<NAME>` or `PAYLOAD_PUBLIC_OIDC_<NAME>` (with discovery from the issuer, the endpoint variables aren't needed) |
+| `PAYLOAD_PUBLIC_ENABLE_ZITADEL_PLUGIN`                                  | `MZINGA_PUBLIC_ENABLE_OIDC_PLUGIN` or `PAYLOAD_PUBLIC_ENABLE_OIDC_PLUGIN`                                                          |
+| Translation namespace `zitadel`, key `login-with-zitadel`               | Namespace `oidc`; keys `login-with-zitadel`, `login-with-keycloak`, `login-with-sso`                                               |
+
+The Zitadel variable names keep working in Mzinga 2.x and log one deprecation warning each at startup. When both are set, the new name wins. They will be removed in Mzinga 3.0.
+
+Behaviour changes:
+
+- Set `MZINGA_PUBLIC_OIDC_ISSUER` before the first login on 2.0, so that existing users get their issuer stored.
+- Requests without the OIDC session cookie are left to Mzinga's own strategies (JWT, API keys) instead of being handled by the plugin.
+- `*_COOKIE_SECURE=false` now turns the `Secure` flag off. 1.x treated any non-empty value as true.
+- The plugin no longer replaces the whole `i18n` config.
+
+See also [Migrating to Mzinga 2.0](/docs/getting-started/migrating-to-2.0#mzingaplugin-oidc).
+
+## TypeScript
+
+All types can be imported from the package:
+
+```ts
+import type {
+  OIDCAuthConfig,
+  OIDCSettings,
+  OIDCStrategyPluginConfig,
+  OIDCUIConfig,
+  RolesMapping,
+  ServiceAccountOptions,
+} from '@mzinga/plugin-oidc'
+```
+
+## Licence
+
+The plugin is licensed under Apache-2.0, like the package it replaces.

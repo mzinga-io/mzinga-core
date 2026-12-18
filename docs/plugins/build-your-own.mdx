@@ -2,11 +2,11 @@
 title: Building Your Own Plugin
 label: Build Your Own
 order: 50
-desc: Starting to build your own plugin? Find everything you need and learn best practices with the Payload plugin template.
+desc: Starting to build your own plugin? Find everything you need and learn best practices with the Mzinga plugin template.
 keywords: plugins, template, config, configuration, extensions, custom, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
-Building your own plugin is easy, and if you&apos;re already familiar with Payload then you&apos;ll have everything you need to get started. You can either start from scratch or use the Payload plugin template to get up and running quickly.
+Building your own plugin is easy, and if you&apos;re already familiar with Mzinga then you&apos;ll have everything you need to get started. You can either start from scratch or use the Mzinga plugin template to get up and running quickly.
 
 <Banner type="success">
   To use the template, run `npx create-mzinga-app@latest -t plugin -n my-new-plugin` directly in
@@ -16,7 +16,7 @@ Building your own plugin is easy, and if you&apos;re already familiar with Paylo
 
 Our plugin template includes everything you need to build a full life-cycle plugin:
 
-- Example files and functions for extending the payload config
+- Example files and functions for extending the Mzinga config
 - A local dev environment to develop the plugin
 - Test suite with integrated GitHub workflow
 
@@ -24,11 +24,11 @@ By abstracting your code into a plugin, you&apos;ll be able to reuse your featur
 
 ### Plugins Recap
 
-Here is a brief recap of how to integrate plugins with Payload, to learn more head back to the [plugin overview page](https://payloadcms.com/docs/plugins/overview).
+Here is a brief recap of how to integrate plugins with Mzinga, to learn more head back to the [plugin overview page](/docs/plugins/overview).
 
 #### How to install a plugin
 
-To install any plugin, simply add it to your Payload config in the plugins array.
+To install any plugin, simply add it to your Mzinga config in the plugins array.
 
 ```
 import samplePlugin from 'sample-plugin';
@@ -57,7 +57,7 @@ The initialization process goes in the following order:
 
 ### Plugin Template
 
-In the [Payload plugin template](https://github.com/mzinga-io/mzinga-core-plugin-template), you will see a common file structure that is used across plugins:
+In the [Mzinga plugin template](https://github.com/mzinga-io/mzinga-core-plugin-template), you will see a common file structure that is used across plugins:
 
 1. root folder - general configuration
 2. /src folder - everything related to the plugin
@@ -65,14 +65,14 @@ In the [Payload plugin template](https://github.com/mzinga-io/mzinga-core-plugin
 
 #### Root
 
-In the root folder, you will see various files related to the configuration of the plugin. We set up our environment in a similar manner in Payload core and across other projects. The only two files you need to modify are:
+In the root folder, you will see various files related to the configuration of the plugin. We set up our environment in a similar manner in Mzinga core and across other projects. The only two files you need to modify are:
 
 - **README**.md - This contains instructions on how to use the template. When you are ready, update this to contain instructions on how to use your Plugin.
 - **package**.json - Contains necessary scripts and dependencies. Overwrite the metadata in this file to describe your Plugin.
 
 #### Dev
 
-The purpose of the **dev** folder is to provide a sanitized local Payload project. so you can run and test your plugin while you are actively developing it.
+The purpose of the **dev** folder is to provide a sanitized local Mzinga project. so you can run and test your plugin while you are actively developing it.
 
 Do **not** store any of the plugin functionality in this folder - it is purely an environment to _assist_ you with developing the plugin.
 
@@ -105,17 +105,18 @@ And then start the project with `yarn dev` and pull up `http://localhost:3000` i
 
 Another benefit of the dev folder is that you have the perfect environment established for testing.
 
-A good test suite is essential to ensure quality and stability in your plugin. Payload typically uses [Jest](https://jestjs.io/); a popular testing framework, widely used for testing JavaScript and particularly for applications built with React.
+A good test suite is essential to ensure quality and stability in your plugin. Mzinga typically uses [Jest](https://jestjs.io/); a popular testing framework, widely used for testing JavaScript and particularly for applications built with React.
 
 Jest organizes tests into test suites and cases. We recommend creating tests based on the expected behavior of your plugin from start to finish. Read more about tests in the [Jest documentation.](https://jestjs.io/)
 
 The plugin template provides a stubbed out test suite at `dev/plugin.spec.ts` which is ready to go - just add in your own test conditions and you&apos;re all set!
 
 <Banner type="info">
-  From Mzinga 2.0, uploads detect file types with `file-type`, an ES module that Mzinga loads on
-  the first upload. Jest can't load ES modules from `node_modules` without transforming them, so
-  tests that upload files need these packages in `transformIgnorePatterns`, for example
-  `transformIgnorePatterns: ['/node_modules/(?!(\\.pnpm/[^/]+/node_modules/)?(file-type|strtok3|token-types|uint8array-extras|@tokenizer/inflate|@borewit/text-codec)/)']`.
+  From Mzinga 2.0, uploads detect file types with `file-type`, an ES module that Mzinga loads on the
+  first upload. Jest can't load ES modules from `node_modules` without transforming them, so tests
+  that upload files need these packages in `transformIgnorePatterns`, for example
+  `transformIgnorePatterns:
+  ['/node_modules/(?!(\\.pnpm/[^/]+/node_modules/)?(file-type|strtok3|token-types|uint8array-extras|@tokenizer/inflate|@borewit/text-codec)/)']`.
 </Banner>
 
 ```
@@ -143,7 +144,7 @@ For development and testing, you will likely need some data to work with. You ca
 In the plugin template, you can navigate to `dev/src/server.ts` and see an example seed function.
 
 ```
-if (process.env.PAYLOAD_SEED === 'true') {
+if (process.env.MZINGA_SEED === 'true') {
     await seed(payload)
 }
 ```
@@ -176,7 +177,7 @@ First up, the `src/index.ts` file - this is where the plugin should be imported 
 
 **Plugin.ts**
 
-To reiterate, the essence of a payload plugin is simply to extend the Payload config - and that is exactly what we are doing in this file.
+To reiterate, the essence of a Mzinga plugin is simply to extend the Mzinga config - and that is exactly what we are doing in this file.
 
 ```
 export const samplePlugin =
@@ -190,7 +191,7 @@ export const samplePlugin =
  }
 ```
 
-1. First, you need to receive the existing Payload config along with any plugin options.
+1. First, you need to receive the existing Mzinga config along with any plugin options.
 2. Then set the variable `config` to be equal to a copy of the existing config.
 3. From here, you can extend the config however you like!
 4. Finally, return the config and you&apos;re all set.
@@ -199,7 +200,7 @@ export const samplePlugin =
 
 [Spread syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax) (or the spread operator) is a feature in JavaScript that uses the dot notation **(...)** to spread elements from arrays, strings, or objects into various contexts.
 
-We are going to use spread syntax to allow us to add data to existing arrays without losing the existing data. It is crucial to spread the existing data correctly, else this can cause adverse behavior and conflicts with Payload config and other plugins.
+We are going to use spread syntax to allow us to add data to existing arrays without losing the existing data. It is crucial to spread the existing data correctly, else this can cause adverse behavior and conflicts with Mzinga config and other plugins.
 
 Let&apos;s say you want to build a plugin that adds a new collection:
 
@@ -262,11 +263,11 @@ Plugins without the hook keep working for collections in the config, and are ski
 
 ### Webpack
 
-If any of your files use server only packages such as fs, stripe, nodemailer, etc, they will need to be removed from the browser bundle. To do that, you can [alias the file imports with webpack](https://payloadcms.com/docs/admin/excluding-server-code#aliasing-server-only-modules).
+If any of your files use server only packages such as fs, stripe, nodemailer, etc, they will need to be removed from the browser bundle. To do that, you can [alias the file imports with webpack](/docs/admin/excluding-server-code#aliasing-server-only-modules).
 
 When files are bundled for the browser, the import paths are essentially crawled to determine what files to include in the bundle. To prevent the server only files from making it into the bundle, we can alias their import paths to a file that can be included in the browser. This will short-circuit the import path crawling and ensure browser only code is bundled.
 
-Webpack is another part of the Payload config that can be a little more tricky to extend. To help here, the template includes a helper function `extendWebpackConfig()` which takes care of spreading the existing webpack, so you can just add your new stuff:
+Webpack is another part of the Mzinga config that can be a little more tricky to extend. To help here, the template includes a helper function `extendWebpackConfig()` which takes care of spreading the existing webpack, so you can just add your new stuff:
 
 ```
 config.admin = {
@@ -309,10 +310,10 @@ If you&apos;ve configured tests for your package, integrate them into your workf
 
 The best way to share and allow others to use your plugin once it is complete is to publish an NPM package. This process is straightforward and well documented, find out more about [creating and publishing a NPM package here](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/).
 
-##### Add payload-plugin topic tag:
+##### Add the mzinga-plugin topic tag:
 
-Apply the tag **payload-plugin** to your GitHub repository. This will boost the visibility of your plugin and ensure it gets listed with [existing payload plugins](https://github.com/topics/payload-plugin).
+Apply the tag **mzinga-plugin** to your GitHub repository. This will boost the visibility of your plugin and ensure it gets listed with [existing Mzinga plugins](https://github.com/topics/mzinga-plugin).
 
 ##### Use [Semantic Versioning](https://semver.org/) (SemVer):
 
-With the SemVer system you release version numbers that reflect the nature of changes (major, minor, patch). Ensure all major versions reference their Payload compatibility.
+With the SemVer system you release version numbers that reflect the nature of changes (major, minor, patch). Ensure all major versions reference their Mzinga compatibility.
