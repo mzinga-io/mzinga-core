@@ -6,7 +6,7 @@ desc: Generates records of your documents that are extremely fast to search on.
 keywords: plugins, search, search plugin, search engine, search index, search results, search bar, search box, search field, search form, search input
 ---
 
-[![NPM](https://img.shields.io/npm/v/@mzinga/plugin-search)](https://www.npmjs.com/package/@mzinga/plugin-search)
+[`@mzinga/plugin-search` on npm](https://www.npmjs.com/package/@mzinga/plugin-search)
 
 This plugin generates records of your documents that are extremely fast to search on. It does so by creating a new `search` collection that is indexed in the database then saving a static copy of each of your documents using only search-critical data. Search records are automatically created, synced, and deleted behind-the-scenes as you manage your application's documents.
 
@@ -44,7 +44,7 @@ Install the plugin using any JavaScript package manager like [Yarn](https://yarn
 
 ## Basic Usage
 
-In the `plugins` array of your [Mzinga config](/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Mzinga config](../configuration/overview.mdx), call the plugin with [options](#options):
 
 ```js
 import { buildConfig } from 'mzinga/config'
@@ -102,7 +102,7 @@ The `defaultPriorities` property is used to set a fallback `priority` on search 
 
 #### `searchOverrides`
 
-This plugin automatically creates the `search` collection, but you can override anything on this collection via the `searchOverrides` property. It accepts anything from the [Mzinga Collection Config](/docs/configuration/collections) and merges it in with the default `search` collection config provided by the plugin.
+This plugin automatically creates the `search` collection, but you can override anything on this collection via the `searchOverrides` property. It accepts anything from the [Mzinga Collection Config](../collections/overview.mdx) and merges it in with the default `search` collection config provided by the plugin.
 
 ```ts
 // payload.config.ts
@@ -118,7 +118,7 @@ This plugin automatically creates the `search` collection, but you can override 
 
 #### `beforeSync`
 
-Before creating or updating a search record, the `beforeSync` function runs. This is an [afterChange](/docs/hooks/globals#afterchange) hook that allows you to modify the data or provide fallbacks before its search record is created or updated.
+Before creating or updating a search record, the `beforeSync` function runs. This is an [afterChange](../hooks/globals.mdx#afterchange) hook that allows you to modify the data or provide fallbacks before its search record is created or updated.
 
 ```ts
 // payload.config.ts
@@ -136,11 +136,11 @@ Before creating or updating a search record, the `beforeSync` function runs. Thi
 
 #### `syncDrafts`
 
-When `syncDrafts` is true, draft documents will be synced to search. This is false by default. You must have [Mzinga Drafts](/docs/versions/drafts) enabled for this to apply.
+When `syncDrafts` is true, draft documents will be synced to search. This is false by default. You must have [Mzinga Drafts](../versions/drafts.mdx) enabled for this to apply.
 
 #### `deleteDrafts`
 
-If true, will delete documents from search whose status changes to draft. This is true by default. You must have [Mzinga Drafts](/docs/versions/drafts) enabled for this to apply.
+If true, will delete documents from search whose status changes to draft. This is true by default. You must have [Mzinga Drafts](../versions/drafts.mdx) enabled for this to apply.
 
 ## TypeScript
 

@@ -2,19 +2,18 @@
 title: Building Your Own Plugin
 label: Build Your Own
 order: 50
-desc: Starting to build your own plugin? Find everything you need and learn best practices with the Mzinga plugin template.
-keywords: plugins, template, config, configuration, extensions, custom, documentation, Content Management System, cms, headless, javascript, node, react, express
+desc: Starting to build your own plugin? Find everything you need and learn best practices for structuring, testing and publishing it.
+keywords: plugins, config, configuration, extensions, custom, documentation, Content Management System, cms, headless, javascript, node, react, express
 ---
 
-Building your own plugin is easy, and if you&apos;re already familiar with Mzinga then you&apos;ll have everything you need to get started. You can either start from scratch or use the Mzinga plugin template to get up and running quickly.
+Building your own plugin is easy, and if you&apos;re already familiar with Mzinga then you&apos;ll have everything you need to get started.
 
 <Banner type="success">
-  To use the template, run `npx create-mzinga-app@latest -t plugin -n my-new-plugin` directly in
-  your terminal or [clone the template directly from
-  GitHub](https://github.com/mzinga-io/mzinga-core-plugin-template).
+  The official plugins in the [mzinga-core repository](https://github.com/mzinga-io/mzinga-core)
+  (the `packages/plugin-*` folders) are complete, tested plugins: use them as a model for your own.
 </Banner>
 
-Our plugin template includes everything you need to build a full life-cycle plugin:
+A plugin project with everything you need for a full life-cycle plugin includes:
 
 - Example files and functions for extending the Mzinga config
 - A local dev environment to develop the plugin
@@ -24,7 +23,7 @@ By abstracting your code into a plugin, you&apos;ll be able to reuse your featur
 
 ### Plugins Recap
 
-Here is a brief recap of how to integrate plugins with Mzinga, to learn more head back to the [plugin overview page](/docs/plugins/overview).
+Here is a brief recap of how to integrate plugins with Mzinga, to learn more head back to the [plugin overview page](./overview.mdx).
 
 #### How to install a plugin
 
@@ -55,9 +54,9 @@ The initialization process goes in the following order:
 4. Sanitization cleans and validates data
 5. Final config gets initialized
 
-### Plugin Template
+### Plugin structure
 
-In the [Mzinga plugin template](https://github.com/mzinga-io/mzinga-core-plugin-template), you will see a common file structure that is used across plugins:
+Plugins commonly use this file structure:
 
 1. root folder - general configuration
 2. /src folder - everything related to the plugin
@@ -67,8 +66,8 @@ In the [Mzinga plugin template](https://github.com/mzinga-io/mzinga-core-plugin-
 
 In the root folder, you will see various files related to the configuration of the plugin. We set up our environment in a similar manner in Mzinga core and across other projects. The only two files you need to modify are:
 
-- **README**.md - This contains instructions on how to use the template. When you are ready, update this to contain instructions on how to use your Plugin.
-- **package**.json - Contains necessary scripts and dependencies. Overwrite the metadata in this file to describe your Plugin.
+- **README**.md - Instructions on how to install and use your Plugin.
+- **package**.json - Contains necessary scripts and dependencies, and the metadata that describes your Plugin.
 
 #### Dev
 
@@ -76,15 +75,7 @@ The purpose of the **dev** folder is to provide a sanitized local Mzinga project
 
 Do **not** store any of the plugin functionality in this folder - it is purely an environment to _assist_ you with developing the plugin.
 
-If you&apos;re starting from scratch, you can easily setup a dev environment like this:
-
-```
-mkdir dev
-cd dev
-npx create-mzinga-app@latest
-```
-
-If you&apos;re using the plugin template, the dev folder is built out for you and the `samplePlugin` has already been installed in `dev/payload.config()`.
+To set up the dev environment, create a minimal Mzinga project in the `dev` folder as described in [Use the packages](../packages/installation.mdx), then install your plugin in its config (`dev/payload.config.ts`):
 
 ```
   plugins: [
@@ -109,7 +100,7 @@ A good test suite is essential to ensure quality and stability in your plugin. M
 
 Jest organizes tests into test suites and cases. We recommend creating tests based on the expected behavior of your plugin from start to finish. Read more about tests in the [Jest documentation.](https://jestjs.io/)
 
-The plugin template provides a stubbed out test suite at `dev/plugin.spec.ts` which is ready to go - just add in your own test conditions and you&apos;re all set!
+Put your test suite in the dev project, for example at `dev/plugin.spec.ts`:
 
 <Banner type="info">
   From Mzinga 2.0, uploads detect file types with `file-type`, an ES module that Mzinga loads on the
@@ -141,7 +132,7 @@ describe('Plugin tests', () => {
 
 For development and testing, you will likely need some data to work with. You can streamline this process by seeding and dropping your database - instead of manually entering data.
 
-In the plugin template, you can navigate to `dev/src/server.ts` and see an example seed function.
+In the dev project's server (for example `dev/src/server.ts`), call a seed function when an environment variable asks for it:
 
 ```
 if (process.env.MZINGA_SEED === 'true') {
@@ -149,7 +140,7 @@ if (process.env.MZINGA_SEED === 'true') {
 }
 ```
 
-A sample seed function has been created for you at `dev/src/seed`, update this file with additional data as needed.
+Keep the seed function in its own file, for example `dev/src/seed`, and add data to it as needed:
 
 ```
 export const seed = async (payload: Payload): Promise<void> => {
@@ -241,11 +232,11 @@ config.onInit = async payload => {
 
 If you wish to add to the `onInit`, you must include the async/await. We don&apos;t use spread syntax in this case, instead you must await the existing `onInit` before running additional functionality.
 
-In the template, we have stubbed out a basic `onInitExtension` file that you can use, if not needed feel free to delete it.
+Keeping the extra `onInit` code in its own function (`onInitExtension` above) keeps the plugin entry point short.
 
 ### Per-collection hook
 
-A plugin can attach a `collection` function to the plugin it returns. Mzinga calls it for every collection at startup, right after the plugin function, and for every collection registered at runtime through [`payload.collectionsRegistry`](/docs/configuration/live-collections). Put your per-collection changes there, and only there, so live collections get them too:
+A plugin can attach a `collection` function to the plugin it returns. Mzinga calls it for every collection at startup, right after the plugin function, and for every collection registered at runtime through [`payload.collectionsRegistry`](../collections/live-collections.mdx). Put your per-collection changes there, and only there, so live collections get them too:
 
 ```ts
 import type { Plugin } from 'mzinga/config'
@@ -263,11 +254,11 @@ Plugins without the hook keep working for collections in the config, and are ski
 
 ### Webpack
 
-If any of your files use server only packages such as fs, stripe, nodemailer, etc, they will need to be removed from the browser bundle. To do that, you can [alias the file imports with webpack](/docs/admin/excluding-server-code#aliasing-server-only-modules).
+If any of your files use server only packages such as fs, stripe, nodemailer, etc, they will need to be removed from the browser bundle. To do that, you can [alias the file imports with webpack](../admin/excluding-server-code.mdx#aliasing-server-only-modules).
 
 When files are bundled for the browser, the import paths are essentially crawled to determine what files to include in the bundle. To prevent the server only files from making it into the bundle, we can alias their import paths to a file that can be included in the browser. This will short-circuit the import path crawling and ensure browser only code is bundled.
 
-Webpack is another part of the Mzinga config that can be a little more tricky to extend. To help here, the template includes a helper function `extendWebpackConfig()` which takes care of spreading the existing webpack, so you can just add your new stuff:
+Webpack is another part of the Mzinga config that can be a little more tricky to extend. A small helper function such as `extendWebpackConfig()`, which spreads the existing webpack config, lets you just add your new stuff:
 
 ```
 config.admin = {

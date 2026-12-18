@@ -6,7 +6,7 @@ desc: Nested documents in a parent, child, and sibling relationship.
 keywords: plugins, nested, documents, parent, child, sibling, relationship
 ---
 
-[![NPM](https://img.shields.io/npm/v/@mzinga/plugin-nested-docs)](https://www.npmjs.com/package/@mzinga/plugin-nested-docs)
+[`@mzinga/plugin-nested-docs` on npm](https://www.npmjs.com/package/@mzinga/plugin-nested-docs)
 
 This plugin allows you to easily nest the documents of your application inside of one another. It does so by adding a
 new `parent` field onto each of your documents that, when selected, attaches itself to the parent's tree. When you edit
@@ -53,7 +53,7 @@ or [PNPM](https://pnpm.io):
 
 ## Basic Usage
 
-In the `plugins` array of your [Mzinga config](/docs/configuration/overview), call the plugin
+In the `plugins` array of your [Mzinga config](../configuration/overview.mdx), call the plugin
 with [options](#options):
 
 ```ts
@@ -102,8 +102,8 @@ level and stores the following fields.
 
 | Field   | Description                                                                                                                                                                                                                                                                                  |
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label` | The label of the breadcrumb. This field is automatically set to either the `collection.admin.useAsTitle` (if defined) or is set to the `ID` of the document. You can also dynamically define the `label` by passing a function to the options property of [`generateLabel`](#generateLabel). |
-| `url`   | The URL of the breadcrumb. By default, this field is undefined. You can manually define this field by passing a property called function to the plugin options property of [`generateURL`](#generateURL).                                                                                    |
+| `label` | The label of the breadcrumb. This field is automatically set to either the `collection.admin.useAsTitle` (if defined) or is set to the `ID` of the document. You can also dynamically define the `label` by passing a function to the options property of [`generateLabel`](#generatelabel). |
+| `url`   | The URL of the breadcrumb. By default, this field is undefined. You can manually define this field by passing a property called function to the plugin options property of [`generateURL`](#generateurl).                                                                                    |
 
 ### Options
 
@@ -225,7 +225,7 @@ If overriding the `name` of either `breadcrumbs` or `parent` fields, you must sp
 
 This plugin supports localization by default. If the `localization` property is set in your Mzinga config,
 the `breadcrumbs` field is automatically localized. For more details on how localization works in Mzinga, see
-the [Localization](/docs/configuration/localization) docs.
+the [Localization](../localization/overview.mdx) docs.
 
 ## TypeScript
 
@@ -235,8 +235,3 @@ All types can be directly imported:
 import { PluginConfig, GenerateURL, GenerateLabel } from '@mzinga/plugin-nested-docs/types'
 ```
 
-## Examples
-
-The [Examples Directory](https://github.com/mzinga-io/mzinga-core/tree/main/examples) contains an
-official [Nested Docs Plugin Example](https://github.com/mzinga-io/mzinga-core/tree/main/examples/nested-docs) which
-demonstrates exactly how to configure this plugin in Mzinga and implement it on your front-end.

@@ -33,7 +33,7 @@ A migration file has two exports - an `up` function, which is called when a migr
 that will be called if for some reason the migration fails to complete successfully. The `up` function should contain
 all changes that you attempt to make within the migration, and the `down` should ideally revert any changes you make.
 
-For an added level of safety, migrations should leverage Mzinga [transactions](/docs/database/transactions). Migration
+For an added level of safety, migrations should leverage Mzinga [transactions](./transactions.mdx). Migration
 functions should make use of the `req` by adding it to the arguments of your Local API calls such
 as `payload.create` and database adapter methods like `payload.db.create`.
 

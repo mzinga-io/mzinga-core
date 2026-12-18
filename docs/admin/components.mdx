@@ -384,10 +384,10 @@ You can easily swap individual collection or global edit views. To do this, pass
 | Property          | Description                                                                                                                 |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | **`Default`**     | The Default view is the primary view in which your document is edited.                                                      |
-| **`Versions`**    | The Versions view is used to view the version history of a single document. [More details](../versions)                     |
-| **`Version`**     | The Version view is used to view a single version of a single document for a given collection. [More details](../versions). |
+| **`Versions`**    | The Versions view is used to view the version history of a single document. [More details](../versions/overview.mdx)                     |
+| **`Version`**     | The Version view is used to view a single version of a single document for a given collection. [More details](../versions/overview.mdx). |
 | **`API`**         | The API view is used to display the REST API JSON response for a given document.                                            |
-| **`LivePreview`** | The LivePreview view is used to display the Live Preview interface. [More details](../live-preview)                         |
+| **`LivePreview`** | The LivePreview view is used to display the Live Preview interface. [More details](../live-preview/overview.mdx)                         |
 
 Here is an example:
 
@@ -491,7 +491,7 @@ panel and effectively create your own field type.
 | **`Cell`**   | Used in the `List` view's table to represent a table-based preview of the data stored in the field. [More](#cell-component) |
 | **`Field`**  | Swap out the field itself within all `Edit` views. [More](#field-component)                                                 |
 
-As an alternative to replacing the entire Field component, you may want to keep the majority of the default Field component and only swap components within. This allows you to replace the **`Label`** or **`Error`** within a field component or add additional components inside the field with **`beforeInput`** or **`afterInput`**. **`beforeInput`** and **`afterInput`** are allowed in any fields that don't contain other fields, except [UI](/docs/fields/ui) and [Rich Text](/docs/fields/rich-text).
+As an alternative to replacing the entire Field component, you may want to keep the majority of the default Field component and only swap components within. This allows you to replace the **`Label`** or **`Error`** within a field component or add additional components inside the field with **`beforeInput`** or **`afterInput`**. **`beforeInput`** and **`afterInput`** are allowed in any fields that don't contain other fields, except [UI](../fields/ui.mdx) and [Rich Text](../fields/rich-text.mdx).
 
 | Component         | Description                                                                                                     |
 | ----------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -550,7 +550,7 @@ const CustomTextField: React.FC<{ path: string }> = ({ path }) => {
 
 <Banner type="success">
   For more information regarding the hooks that are available to you while you build custom
-  components, including the **useField** hook, [click here](/docs/admin/hooks).
+  components, including the **useField** hook, [click here](./hooks.mdx).
 </Banner>
 
 ## Label Component
@@ -681,7 +681,7 @@ To make use of MZinga SCSS variables / mixins to use directly in your own compon
 
 ### Getting the current language
 
-When developing custom components you can support multiple languages to be consistent with Mzinga's i18n support. The best way to do this is to add your translation resources to the [i18n configuration](/docs/configuration/i18n) and import `useTranslation` from `react-i18next` in your components.
+When developing custom components you can support multiple languages to be consistent with Mzinga's i18n support. The best way to do this is to add your translation resources to the [i18n configuration](../localization/i18n.mdx) and import `useTranslation` from `react-i18next` in your components.
 
 For example:
 
@@ -746,4 +746,4 @@ Mzinga 2.0 runs the admin panel on React 19 and React Router 7 (Mzinga 1.x: Reac
 
 **Admin libraries**
 
-The admin panel ships React 19 versions of its libraries. If your components import them directly, update your own dependencies too: `@faceless-ui/modal` 3, `@faceless-ui/window-info` 3 and `@faceless-ui/scroll-info` 2 (ES modules only), `react-toastify` 11, `react-datepicker` 9 with `date-fns` 4, `@dnd-kit/sortable` 10, `react-i18next` 18 with `i18next` 27 (see [i18n](../configuration/i18n#upgrading-from-mzinga-1x)). `react-helmet` was replaced by `react-helmet-async`, and `react-router-navigation-prompt` is no longer installed.
+The admin panel ships React 19 versions of its libraries. If your components import them directly, update your own dependencies too: `@faceless-ui/modal` 3, `@faceless-ui/window-info` 3 and `@faceless-ui/scroll-info` 2 (ES modules only), `react-toastify` 11, `react-datepicker` 9 with `date-fns` 4, `@dnd-kit/sortable` 10, `react-i18next` 18 with `i18next` 27 (see [i18n](../localization/i18n.mdx#upgrading-from-mzinga-1x)). `react-helmet` was replaced by `react-helmet-async`, and `react-router-navigation-prompt` is no longer installed.

@@ -11,7 +11,7 @@ desc: Bundle the Mzinga Admin panel with Vite using @mzinga/bundler-vite, and cu
   issues](https://github.com/mzinga-io/mzinga-core/issues/)!
 </Banner>
 
-Mzinga has a Vite bundler that you can install and bundle the Admin Panel with. This is an alternative to the [Webpack](/docs/admin/webpack) bundler and might give some performance boosts to your development workflow.
+Mzinga has a Vite bundler that you can install and bundle the Admin Panel with. This is an alternative to the [Webpack](./webpack.mdx) bundler and might give some performance boosts to your development workflow.
 
 To use Vite as your bundler, first you need to install the package:
 
@@ -19,7 +19,7 @@ To use Vite as your bundler, first you need to install the package:
 yarn add @mzinga/bundler-vite
 ```
 
-Then you will need to add the [bundler](/docs/admin/bundlers) to your Mzinga config:
+Then you will need to add the [bundler](./bundlers.mdx) to your Mzinga config:
 
 ```ts
 import { buildConfig } from 'mzinga/config'
@@ -171,7 +171,7 @@ export const buildConfig({
 })
 ```
 
-Learn more about [aliasing server-only modules](/docs/admin/excluding-server-code#aliasing-server-only-modules).
+Learn more about [aliasing server-only modules](./excluding-server-code.mdx#aliasing-server-only-modules).
 
 Even though there is a new property for Vite configs specifically, we have implemented some "compatibility" between Webpack and Vite out-of-the-box.
 

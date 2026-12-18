@@ -36,12 +36,12 @@ If your Hook simply performs a side-effect, such as updating a CRM, it might be 
 
 #### Server-only execution
 
-Mzinga Hooks are only triggered on the server. You can safely [remove your hooks](/docs/admin/excluding-server-code#aliasing-server-only-modules) from your Admin panel's client-side code by customizing the Webpack config, which not only keeps your Admin bundles' filesize small but also ensures that any server-side only code does not cause problems within browser environments.
+Mzinga Hooks are only triggered on the server. You can safely [remove your hooks](../admin/excluding-server-code.mdx#aliasing-server-only-modules) from your Admin panel's client-side code by customizing the Webpack config, which not only keeps your Admin bundles' filesize small but also ensures that any server-side only code does not cause problems within browser environments.
 
 ## Hook Types
 
 You can specify hooks in the following contexts:
 
-- [Collection Hooks](/docs/hooks/collections)
-- [Field Hooks](/docs/hooks/fields)
-- [Global Hooks](/docs/hooks/globals)
+- [Collection Hooks](./collections.mdx)
+- [Field Hooks](./fields.mdx)
+- [Global Hooks](./globals.mdx)

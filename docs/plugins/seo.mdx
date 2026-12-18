@@ -6,7 +6,7 @@ desc: Manage SEO metadata from your Mzinga admin
 keywords: plugins, seo, meta, search, engine, ranking, google
 ---
 
-[![NPM](https://img.shields.io/npm/v/@mzinga/plugin-seo)](https://www.npmjs.com/package/@mzinga/plugin-seo)
+[`@mzinga/plugin-seo` on npm](https://www.npmjs.com/package/@mzinga/plugin-seo)
 
 This plugin allows you to easily manage SEO metadata for your application from within your admin panel. When enabled on your collections and globals, it adds a new `meta` field group containing `title`, `description`, and `image` by default. Your front-end application can then use this data to render meta tags however your application requires. For example, you would inject a `title` tag into the `<head>` of your page using `meta.title` as its content.
 
@@ -42,7 +42,7 @@ Install the plugin using any JavaScript package manager like [Yarn](https://yarn
 
 ## Basic Usage
 
-In the `plugins` array of your [Mzinga config](/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Mzinga config](../configuration/overview.mdx), call the plugin with [options](#options):
 
 ```ts
 import { buildConfig } from 'mzinga/config';
@@ -102,7 +102,7 @@ Set the `uploadsCollection` to your application's upload-enabled collection slug
 
 ##### `tabbedUI`
 
-When the `tabbedUI` property is `true`, it appends an `SEO` tab onto your config using Mzinga's [Tabs Field](/docs/fields/tabs). If your collection is not already tab-enabled, meaning the first field in your config is not of type `tabs`, then one will be created for you called `Content`. Defaults to `false`.
+When the `tabbedUI` property is `true`, it appends an `SEO` tab onto your config using Mzinga's [Tabs Field](../fields/tabs.mdx). If your collection is not already tab-enabled, meaning the first field in your config is not of type `tabs`, then one will be created for you called `Content`. Defaults to `false`.
 
 <Banner type="info">
   If you wish to continue to use top-level or sidebar fields with `tabbedUI`, you must not let the
