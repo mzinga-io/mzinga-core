@@ -60,6 +60,23 @@ describe('readSettings', () => {
     )
   })
 
+  it('reads MZINGA_PUBLIC_ENABLE_OIDC_PLUGIN and MZINGA_PUBLIC_COOKIE_DOMAIN first', () => {
+    const settings = readSettings({
+      MZINGA_PUBLIC_COOKIE_DOMAIN: 'new.example.test',
+      MZINGA_PUBLIC_ENABLE_OIDC_PLUGIN: 'true',
+      PAYLOAD_PUBLIC_COOKIE_DOMAIN: 'old.example.test',
+      PAYLOAD_PUBLIC_ENABLE_OIDC_PLUGIN: 'false',
+    })
+    expect(settings.enabled).toBe(true)
+    expect(settings.cookieDomain).toBe('new.example.test')
+  })
+
+  it('names the MZINGA_PUBLIC_OIDC_ replacement of a Zitadel name', () => {
+    const warn = jest.fn()
+    readSettings({ PAYLOAD_PUBLIC_ZITADEL_CLIENT_ID: 'old' }, { warn })
+    expect(warn.mock.calls[0][0]).toContain('use MZINGA_PUBLIC_OIDC_CLIENT_ID')
+  })
+
   it('reads the enable switch with the old name as fallback', () => {
     expect(readSettings({ PAYLOAD_PUBLIC_ENABLE_OIDC_PLUGIN: 'true' }).enabled).toBe(true)
     expect(readSettings({ PAYLOAD_PUBLIC_ENABLE_ZITADEL_PLUGIN: '1' }).enabled).toBe(true)

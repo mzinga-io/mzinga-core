@@ -136,7 +136,7 @@ export class OIDCStrategy extends Strategy {
     const settings = await withDiscovery(this.settings)
     if (!settings.userInfoEndpoint) {
       this.logger.warn(
-        'No userinfo endpoint configured (PAYLOAD_PUBLIC_OIDC_USER_INFO or PAYLOAD_PUBLIC_OIDC_ISSUER)',
+        'No userinfo endpoint configured (MZINGA_PUBLIC_OIDC_USER_INFO or MZINGA_PUBLIC_OIDC_ISSUER)',
       )
       this.fail()
       return

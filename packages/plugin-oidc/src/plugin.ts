@@ -40,7 +40,7 @@ export type OIDCAuthConfig = Partial<
 >
 
 export type OIDCStrategyPluginConfig = {
-  /** Overrides of the `PAYLOAD_PUBLIC_OIDC_*` settings. */
+  /** Overrides of the `MZINGA_PUBLIC_OIDC_*` settings. */
   auth?: OIDCAuthConfig
   /** Copies userinfo claims to user fields; falls back to `OIDC_FIELDS_MAPPINGS`. */
   fieldsMappings?: FieldMapping[]
@@ -148,7 +148,7 @@ export const OIDCStrategyPlugin =
     if (!loginUrl) {
       // eslint-disable-next-line no-console
       console.warn(
-        'OIDC plugin: no valid redirect URI (PAYLOAD_PUBLIC_OIDC_REDIRECT_URI), the plugin is not active',
+        'OIDC plugin: no valid redirect URI (MZINGA_PUBLIC_OIDC_REDIRECT_URI), the plugin is not active',
       )
       return incomingConfig
     }
