@@ -1,4 +1,4 @@
-import type { Config } from 'mzinga/config'
+import type { Config, Plugin } from 'mzinga/config'
 
 import type { PluginOptions } from './types'
 
@@ -18,7 +18,7 @@ import { extendWebpackConfig } from './webpack'
 
 // Optionally, the adapter can specify any Webpack config overrides if they are necessary.
 
-export const cloudStorage =
+const offloadUploads =
   (pluginOptions: PluginOptions) =>
   (incomingConfig: Config): Config => {
     const { collections: allCollectionOptions, enabled } = pluginOptions
@@ -125,3 +125,15 @@ export const cloudStorage =
       },
     }
   }
+
+/**
+ * Offloads the uploads of the collections named in `collections` to cloud storage.
+ * Only upload collections are changed, and those are read at startup (they can't be
+ * registered at runtime, LR3), so the per-collection hook (LR2) returns collections
+ * registered at runtime unchanged.
+ */
+export const cloudStorage = (pluginOptions: PluginOptions): Plugin => {
+  const plugin: Plugin = offloadUploads(pluginOptions)
+  plugin.collection = (collection) => collection
+  return plugin
+}

@@ -131,8 +131,8 @@ const identityFields: CollectionConfig['fields'] = [
  * `OIDCBearerStrategy` for provider access tokens (when an audience is set),
  * and the `sub`, `oidcIssuer` and `oidcLastSync` fields.
  */
-export const OIDCStrategyPlugin =
-  (pluginConfig: OIDCStrategyPluginConfig = {}): Plugin =>
+const addOIDCStrategy =
+  (pluginConfig: OIDCStrategyPluginConfig = {}) =>
   (incomingConfig: Config): Config => {
     const userSlug = incomingConfig.admin?.user
     const userCollection = incomingConfig.collections?.find((c) => c.slug === userSlug)
@@ -257,6 +257,17 @@ export const OIDCStrategyPlugin =
   }
 
 /** @deprecated Use `OIDCStrategyPlugin`. Will be removed in Mzinga 3.0. */
+/**
+ * Only the users collection (`admin.user`) is changed, and auth collections are read
+ * at startup (they can't be registered at runtime, LR3), so the per-collection hook
+ * (LR2) returns collections registered at runtime unchanged.
+ */
+export const OIDCStrategyPlugin = (pluginConfig: OIDCStrategyPluginConfig = {}): Plugin => {
+  const plugin: Plugin = addOIDCStrategy(pluginConfig)
+  plugin.collection = (collection) => collection
+  return plugin
+}
+
 export const ZitadelStrategyPlugin = OIDCStrategyPlugin
 
 /** @deprecated Use `OIDCStrategyPluginConfig`. Will be removed in Mzinga 3.0. */

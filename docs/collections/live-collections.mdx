@@ -55,3 +55,9 @@ payload.collectionsRegistry.on('unregistered', (slug) => {})
 ## Plugins
 
 Plugins only change collections registered at runtime through their per-collection hook. See [Per-collection hook](../plugins/build-your-own.mdx#per-collection-hook). Plugins without it are skipped for these collections, with a warning in the log.
+
+All of Mzinga's own plugins have the hook:
+
+- `@mzinga/plugin-export-collections` adds its export buttons and endpoint to collections registered at runtime.
+- `@mzinga/plugin-seo` adds its `meta` fields when the collection's slug is in its `collections` option.
+- `@mzinga/plugin-cloud-storage`, `@mzinga/plugin-oidc` and `@mzinga/plugin-form-builder` return them unchanged. The first two change only upload and auth collections, which can't be registered at runtime. The form builder only adds its own collections.
