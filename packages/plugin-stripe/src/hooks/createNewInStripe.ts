@@ -1,14 +1,11 @@
 import type { CollectionBeforeValidateHook, CollectionConfig } from 'mzinga/types'
 
 import { APIError } from 'mzinga/errors'
-import Stripe from 'stripe'
 
 import type { StripeConfig } from '../types'
 
 import { deepen } from '../utilities/deepen'
-
-const stripeSecretKey = process.env.STRIPE_SECRET_KEY
-const stripe = new Stripe(stripeSecretKey || '', { apiVersion: '2022-08-01' })
+import { getStripe } from '../utilities/getStripe'
 
 type HookArgsWithCustomCollection = {
   collection: CollectionConfig
@@ -71,9 +68,9 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
           if (!dataRef.stripeID) {
             try {
               // NOTE: Typed as "any" because the "create" method is not standard across all Stripe resources
-              const stripeResource = await stripe?.[syncConfig.stripeResourceType]?.create(
-                syncedFields as any,
-              )
+              const stripeResource = await getStripe(stripeConfig?.stripeSecretKey)?.[
+                syncConfig.stripeResourceType
+              ]?.create(syncedFields as any)
 
               if (logs)
                 payload.logger.info(
@@ -104,9 +101,9 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
               )
 
             // NOTE: Typed as "any" because the "create" method is not standard across all Stripe resources
-            const stripeResource = await stripe?.[syncConfig.stripeResourceType]?.create(
-              syncedFields as any,
-            )
+            const stripeResource = await getStripe(stripeConfig?.stripeSecretKey)?.[
+              syncConfig.stripeResourceType
+            ]?.create(syncedFields as any)
 
             if (logs)
               payload.logger.info(

@@ -2,10 +2,11 @@ import type { Response } from 'express'
 import type { Config as MzingaConfig } from 'mzinga/config'
 import type { MzingaRequest } from 'mzinga/dist/types/index'
 
-import Stripe from 'stripe'
+import type Stripe from 'stripe'
 
 import type { StripeConfig } from '../types'
 
+import { getStripe } from '../utilities/getStripe'
 import { handleWebhooks } from '../webhooks'
 
 export const stripeWebhooks = async (args: {
@@ -20,13 +21,7 @@ export const stripeWebhooks = async (args: {
   const { stripeSecretKey, stripeWebhooksEndpointSecret, webhooks } = stripeConfig
 
   if (stripeWebhooksEndpointSecret) {
-    const stripe = new Stripe(stripeSecretKey, {
-      apiVersion: '2022-08-01',
-      appInfo: {
-        name: 'Stripe MZinga Plugin',
-        url: 'https://mzinga.io',
-      },
-    })
+    const stripe = getStripe(stripeSecretKey)
 
     const stripeSignature = req.headers['stripe-signature']
 

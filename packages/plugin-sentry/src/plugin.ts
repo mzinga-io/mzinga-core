@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import type { Config } from 'mzinga/config'
 
 import type { PluginOptions } from './types'
@@ -22,11 +21,13 @@ export const sentry =
       return config
     }
 
+    const existingAfterError = incomingConfig.hooks?.afterError
+
     config.hooks = {
       ...(incomingConfig.hooks || {}),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      afterError: (err: any) => {
-        captureException(err)
+      afterError: (err, response, context, collection) => {
+        captureException(err, pluginOptions.options?.captureErrors)
+        if (existingAfterError) return existingAfterError(err, response, context, collection)
       },
     }
 

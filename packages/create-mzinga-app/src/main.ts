@@ -1,4 +1,3 @@
-import slugify from '@sindresorhus/slugify'
 import arg from 'arg'
 
 import type { CliArgs, PackageManager } from './types'
@@ -10,6 +9,7 @@ import { parseTemplate } from './lib/parse-template'
 import { selectDb } from './lib/select-db'
 import { getValidTemplates, validateTemplate } from './lib/templates'
 import { writeEnvFile } from './lib/write-env-file'
+import { slugify } from './utils/esm'
 import { success } from './utils/log'
 import { helpMessage, successMessage, welcomeMessage } from './utils/messages'
 
@@ -66,7 +66,7 @@ export class Main {
       const validTemplates = getValidTemplates()
       const template = await parseTemplate(this.args, validTemplates)
 
-      const projectDir = projectName === '.' ? process.cwd() : `./${slugify(projectName)}`
+      const projectDir = projectName === '.' ? process.cwd() : `./${await slugify(projectName)}`
       const packageManager = getPackageManager(this.args)
 
       if (template.type !== 'plugin') {
