@@ -27,7 +27,7 @@ export const initHTTP = async (incomingOptions: InitOptions): Promise<Payload> =
   const options = { ...incomingOptions }
   if (typeof options.local === 'undefined') options.local = false
 
-  // Disable onInit because it will be called in top-level Payload
+  // Disable onInit because it will be called in top-level Mzinga
   options.disableOnInit = true
 
   const payload = await getPayload(options)

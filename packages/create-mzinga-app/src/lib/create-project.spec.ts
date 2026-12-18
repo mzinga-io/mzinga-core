@@ -52,7 +52,7 @@ describe('createProject', () => {
         name: 'plugin',
         type: 'plugin',
         url: 'https://github.com/mzinga-io/mzinga-core-plugin-template',
-        description: 'Template for creating a MZinga plugin',
+        description: 'Template for creating a Mzinga plugin',
       }
       await createProject({
         cliArgs: args,

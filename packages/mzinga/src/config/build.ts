@@ -16,9 +16,9 @@ const applyCollectionHook = (plugin: Plugin, config: Config): Config =>
     : config
 
 /**
- * @description Builds and validates MZinga configuration
- * @param config MZinga Config
- * @returns Built and sanitized MZinga Config
+ * @description Builds and validates Mzinga configuration
+ * @param config Mzinga Config
+ * @returns Built and sanitized Mzinga Config
  */
 export async function buildConfig(config: Config): Promise<SanitizedConfig> {
   if (Array.isArray(config.plugins)) {

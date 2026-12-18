@@ -36,7 +36,7 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
     if (data?.skipSync) {
       if (logs) payload.logger.info(`Bypassing collection-level hooks.`)
     } else {
-      // initialize as 'false' so that all Payload admin events sync to Stripe
+      // initialize as 'false' so that all Mzinga admin events sync to Stripe
       // then conditionally set to 'true' to for events that originate from webhooks
       // this will prevent webhook events from triggering an unnecessary sync / infinite loop
       dataRef.skipSync = false

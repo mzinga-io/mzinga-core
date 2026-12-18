@@ -19,7 +19,7 @@ export declare type MzingaRequest<U = any> = {
   /** context allows you to pass your own data to the request object as context
    * This is useful for, for example, passing data from a beforeChange hook to an afterChange hook.
    * payoadContext can also be fully typed using declare module
-   * {@link https://github.com/mzinga-io/mzinga-core/blob/main/docs/hooks/context.mdx More info in the Payload Documentation}.
+   * {@link https://github.com/mzinga-io/mzinga-core/blob/main/docs/hooks/context.mdx More info in the Mzinga Documentation}.
    */
   context: RequestContext
   /** The locale that should be used for a field when it is not translated to the requested locale */
@@ -27,7 +27,7 @@ export declare type MzingaRequest<U = any> = {
   /** Uploaded files */
   files?: {
     /**
-     * This is the file that Payload will use for the file upload, other files are ignored.
+     * This is the file that Mzinga will use for the file upload, other files are ignored.
      *
      */
     file: UploadedFile

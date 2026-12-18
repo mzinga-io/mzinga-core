@@ -1,8 +1,6 @@
-# Payload Relationship ObjectID Plugin
+# Mzinga Relationship ObjectID Plugin
 
-This plugin automatically enables all Payload `relationship` and `upload` field types to be stored as `ObjectID`s in MongoDB.
-
-Minimum required version of Payload: `1.9.5`
+This plugin automatically enables all Mzinga `relationship` and `upload` field types to be stored as `ObjectID`s in MongoDB.
 
 ## What it does
 

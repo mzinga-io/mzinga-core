@@ -61,7 +61,7 @@ import { reportDeprecatedEnv } from './utilities/env'
 import Logger from './utilities/logger'
 
 /**
- * @description Payload
+ * @description Mzinga
  */
 export class BasePayload {
   Mutation: { fields: { [key: string]: any }; name: string } = { name: 'Mutation', fields: {} }
@@ -323,7 +323,7 @@ export class BasePayload {
   }
 
   /**
-   * @description Initializes Payload
+   * @description Initializes Mzinga
    * @param options
    */
   async init(options: InitOptions): Promise<Payload> {

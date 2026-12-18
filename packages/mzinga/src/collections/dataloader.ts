@@ -9,7 +9,7 @@ import { fieldAffectsData } from '../fields/config/types'
 import { getIDType } from '../utilities/getIDType'
 import { isValidID } from '../utilities/isValidID'
 
-// Payload uses `dataloader` to solve the classic GraphQL N+1 problem.
+// Mzinga uses `dataloader` to solve the classic GraphQL N+1 problem.
 
 // We keep a list of all documents requested to be populated for any given request
 // and then batch together documents within the same collection,

@@ -1,6 +1,6 @@
 {
   "name": "@mzinga/plugin-form-builder",
-  "description": "Form builder plugin for MZinga",
+  "description": "Form builder plugin for Mzinga",
   "version": "1.0.8-PullRequest0089.16",
   "homepage:": "https://mzinga.io",
   "repository": {
@@ -46,7 +46,7 @@
     "types.d.ts"
   ],
   "keywords": [
-    "payload",
+    "mzinga",
     "cms",
     "plugin",
     "typescript",

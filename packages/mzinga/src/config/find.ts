@@ -37,8 +37,8 @@ const getTSConfigPaths = (): { outPath: string; srcPath: string } => {
 }
 
 /**
- * Searches for a Payload configuration file.
- * @returns The absolute path to the Payload configuration file.
+ * Searches for a Mzinga configuration file.
+ * @returns The absolute path to the Mzinga configuration file.
  * @throws An error if no configuration file is found.
  */
 const findConfig = (logger?: { warn: (message: string) => void }): string => {
@@ -116,7 +116,7 @@ const findConfig = (logger?: { warn: (message: string) => void }): string => {
   }
 
   throw new Error(
-    'Error: cannot find MZinga config. Please create a configuration file located at the root of your current working directory called "payload.config.js" or "payload.config.ts" or "mzinga.config.js" or "mzinga.config.ts".',
+    'Error: cannot find the Mzinga config. Create a file called "mzinga.config.ts" or "mzinga.config.js" ("payload.config.ts" and "payload.config.js" are found too) at the root of your current working directory, or set MZINGA_CONFIG_PATH.',
   )
 }
 

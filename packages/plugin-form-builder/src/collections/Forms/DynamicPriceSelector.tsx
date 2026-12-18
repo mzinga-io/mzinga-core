@@ -44,7 +44,7 @@ export const DynamicPriceSelector: React.FC<TextFieldType> = (props) => {
     }
   }, [fields, path, getDataByPath, getData])
 
-  // TODO: make this a number field, block by Payload
+  // TODO: make this a number field, block by Mzinga
   if (valueType === 'static') {
     return <Text {...props} />
   }
