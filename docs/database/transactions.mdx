@@ -17,6 +17,8 @@ MongoDB requires a connection to a replicaset in order to make use of transactio
 
 </Banner>
 
+Mzinga uses transactions when the connection string names the replica set (`replicaSet=...`). Transactions always read from the primary, whatever the connection's read preference: MongoDB doesn't allow anything else inside a transaction. Operations then read from the primary too, because every operation runs in a transaction. A read preference such as `readPreference=secondaryPreferred` applies to reads that run outside a transaction, which means all reads when the connection string doesn't name the replica set.
+
 The initial request made to Mzinga will begin a new transaction and attach it to the `req.transactionID`. If you have a `hook` that interacts with the database, you can opt-in to using the same transaction by passing the `req` in the arguments. For example:
 
 ```ts
