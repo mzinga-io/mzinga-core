@@ -248,6 +248,40 @@ describe('database', () => {
         expect(secondResult.id).toStrictEqual(second.id)
       })
 
+      it('should not start a transaction for a read', async () => {
+        const req = { payload, user } as MzingaRequest
+        const begin = jest.spyOn(payload.db, 'beginTransaction')
+        try {
+          await payload.find({ collection, req })
+          await payload.count({ collection, req })
+          await payload.findGlobal({ slug: 'global', req })
+          // reads outside a write follow the connection's read preference (TX1)
+          expect(begin).not.toHaveBeenCalled()
+          expect(req.transactionID).toBeUndefined()
+        } finally {
+          begin.mockRestore()
+        }
+      })
+
+      it('should read inside the transaction of a write', async () => {
+        const req = { payload, user } as MzingaRequest
+        await initTransaction(req)
+
+        const created = await payload.create({ collection, data: { title }, req })
+        // the read joins the request's transaction and sees the uncommitted document
+        const found = await payload.findByID({ id: created.id, collection, req })
+        expect(found.id).toStrictEqual(created.id)
+        await expect(() => payload.findByID({ id: created.id, collection })).rejects.toThrow(
+          'The requested resource was not found.',
+        )
+
+        await commitTransaction(req)
+        expect(req.transactionID).toBeUndefined()
+        expect((await payload.findByID({ id: created.id, collection })).id).toStrictEqual(
+          created.id,
+        )
+      })
+
       it('should rollback operations on failure', async () => {
         const req = {
           payload,

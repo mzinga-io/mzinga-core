@@ -45,3 +45,25 @@ export async function initTransaction(req: MzingaRequest): Promise<TransactionTo
   }
   return false
 }
+
+/**
+ * For read operations: joins the transaction the request already has, so a read that runs
+ * inside a write (a hook, a nested operation) sees the write's changes. Starts none
+ * otherwise: the read runs outside any transaction and follows the connection's read
+ * preference, so frontend reads can go to the secondaries while writes go to the primary.
+ * @returns a token to pass to commitTransaction or killTransaction when it joined a
+ * transaction, false otherwise.
+ * @throws TransactionRolledBackError when the request's transaction was already rolled back
+ * by another operation that shares it.
+ */
+export async function joinTransaction(req: MzingaRequest): Promise<TransactionToken | false> {
+  const { transactionID } = req
+  if (transactionID instanceof Promise) {
+    const id = await transactionID
+    return id ? joinParticipants(id) : false
+  }
+  if (transactionID) {
+    return joinParticipants(transactionID)
+  }
+  return false
+}

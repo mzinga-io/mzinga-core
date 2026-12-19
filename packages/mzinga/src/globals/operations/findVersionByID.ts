@@ -10,7 +10,7 @@ import { combineQueries } from '../../database/combineQueries'
 import { Forbidden, NotFound } from '../../errors'
 import { afterRead } from '../../fields/hooks/afterRead'
 import { commitTransaction } from '../../utilities/commitTransaction'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 
 export type Arguments = {
@@ -39,7 +39,7 @@ async function findVersionByID<T extends TypeWithVersion<T> = any>(args: Argumen
 
   let shouldCommit: TransactionToken | false = false
   try {
-    shouldCommit = await initTransaction(req)
+    shouldCommit = await joinTransaction(req)
 
     // /////////////////////////////////////
     // Access

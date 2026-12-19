@@ -10,7 +10,7 @@ import { combineQueries } from '../../database/combineQueries'
 import { validateQueryPaths } from '../../database/queryValidation/validateQueryPaths'
 import { afterRead } from '../../fields/hooks/afterRead'
 import { commitTransaction } from '../../utilities/commitTransaction'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import sanitizeInternalFields from '../../utilities/sanitizeInternalFields'
 import { buildVersionGlobalFields } from '../../versions/buildGlobalFields'
@@ -47,7 +47,7 @@ async function findVersions<T extends TypeWithVersion<T>>(
 
   let shouldCommit: TransactionToken | false = false
   try {
-    shouldCommit = await initTransaction(req)
+    shouldCommit = await joinTransaction(req)
 
     // /////////////////////////////////////
     // Access

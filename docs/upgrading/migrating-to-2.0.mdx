@@ -261,6 +261,12 @@ const result = await payload.db.collections.posts.findOneAndUpdate(filter, updat
 
 ## Transactions
 
+Write operations run in a transaction; read operations no longer start one:
+
+- **Reads outside transactions.** `find`, `findByID`, `count`, the versions reads, `findGlobal`, `docAccess` and `access` join the request's transaction when there is one, and otherwise run outside any transaction. They then follow the connection's read preference, for example the secondaries with `readPreference=secondaryPreferred`. In 1.x each read began and committed its own transaction. A hook that writes with `req` during a read (for example in `afterRead`) now gets a transaction of its own, which commits when that write finishes.
+- **Transactions from the topology.** Transactions are on when the server is a replica set member or a sharded cluster, even when the connection string doesn't name the replica set (`replicaSet=`). In 1.x a connection string without `replicaSet=` turned them off. Set `transactionOptions: false` on the adapter to keep them off.
+- **Transactions read from the primary**, whatever the connection's read preference.
+
 Operations that share a `req` share its transaction: nested operations run by hooks, and Local API calls made in parallel with the same `req`. Three changes:
 
 - A shared transaction is committed when the **last** operation using it finishes. In 1.x the operation that started it committed it, so parallel operations (`Promise.all` over `payload.create({ req, ... })`) could fail with `MongoServerError: Given transaction number ... does not match any in-progress transactions`.

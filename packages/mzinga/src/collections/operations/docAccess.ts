@@ -5,7 +5,7 @@ import type { TransactionToken } from '../../utilities/initTransaction'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
 import { getEntityPolicies } from '../../utilities/getEntityPolicies'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 
 const allOperations: AllOperations[] = ['create', 'read', 'update', 'delete']
@@ -40,7 +40,7 @@ export async function docAccess(args: Arguments): Promise<CollectionPermission> 
 
   let shouldCommit: TransactionToken | false = false
   try {
-    shouldCommit = await initTransaction(req)
+    shouldCommit = await joinTransaction(req)
 
     const result = await getEntityPolicies({
       id,

@@ -8,6 +8,8 @@ import os from 'os'
 
 import type { MongooseAdapter } from '.'
 
+import { supportsTransactions } from './supportsTransactions'
+
 const REMOVED_DRIVER_OPTIONS = [
   'keepAlive',
   'keepAliveInitialDelay',
@@ -115,7 +117,12 @@ export const connect: Connect = async function connect(this: MongooseAdapter, pa
 
     const client = this.connection.getClient()
 
-    if (!client.options.replicaSet) {
+    // Transactions need a replica set or a sharded cluster: ask the server, because a
+    // connection string can reach a replica set without naming it (`replicaSet=`).
+    if (
+      this.beginTransaction &&
+      !(await supportsTransactions(this.connection.db.admin(), Boolean(client.options.replicaSet)))
+    ) {
       this.transactionOptions = false
       this.beginTransaction = undefined
     }
