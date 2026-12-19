@@ -20,14 +20,13 @@ Upgrading an instance from mzinga-apps 0.x (chart 0.x)? Follow [Upgrading to App
 
 ## How it is deployed
 
-A deployment runs the same Mzinga server in two workloads:
+A deployment runs the same Mzinga server in up to three workloads, each on its own hostname. `MZINGA_MODE` tells each one what to serve:
 
-- **api** serves the REST and GraphQL APIs.
-- **backoffice** serves the admin panel.
+- **backoffice** (`backoffice`) serves the admin panel, the REST and GraphQL APIs and the management API (`/api/management/v1`).
+- **api** (`api`) serves only the REST and GraphQL APIs, for websites and apps.
+- **ws** (`realtime`, optional) pushes changes to clients over WebSockets; see [Real-time updates](./realtime.mdx).
 
-Both use the same database and the same configuration, so access and single sign-on settings must have the same values on both.
-
-{/* TODO: describe the workloads from the mzinga-apps README once it documents the api/backoffice split; today only the Helm chart README states it. */}
+All of them use the same database and the same configuration, so access and single sign-on settings must have the same values everywhere. A single process, as with Docker Compose, runs the default `backoffice` mode.
 
 ## Configuration
 

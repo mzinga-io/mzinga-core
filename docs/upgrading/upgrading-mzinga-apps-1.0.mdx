@@ -28,6 +28,8 @@ The "Upgrading to chart 1.0" section of the chart README (see [Helm chart](../ru
 - **Images** come from `ghcr.io/mzinga-io/mzinga-api` and `ghcr.io/mzinga-io/mzinga-backoffice` (public). The same tags are still pushed to the legacy registry until it is retired; set `api.image` and `backoffice.image` to keep using it.
 - **Sync service:** set `sync.mzinga.apiKey` (an API client key) or `sync.existingSecret`; there is no placeholder any more.
 - **Variable names.** The chart now sets the `MZINGA_*` names. In `customization` and your own Secrets the `PAYLOAD_*` names keep working until Mzinga 3.0, and `MZINGA_*` wins when both are set. Single sign-on uses OIDC names (`MZINGA_PUBLIC_OIDC_*`); with Zitadel, also set `OIDC_PROVIDER: zitadel` when you rename them. `helm upgrade` prints the old names still in use.
+- **Deployment modes.** Each deployment now serves only its part: the API host serves REST and GraphQL, and the admin panel, `/api/admin` and the management API are on the backoffice host only (see [Real-time updates](../run/realtime.mdx#deployment-modes)).
+- **WebSockets.** `ws` now runs the api image in real-time mode instead of the separate WebSocket service. `ws.image` defaults to `api.image`, `ws.publicURL` is no longer used, `ws.defaultCollections` keeps sending `alerts` to clients that never subscribe, and `database.additionalOptions.ws` defaults to `readPreference=primary`.
 - **Rolling restart** uses its own ServiceAccount and a Role limited to the api and backoffice Deployments (`restart.enabled`, on by default).
 
 ## 3. Upgrade
@@ -53,6 +55,12 @@ Until the custom entity definitions and access rules are loaded, `/probes/ready`
   - `POST /api/admin/restart-instance` is replaced by `POST /api/management/v1/instances/restart`.
   - `/configs/custom-collections` and `CUSTOM_COLLECTIONS_CONFIG_ACCESS` are gone: the admin UI reads `GET /api/admin/custom-collections`, for logged-in users only.
   - The `admin-webhooks` and `admin-operations` collections are removed. Their documents stay in MongoDB; delete them once the upgrade is confirmed.
+- **Management clients** (the Terraform provider, the operator, scripts) call the management API on the backoffice URL: the API host no longer serves it.
+- **WebSocket clients** receive documents as the REST API returns them to the client (see [Real-time updates](../run/realtime.mdx#events)):
+  - `id` instead of `_id`; relationships populated one level deep; localized fields in one locale (`auth.locale`, or the default locale) instead of all locales.
+  - Only documents the client can read. Clients that need more must connect with a credential (`auth.token`).
+  - New `<collection>:delete` events when a document is deleted or stops being visible to the client.
+  - Clients may `subscribe` to other collections; `alerts` is still sent without subscribing.
 - **Role variables:** remove the `PAYLOAD_PUBLIC_*_ROLES` variables from the values. They are no longer read, and `helm upgrade` warns while they are set.
 
 ## Checklist
@@ -64,4 +72,5 @@ Until the custom entity definitions and access rules are loaded, `/probes/ready`
 - [ ] Integrations moved to API client keys; user keys turned off.
 - [ ] Event consumers checked (v1 or v2, no duplicate targets).
 - [ ] Custom entity access reviewed.
+- [ ] Management clients point at the backoffice URL; WebSocket clients handle the new document shape and `:delete` events.
 - [ ] Role variables removed; old `admin-webhooks` and `admin-operations` documents deleted.
