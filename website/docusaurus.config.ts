@@ -137,7 +137,7 @@ const config: Config = {
             { label: 'Run Mzinga', to: '/run/overview' },
             { label: 'Administration', to: '/administration/overview' },
             { label: 'Migrating to 2.0', to: '/upgrading/migrating-to-2.0' },
-            { label: 'Upgrading to Apps 1.0', to: '/upgrading/upgrading-mzinga-apps-1.0' },
+            { label: 'Upgrading to Apps 2.0', to: '/upgrading/upgrading-mzinga-apps-2.0' },
           ],
           title: 'Docs',
         },

@@ -85,7 +85,7 @@ Events use the [CloudEvents 1.0](https://cloudevents.io/) format (envelope v2, t
 - **`origin`** says who made the change: `user:<id>`, `apiclient:<name>`, `integration:<name>`, `anonymous` or `system`.
 - **`hops`** prevents loops. A consumer that writes back to Mzinga because of an event sends `X-Mzinga-Hops: <hops + 1>` and `X-Correlation-Id: <correlationid>`. Writes at `HOOKS_MAX_HOPS` (default 5) don't publish further v2 events.
 
-Subscriptions created before Mzinga apps 1.0 keep envelope v1 (the 1.x payload on the `mzinga_events` exchange) until you change them. A v1 and a v2 subscription for the same event both deliver, so consumers can move one at a time.
+Subscriptions created before Mzinga apps 2.0 keep envelope v1 (the 1.x payload on the `mzinga_events` exchange) until you change them. A v1 and a v2 subscription for the same event both deliver, so consumers can move one at a time.
 
 ## Delivery
 
