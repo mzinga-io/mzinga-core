@@ -28,6 +28,17 @@ A deployment runs the same Mzinga server in up to three workloads, each on its o
 
 All of them use the same database and the same configuration, so access and single sign-on settings must have the same values everywhere. A single process, as with Docker Compose, runs the default `backoffice` mode.
 
+### Reads and writes
+
+The frontend services (api and ws) are eventually consistent: they read from the database secondaries (`readPreference=secondaryPreferred&readConcernLevel=majority`, the chart's default), and their responses can be cached by a CDN, so content a few seconds old is expected. This keeps thousands of frontend users and applications off the primary. The backoffice reads and writes on the primary only, in transactions.
+
+Frontends that write, for example to update a user profile, submit a form, or let a signed-in user create or edit content, send the write to the api deployment as that user (session token or API key). Don't expose the backoffice to frontends for this. On the api deployment:
+
+- Writes always go to the primary, whatever the read preference, and run in a transaction; the reads a write makes (access checks, hooks) join that transaction and read from the primary too.
+- The response contains the stored document. Use it instead of reading the document again straight away, which can reach a secondary that doesn't have the change yet.
+- The user or API key that signs the request is looked up on a secondary, so a user disabled or a key revoked a few seconds ago can still work briefly.
+- Public writes such as forms need rate limiting and spam protection.
+
 ## Configuration
 
 mzinga-apps is configured with environment variables. The [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#basic-configuration) lists all of them; the main ones are:
