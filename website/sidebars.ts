@@ -66,7 +66,7 @@ const sidebars: SidebarsConfig = {
       collapsible: false,
       items: [
         { type: 'doc', id: 'upgrading/migrating-to-2.0', label: 'Migrating to 2.0' },
-        { type: 'doc', id: 'upgrading/upgrading-mzinga-apps-1.0', label: 'Upgrading to Apps 1.0' },
+        { type: 'doc', id: 'upgrading/upgrading-mzinga-apps-2.0', label: 'Upgrading to Apps 2.0' },
       ],
       label: 'Upgrading',
     },
