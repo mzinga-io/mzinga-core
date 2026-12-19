@@ -11,7 +11,7 @@ import { APIError, Forbidden, NotFound } from '../../errors'
 import { afterRead } from '../../fields/hooks/afterRead'
 import { commitTransaction } from '../../utilities/commitTransaction'
 import httpStatus from '../../utilities/httpStatus'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import { Select } from 'mzinga/types'
 
@@ -49,7 +49,7 @@ async function findVersionByID<T extends TypeWithID = any>(
 
   let shouldCommit: TransactionToken | false = false
   try {
-    shouldCommit = await initTransaction(req)
+    shouldCommit = await joinTransaction(req)
 
     // /////////////////////////////////////
     // Access

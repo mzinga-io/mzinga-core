@@ -10,7 +10,7 @@ import { combineQueries } from '../../database/combineQueries'
 import { NotFound } from '../../errors'
 import { afterRead } from '../../fields/hooks/afterRead'
 import { commitTransaction } from '../../utilities/commitTransaction'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import replaceWithDraftIfAvailable from '../../versions/drafts/replaceWithDraftIfAvailable'
 import { buildAfterOperation } from './utils'
@@ -33,7 +33,7 @@ async function findByID<T extends TypeWithID>(incomingArgs: Arguments): Promise<
 
   let shouldCommit: TransactionToken | false = false
   try {
-    shouldCommit = await initTransaction(args.req)
+    shouldCommit = await joinTransaction(args.req)
 
     // /////////////////////////////////////
     // beforeOperation - Collection

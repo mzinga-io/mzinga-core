@@ -6,7 +6,7 @@ import type { SanitizedGlobalConfig } from '../config/types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
 import { getEntityPolicies } from '../../utilities/getEntityPolicies'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 
 type Arguments = {
@@ -25,7 +25,7 @@ export async function docAccess(args: Arguments): Promise<GlobalPermission> {
 
   let shouldCommit: TransactionToken | false = false
   try {
-    shouldCommit = await initTransaction(req)
+    shouldCommit = await joinTransaction(req)
     const result = await getEntityPolicies({
       entity: globalConfig,
       operations: globalOperations,

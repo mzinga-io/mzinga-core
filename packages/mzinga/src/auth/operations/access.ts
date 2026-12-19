@@ -5,7 +5,7 @@ import type { Permissions } from '../types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
 import { getEntityPolicies } from '../../utilities/getEntityPolicies'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 
 const allOperations: AllOperations[] = ['create', 'read', 'update', 'delete']
@@ -41,7 +41,7 @@ async function accessOperation(args: Arguments): Promise<Permissions> {
 
   let shouldCommit: TransactionToken | false = false
   try {
-    shouldCommit = await initTransaction(req)
+    shouldCommit = await joinTransaction(req)
     await Promise.all(
       config.collections.map(async (collection) => {
         const collectionOperations = [...allOperations]

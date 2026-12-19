@@ -10,7 +10,7 @@ import { combineQueries } from '../../database/combineQueries'
 import { validateQueryPaths } from '../../database/queryValidation/validateQueryPaths'
 import { afterRead } from '../../fields/hooks/afterRead'
 import { commitTransaction } from '../../utilities/commitTransaction'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import { buildVersionCollectionFields } from '../../versions/buildCollectionFields'
 import { appendVersionToQueryKey } from '../../versions/drafts/appendVersionToQueryKey'
@@ -41,7 +41,7 @@ async function find<T extends TypeWithID & Record<string, unknown>>(
 
   let shouldCommit: TransactionToken | false = false
   try {
-    shouldCommit = await initTransaction(args.req)
+    shouldCommit = await joinTransaction(args.req)
 
     // /////////////////////////////////////
     // beforeOperation - Collection
