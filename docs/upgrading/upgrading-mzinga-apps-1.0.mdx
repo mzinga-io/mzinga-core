@@ -29,7 +29,7 @@ The "Upgrading to chart 1.0" section of the chart README (see [Helm chart](../ru
 - **Sync service:** set `sync.mzinga.apiKey` (an API client key) or `sync.existingSecret`; there is no placeholder any more.
 - **Variable names.** The chart now sets the `MZINGA_*` names. In `customization` and your own Secrets the `PAYLOAD_*` names keep working until Mzinga 3.0, and `MZINGA_*` wins when both are set. Single sign-on uses OIDC names (`MZINGA_PUBLIC_OIDC_*`); with Zitadel, also set `OIDC_PROVIDER: zitadel` when you rename them. `helm upgrade` prints the old names still in use.
 - **Deployment modes.** Each deployment now serves only its part: the API host serves REST and GraphQL, and the admin panel, `/api/admin` and the management API are on the backoffice host only (see [Real-time updates](../run/realtime.mdx#deployment-modes)).
-- **WebSockets.** `ws` now runs the api image in real-time mode instead of the separate WebSocket service. `ws.image` defaults to `api.image`, `ws.publicURL` is no longer used, `ws.defaultCollections` keeps sending `alerts` to clients that never subscribe, and `database.additionalOptions.ws` defaults to `readPreference=primary`.
+- **WebSockets.** `ws` now runs the api image in real-time mode instead of the separate WebSocket service. `ws.image` defaults to `api.image`, `ws.publicURL` is no longer used, `ws.defaultCollections` keeps sending `alerts` to clients that never subscribe, and `database.additionalOptions.api` and `.ws` default to `readPreference=secondaryPreferred&readConcernLevel=majority` (api was `readPreference=secondary`).
 - **Rolling restart** uses its own ServiceAccount and a Role limited to the api and backoffice Deployments (`restart.enabled`, on by default).
 
 ## 3. Upgrade

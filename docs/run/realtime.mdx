@@ -95,6 +95,7 @@ Changes are sent in order for each collection. A document that becomes visible o
 | `REALTIME_AUTH_RECHECK_SECONDS` | `60`         | How often credentials are checked again.                                                                 |
 | `REALTIME_WARMUP_LIMIT`         | `1000`       | Newest documents read when a client first subscribes to a collection, to know which deletes it may get.  |
 | `REALTIME_VISIBLE_CACHE_SIZE`   | `10000`      | Document IDs remembered per client group and collection, for deletes.                                    |
+| `REALTIME_READ_DELAY_MS` | `2000` | Wait after each change before reading it, so the secondaries have applied it. Counted from the change's arrival; `0` reads at once. |
 | `REALTIME_PATH`                 | `/socket.io` | Socket.IO path.                                                                                          |
 
 The service uses the same settings as the API (secret, single sign-on, storage, access settings): give it the same environment, as the chart does.
@@ -104,5 +105,5 @@ The service uses the same settings as the API (secret, single sign-on, storage, 
 - Every `realtime` pod reads all changes, so clients can connect to any pod.
 - Clients with the same credential and locale share one read per change.
 - With more than one pod, Socket.IO's HTTP long-polling needs sticky sessions. The chart sets cookie affinity on its ingress-nginx Ingress. Otherwise, connect with `transports: ['websocket']`.
-- Read from the primary (`readPreference=primary`, the chart's default for `ws`): the service reads each document right after the change, before a secondary may have it.
+- The api and ws deployments read from the secondaries with majority read concern (`readPreference=secondaryPreferred&readConcernLevel=majority`, the chart's default), and the backoffice from the primary. The service waits `REALTIME_READ_DELAY_MS` (2 seconds) after each change before reading it, so the secondaries have applied it. A secondary lagging more than that can return the previous version, or nothing for a new document. To avoid that, raise the delay, or read from the primary and set the delay to `0`.
 - A `realtime` pod picks up new auth or upload collections only after a restart; plain custom entities appear without one.
