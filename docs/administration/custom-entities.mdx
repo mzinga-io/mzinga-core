@@ -77,7 +77,7 @@ A definition sets access per operation (`create`, `read`, `update`, `delete`, `r
 
 Fields accept `safeAccess` for `read`, `create` and `update`, including fields inside groups, arrays, rows and tabs.
 
-Operations a definition doesn't set are open to staff only (roles that can create, edit and delete content). `CUSTOM_ENTITIES_DEFAULT_ACCESS=open` brings back the 1.x behaviour for one more major version.
+Operations a definition doesn't set are open to staff only (roles that can create, edit and delete content). `CUSTOM_ENTITIES_DEFAULT_ACCESS=open` brings back the 0.x behaviour for one more major version.
 
 Admins can narrow access further, without editing the definition, with **access rules**, and check the result in the **permissions matrix** (see [Administration](./overview.mdx)).
 
@@ -101,5 +101,6 @@ A change to one of them waits for a restart. The backoffice lists those definiti
 - A relationship can only point to a collection that exists. A definition can't be deleted while another one references it: remove the relationship first.
 - A custom entity can't reuse the slug of a built-in or plugin collection.
 - Entities added at runtime aren't cached by the Redis cache plugin; they are always read from the database.
-- `CUSTOM_ENTITIES_LIVE_REGISTRATION=false` turns live changes off: definitions are read at startup only, as in 1.x.
+- `CUSTOM_ENTITIES_LIVE_REGISTRATION=false` turns live changes off: definitions are read at startup only, as in apps 0.x.
 - To accept idempotent bulk writes keyed on another system's ID, set `"custom": { "externalIdField": "sku" }` in the definition and use `POST /api/<slug>/upsert` (see the [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#bulk-upsert-by-external-id)).
+- Other tools (GitLab, Azure DevOps, Jira, ...) can write to a custom entity with their own webhooks: see [Receiving webhooks from other tools](./inbound-webhooks.mdx).

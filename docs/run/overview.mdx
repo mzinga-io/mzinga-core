@@ -43,25 +43,26 @@ Frontends that write, for example to update a user profile, submit a form, or le
 
 mzinga-apps is configured with environment variables. The [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#basic-configuration) lists all of them; the main ones are:
 
-| Variable                    | Description                                                              | Required |
-| --------------------------- | ------------------------------------------------------------------------ | -------- |
-| `MONGODB_URI`               | MongoDB connection string.                                               | Yes      |
-| `PAYLOAD_SECRET`            | Secret used to sign sessions and derive encryption keys. Keep it stable. | Yes      |
-| `TENANT`                    | Tenant identifier.                                                       | Yes      |
-| `ENV`                       | Environment name, for example `prod` or `dev`.                           | Yes      |
-| `PORT`                      | Port the server listens on.                                              | No       |
-| `PAYLOAD_PUBLIC_SERVER_URL` | Public URL of the server, used for links.                                | No       |
-| `REDIS_URI`                 | Redis connection string, for the optional cache.                         | No       |
+| Variable                   | Description                                                              | Required |
+| -------------------------- | ------------------------------------------------------------------------ | -------- |
+| `MONGODB_URI`              | MongoDB connection string.                                               | Yes      |
+| `MZINGA_SECRET`            | Secret used to sign sessions and derive encryption keys. Keep it stable. | Yes      |
+| `TENANT`                   | Tenant identifier.                                                       | Yes      |
+| `ENV`                      | Environment name, for example `prod` or `dev`.                           | Yes      |
+| `PORT`                     | Port the server listens on.                                              | No       |
+| `MZINGA_PUBLIC_SERVER_URL` | Public URL of the server, used for links.                                | No       |
+| `REDIS_URI`                | Redis connection string, for the optional cache.                         | No       |
 
-{/* TODO: the mzinga-apps README still documents PAYLOAD_* names; update this table if apps 2.0 moves to the MZINGA_* names (see the 2.0 migration guide, "Environment variables"). */}
+The 0.x names (`PAYLOAD_SECRET`, `PAYLOAD_PUBLIC_*` and the other `PAYLOAD_*` variables) are still read until Mzinga 3.0. When both names are set with different values, the `MZINGA_*` one wins, with a warning.
 
 Other features are configured with their own groups of variables, each described in the mzinga-apps README:
 
 - [Roles and access](https://github.com/mzinga-io/mzinga-apps#roles-and-access): which roles can open the admin panel and write content, API keys and single sign-on.
 - [File storage](https://github.com/mzinga-io/mzinga-apps#file-storage): local disk, Amazon S3 (or an S3-compatible service), Azure Blob Storage or Google Cloud Storage, with signed download URLs.
-- [Webhooks and event subscriptions](https://github.com/mzinga-io/mzinga-apps#webhook-notifications-in-mzinga): notify other systems when content changes, with guaranteed delivery through an outbox.
+- [Webhooks and event subscriptions](https://github.com/mzinga-io/mzinga-apps#webhook-notifications-in-mzinga): notify other systems when content changes, with guaranteed delivery through an outbox (see also [Events](../administration/events.mdx)).
+- [Receiving webhooks](../administration/inbound-webhooks.mdx): let other tools push their events into custom entities.
 
 <Banner type="warning">
-  Variables whose name starts with `PAYLOAD_PUBLIC_` are also sent to the browser. Never put
+  Variables whose name starts with `MZINGA_PUBLIC_` (or `PAYLOAD_PUBLIC_`) are also sent to the browser. Never put
   secrets in them.
 </Banner>
