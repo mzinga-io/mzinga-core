@@ -1,0 +1,175 @@
+---
+title: Receiving webhooks from other tools
+label: Receiving webhooks
+order: 40
+desc: Let GitLab, Azure DevOps, Jira and other tools push their events into Mzinga custom entities with their own webhooks, with no code in between.
+keywords: webhooks, inbound webhooks, integrations, GitLab, Azure DevOps, Jira, Jira Automation, custom entities, API clients, upsert
+---
+
+Tools such as GitLab, Azure DevOps and Jira can push their events to Mzinga with their own webhooks, with no code in between: each event becomes a document of a custom entity, and from there it is served by the REST and GraphQL APIs, sent to event subscriptions and to real-time clients like any other document. Mzinga 0.x tenants used this model; it works the same in 2.0, with an API client instead of a user API key.
+
+1. **Define a [custom entity](./custom-entities.mdx) per source** (**Admin > Custom Entities**, or `POST /api/customEntities` as an admin) whose fields are the top-level keys of the payload you want to keep. Use `json` fields for nested objects. Mzinga keeps the fields the entity defines and ignores the rest of the payload, including a top-level `id`: documents get their own ID. Publish the definition (`"_status": "published"`); it is served within about a second (`applyStatus: "applied"`).
+2. **Create an API client** for the source (**Admin > API clients**), with the `integration` role, and give that role `create` in the entity's `accessByRoles` (plus `update` and `delete` for upserts). Generate its key.
+3. **Point the webhook at Mzinga:** `POST https://<api host>/api/<slug>` with the header `Authorization: api-clients API-Key <key>`. A request without a valid key answers `403`.
+
+Two models:
+
+- **One document per event** (`POST /api/<slug>`): the payload as the tool sends it, as an event log. Works with any tool that can add a header.
+- **One document per item, kept current** (`POST /api/<slug>/upsert`, see [Bulk upsert by external ID](https://github.com/mzinga-io/mzinga-apps#bulk-upsert-by-external-id)): needs a tool that lets you write the body, such as Jira Automation, because the body must be `{ "docs": [ ... ] }`.
+
+Things to know:
+
+- The API key is the authentication. Mzinga doesn't check the tools' own secrets or signatures (`X-Gitlab-Token`, signing tokens). Use HTTPS, one API client per source, and rotate the key from the backoffice.
+- Header values are visible to whoever can edit the webhook in the tool: give the API client only the `integration` role and only the entities it writes.
+- Coming from 0.x, where integrations sent `Authorization: users API-Key <key>`: at the first start, Mzinga apps 2.0 copies each enabled user key to an API client `user:<email>` with the same roles and the same key, so only the header changes (see [API clients](https://github.com/mzinga-io/mzinga-apps#api-clients-application-credentials)).
+- Write access for `integration` comes only from the entity's `accessByRoles`; access rules can narrow it further.
+
+## GitLab (one document per event)
+
+Custom entity `gitlab-events`:
+
+```json
+{
+  "name": "GitLab events",
+  "slug": "gitlab-events",
+  "_status": "published",
+  "jsonDefinition": {
+    "json": {
+      "admin": { "useAsTitle": "object_kind", "group": "Integrations" },
+      "accessByRoles": {
+        "create": ["admin", "integration"],
+        "read": ["admin", "editor", "integration"],
+        "update": ["admin"],
+        "delete": ["admin"]
+      },
+      "fields": [
+        { "name": "object_kind", "type": "text", "required": true },
+        { "name": "event_type", "type": "text" },
+        { "name": "user", "type": "json" },
+        { "name": "project", "type": "json" },
+        { "name": "object_attributes", "type": "json" },
+        { "name": "labels", "type": "json" },
+        { "name": "changes", "type": "json" }
+      ]
+    }
+  }
+}
+```
+
+In GitLab, **Settings > Webhooks > Add new webhook** on the project or group:
+
+- **URL:** `https://api.tenant.example.com/api/gitlab-events`
+- **Custom headers:** `Authorization` = `api-clients API-Key <key>`
+- **Trigger:** for example **Issues events** and **Merge request events**.
+
+GitLab posts, for an issue (shortened):
+
+```json
+{
+  "object_kind": "issue",
+  "event_type": "issue",
+  "user": { "id": 1, "name": "Ada Example", "username": "ada" },
+  "project": { "id": 42, "name": "Portal", "path_with_namespace": "example-group/portal" },
+  "object_attributes": { "id": 301, "iid": 23, "title": "Login page times out", "state": "opened", "action": "update" },
+  "labels": [{ "id": 7, "title": "bug" }],
+  "changes": { "labels": { "previous": [], "current": [{ "id": 7, "title": "bug" }] } },
+  "repository": { "name": "Portal" }
+}
+```
+
+Mzinga answers `201` and stores the document with its own `id`, `createdAt` and `updatedAt`. `repository` isn't a field of the entity, so it isn't stored.
+
+## Azure DevOps (one document per event)
+
+Custom entity `azure-devops-events`, with the fields `eventType` (`text`, required), `notificationId` (`number`), `publisherId` (`text`), `message`, `resource` and `resourceContainers` (`json`), and `createdDate` (`date`); same `accessByRoles` as above.
+
+In Azure DevOps, **Project settings > Service hooks > Create subscription > Web Hooks**:
+
+- **Trigger:** for example **Work item created** or **Work item updated**, with filters if needed.
+- **URL:** `https://api.tenant.example.com/api/azure-devops-events`
+- **HTTP headers:** `Authorization:api-clients API-Key <key>` (one `key:value` per line).
+- **Resource details to send:** **All**.
+
+Azure DevOps posts (shortened):
+
+```json
+{
+  "subscriptionId": "00000000-0000-0000-0000-000000000000",
+  "notificationId": 5,
+  "id": "27646e0e-b520-4d2b-9411-bba7524947cd",
+  "eventType": "workitem.updated",
+  "publisherId": "tfs",
+  "message": { "text": "Bug #5 (Some great new idea!) updated by Jamal Hartnett." },
+  "resource": {
+    "workItemId": 5,
+    "rev": 2,
+    "fields": { "System.State": { "oldValue": "New", "newValue": "Approved" } },
+    "revision": { "fields": { "System.Title": "Some great new idea!", "System.WorkItemType": "Bug" } }
+  },
+  "resourceVersion": "1.0",
+  "resourceContainers": { "project": { "id": "be9b3917-87e6-42a4-a549-2bc06a7a878f" } },
+  "createdDate": "2026-12-20T09:00:00.000Z"
+}
+```
+
+The payload's own `id` isn't stored: the document gets a Mzinga ID, and `notificationId` stays as a field.
+
+## Jira (one document per issue, kept current)
+
+Jira Cloud's own webhooks can't send an `Authorization` header. Use a Jira **Automation** rule with the **Send web request** action, which can, and which lets you write the body, so each issue is one document kept up to date.
+
+Custom entity `jira-issues`, with `issueKey` as external ID:
+
+```json
+{
+  "name": "Jira issues",
+  "slug": "jira-issues",
+  "_status": "published",
+  "jsonDefinition": {
+    "json": {
+      "admin": { "useAsTitle": "summary", "group": "Integrations" },
+      "custom": { "externalIdField": "issueKey" },
+      "accessByRoles": {
+        "create": ["admin", "integration"],
+        "read": ["admin", "editor", "integration"],
+        "update": ["admin", "integration"],
+        "delete": ["admin", "integration"]
+      },
+      "fields": [
+        { "name": "issueKey", "type": "text", "required": true },
+        { "name": "summary", "type": "text" },
+        { "name": "status", "type": "text" },
+        { "name": "issueType", "type": "text" }
+      ]
+    }
+  }
+}
+```
+
+The Automation rule:
+
+- **Trigger:** for example **Work item created**, **Work item transitioned** and **Work item updated** (one rule per trigger, or a multi-trigger rule).
+- **Action: Send web request**
+  - **Web request URL:** `https://api.tenant.example.com/api/jira-issues/upsert`
+  - **HTTP method:** `POST`
+  - **Headers:** `Authorization` = `api-clients API-Key <key>`, `Content-Type` = `application/json`
+  - **Web request body:** **Custom data**:
+
+    ```text
+    { "docs": [ {
+      "issueKey": "{{issue.key}}",
+      "summary": {{issue.summary.asJsonString}},
+      "status": {{issue.status.name.asJsonString}},
+      "issueType": {{issue.issueType.name.asJsonString}}
+    } ] }
+    ```
+
+  `asJsonString` adds the quotes and escapes the text. For a deleted issue, a rule on **Work item deleted** sends `{ "docs": [ { "issueKey": "{{issue.key}}", "op": "delete" } ] }`.
+
+The first call creates the document, the next ones update it:
+
+```json
+{"created":0,"updated":1,"deleted":0,"notFound":0,"failed":0,"results":[{"index":0,"externalId":"PORTAL-123","status":"updated","id":"6b279ac9f57c5f2791e2aa12"}]}
+```
+
+References: [GitLab webhooks](https://docs.gitlab.com/user/project/integrations/webhooks/), [Azure DevOps Web Hooks](https://learn.microsoft.com/en-us/azure/devops/service-hooks/services/webhooks?view=azure-devops), [Jira Automation actions](https://support.atlassian.com/cloud-automation/docs/jira-automation-actions/) and [JSON smart value functions](https://support.atlassian.com/cloud-automation/docs/jira-smart-values-json-functions/).

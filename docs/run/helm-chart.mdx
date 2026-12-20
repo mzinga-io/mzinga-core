@@ -29,8 +29,10 @@ tenant:
 Then install the chart:
 
 ```bash
-helm install mzinga mzingaio/mzinga -f values.yaml
+helm install mzinga mzingaio/mzinga --version 2.0.0 -f values.yaml
 ```
+
+Pin the chart version, as above: each chart version ships one mzinga-apps release (its `appVersion`). Mzinga 2.0 releases core, apps and the chart together as 2.0.0; chart 1.0.0 is the last 0.x chart renumbered.
 
 To keep the credentials out of your values file, create a Kubernetes Secret yourself and set `credentials.existingSecret` instead (see "Credentials" in the chart README).
 
@@ -41,7 +43,9 @@ To keep the credentials out of your values file, create a Kubernetes Secret your
 
 ## Images
 
-Each image is `<registry>/<repository>:<tag>`. An empty `tag` uses the chart's `appVersion`, the mzinga-apps release that chart version ships. To use the official images on the GitHub container registry (see [Container images](./container-images.mdx)):
+Each image is `<registry>/<repository>:<tag>`. An empty `tag` uses the chart's `appVersion`, the mzinga-apps release that chart version ships. Chart 2.0 uses the official images on the GitHub container registry (`ghcr.io/mzinga-io/mzinga-api` and `ghcr.io/mzinga-io/mzinga-backoffice`, see [Container images](./container-images.mdx)).
+
+Charts before 2.0 default to the legacy registry. To use the official images with them:
 
 ```yaml
 api:
@@ -53,8 +57,6 @@ backoffice:
     registry: ghcr.io
     repository: mzinga-io/mzinga-backoffice
 ```
-
-{/* TODO: chart 2.0 is planned to default to ghcr.io; drop this section (or say so) once it is released. */}
 
 ## What to configure next
 

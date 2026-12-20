@@ -16,7 +16,7 @@ You can upgrade from any 0.x release. At its first start, apps 2.0 runs the data
 
 - **Back up the database.** The migrations change data (roles, webhooks, API keys); going back to 0.x means restoring the backup.
 - **MongoDB runs as a replica set** (as the chart deploys it). Event delivery uses transactions and change streams; on a standalone server Mzinga still starts, logs a warning, and loses those guarantees.
-- **List your integrations** that call the API with a user API key (`Authorization: users API-Key ...`). User keys are off in 1.0; each one is moved to an API client with the same key, and the integration only changes its header (step 4).
+- **List your integrations** that call the API with a user API key (`Authorization: users API-Key ...`). User keys are off in 2.0; each one is moved to an API client with the same key, and the integration only changes its header (step 4).
 - **List your webhooks and `HOOKSURL_*` variables.** Stored webhooks become event subscriptions, and `HOOKSURL_*` variables now send the CloudEvents format (envelope v2) by default (step 4).
 - **The sync service** (`mzinga-to-zitadel`), if you run it, must send `Authorization: api-clients API-Key <key>` before apps 2.0 reaches the instance.
 
@@ -50,15 +50,15 @@ Until the custom entity definitions and access rules are loaded, `/probes/ready`
 
 ## 4. After the upgrade
 
-- **Integrations:** switch each one to `Authorization: api-clients API-Key <same key>`. Then turn the users' keys off. If you need a transition period, `MZINGA_PUBLIC_USER_API_KEYS_ENABLED=true` turns user keys back on for one more major version (set it for the backoffice build too).
-- **Event consumers:** `HOOKSURL_*` variables now send envelope v2 (CloudEvents, RabbitMQ exchange `mzinga_events_v2`). Migrated subscriptions keep v1. Move consumers one at a time, or set `HOOKS_ENVELOPE_VERSION=1` to keep the variables on v1. If a variable and a stored subscription point to the same target, that target now receives both formats: remove one. v1 deliveries also go through the outbox and are retried, so a v1 consumer may receive the same message twice: make it tolerate repeats (`HOOKS_V1_VIA_OUTBOX=false` keeps the 0.x direct sending, without retries).
+- **Integrations:** switch each one to `Authorization: api-clients API-Key <same key>`, including webhooks of other tools that post into custom entities (see [Receiving webhooks from other tools](../administration/inbound-webhooks.mdx)). Then turn the users' keys off. If you need a transition period, `MZINGA_PUBLIC_USER_API_KEYS_ENABLED=true` turns user keys back on for one more major version (set it for the backoffice build too).
+- **Event consumers:** `HOOKSURL_*` variables now send envelope v2 (CloudEvents, RabbitMQ exchange `mzinga_events_v2`). Migrated subscriptions keep v1. Move consumers one at a time, or set `HOOKS_ENVELOPE_VERSION=1` to keep the variables on v1. If a variable and a stored subscription point to the same target, that target now receives both formats: remove one. v1 deliveries also go through the outbox and are retried, so a v1 consumer may receive the same message twice: make it tolerate repeats (`HOOKS_V1_VIA_OUTBOX=false` keeps the 0.x direct sending, without retries). [Message samples](../administration/events.mdx#message-samples-an-alert-v1-and-v2) shows one change in both formats.
 - **Custom entity access:** operations a definition doesn't set are now open to staff only. `CUSTOM_ENTITIES_DEFAULT_ACCESS=open` restores the 0.x behaviour for one more major version; better, set the access in each definition (see [Custom entities](../administration/custom-entities.mdx#access)).
 - **Removed endpoints and collections:**
   - `POST /api/admin/restart-instance` is replaced by `POST /api/management/v1/instances/restart`.
   - `/configs/custom-collections` and `CUSTOM_COLLECTIONS_CONFIG_ACCESS` are gone: the admin UI reads `GET /api/admin/custom-collections`, for logged-in users only.
   - The `admin-webhooks` and `admin-operations` collections are removed. Their documents stay in MongoDB; delete them once the upgrade is confirmed.
 - **Management clients** (the Terraform provider, the operator, scripts) call the management API on the backoffice URL: the API host no longer serves it.
-- **WebSocket clients** receive documents as the REST API returns them to the client (see [Real-time updates](../run/realtime.mdx#events)):
+- **WebSocket clients** receive documents as the REST API returns them to the client (see [Real-time updates](../run/realtime.mdx#events), and [Moving from the WSS service](../run/realtime.mdx#moving-from-the-wss-service) for the same message in both formats):
   - `id` instead of `_id`; relationships populated one level deep; localized fields in one locale (`auth.locale`, or the default locale) instead of all locales.
   - Only documents the client can read. Clients that need more must connect with a credential (`auth.token`).
   - New `<collection>:delete` events when a document is deleted or stops being visible to the client.
