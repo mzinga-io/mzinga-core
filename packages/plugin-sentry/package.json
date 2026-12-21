@@ -53,6 +53,6 @@
     "mzinga": "workspace:*",
     "nodemon": "3.1.14",
     "ts-jest": "^29.4.15",
-    "webpack": "5.113.0"
+    "webpack": "5.114.0"
   }
 }

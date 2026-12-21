@@ -24,10 +24,10 @@
     "mzinga": "^0.1.0"
   },
   "dependencies": {
-    "@aws-sdk/client-cognito-identity": "^3.1178.0",
-    "@aws-sdk/client-s3": "^3.1178.0",
-    "@aws-sdk/credential-providers": "^3.1178.0",
-    "@aws-sdk/lib-storage": "^3.1178.0",
+    "@aws-sdk/client-cognito-identity": "^3.1193.0",
+    "@aws-sdk/client-s3": "^3.1193.0",
+    "@aws-sdk/credential-providers": "^3.1193.0",
+    "@aws-sdk/lib-storage": "^3.1193.0",
     "amazon-cognito-identity-js": "^6.3.22",
     "nodemailer": "^9.1.1"
   },
@@ -37,7 +37,7 @@
     "@types/nodemailer": "6.4.16",
     "mzinga": "workspace:*",
     "ts-jest": "^29.4.15",
-    "webpack": "5.113.0"
+    "webpack": "5.114.0"
   },
   "files": [
     "dist"
