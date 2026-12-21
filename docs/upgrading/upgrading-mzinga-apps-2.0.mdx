@@ -36,7 +36,7 @@ The "Upgrading to chart 2.0" section of the chart README (see [Helm chart](../ru
 
 ## 3. Upgrade
 
-Run `helm upgrade` with chart 2.0 and the new values. At the first start, one pod runs the migrations and records each one in the `apps-migrations` collection; a migration that fails is retried at the next start. Follow them in the logs (`[MIGRATIONS]`):
+Run `helm upgrade` with chart 2.0 and the new values, with a timeout long enough for the migrations (for example `--timeout 30m`: copying the admin operations takes a while on a large database). Before the new pods roll out, a pre-upgrade Job (`<api.name>-migrations`; Argo CD runs it as a PreSync hook) runs the migrations while the 0.x pods keep serving, and records each one in the `apps-migrations` collection. Follow them in the logs (`[MIGRATIONS]`):
 
 | Migration | Result |
 | --- | --- |
@@ -46,7 +46,14 @@ Run `helm upgrade` with chart 2.0 and the new values. At the first start, one po
 | Admin operations to audit log | Restart records are copied into the [audit log](../administration/overview.mdx#audit-log). |
 | Custom entity files | Definition files found on the tenant volume are imported into **Admin > Custom Entities**, once. |
 
-Until the custom entity definitions and access rules are loaded, `/probes/ready` answers `503`.
+The pods run the same migrations at their start, so the Job is a head start, not a requirement (`migrations.job.enabled: false` turns it off):
+
+- Each migration runs once. When several pods start together (backoffice, API and real-time, or several replicas), one runs it and the others wait for it. A pod that stops in the middle of a migration leaves a claim that the others take over after 2 minutes.
+- A failed migration fails the Job, and with it the upgrade, before any pod changes. Read the Job's logs, fix the cause and upgrade again. In the pods, a failed migration is logged and retried at the next start.
+- The custom entity files are imported by one pod, after the roles migration.
+- `/probes/ready` answers `503` until the pod's start is complete (migrations, custom entity definitions, access rules); the startup and liveness probes answer while a pod waits, so Kubernetes doesn't restart it.
+
+Without the chart, run the same step with the API image before starting the new version: `node dist/scripts/runStartupMigrations.js` (exit code `0` when every migration is done, `1` when one failed).
 
 ## 4. After the upgrade
 
@@ -70,7 +77,7 @@ Until the custom entity definitions and access rules are loaded, `/probes/ready`
 - [ ] Database backed up; MongoDB is a replica set.
 - [ ] Values set: `secret` (same value as before), passwords, `sync.mzinga.apiKey`; removed keys deleted.
 - [ ] Sync service sends the API client header.
-- [ ] `helm upgrade` done; `[MIGRATIONS]` lines show every migration applied.
+- [ ] `helm upgrade` done with a long enough `--timeout`; the migrations Job succeeded and `[MIGRATIONS]` lines show every migration applied.
 - [ ] Integrations moved to API client keys; user keys turned off.
 - [ ] Event consumers checked (v1 or v2, no duplicate targets).
 - [ ] Custom entity access reviewed.
