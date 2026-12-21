@@ -3,9 +3,9 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useReducer,
   useRef,
-  useState,
 } from 'react'
 
 import type { SanitizedCollectionConfig } from '../../../../collections/config/types'
@@ -15,11 +15,13 @@ import type { Column } from '../Table/types'
 import type { Action } from './columnReducer'
 
 import { type Field, fieldHasSubFields } from '../../../../fields/config/types'
+import flattenFields from '../../../../utilities/flattenTopLevelFields'
 import { usePreferences } from '../../utilities/Preferences'
 import formatFields from '../../views/collections/List/formatFields'
 import buildColumns from './buildColumns'
 import { columnReducer } from './columnReducer'
 import getInitialColumnState from './getInitialColumns'
+import { getPreferredColumns } from './getPreferredColumns'
 
 export interface ITableColumns {
   columns: Column[]
@@ -62,8 +64,10 @@ export const TableColumnsProvider: React.FC<{
   const prevCollection = useRef<SanitizedCollectionConfig['slug']>(undefined)
   const hasInitialized = useRef(false)
   const { getPreference, setPreference } = usePreferences()
-  const [formattedFields] = useState<Field[]>(() => formatFields(collection))
-  const filteredFields = filterTableFields(formattedFields)
+  // Per collection: the provider stays mounted when the admin moves from one
+  // list to another, and fields kept from the previous collection would be
+  // shown, and saved, as this collection's columns.
+  const filteredFields = useMemo(() => filterTableFields(formatFields(collection)), [collection])
 
   const [tableColumns, dispatchTableColumns] = useReducer(columnReducer, {}, () => {
     const initialColumns = getInitialColumnState(filteredFields, useAsTitle, defaultColumns)
@@ -92,24 +96,18 @@ export const TableColumnsProvider: React.FC<{
         const currentPreferences = await getPreference<ListPreferences>(preferenceKey)
         prevCollection.current = collection.slug
         const initialColumns = getInitialColumnState(filteredFields, useAsTitle, defaultColumns)
-        const newCols = currentPreferences?.columns || initialColumns
+        const newCols = getPreferredColumns(
+          currentPreferences?.columns,
+          flattenFields(filteredFields, true).map((field) => field.name),
+          initialColumns,
+        )
 
         dispatchTableColumns({
           type: 'set',
           payload: {
             cellProps,
             collection: { ...collection, fields: filteredFields },
-            columns: newCols.map((column) => {
-              // 'string' is for backwards compatibility
-              // the preference used to be stored as an array of strings
-              if (typeof column === 'string') {
-                return {
-                  accessor: column,
-                  active: true,
-                }
-              }
-              return column
-            }),
+            columns: newCols,
           },
         })
 
