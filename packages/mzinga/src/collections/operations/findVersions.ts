@@ -1,6 +1,7 @@
 import type { PaginatedDocs } from '../../database/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Select, Where } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { TypeWithVersion } from '../../versions/types'
 import type { Collection } from '../config/types'
 
@@ -9,7 +10,7 @@ import { combineQueries } from '../../database/combineQueries'
 import { validateQueryPaths } from '../../database/queryValidation/validateQueryPaths'
 import { afterRead } from '../../fields/hooks/afterRead'
 import { commitTransaction } from '../../utilities/commitTransaction'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import sanitizeInternalFields from '../../utilities/sanitizeInternalFields'
 import { buildVersionCollectionFields } from '../../versions/buildCollectionFields'
@@ -21,7 +22,7 @@ export type Arguments = {
   overrideAccess?: boolean
   page?: number
   pagination?: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
   showHiddenFields?: boolean
   sort?: string
   where?: Where
@@ -46,8 +47,9 @@ async function findVersions<T extends TypeWithVersion<T>>(
     select,
   } = args
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await joinTransaction(req)
 
     // /////////////////////////////////////
     // Access
@@ -179,12 +181,12 @@ async function findVersions<T extends TypeWithVersion<T>>(
       docs: result.docs.map((doc) => sanitizeInternalFields<T>(doc)),
     }
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 

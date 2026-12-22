@@ -1,7 +1,7 @@
 import type { ElementType } from 'react'
 
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 import type { Props, RenderedTypeProps } from './types'
 

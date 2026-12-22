@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'react'
 
 import { Button } from 'mzinga/components'
 import { useDocumentDrawer, useListDrawer } from 'mzinga/components/elements'
-import { usePayloadAPI } from 'mzinga/components/hooks'
+import { useMzingaAPI } from 'mzinga/components/hooks'
 import { useConfig } from 'mzinga/components/utilities'
 import { getTranslation } from 'mzinga/utilities'
 import React, { useCallback, useReducer, useState } from 'react'
@@ -56,7 +56,7 @@ const Element: React.FC<Props> = (props) => {
   const { i18n, t } = useTranslation(['fields', 'general'])
   const editor = useSlateStatic()
   const [cacheBust, dispatchCacheBust] = useReducer((state) => state + 1, 0)
-  const [{ data }, { setParams }] = usePayloadAPI(
+  const [{ data }, { setParams }] = useMzingaAPI(
     `${serverURL}${api}/${relatedCollection.slug}/${value?.id}`,
     { initialParams },
   )
@@ -94,7 +94,7 @@ const Element: React.FC<Props> = (props) => {
 
       setParams({
         ...initialParams,
-        cacheBust, // do this to get the usePayloadAPI to re-fetch the data even though the URL string hasn't changed
+        cacheBust, // do this to get the useMzingaAPI to re-fetch the data even though the URL string hasn't changed
       })
 
       closeDrawer()
@@ -122,7 +122,7 @@ const Element: React.FC<Props> = (props) => {
 
       setParams({
         ...initialParams,
-        cacheBust, // do this to get the usePayloadAPI to re-fetch the data even though the URL string hasn't changed
+        cacheBust, // do this to get the useMzingaAPI to re-fetch the data even though the URL string hasn't changed
       })
 
       closeListDrawer()

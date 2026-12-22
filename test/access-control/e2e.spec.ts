@@ -158,7 +158,9 @@ describe('access control', () => {
 
     test('should have collection url', async () => {
       await page.goto(readOnlyUrl.list)
-      await expect(page).toHaveURL(readOnlyUrl.list) // no redirect
+      // No redirect. The list view may add its default query (`?limit=10`), so compare the path.
+      const listPath = new URL(readOnlyUrl.list).pathname
+      await expect(page).toHaveURL((current) => current.pathname === listPath)
     })
 
     test('should not have "Create New" button', async () => {

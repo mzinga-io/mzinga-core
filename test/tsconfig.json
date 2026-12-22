@@ -6,7 +6,13 @@
     "outDir": "./dist" /* Specify an output folder for all emitted files. */,
     "rootDir": "../" /* Specify the root folder within your source files. */
   },
-  "exclude": ["dist", "build", "node_modules", ".eslintrc.js"],
+  "exclude": [
+    "dist",
+    "build",
+    "node_modules",
+    ".eslintrc.js",
+    "generated-types" /* Type-level test with its own tsconfigs (pnpm test:types). */
+  ],
   "include": [
     "src/**/*.ts",
     "src/**/*.tsx",

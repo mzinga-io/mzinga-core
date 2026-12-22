@@ -11,6 +11,7 @@
     "esModuleInterop": true /* Enables emit interoperability between CommonJS and ES Modules via creation of namespace objects for all imports. Implies 'allowSyntheticDefaultImports'. */,
     "forceConsistentCasingInFileNames": true /* Disallow inconsistently-cased references to the same file. */,
     "jsx": "react" /* Specify JSX code generation: 'preserve', 'react-native', or 'react'. */,
+    "noUncheckedSideEffectImports": false /* TypeScript 6+ default is true: keep the 5.x behaviour for the .scss/.css imports of the admin UI. */,
     "lib": ["dom", "dom.iterable", "esnext"],
     "noEmit": true /* Do not emit outputs. */,
     /* Concatenate and emit output to single file. */
@@ -33,20 +34,12 @@
   "references": [
     // if your tsconfig is something different
     { "path": "./packages/db-mongodb" },
-    { "path": "./packages/db-postgres" },
-    { "path": "./packages/live-preview" },
-    { "path": "./packages/live-preview-react" },
     { "path": "./packages/mzinga" },
     { "path": "./packages/plugin-cloud-storage" },
-    { "path": "./packages/plugin-cloud" },
+    { "path": "./packages/plugin-export-collections" },
     { "path": "./packages/plugin-form-builder" },
-    { "path": "./packages/plugin-nested-docs" },
-    { "path": "./packages/plugin-redirects" },
-    { "path": "./packages/plugin-relationship-object-ids" },
-    { "path": "./packages/plugin-search" },
+    { "path": "./packages/plugin-oidc" },
     { "path": "./packages/plugin-seo" },
-    { "path": "./packages/plugin-stripe" },
-    { "path": "./packages/richtext-slate" },
-    { "path": "./packages/richtext-lexical" }
+    { "path": "./packages/richtext-slate" }
   ]
 }

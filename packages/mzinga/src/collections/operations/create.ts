@@ -4,9 +4,10 @@ import crypto from 'crypto'
 import fs from 'fs'
 import { promisify } from 'util'
 
-import type { GeneratedTypes } from '../..'
-import type { PayloadRequest } from '../../express/types'
+import type { TypedCollections } from '../..'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type {
   AfterChangeHook,
   BeforeOperationHook,
@@ -34,28 +35,41 @@ import { buildAfterOperation } from './utils'
 
 const unlinkFile = promisify(fs.unlink)
 
-export type CreateUpdateType = { [field: number | string | symbol]: unknown }
+// `any`, not `unknown`: generated document types are interfaces, which only match an index
+// signature of `any`.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type CreateUpdateType = { [field: number | string | symbol]: any }
+
+/**
+ * The `data` of a create: the document, where the fields Mzinga fills in (`id`, timestamps and
+ * upload `sizes`, the ones the collection has) are optional.
+ */
+export type CreateData<T> = MarkOptional<
+  T,
+  Extract<'createdAt' | 'id' | 'sizes' | 'updatedAt', keyof T>
+>
 
 export type Arguments<T extends CreateUpdateType> = {
   autosave?: boolean
   collection: Collection
-  data: MarkOptional<T, 'createdAt' | 'id' | 'sizes' | 'updatedAt'>
+  data: CreateData<T>
   depth?: number
   disableVerificationEmail?: boolean
   draft?: boolean
   overrideAccess?: boolean
   overwriteExistingFiles?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
 }
 
-async function create<TSlug extends keyof GeneratedTypes['collections']>(
-  incomingArgs: Arguments<GeneratedTypes['collections'][TSlug]>,
-): Promise<GeneratedTypes['collections'][TSlug]> {
+async function create<TSlug extends keyof TypedCollections>(
+  incomingArgs: Arguments<TypedCollections[TSlug]>,
+): Promise<TypedCollections[TSlug]> {
   let args = incomingArgs
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(args.req)
+    shouldCommit = await initTransaction(args.req)
 
     // /////////////////////////////////////
     // beforeOperation - Collection
@@ -364,7 +378,7 @@ async function create<TSlug extends keyof GeneratedTypes['collections']>(
     // afterOperation - Collection
     // /////////////////////////////////////
 
-    result = await buildAfterOperation<GeneratedTypes['collections'][TSlug]>({
+    result = await buildAfterOperation<TypedCollections[TSlug]>({
       args,
       collection: collectionConfig,
       operation: 'create',
@@ -377,12 +391,12 @@ async function create<TSlug extends keyof GeneratedTypes['collections']>(
     // Return results
     // /////////////////////////////////////
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

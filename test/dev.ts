@@ -1,12 +1,11 @@
+import { randomUUID as uuid } from 'crypto'
 import * as dotenv from 'dotenv'
 import express from 'express'
 import fs from 'fs'
 import path from 'path'
-import { v4 as uuid } from 'uuid'
 
 import payload from '../packages/mzinga/src'
 import { prettySyncLoggerDestination } from '../packages/mzinga/src/utilities/logger'
-import { startLivePreviewDemo } from './live-preview/startLivePreviewDemo'
 
 dotenv.config()
 
@@ -33,17 +32,17 @@ if (!fs.existsSync(configPath)) {
   process.exit(1)
 }
 
-process.env.PAYLOAD_CONFIG_PATH = configPath
+process.env.MZINGA_CONFIG_PATH = configPath
 
 // Default to true unless explicitly set to false
-if (process.env.PAYLOAD_DROP_DATABASE === 'false') {
-  process.env.PAYLOAD_DROP_DATABASE = 'false'
+if (process.env.MZINGA_DROP_DATABASE === 'false') {
+  process.env.MZINGA_DROP_DATABASE = 'false'
 } else {
-  process.env.PAYLOAD_DROP_DATABASE = 'true'
+  process.env.MZINGA_DROP_DATABASE = 'true'
 }
 
 if (process.argv.includes('--no-auto-login') && process.env.NODE_ENV !== 'production') {
-  process.env.PAYLOAD_PUBLIC_DISABLE_AUTO_LOGIN = 'true'
+  process.env.MZINGA_PUBLIC_DISABLE_AUTO_LOGIN = 'true'
 }
 
 const expressApp = express()
@@ -52,14 +51,14 @@ const startDev = async () => {
   await payload.init({
     email: {
       fromAddress: 'hello@mzinga.io',
-      fromName: 'Payload',
+      fromName: 'Mzinga',
       logMockCredentials: false,
     },
     express: expressApp,
     secret: uuid(),
     ...prettySyncLogger,
     onInit: async (payload) => {
-      payload.logger.info('Payload Dev Server Initialized')
+      payload.logger.info('Mzinga dev server initialised')
     },
   })
 
@@ -71,12 +70,6 @@ const startDev = async () => {
   const externalRouter = express.Router()
 
   externalRouter.use(payload.authenticate)
-
-  if (testSuiteDir === 'live-preview') {
-    await startLivePreviewDemo({
-      payload,
-    })
-  }
 
   expressApp.listen(3000, async () => {
     payload.logger.info(`Admin URL on http://localhost:3000${payload.getAdminURL()}`)

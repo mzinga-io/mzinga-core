@@ -4,8 +4,9 @@ import jwt from 'jsonwebtoken'
 import url from 'url'
 
 import type { BeforeOperationHook, Collection } from '../../collections/config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 
 import { buildAfterOperation } from '../../collections/operations/utils'
 import { Forbidden } from '../../errors'
@@ -24,15 +25,16 @@ export type Result = {
 
 export type Arguments = {
   collection: Collection
-  req: PayloadRequest
+  req: MzingaRequest
   res?: Response
 }
 
 async function refresh(incomingArgs: Arguments): Promise<Result> {
   let args = incomingArgs
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(args.req)
+    shouldCommit = await initTransaction(args.req)
 
     // /////////////////////////////////////
     // beforeOperation - Collection
@@ -166,12 +168,12 @@ async function refresh(incomingArgs: Arguments): Promise<Result> {
       delete result.refreshedToken
     }
 
-    if (shouldCommit) await commitTransaction(args.req)
-
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

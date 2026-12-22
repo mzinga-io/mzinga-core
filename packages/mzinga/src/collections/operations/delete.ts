@@ -1,9 +1,8 @@
-import httpStatus from 'http-status'
-
-import type { GeneratedTypes } from '../..'
+import type { TypedCollections } from '../..'
 import type { AccessResult } from '../../config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { BeforeOperationHook, Collection } from '../config/types'
 
 import executeAccess from '../../auth/executeAccess'
@@ -14,6 +13,7 @@ import { afterRead } from '../../fields/hooks/afterRead'
 import { deleteUserPreferences } from '../../preferences/deleteUserPreferences'
 import { deleteAssociatedFiles } from '../../uploads/deleteAssociatedFiles'
 import { commitTransaction } from '../../utilities/commitTransaction'
+import httpStatus from '../../utilities/httpStatus'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import { deleteCollectionVersions } from '../../versions/deleteCollectionVersions'
@@ -23,24 +23,25 @@ export type Arguments = {
   collection: Collection
   depth?: number
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
   where: Where
 }
 
-async function deleteOperation<TSlug extends keyof GeneratedTypes['collections']>(
+async function deleteOperation<TSlug extends keyof TypedCollections>(
   incomingArgs: Arguments,
 ): Promise<{
-  docs: GeneratedTypes['collections'][TSlug][]
+  docs: TypedCollections[TSlug][]
   errors: {
-    id: GeneratedTypes['collections'][TSlug]['id']
+    id: TypedCollections[TSlug]['id']
     message: string
   }[]
 }> {
   let args = incomingArgs
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(args.req)
+    shouldCommit = await initTransaction(args.req)
     // /////////////////////////////////////
     // beforeOperation - Collection
     // /////////////////////////////////////
@@ -112,10 +113,10 @@ async function deleteOperation<TSlug extends keyof GeneratedTypes['collections']
     }
     let docs
     if (collectionConfig?.db?.find) {
-      const result = await collectionConfig.db.find<GeneratedTypes['collections'][TSlug]>(dbArgs)
+      const result = await collectionConfig.db.find<TypedCollections[TSlug]>(dbArgs)
       docs = result.docs
     } else {
-      const result = await payload.db.find<GeneratedTypes['collections'][TSlug]>(dbArgs)
+      const result = await payload.db.find<TypedCollections[TSlug]>(dbArgs)
       docs = result.docs
     }
 
@@ -270,19 +271,19 @@ async function deleteOperation<TSlug extends keyof GeneratedTypes['collections']
     // afterOperation - Collection
     // /////////////////////////////////////
 
-    result = await buildAfterOperation<GeneratedTypes['collections'][TSlug]>({
+    result = await buildAfterOperation<TypedCollections[TSlug]>({
       args,
       collection: collectionConfig,
       operation: 'delete',
       result,
     })
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

@@ -1,6 +1,6 @@
 import type { PaginateOptions } from 'mongoose'
 import type { FindGlobalVersions } from 'mzinga/database'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import { flattenWhereToOperators } from 'mzinga/database'
 import { buildVersionGlobalFields } from 'mzinga/versions'
@@ -8,6 +8,7 @@ import { buildVersionGlobalFields } from 'mzinga/versions'
 import type { MongooseAdapter } from '.'
 
 import { buildSortParam } from './queries/buildSortParam'
+import { countNear } from './utilities/countNear'
 import sanitizeInternalFields from './utilities/sanitizeInternalFields'
 import { withSession } from './withSession'
 
@@ -19,7 +20,7 @@ export const findGlobalVersions: FindGlobalVersions = async function findGlobalV
     locale,
     page,
     pagination,
-    req = {} as PayloadRequest,
+    req = {} as MzingaRequest,
     skip,
     sort: sortArg,
     where,
@@ -62,9 +63,9 @@ export const findGlobalVersions: FindGlobalVersions = async function findGlobalV
   })
 
   // useEstimatedCount is faster, but not accurate, as it ignores any filters. It is thus set to true if there are no filters.
-  const useEstimatedCount = hasNearConstraint || !query || Object.keys(query).length === 0
+  // Queries with `near` are counted by countNear below.
+  const useEstimatedCount = !hasNearConstraint && (!query || Object.keys(query).length === 0)
   const paginationOptions: PaginateOptions = {
-    forceCountFn: hasNearConstraint,
     lean: true,
     leanWithId: true,
     offset: skip,
@@ -82,6 +83,10 @@ export const findGlobalVersions: FindGlobalVersions = async function findGlobalV
       locale: locale && locale !== 'all' && locale !== '*' ? locale : defaultLocale,
       ...this.collation,
     }
+  }
+
+  if (hasNearConstraint) {
+    paginationOptions.useCustomCountFn = () => countNear(Model, query, paginationOptions.collation)
   }
 
   if (!useEstimatedCount && Object.keys(query).length === 0 && this.disableIndexHints !== true) {

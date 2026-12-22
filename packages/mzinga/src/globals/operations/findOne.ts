@@ -1,12 +1,13 @@
 import type { AccessResult } from '../../config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { SanitizedGlobalConfig } from '../config/types'
 
 import executeAccess from '../../auth/executeAccess'
 import { afterRead } from '../../fields/hooks/afterRead'
 import { commitTransaction } from '../../utilities/commitTransaction'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import replaceWithDraftIfAvailable from '../../versions/drafts/replaceWithDraftIfAvailable'
 
@@ -16,7 +17,7 @@ type Args = {
   globalConfig: SanitizedGlobalConfig
   locale?: string
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
   slug: string
 }
@@ -33,8 +34,9 @@ async function findOne<T extends Record<string, unknown>>(args: Args): Promise<T
     showHiddenFields,
   } = args
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await joinTransaction(req)
 
     // /////////////////////////////////////
     // Retrieve and execute access
@@ -128,16 +130,16 @@ async function findOne<T extends Record<string, unknown>>(args: Args): Promise<T
     // Return results
     // /////////////////////////////////////
 
-    if (shouldCommit) await commitTransaction(req)
-
     // /////////////////////////////////////
     // Return results
     // /////////////////////////////////////
 
     return doc
   } catch (error: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 

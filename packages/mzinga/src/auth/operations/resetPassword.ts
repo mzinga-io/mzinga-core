@@ -3,7 +3,8 @@ import type { Response } from 'express'
 import jwt from 'jsonwebtoken'
 
 import type { Collection } from '../../collections/config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 
 import { APIError } from '../../errors'
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -27,7 +28,7 @@ export type Arguments = {
   }
   depth?: number
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   res?: Response
 }
 
@@ -51,8 +52,9 @@ async function resetPassword(args: Arguments): Promise<Result> {
     req,
   } = args
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await initTransaction(req)
 
     // /////////////////////////////////////
     // Reset Password
@@ -123,15 +125,15 @@ async function resetPassword(args: Arguments): Promise<Result> {
       overrideAccess,
       req,
     })
-    if (shouldCommit) await commitTransaction(req)
-
     return {
       token: collectionConfig.auth.removeTokenFromResponses ? undefined : token,
       user: fullUser,
     }
   } catch (error: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 

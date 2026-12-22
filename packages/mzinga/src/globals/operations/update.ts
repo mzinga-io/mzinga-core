@@ -1,8 +1,10 @@
 import type { DeepPartial } from 'ts-essentials'
 
-import type { GeneratedTypes } from '../..'
-import type { PayloadRequest } from '../../express/types'
+import type { TypedGlobals } from '../..'
+import type { CreateUpdateType } from '../../collections/operations/create'
+import type { MzingaRequest } from '../../express/types'
 import type { Where } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { SanitizedGlobalConfig } from '../config/types'
 
 import executeAccess from '../../auth/executeAccess'
@@ -16,21 +18,21 @@ import { killTransaction } from '../../utilities/killTransaction'
 import { getLatestGlobalVersion } from '../../versions/getLatestGlobalVersion'
 import { saveVersion } from '../../versions/saveVersion'
 
-type Args<T extends { [field: number | string | symbol]: unknown }> = {
+type Args<T extends CreateUpdateType> = {
   autosave?: boolean
   data: DeepPartial<Omit<T, 'id'>>
   depth?: number
   draft?: boolean
   globalConfig: SanitizedGlobalConfig
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
   slug: string
 }
 
-async function update<TSlug extends keyof GeneratedTypes['globals']>(
-  args: Args<GeneratedTypes['globals'][TSlug]>,
-): Promise<GeneratedTypes['globals'][TSlug]> {
+async function update<TSlug extends keyof TypedGlobals>(
+  args: Args<TypedGlobals[TSlug]>,
+): Promise<TypedGlobals[TSlug]> {
   const {
     slug,
     autosave,
@@ -43,8 +45,9 @@ async function update<TSlug extends keyof GeneratedTypes['globals']>(
     showHiddenFields,
   } = args
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await initTransaction(req)
 
     let { data } = args
 
@@ -283,12 +286,12 @@ async function update<TSlug extends keyof GeneratedTypes['globals']>(
     // Return results
     // /////////////////////////////////////
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 

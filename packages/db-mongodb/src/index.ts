@@ -29,6 +29,8 @@ import { findVersions } from './findVersions'
 import { init } from './init'
 import { migrateFresh } from './migrateFresh'
 import { queryDrafts } from './queryDrafts'
+import { registerCollection, unregisterCollection } from './registerCollection'
+import { serializeBySession } from './serializeBySession'
 import { beginTransaction } from './transactions/beginTransaction'
 import { commitTransaction } from './transactions/commitTransaction'
 import { rollbackTransaction } from './transactions/rollbackTransaction'
@@ -88,7 +90,7 @@ export interface Args {
   globals?: {
     schemaOptions?: SchemaOptions
   }
-  /** Set to false to disable the automatic JSON stringify/parse of data queried by MongoDB. For example, if you have data not tracked by Payload such as `Date` fields and similar, you can use this option to ensure that existing `Date` properties remain as `Date` and not strings. */
+  /** Set to false to disable the automatic JSON stringify/parse of data queried by MongoDB. For example, if you have data not tracked by Mzinga such as `Date` fields and similar, you can use this option to ensure that existing `Date` properties remain as `Date` and not strings. */
   jsonParse?: boolean
   migrationDir?: string
   /** Define default Mongoose schema options for all schemas created.
@@ -127,7 +129,8 @@ type MongooseAdapterResult = (args: { payload: Payload }) => MongooseAdapter
 
 declare module 'mzinga' {
   export interface DatabaseAdapter
-    extends Omit<BaseDatabaseAdapter, 'sessions'>,
+    extends
+      Omit<BaseDatabaseAdapter, 'sessions'>,
       Omit<Args, 'collections' | 'globals' | 'migrationDir'> {
     collectionOptions: {
       [slug: string]: {
@@ -179,7 +182,7 @@ export function mongooseAdapter({
       collections: {},
       connectOptions: connectOptions || {},
       connection: undefined,
-      count,
+      count: serializeBySession(count),
       disableIndexHints,
       globals: undefined,
       globalsOptions: globals || {},
@@ -195,31 +198,33 @@ export function mongooseAdapter({
       beginTransaction: transactionOptions ? beginTransaction : undefined,
       commitTransaction,
       connect,
-      create,
-      createGlobal,
-      createGlobalVersion,
+      create: serializeBySession(create),
+      createGlobal: serializeBySession(createGlobal),
+      createGlobalVersion: serializeBySession(createGlobalVersion),
       createMigration,
-      createVersion,
+      createVersion: serializeBySession(createVersion),
       defaultIDType: 'text',
-      deleteMany,
-      deleteOne,
-      deleteVersions,
+      deleteMany: serializeBySession(deleteMany),
+      deleteOne: serializeBySession(deleteOne),
+      deleteVersions: serializeBySession(deleteVersions),
       destroy,
-      find,
-      findGlobal,
-      findGlobalVersions,
-      findOne,
-      findVersions,
+      find: serializeBySession(find),
+      findGlobal: serializeBySession(findGlobal),
+      findGlobalVersions: serializeBySession(findGlobalVersions),
+      findOne: serializeBySession(findOne),
+      findVersions: serializeBySession(findVersions),
       init,
       migrateFresh,
       migrationDir,
       payload,
-      queryDrafts,
+      queryDrafts: serializeBySession(queryDrafts),
+      registerCollection,
       rollbackTransaction,
-      updateGlobal,
-      updateGlobalVersion,
-      updateOne,
-      updateVersion,
+      unregisterCollection,
+      updateGlobal: serializeBySession(updateGlobal),
+      updateGlobalVersion: serializeBySession(updateGlobalVersion),
+      updateOne: serializeBySession(updateOne),
+      updateVersion: serializeBySession(updateVersion),
     })
   }
 
@@ -230,7 +235,7 @@ export function mongooseAdapter({
  * Attempt to find migrations directory.
  *
  * Checks for the following directories in order:
- * - `migrationDir` argument from Payload config
+ * - `migrationDir` argument from Mzinga config
  * - `src/migrations`
  * - `dist/migrations`
  * - `migrations`

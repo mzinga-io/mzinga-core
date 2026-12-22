@@ -1,7 +1,10 @@
 {
   "name": "@mzinga/db-mongodb",
   "version": "1.0.8-PullRequest0089.16",
-  "description": "The officially supported MongoDB database adapter for MZinga",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "description": "The officially supported MongoDB database adapter for Mzinga",
   "repository": {
     "type": "git",
     "url": "https://github.com/mzinga-io/mzinga-core.git",
@@ -11,39 +14,35 @@
   "homepage": "https://mzinga.io",
   "author": {
     "email": "info@mzinga.io",
-    "name": "MZinga",
+    "name": "Mzinga",
     "url": "https://mzinga.io"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "pnpm build:swc && pnpm build:types",
-    "build:swc": "swc ./src -d ./dist --config-file .swcrc",
+    "build:swc": "swc ./src -d ./dist --strip-leading-paths --config-file .swcrc --ignore \"**/*.spec.ts\" --ignore \"**/*.spec.tsx\" --ignore \"**/*.spec.js\"",
     "build:types": "tsc --emitDeclarationOnly --outDir dist",
     "clean": "rimraf {dist,*.tsbuildinfo}",
     "prepublishOnly": "pnpm clean && pnpm build",
     "version": "npm version"
   },
   "dependencies": {
-    "bson-objectid": "2.0.4",
     "deepmerge": "4.3.1",
-    "get-port": "5.1.1",
-    "http-status": "1.6.2",
-    "mongoose": "6.13.13",
+    "mongoose": "9.13.6",
     "mongoose-aggregate-paginate-v2": "1.1.5",
-    "mongoose-paginate-v2": "1.7.22",
-    "prompts": "2.4.2",
-    "uuid": "11.0.0"
+    "mongoose-paginate-v2": "1.9.5",
+    "prompts": "2.4.2"
   },
   "devDependencies": {
     "@mzinga/eslint-config": "workspace:*",
     "@types/mongoose-aggregate-paginate-v2": "1.1.2",
-    "mongodb": "4.17.2",
-    "mongodb-memory-server": "^10",
+    "mongodb": "7.9.1",
+    "mongodb-memory-server": "^12",
     "mzinga": "workspace:*"
   },
   "peerDependencies": {
-    "mzinga": "^0.1.0"
+    "mzinga": "workspace:^"
   },
   "publishConfig": {
     "main": "./dist/index.js",

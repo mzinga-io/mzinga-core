@@ -1,8 +1,8 @@
-import { useModal } from '@faceless-ui/modal'
 import React from 'react'
 
 import type { Block, Labels } from '../../../../../fields/config/types'
 
+import { useModal } from '../../../../utilities/esm/facelessModal'
 import { ArrayAction } from '../../../elements/ArrayAction'
 import { useDrawerSlug } from '../../../elements/Drawer/useDrawerSlug'
 import { BlocksDrawer } from './BlocksDrawer'

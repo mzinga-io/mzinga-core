@@ -2,24 +2,19 @@ import path from 'path'
 
 import type { Config, SanitizedConfig } from '../packages/mzinga/src/config/types'
 
-import { viteBundler } from '../packages/bundler-vite/src'
 import { webpackBundler } from '../packages/bundler-webpack/src'
 import { mongooseAdapter } from '../packages/db-mongodb/src'
-import { postgresAdapter } from '../packages/db-postgres/src'
 import { buildConfig as buildPayloadConfig } from '../packages/mzinga/src/config/build'
 import { slateEditor } from '../packages/richtext-slate/src'
 
-// process.env.PAYLOAD_DATABASE = 'postgres'
-
 const bundlerAdapters = {
-  vite: viteBundler(),
   webpack: webpackBundler(),
 }
 
 const [testSuiteDir] = process.argv.slice(4)
 const migrationDir = path.resolve(
-  (process.env.PAYLOAD_CONFIG_PATH
-    ? path.join(process.env.PAYLOAD_CONFIG_PATH, '..')
+  (process.env.MZINGA_CONFIG_PATH
+    ? path.join(process.env.MZINGA_CONFIG_PATH, '..')
     : testSuiteDir) || __dirname,
   'migrations',
 )
@@ -27,36 +22,9 @@ const migrationDir = path.resolve(
 const databaseAdapters = {
   mongoose: mongooseAdapter({
     migrationDir,
-    url: 'mongodb://127.0.0.1/payloadtests',
+    url: 'mongodb://127.0.0.1/mzingatests',
     collation: {
       strength: 1,
-    },
-  }),
-  postgres: postgresAdapter({
-    migrationDir,
-    pool: {
-      connectionString: process.env.POSTGRES_URL || 'postgres://127.0.0.1:5432/payloadtests',
-    },
-  }),
-  'postgres-custom-schema': postgresAdapter({
-    migrationDir,
-    pool: {
-      connectionString: process.env.POSTGRES_URL || 'postgres://127.0.0.1:5432/payloadtests',
-    },
-    schemaName: 'custom',
-  }),
-  'postgres-uuid': postgresAdapter({
-    idType: 'uuid',
-    migrationDir,
-    pool: {
-      connectionString: process.env.POSTGRES_URL || 'postgres://127.0.0.1:5432/payloadtests',
-    },
-  }),
-  supabase: postgresAdapter({
-    migrationDir,
-    pool: {
-      connectionString:
-        process.env.POSTGRES_URL || 'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
     },
   }),
 }
@@ -77,7 +45,7 @@ export function buildConfigWithDefaults(testConfig?: Partial<Config>): Promise<S
 
   config.admin = {
     autoLogin:
-      process.env.PAYLOAD_PUBLIC_DISABLE_AUTO_LOGIN === 'true'
+      process.env.MZINGA_PUBLIC_DISABLE_AUTO_LOGIN === 'true'
         ? false
         : {
             email: 'contact@mzinga.io',
@@ -107,10 +75,6 @@ export function buildConfigWithDefaults(testConfig?: Partial<Config>): Promise<S
           ...existingConfig.resolve,
           alias: {
             ...existingConfig.resolve?.alias,
-            [path.resolve(__dirname, '../packages/bundler-vite/src/index')]: path.resolve(
-              __dirname,
-              '../packages/bundler-vite/mock.js',
-            ),
             [path.resolve(__dirname, '../packages/bundler-webpack/src/index')]: path.resolve(
               __dirname,
               '../packages/bundler-webpack/src/mocks/emptyModule.js',
@@ -118,10 +82,6 @@ export function buildConfigWithDefaults(testConfig?: Partial<Config>): Promise<S
             [path.resolve(__dirname, '../packages/db-mongodb/src/index')]: path.resolve(
               __dirname,
               '../packages/mzinga/src/bundlers/mocks/db-mongodb.js',
-            ),
-            [path.resolve(__dirname, '../packages/db-postgres/src/index')]: path.resolve(
-              __dirname,
-              '../packages/mzinga/src/bundlers/mocks/db-postgres.js',
             ),
             react: path.resolve(__dirname, '../packages/mzinga/node_modules/react'),
           },

@@ -1,0 +1,93 @@
+name: docs
+
+# Builds the documentation site (website/, content from docs/) and publishes it to
+# GitHub Pages at https://docs.mzinga.io.
+#
+# Only the 2.0 docs are published. Until 2.0 GA they deploy from release/2.0; when
+# release/2.0 is merged into main at GA, replace 'release/2.0' with 'main' below (in
+# `on.push.branches` and in the deploy job's `if`), and in website/docusaurus.config.ts
+# (`editBranch`). Only one branch must deploy: both write to the same Pages site.
+#
+# The custom domain (docs.mzinga.io) is set in the repository's Settings > Pages, with
+# "GitHub Actions" as the source. Deployments from Actions ignore CNAME files, so the
+# site has none.
+
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'website/**'
+      - '.github/workflows/docs.yml'
+  push:
+    branches: ['release/2.0']
+    paths:
+      - 'docs/**'
+      - 'website/**'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v7
+
+      # Version from the packageManager field of the root package.json.
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          # website/ has its own lockfile, outside the pnpm workspace.
+          package-manager-cache: false
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-workspace
+
+      - name: Type check
+        run: pnpm typecheck
+
+      # Fails on broken links and anchors (onBrokenLinks/onBrokenAnchors: 'throw').
+      - name: Build
+        run: pnpm build
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/release/2.0'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: website/build
+
+  deploy:
+    needs: build
+    # Pull requests only build. Pushes and manual runs deploy from release/2.0 only.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/release/2.0'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,7 +1,7 @@
 import React, { useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import useHotkey from '../../../hooks/useHotkey'
+import { useSaveHotkey } from '../../../hooks/useSaveHotkey'
 import { useForm, useFormModified } from '../../forms/Form/context'
 import FormSubmit from '../../forms/Submit'
 import { useConfig } from '../../utilities/Config'
@@ -30,18 +30,7 @@ const DefaultSaveDraftButton: React.FC<DefaultSaveDraftButtonProps> = ({
   const ref = useRef<HTMLButtonElement>(null)
   const editDepth = useEditDepth()
 
-  useHotkey({ cmdCtrlKey: true, editDepth, keyCodes: ['s'] }, (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-
-    if (disabled) {
-      return
-    }
-
-    if (ref?.current) {
-      ref.current.click()
-    }
-  })
+  useSaveHotkey({ disabled, editDepth, onSave: () => ref.current?.click() })
 
   return (
     <FormSubmit

@@ -1,11 +1,11 @@
 import type { NextFunction, Response } from 'express'
 
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 
 import me from '../operations/me'
 
 export default async function meHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<any> {

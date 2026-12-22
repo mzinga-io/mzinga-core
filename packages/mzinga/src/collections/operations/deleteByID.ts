@@ -1,6 +1,7 @@
-import type { GeneratedTypes } from '../..'
-import type { PayloadRequest } from '../../express/types'
+import type { TypedCollections } from '../..'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { BeforeOperationHook, Collection } from '../config/types'
 
 import executeAccess from '../../auth/executeAccess'
@@ -21,17 +22,18 @@ export type Arguments = {
   depth?: number
   id: number | string
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
 }
 
-async function deleteByID<TSlug extends keyof GeneratedTypes['collections']>(
+async function deleteByID<TSlug extends keyof TypedCollections>(
   incomingArgs: Arguments,
 ): Promise<Document> {
   let args = incomingArgs
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(args.req)
+    shouldCommit = await initTransaction(args.req)
 
     // /////////////////////////////////////
     // beforeOperation - Collection
@@ -216,7 +218,7 @@ async function deleteByID<TSlug extends keyof GeneratedTypes['collections']>(
     // afterOperation - Collection
     // /////////////////////////////////////
 
-    result = await buildAfterOperation<GeneratedTypes['collections'][TSlug]>({
+    result = await buildAfterOperation<TypedCollections[TSlug]>({
       args,
       collection: collectionConfig,
       operation: 'deleteByID',
@@ -227,12 +229,12 @@ async function deleteByID<TSlug extends keyof GeneratedTypes['collections']>(
     // 8. Return results
     // /////////////////////////////////////
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

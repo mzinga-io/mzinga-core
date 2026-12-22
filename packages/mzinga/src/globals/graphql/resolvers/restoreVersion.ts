@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Document } from '../../../types'
 import type { SanitizedGlobalConfig } from '../../config/types'
 
@@ -13,7 +13,7 @@ type Resolver = (
     id: number | string
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
 ) => Promise<Document>
@@ -23,7 +23,7 @@ export default function restoreVersionResolver(globalConfig: SanitizedGlobalConf
       id: args.id,
       depth: 0,
       globalConfig,
-      req: isolateObjectProperty<PayloadRequest>(context.req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(context.req, 'transactionID'),
     }
 
     const result = await restoreVersion(options)

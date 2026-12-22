@@ -2,26 +2,26 @@
 title: Plugins
 label: Overview
 order: 10
-desc: Plugins provide a great way to modularize Payload functionalities into easy-to-use enhancements and extensions of your Payload apps.
-keywords: plugins, config, configuration, extensions, custom, documentation, Content Management System, cms, headless, javascript, node, react, express
+desc: Plugins provide a great way to modularize Mzinga functionalities into easy-to-use enhancements and extensions of your Mzinga apps.
+keywords: plugins, config, configuration, extensions, custom, documentation, Data API, headless CMS, javascript, node, react, express
 ---
 
-Payload comes with a built-in Plugins infrastructure that allows developers to build their own modular and easily reusable sets of functionality.
+Mzinga comes with a built-in Plugins infrastructure that allows developers to build their own modular and easily reusable sets of functionality.
 
 <Banner type="success">
-  Because we rely on a simple config-based structure, Payload plugins simply take in a user's
+  Because we rely on a simple config-based structure, Mzinga plugins simply take in a user's
   existing config and return a modified config with new fields, hooks, collections, admin views, or
   anything else you can think of.
 </Banner>
 
-Writing plugins is no more complex than writing regular JavaScript. If you know how [spread syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax) works and are up to speed with Payload concepts, writing a plugin will be a breeze.
+Writing plugins is no more complex than writing regular JavaScript. If you know how [spread syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax) works and are up to speed with Mzinga concepts, writing a plugin will be a breeze.
 
 **Example use cases:**
 
 - Automatically sync data from a specific collection to HubSpot or a similar CRM when data is added or changes
 - Add password-protection functionality to certain documents
-- Add a full e-commerce backend to any Payload app
-- Add custom reporting views to Payload's admin panel
+- Add a full e-commerce backend to any Mzinga app
+- Add custom reporting views to Mzinga's admin panel
 - Encrypt specific collections' data
 - Add a full form builder implementation
 - Integrate all `upload`-enabled collections with a third-party file host like S3 or Cloudinary
@@ -29,22 +29,21 @@ Writing plugins is no more complex than writing regular JavaScript. If you know 
 
 ### How to install plugins
 
-The base Payload config allows for a `plugins` property which takes an `array` of [`Plugins`](https://github.com/mzinga-io/mzinga-core/blob/main/packages/mzinga/src/config/types.ts).
+The base Mzinga config allows for a `plugins` property which takes an `array` of [`Plugins`](https://github.com/mzinga-io/mzinga-core/blob/main/packages/mzinga/src/config/types.ts).
 
-```js
-import { buildConfig } from 'payload/config'
-// note: these plugins are not real (yet?)
-import addLastModified from 'payload-add-last-modified'
-import passwordProtect from 'payload-password-protect'
-import { mongooseAdapter } from '@mzinga/db-mongodb'
-import { postgresAdapter } from '@mzinga/db-postgres'
-
-import { viteBundler } from '@mzinga/bundler-vite'
+```ts
 import { webpackBundler } from '@mzinga/bundler-webpack'
-
+import { mongooseAdapter } from '@mzinga/db-mongodb'
+import { slateEditor } from '@mzinga/richtext-slate'
+import { buildConfig } from 'mzinga/config'
+// note: these plugins are not real
+import addLastModified from 'my-last-modified-plugin'
+import passwordProtect from 'my-password-protect-plugin'
 
 const config = buildConfig({
-  bundler: webpackBundler() // or viteBundler(),
+  admin: {
+    bundler: webpackBundler(),
+  },
   collections: [
     {
       slug: 'pages',
@@ -62,7 +61,10 @@ const config = buildConfig({
       ],
     },
   ],
-  db: mongooseAdapter({}) // or postgresAdapter({})
+  db: mongooseAdapter({
+    url: process.env.DATABASE_URI,
+  }),
+  editor: slateEditor({}),
   plugins: [
     // Many plugins require options to be passed.
     // In the following example, we call the function
@@ -84,16 +86,16 @@ export default config
 
 #### When Plugins are initialized
 
-Payload Plugins are executed _after_ the incoming config is validated, but before it is sanitized and had default options merged in.
+Mzinga Plugins are executed _after_ the incoming config is validated, but before it is sanitized and had default options merged in.
 
 After all plugins are executed, the full config with all plugins will be sanitized.
 
 ## Simple example
 
-Here is an example for how to automatically add a `lastModifiedBy` field to all Payload collections using a Plugin written in TypeScript.
+Here is an example for how to automatically add a `lastModifiedBy` field to all Mzinga collections using a Plugin written in TypeScript.
 
 ```ts
-import { Config, Plugin } from 'payload/config'
+import { Config, Plugin } from 'mzinga/config'
 
 const addLastModified: Plugin = (incomingConfig: Config): Config => {
   // Find all incoming auth-enabled collections
@@ -144,10 +146,22 @@ export default addLastModified
 
 ### Available Plugins
 
-Payload supports both official plugins, maintained by the Payload team, and community plugins, developed by external contributors.
+Mzinga supports both official plugins, maintained by the Mzinga team, and community plugins, developed by external contributors.
 
-You can discover existing plugins by browsing the `payload-plugin` topic on [GitHub](https://github.com/topics/payload-plugin). These plugins offer a wide range of functionality. Some are maintained by the Payload team, while others are community-built. While we encourage users to explore them, please note that only official plugins are maintained and supported by the Payload team. For community plugins, support may vary as they are developed and maintained independently.
+#### Official plugins
 
-For maintainers building plugins for others to use, please add the topic to help others find it. If you would like one to be built by the core Payload team, [open a Feature Request](https://github.com/mzinga-io/mzinga-core/discussions) in our GitHub Discussions board. We would be happy to review your code and maybe feature you and your plugin where appropriate.
+| Plugin                                                                                                                                 | Description                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [`@mzinga/plugin-oidc`](./oidc.mdx)                                                                                            | Log in to the admin panel and the APIs with an OpenID Connect provider |
+| [`@mzinga/plugin-export-collections`](./export-collections.mdx)                                                                | Export the documents of a collection as CSV or JSON from the list view |
+| [`@mzinga/plugin-form-builder`](./form-builder.mdx)                                                                            | Build forms in the admin panel and store their submissions             |
+| [`@mzinga/plugin-seo`](./seo.mdx)                                                                                              | Add SEO metadata fields, with previews and generation functions        |
+| [`@mzinga/plugin-cloud-storage`](https://github.com/mzinga-io/mzinga-core/tree/main/packages/plugin-cloud-storage)                     | Store uploads in Amazon S3, Azure Blob Storage or Google Cloud Storage |
 
-For a list of official plugins, check the [Payload monorepo](https://github.com/mzinga-io/mzinga-core/tree/main/packages).
+#### Community plugins
+
+You can discover existing plugins by browsing the `mzinga-plugin` topic on [GitHub](https://github.com/topics/mzinga-plugin). Plugins written for Payload v2 may work too, once their imports point to `mzinga`; plugins for later Payload versions don't. These plugins offer a wide range of functionality. Some are maintained by the Mzinga team, while others are community-built. While we encourage users to explore them, please note that only official plugins are maintained and supported by the Mzinga team. For community plugins, support may vary as they are developed and maintained independently.
+
+For maintainers building plugins for others to use, please add the topic to help others find it. If you would like one to be built by the core Mzinga team, [open a Feature Request](https://github.com/mzinga-io/mzinga-core/discussions) in our GitHub Discussions board. We would be happy to review your code and maybe feature you and your plugin where appropriate.
+
+For a list of official plugins, check the [Mzinga monorepo](https://github.com/mzinga-io/mzinga-core/tree/main/packages).

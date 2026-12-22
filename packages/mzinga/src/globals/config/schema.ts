@@ -1,11 +1,7 @@
 import joi from 'joi'
 
 import { endpointsSchema } from '../../config/schema'
-import {
-  componentSchema,
-  customViewSchema,
-  livePreviewSchema,
-} from '../../config/shared/componentSchema'
+import { componentSchema, customViewSchema } from '../../config/shared/componentSchema'
 
 const globalSchema = joi
   .object()
@@ -46,7 +42,6 @@ const globalSchema = joi
         .try(joi.string(), joi.object().pattern(joi.string(), [joi.string()])),
       hidden: joi.alternatives().try(joi.boolean(), joi.func()),
       hideAPIURL: joi.boolean(),
-      livePreview: joi.object(livePreviewSchema),
       preview: joi.func(),
     }),
     custom: joi.object().pattern(joi.string(), joi.any()),

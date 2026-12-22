@@ -1,5 +1,5 @@
 import type { UploadedFile } from 'express-fileupload'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 import type { SharpOptions } from 'sharp'
 
 import sharp from 'sharp'
@@ -18,7 +18,7 @@ type CropImageArgs = {
   dimensions: { height: number; width: number }
   file: UploadedFile
   heightInPixels: number
-  req?: PayloadRequest
+  req?: MzingaRequest
   widthInPixels: number
   withMetadata?: WithMetadata
 }

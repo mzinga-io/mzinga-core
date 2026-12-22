@@ -17,7 +17,7 @@ payload.init({
   mongoURL: process.env.MONGODB_URI,
   express: app,
   onInit: () => {
-    payload.logger.info(`Payload Admin URL: ${payload.getAdminURL()}`)
+    payload.logger.info(`Mzinga Admin URL: ${payload.getAdminURL()}`)
   },
 })
 

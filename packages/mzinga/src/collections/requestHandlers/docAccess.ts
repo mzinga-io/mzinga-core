@@ -1,20 +1,19 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
 import type { CollectionPermission, GlobalPermission } from '../../auth'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 
+import httpStatus from '../../utilities/httpStatus'
 import { docAccess } from '../operations/docAccess'
 
 export default async function docAccessRequestHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<Response<CollectionPermission | GlobalPermission> | void> {
   try {
     const accessResults = await docAccess({
-      id: req.params.id,
+      id: req.params.id as string,
       req,
     })
 

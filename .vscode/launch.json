@@ -16,7 +16,7 @@
       "request": "launch",
       "type": "node-terminal",
       "env": {
-        "PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER": "s3"
+        "MZINGA_PUBLIC_CLOUD_STORAGE_ADAPTER": "s3"
       }
     },
     {
@@ -30,13 +30,6 @@
       "command": "pnpm run dev fields",
       "cwd": "${workspaceFolder}",
       "name": "Run Dev Fields",
-      "request": "launch",
-      "type": "node-terminal"
-    },
-    {
-      "command": "pnpm run dev:postgres fields",
-      "cwd": "${workspaceFolder}",
-      "name": "Run Dev Postgres",
       "request": "launch",
       "type": "node-terminal"
     },
@@ -69,46 +62,10 @@
       "type": "node-terminal"
     },
     {
-      "command": "PAYLOAD_BUNDLER=vite pnpm run dev fields",
-      "cwd": "${workspaceFolder}",
-      "name": "Run Dev Fields (Vite)",
-      "request": "launch",
-      "type": "node-terminal",
-      "env": {
-        "NODE_ENV": "production"
-      }
-    },
-    {
-      "command": "pnpm run test:int live-preview",
-      "cwd": "${workspaceFolder}",
-      "name": "Live Preview Int Tests",
-      "request": "launch",
-      "type": "node-terminal"
-    },
-    {
-      "command": "pnpm run test:int plugin-search",
-      "cwd": "${workspaceFolder}",
-      "name": "Search Plugin Int Tests",
-      "request": "launch",
-      "type": "node-terminal"
-    },
-    {
       "command": "ts-node ./packages/mzinga/src/bin/index.ts build",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/fields/config.ts",
-        "PAYLOAD_BUNDLER": "vite",
-        "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
-      },
-      "name": "Build CLI - Vite",
-      "outputCapture": "std",
-      "request": "launch",
-      "type": "node-terminal"
-    },
-    {
-      "command": "ts-node ./packages/mzinga/src/bin/index.ts build",
-      "env": {
-        "PAYLOAD_CONFIG_PATH": "test/fields/config.ts",
-        "PAYLOAD_ANALYZE_BUNDLE": "true",
+        "MZINGA_CONFIG_PATH": "test/fields/config.ts",
+        "MZINGA_ANALYZE_BUNDLE": "true",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
       },
       "name": "Build CLI - Webpack",
@@ -119,7 +76,7 @@
     {
       "command": "ts-node ./packages/mzinga/src/bin/index.ts generate:types",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/_community/config.ts",
+        "MZINGA_CONFIG_PATH": "test/_community/config.ts",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
       },
       "name": "Generate Types CLI",
@@ -130,10 +87,10 @@
     {
       "command": "ts-node ./packages/mzinga/src/bin/index.ts migrate:status",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/migrations-cli/config.ts",
-        "PAYLOAD_DATABASE": "postgres",
+        "MZINGA_CONFIG_PATH": "test/migrations-cli/config.ts",
+        "PAYLOAD_DATABASE": "mongoose",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
-        // "PAYLOAD_DROP_DATABASE": "true",
+        // "MZINGA_DROP_DATABASE": "true",
       },
       "name": "Migrate CLI - status",
       "outputCapture": "std",
@@ -143,10 +100,10 @@
     {
       "command": "ts-node ./packages/mzinga/src/bin/index.ts migrate:create yass",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/migrations-cli/config.ts",
-        "PAYLOAD_DATABASE": "postgres",
+        "MZINGA_CONFIG_PATH": "test/migrations-cli/config.ts",
+        "PAYLOAD_DATABASE": "mongoose",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
-        // "PAYLOAD_DROP_DATABASE": "true",
+        // "MZINGA_DROP_DATABASE": "true",
       },
       "name": "Migrate CLI - create",
       "outputCapture": "std",
@@ -156,10 +113,10 @@
     {
       "command": "ts-node ./packages/mzinga/src/bin/index.ts migrate:down",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/migrations-cli/config.ts",
+        "MZINGA_CONFIG_PATH": "test/migrations-cli/config.ts",
         "PAYLOAD_DATABASE": "mongoose",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
-        // "PAYLOAD_DROP_DATABASE": "true",
+        // "MZINGA_DROP_DATABASE": "true",
       },
       "name": "Migrate CLI - down",
       "outputCapture": "std",
@@ -169,10 +126,10 @@
     {
       "command": "ts-node ./packages/mzinga/src/bin/index.ts migrate:reset",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/migrations-cli/config.ts",
+        "MZINGA_CONFIG_PATH": "test/migrations-cli/config.ts",
         "PAYLOAD_DATABASE": "mongoose",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
-        // "PAYLOAD_DROP_DATABASE": "true",
+        // "MZINGA_DROP_DATABASE": "true",
       },
       "name": "Migrate CLI - reset",
       "outputCapture": "std",
@@ -182,10 +139,10 @@
     {
       "command": "ts-node ./packages/mzinga/src/bin/index.ts migrate:refresh",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/migrations-cli/config.ts",
+        "MZINGA_CONFIG_PATH": "test/migrations-cli/config.ts",
         "PAYLOAD_DATABASE": "mongoose",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
-        // "PAYLOAD_DROP_DATABASE": "true",
+        // "MZINGA_DROP_DATABASE": "true",
       },
       "name": "Migrate CLI - refresh",
       "outputCapture": "std",

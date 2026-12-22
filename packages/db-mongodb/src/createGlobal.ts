@@ -1,5 +1,5 @@
 import type { CreateGlobal } from 'mzinga/database'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import type { MongooseAdapter } from '.'
 
@@ -8,7 +8,7 @@ import { withSession } from './withSession'
 
 export const createGlobal: CreateGlobal = async function createGlobal(
   this: MongooseAdapter,
-  { slug, data, req = {} as PayloadRequest },
+  { slug, data, req = {} as MzingaRequest },
 ) {
   const Model = this.globals
   const global = {

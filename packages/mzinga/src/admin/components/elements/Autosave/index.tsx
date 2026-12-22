@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { toast } from 'react-toastify'
 
 import type { Props } from './types'
@@ -33,7 +33,7 @@ const Autosave: React.FC<Props> = ({ id, collection, global, onSave, publishedDo
   const { code: locale } = useLocale()
   const submitted = useFormSubmitted()
   const { dispatchFields, setSubmitted } = useForm()
-  const history = useHistory()
+  const navigate = useNavigate()
   const { i18n, t } = useTranslation('version')
   const depth = useEditDepth()
 
@@ -80,9 +80,12 @@ const Autosave: React.FC<Props> = ({ id, collection, global, onSave, publishedDo
     if (res.status === 201) {
       const json = await res.json()
       if (depth === 1) {
-        history.replace(`${admin}/collections/${collection.slug}/${json.doc.id}`, {
+        void navigate(`${admin}/collections/${collection.slug}/${json.doc.id}`, {
+          replace: true,
           state: {
-            data: json.doc,
+            state: {
+              data: json.doc,
+            },
           },
         })
       } else {
@@ -91,7 +94,7 @@ const Autosave: React.FC<Props> = ({ id, collection, global, onSave, publishedDo
     } else {
       toast.error(t('error:autosaving'))
     }
-  }, [serverURL, api, collection?.slug, locale, i18n.language, history, admin, t, depth, onSave])
+  }, [serverURL, api, collection?.slug, locale, i18n.language, navigate, admin, t, depth, onSave])
 
   useEffect(() => {
     // If no ID, but this is used for a collection doc,

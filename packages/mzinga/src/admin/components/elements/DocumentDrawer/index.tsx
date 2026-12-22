@@ -1,9 +1,9 @@
-import { useModal } from '@faceless-ui/modal'
 import React, { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { DocumentDrawerProps, DocumentTogglerProps, UseDocumentDrawer } from './types'
 
+import { useModal } from '../../../utilities/esm/facelessModal'
 import { getTranslation } from '../../../../utilities/getTranslation'
 import { useRelatedCollections } from '../../forms/field-types/Relationship/AddNew/useRelatedCollections'
 import { useEditDepth } from '../../utilities/EditDepth'

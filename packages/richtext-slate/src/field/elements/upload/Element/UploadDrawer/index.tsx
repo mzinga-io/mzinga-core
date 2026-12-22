@@ -2,7 +2,6 @@
 
 import type { SanitizedCollectionConfig } from 'mzinga/types'
 
-import { useModal } from '@faceless-ui/modal'
 import { Drawer } from 'mzinga/components/elements'
 import { Form, FormSubmit, RenderFields, fieldTypes } from 'mzinga/components/forms'
 import {
@@ -20,6 +19,8 @@ import { Transforms } from 'slate'
 import { ReactEditor, useSlateStatic } from 'slate-react'
 
 import type { ElementProps } from '..'
+
+import { useModal } from '../../../../../utilities/facelessModal'
 
 export const UploadDrawer: React.FC<
   ElementProps & {

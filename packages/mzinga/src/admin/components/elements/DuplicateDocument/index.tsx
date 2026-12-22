@@ -1,11 +1,11 @@
-import { Modal, useModal } from '@faceless-ui/modal'
 import React, { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { toast } from 'react-toastify'
 
 import type { Props } from './types'
 
+import { Modal, useModal } from '../../../utilities/esm/facelessModal'
 import { getTranslation } from '../../../../utilities/getTranslation'
 import { requests } from '../../../api'
 import { useForm, useFormModified } from '../../forms/Form/context'
@@ -19,7 +19,7 @@ import './index.scss'
 const baseClass = 'duplicate'
 
 const Duplicate: React.FC<Props> = ({ id, slug, collection }) => {
-  const { push } = useHistory()
+  const navigate = useNavigate()
   const modified = useFormModified()
   const { toggleModal } = useModal()
   const { setModified } = useForm()
@@ -155,7 +155,7 @@ const Duplicate: React.FC<Props> = ({ id, slug, collection }) => {
       setIsSubmitting(false)
 
       setTimeout(() => {
-        push({
+        void navigate({
           pathname: `${admin}/collections/${slug}/${duplicateID}`,
         })
       }, 10)
@@ -173,7 +173,7 @@ const Duplicate: React.FC<Props> = ({ id, slug, collection }) => {
       api,
       slug,
       id,
-      push,
+      navigate,
       admin,
     ],
   )

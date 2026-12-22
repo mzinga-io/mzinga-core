@@ -1,4 +1,4 @@
-@import '../../../scss/styles.scss';
+@use '../../../scss/styles' as *;
 
 .leave-without-saving {
   @include blur-bg;

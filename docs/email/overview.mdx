@@ -2,36 +2,36 @@
 title: Email Functionality
 label: Overview
 order: 10
-desc: Payload uses NodeMailer to allow you to send emails smoothly from your app. Set up email functions such as password resets, order confirmations and more.
-keywords: email, overview, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, express
+desc: Mzinga uses NodeMailer to allow you to send emails smoothly from your app. Set up email functions such as password resets, order confirmations and more.
+keywords: email, overview, config, configuration, documentation, Data API, headless CMS, javascript, node, react, express
 ---
 
 ### Introduction
 
-Payload comes ready to send your application's email. Whether you simply need built-in password reset
-email to work or you want customers to get an order confirmation email, you're almost there. Payload makes use of
+Mzinga comes ready to send your application's email. Whether you simply need built-in password reset
+email to work or you want customers to get an order confirmation email, you're almost there. Mzinga makes use of
 [NodeMailer](https://nodemailer.com) for email and won't get in your way for those already familiar.
 
-For email to send from your Payload server, some configuration is required. The settings you provide will be set
-in the `email` property object of your payload init call. Payload will make use of the transport that you have configured for it for things like reset password or verifying new user accounts and email send methods are available to you as well on your payload instance.
+For email to send from your Mzinga server, some configuration is required. The settings you provide will be set
+in the `email` property object of your `payload.init()` call. Mzinga will make use of the transport that you have configured for it for things like reset password or verifying new user accounts and email send methods are available to you as well on your payload instance.
 
 ### Configuration
 
 **Three ways to set it up**
 
-1. **Default**: When email is not needed, a mock email handler will be created and used when nothing is provided. This is ideal for development environments and can be changed later when ready to [go to production](/docs/production/deployment).
-1. **Recommended**: Set the `transportOptions` and Payload will do the set up for you.
-1. **Advanced**: The `transport` object can be assigned a nodemailer transport object set up in your server scripts and given for Payload to use.
+1. **Default**: When email is not needed, a mock email handler will be created and used when nothing is provided. This is ideal for development environments and can be changed later when ready to [go to production](../production/deployment.mdx).
+1. **Recommended**: Set the `transportOptions` and Mzinga will do the set up for you.
+1. **Advanced**: The `transport` object can be assigned a nodemailer transport object set up in your server scripts and given for Mzinga to use.
 
 The following options are configurable in the `email` property object as part of the options object when calling payload.init().
 
-| Option                   | Description                                                                                                                                                                            |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`fromName`** \*        | The name part of the From field that will be seen on the delivered email                                                                                                               |
-| **`fromAddress`** \*     | The email address part of the From field that will be used when delivering email                                                                                                       |
-| **`transport`**          | The NodeMailer transport object for when you want to do it yourself, not needed when transportOptions is set                                                                           |
-| **`transportOptions`**   | An object that configures the transporter that Payload will create. For all the available options see the [NodeMailer documentation](https://nodemailer.com) or see the examples below |
-| **`logMockCredentials`** | If set to true and no transport/transportOptions, ethereal credentials will be logged to console on startup                                                                            |
+| Option                   | Description                                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`fromName`** \*        | The name part of the From field that will be seen on the delivered email                                                                                                              |
+| **`fromAddress`** \*     | The email address part of the From field that will be used when delivering email                                                                                                      |
+| **`transport`**          | The NodeMailer transport object for when you want to do it yourself, not needed when transportOptions is set                                                                          |
+| **`transportOptions`**   | An object that configures the transporter that Mzinga will create. For all the available options see the [NodeMailer documentation](https://nodemailer.com) or see the examples below |
+| **`logMockCredentials`** | If set to true and no transport/transportOptions, ethereal credentials will be logged to console on startup                                                                           |
 
 _\* An asterisk denotes that a property is required._
 
@@ -63,12 +63,12 @@ payload.init({
 
 <Banner type="warning">
   It is best practice to avoid saving credentials or API keys directly in your code, use
-  [environment variables](/docs/configuration/overview#using-environment-variables-in-your-config).
+  [environment variables](../configuration/overview.mdx#using-environment-variables-in-your-config).
 </Banner>
 
 ### Use an email service
 
-Many third party mail providers are available and offer benefits beyond basic SMTP. As an example, your payload init could look like this if you wanted to use SendGrid.com, though the same approach would work for any other [NodeMailer transports](https://nodemailer.com/transports/) shown here or provided by another third party.
+Many third party mail providers are available and offer benefits beyond basic SMTP. As an example, your `payload.init()` call could look like this if you wanted to use SendGrid.com, though the same approach would work for any other [NodeMailer transports](https://nodemailer.com/transports/) shown here or provided by another third party.
 
 ```ts
 import payload from 'mzinga'
@@ -93,13 +93,18 @@ payload.init({
 
 ### Use a custom NodeMailer transport
 
-To take full control of the mail transport you may wish to use `nodemailer.createTransport()` on your server and provide it to Payload init.
+To take full control of the mail transport you may wish to use `nodemailer.createTransport()` on your server and provide it to Mzinga init.
+
+<Banner type="info">
+  Mzinga 2.0 uses nodemailer 10 (Node.js 20 or later), which ships its own TypeScript types. Install
+  `nodemailer@10` for a custom transport and remove `@types/nodemailer` from your project.
+</Banner>
 
 ```ts
 import payload from 'mzinga'
 import nodemailer from 'nodemailer'
 
-const payload = require('payload')
+const payload = require('mzinga')
 const nodemailer = require('nodemailer')
 
 const transport = await nodemailer.createTransport({
@@ -123,11 +128,11 @@ payload.init({
 
 ### Sending Mail
 
-With a working transport you can call it anywhere you have access to payload by calling `payload.sendEmail(message)`. The `message` will contain the `to`, `subject` and `email` or `text` for the email being sent. To see all available message configuration options see [NodeMailer](https://nodemailer.com/message).
+With a working transport you can call it anywhere you have access to the `payload` object by calling `payload.sendEmail(message)`. The `message` will contain the `to`, `subject` and `email` or `text` for the email being sent. To see all available message configuration options see [NodeMailer](https://nodemailer.com/message).
 
 ### Mock transport
 
-By default, Payload uses a mock implementation that only sends mail to the [ethereal](https://ethereal.email) capture service that will never reach a user's inbox. While in development you may wish to make use of the captured messages which is why the payload output during server output helpfully logs this out on the server console.
+By default, Mzinga uses a mock implementation that only sends mail to the [ethereal](https://ethereal.email) capture service that will never reach a user's inbox. While in development you may wish to make use of the captured messages which is why the payload output during server output helpfully logs this out on the server console.
 
 To see ethereal credentials, add `logMockCredentials: true` to the email options. This will cause them to be logged to console on startup.
 
@@ -142,26 +147,25 @@ payload.init({
 })
 ```
 
-**Console output when starting payload with a mock email instance and logMockCredentials: true**
+**Console output when starting Mzinga with a mock email instance and logMockCredentials: true**
 
 ```
-[06:37:21] INFO  (payload): Starting Payload...
-[06:37:22] INFO  (payload): Payload Demo Initialized
-[06:37:22] INFO  (payload): listening on 3000...
-[06:37:22] INFO  (payload): Connected to MongoDB server successfully!
-[06:37:23] INFO  (payload): E-mail configured with mock configuration
-[06:37:23] INFO  (payload): Log into mock email provider at https://ethereal.email
-[06:37:23] INFO  (payload): Mock email account username: hhav5jw7doo4euev@ethereal.email
-[06:37:23] INFO  (payload): Mock email account password: VNdGcvDZeyEhtuPBqf
+[06:37:21] INFO  (mzinga): Starting Mzinga...
+[06:37:22] INFO  (mzinga): listening on 3000...
+[06:37:22] INFO  (mzinga): Connected to MongoDB server successfully!
+[06:37:23] INFO  (mzinga): E-mail configured with mock configuration
+[06:37:23] INFO  (mzinga): Log into mock email provider at https://ethereal.email
+[06:37:23] INFO  (mzinga): Mock email account username: [MOCK_USERNAME]@ethereal.email
+[06:37:23] INFO  (mzinga): Mock email account password: [MOCK_PASSWORD]
 ```
 
-The mock email handler is used when payload is started with neither `transport` or `transportOptions` to know how to deliver email.
+The mock email handler is used when Mzinga is started with neither `transport` or `transportOptions` to know how to deliver email.
 
 <Banner type="warning">
-  The randomly generated email account username and password will be different each time the Payload
+  The randomly generated email account username and password will be different each time the Mzinga
   server starts.
 </Banner>
 
 ### Using multiple mail providers
 
-Payload supports the use of a single transporter of email, but there is nothing stopping you from having more. Consider a use case where sending bulk email is handled differently than transactional email and could be done using a [hook](/docs/hooks/overview).
+Mzinga supports the use of a single transporter of email, but there is nothing stopping you from having more. Consider a use case where sending bulk email is handled differently than transactional email and could be done using a [hook](../hooks/overview.mdx).

@@ -1,10 +1,10 @@
-import { Modal, useModal } from '@faceless-ui/modal'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 
 import type { Props } from './types'
 
+import { Modal, useModal } from '../../../utilities/esm/facelessModal'
 import Button from '../../elements/Button'
 import { useConfig } from '../../utilities/Config'
 import './index.scss'
@@ -15,7 +15,7 @@ const modalSlug = 'stay-logged-in'
 
 const StayLoggedInModal: React.FC<Props> = (props) => {
   const { refreshCookie } = props
-  const history = useHistory()
+  const navigate = useNavigate()
   const config = useConfig()
   const {
     admin: { logoutRoute },
@@ -36,7 +36,7 @@ const StayLoggedInModal: React.FC<Props> = (props) => {
             buttonStyle="secondary"
             onClick={() => {
               toggleModal(modalSlug)
-              history.push(`${admin}${logoutRoute}`)
+              navigate(`${admin}${logoutRoute}`)
             }}
           >
             {t('logOut')}

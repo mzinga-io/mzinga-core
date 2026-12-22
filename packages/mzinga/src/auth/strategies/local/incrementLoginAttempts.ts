@@ -1,12 +1,12 @@
 import type { Payload } from '../../..'
 import type { SanitizedCollectionConfig, TypeWithID } from '../../../collections/config/types'
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 
 type Args = {
   collection: SanitizedCollectionConfig
   doc: TypeWithID & Record<string, unknown>
   payload: Payload
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 export const incrementLoginAttempts = async ({

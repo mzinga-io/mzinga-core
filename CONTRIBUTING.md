@@ -14,7 +14,7 @@ If you find a vulnerability within the core MZinga repository, and we determine 
 
 ## Documentation edits
 
-MZinga documentation can be found directly within its codebase, and you can feel free to make changes / improvements to any of it through opening a PR. 
+MZinga documentation can be found directly within its codebase, and you can feel free to make changes / improvements to any of it through opening a PR.
 
 ## Building additional features
 
@@ -74,20 +74,14 @@ The default credentials are `contact@mzinga.io` as E-Mail and `test` as password
 If you wish to use your own MongoDB database for the `test` directory instead of using the in memory database, all you need to do is add the following env vars to the `test/dev.ts` file:
 
 - `process.env.NODE_ENV`
-- `process.env.PAYLOAD_TEST_MONGO_URL`
-- Simply set `process.env.NODE_ENV` to `test` and set `process.env.PAYLOAD_TEST_MONGO_URL` to your MongoDB URL e.g. `mongodb://127.0.0.1/your-test-db`.
-
-### Using Postgres
-
-If you have postgres installed on your system, you can also run the test suites using postgres. By default, mongodb is used.
-
-To do that, simply set the `PAYLOAD_DATABASE` environment variable to `postgres`.
+- `process.env.MZINGA_TEST_MONGO_URL`
+- Simply set `process.env.NODE_ENV` to `test` and set `process.env.MZINGA_TEST_MONGO_URL` to your MongoDB URL e.g. `mongodb://127.0.0.1/your-test-db`.
 
 ### Running the e2e and int tests
 
 You can run the entire test suite using `pnpm test`. If you wish to only run e2e tests, you can use `pnpm test:e2e`. If you wish to only run int tests, you can use `pnpm test:int`.
 
-By default, `pnpm test:int` will only run int test against MongoDB. To run int tests against postgres, you can use `pnpm test:int:postgres`. You will have to have postgres installed on your system for this to work.
+Mzinga supports MongoDB only (`@mzinga/db-mongodb`): PostgreSQL support was removed in 2.0.
 
 ### Commits
 

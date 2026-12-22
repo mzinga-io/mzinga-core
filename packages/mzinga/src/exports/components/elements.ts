@@ -26,7 +26,7 @@ export {
 export { useNav } from '../../admin/components/elements/Nav/context'
 
 export { default as NavGroup } from '../../admin/components/elements/NavGroup'
-export {
+export type {
   Description,
   DescriptionComponent,
   DescriptionFunction,

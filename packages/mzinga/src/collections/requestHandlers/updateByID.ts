@@ -1,10 +1,9 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 
 import formatSuccessResponse from '../../express/responses/formatSuccess'
+import httpStatus from '../../utilities/httpStatus'
 import { sanitizeCollectionID } from '../../utilities/sanitizeCollectionID'
 import updateByID from '../operations/updateByID'
 
@@ -14,7 +13,7 @@ export type UpdateResult = {
 }
 
 export async function deprecatedUpdate(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<Response<UpdateResult> | void> {
@@ -26,12 +25,12 @@ export async function deprecatedUpdate(
 }
 
 export default async function updateByIDHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<Response<UpdateResult> | void> {
   const id = sanitizeCollectionID({
-    id: req.params.id,
+    id: req.params.id as string,
     collectionSlug: req.collection.config.slug,
     payload: req.payload,
   })

@@ -1,6 +1,9 @@
-import findUp from 'find-up'
 import fs from 'fs'
 import path from 'path'
+
+import { readEnv } from '../utilities/env'
+import { findUpSync } from '../utilities/findUp'
+
 const requireJSON = require('json-easy-strip')
 
 /**
@@ -9,7 +12,7 @@ const requireJSON = require('json-easy-strip')
  * @returns An object containing the source and output paths.
  */
 const getTSConfigPaths = (): { outPath: string; srcPath: string } => {
-  const tsConfigPath = findUp.sync('tsconfig.json')
+  const tsConfigPath = findUpSync('tsconfig.json')
 
   if (!tsConfigPath) {
     return { outPath: process.cwd(), srcPath: process.cwd() }
@@ -34,19 +37,20 @@ const getTSConfigPaths = (): { outPath: string; srcPath: string } => {
 }
 
 /**
- * Searches for a Payload configuration file.
- * @returns The absolute path to the Payload configuration file.
+ * Searches for a Mzinga configuration file.
+ * @returns The absolute path to the Mzinga configuration file.
  * @throws An error if no configuration file is found.
  */
-const findConfig = (): string => {
+const findConfig = (logger?: { warn: (message: string) => void }): string => {
   // If the developer has specified a config path,
   // format it if relative and use it directly if absolute
-  if (process.env.PAYLOAD_CONFIG_PATH) {
-    if (path.isAbsolute(process.env.PAYLOAD_CONFIG_PATH)) {
-      return process.env.PAYLOAD_CONFIG_PATH
+  const configPath = readEnv('CONFIG_PATH', logger)
+  if (configPath) {
+    if (path.isAbsolute(configPath)) {
+      return configPath
     }
 
-    return path.resolve(process.cwd(), process.env.PAYLOAD_CONFIG_PATH)
+    return path.resolve(process.cwd(), configPath)
   }
 
   const { outPath, srcPath } = getTSConfigPaths()
@@ -55,26 +59,26 @@ const findConfig = (): string => {
 
   // eslint-disable-next-line no-restricted-syntax
   for (const searchPath of searchPaths) {
-    const configPath = findUp.sync(
+    const configPath = findUpSync(
       (dir) => {
         const payloadTsPath = path.join(dir, 'payload.config.ts')
-        const hasPayloadTS = findUp.sync.exists(payloadTsPath)
+        const hasPayloadTS = fs.existsSync(payloadTsPath)
         if (hasPayloadTS) {
           return payloadTsPath
         }
         const mzingaTsPath = path.join(dir, 'mzinga.config.ts')
-        const hasMZingaTS = findUp.sync.exists(mzingaTsPath)
+        const hasMZingaTS = fs.existsSync(mzingaTsPath)
         if (hasMZingaTS) {
           return mzingaTsPath
         }
 
         const payloadJsPath = path.join(dir, 'payload.config.js')
-        const hasPayloadJS = findUp.sync.exists(payloadJsPath)
+        const hasPayloadJS = fs.existsSync(payloadJsPath)
         if (hasPayloadJS) {
           return payloadJsPath
         }
         const mzingaJsPath = path.join(dir, 'mzinga.config.js')
-        const hasMZingaJS = findUp.sync.exists(mzingaJsPath)
+        const hasMZingaJS = fs.existsSync(mzingaJsPath)
         if (hasMZingaJS) {
           return mzingaJsPath
         }
@@ -92,7 +96,7 @@ const findConfig = (): string => {
   // If no config file is found in the directories defined by tsconfig.json,
   // try searching in the 'src' and 'dist' directory as a last resort, as they are most commonly used
   if (process.env.NODE_ENV === 'production') {
-    const distConfigPath = findUp.sync(
+    const distConfigPath = findUpSync(
       ['payload.config.js', 'payload.config.ts', 'mzinga.config.js', 'mzinga.config.ts'],
       {
         cwd: path.resolve(process.cwd(), 'dist'),
@@ -101,7 +105,7 @@ const findConfig = (): string => {
 
     if (distConfigPath) return distConfigPath
   } else {
-    const srcConfigPath = findUp.sync(
+    const srcConfigPath = findUpSync(
       ['payload.config.js', 'payload.config.ts', 'mzinga.config.js', 'mzinga.config.ts'],
       {
         cwd: path.resolve(process.cwd(), 'src'),
@@ -112,7 +116,7 @@ const findConfig = (): string => {
   }
 
   throw new Error(
-    'Error: cannot find MZinga config. Please create a configuration file located at the root of your current working directory called "payload.config.js" or "payload.config.ts" or "mzinga.config.js" or "mzinga.config.ts".',
+    'Error: cannot find the Mzinga config. Create a file called "mzinga.config.ts" or "mzinga.config.js" ("payload.config.ts" and "payload.config.js" are found too) at the root of your current working directory, or set MZINGA_CONFIG_PATH.',
   )
 }
 

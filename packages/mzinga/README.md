@@ -1,130 +1,63 @@
-<a href="https://mzinga.io">
-  <img width="100%" src="https://github.com/mzinga-io/mzinga-core/blob/main/packages/mzinga/src/admin/assets/images/github-banner-alt.jpg?raw=true" alt="Payload headless CMS Admin panel built with React" />
-</a>
-<br />
-<br />
 <p align="left">
-  <a href="https://github.com/mzinga-io/mzinga-core/actions">
-    <img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/mzinga-io/mzinga-core/main.yml?style=flat-square">
-  </a>
-  &nbsp;
-  <a href="https://www.npmjs.com/package/mzinga">
-    <img alt="npm" src="https://img.shields.io/npm/v/mzinga?style=flat-square" />
-  </a>
+  <a href="https://github.com/mzinga-io/mzinga-core/actions"><img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/mzinga-io/mzinga-core/main.yml?style=flat-square"></a>
 </p>
-<hr/>
-<h4>
-<a target="_blank" href="https://mzinga.io/docs/getting-started/what-is-payload" rel="dofollow"><strong>Explore the Docs</strong></a>&nbsp;·&nbsp;<a target="_blank" href="https://mzinga.io/community-help" rel="dofollow"><strong>Community Help</strong></a>&nbsp;·&nbsp;<a target="_blank" href="https://demo.payloadcms.com/" rel="dofollow"><strong>Try Live Demo</strong></a>&nbsp;·&nbsp;<a target="_blank" href="https://github.com/mzinga-io/mzinga-core/discussions/1539" rel="dofollow"><strong>Roadmap</strong></a>&nbsp;·&nbsp;<a target="_blank" href="https://www.g2.com/products/payload-cms/reviews#reviews" rel="dofollow"><strong>View G2 Reviews</strong></a>
-</h4>
-<hr/>
 
-> [!IMPORTANT]
-> 🎉 <strong>Payload 2.0 is now available!</strong> Read more in the <a target="_blank" href="https://mzinga.io/blog/payload-2-0" rel="dofollow"><strong>announcement post</strong></a>.
 
-<h3>Benefits over a regular CMS</h3>
+<h3>The Story: Why We Forked PayloadCMS v2</h3>
 <ul>
-  <li>Don’t hit some third-party SaaS API, hit your own API</li>
-  <li>Use your own database and own your data</li>
-  <li>It's just Express - do what you want outside of Payload</li>
-  <li>No need to learn how Payload works - if you know JS, you know Payload</li>
-  <li>No vendor lock-in</li>
-  <li>Avoid microservices hell - get everything (even auth) in one place</li>
-  <li>Never touch ancient WP code again</li>
-  <li>Build faster, never hit a roadblock</li>
-  <li>Both admin and backend are 100% extensible</li>
+<li>Our journey began with a deep appreciation for PayloadCMS. The team at Newesis embraced PayloadCMS from its early days, recognizing its powerful architecture and contributing as individual developers to the open-source project. Mzinga was initially born as a suite of extensions on top of PayloadCMS version 2, adding new capabilities to an already excellent core.</li>
+<li>When PayloadCMS evolved to version 3, it introduced significant architectural changes. After careful consideration, we decided that the v2 architecture remained the ideal foundation for our vision of a highly extensible, event-driven data platform.</li>
+<li>With PayloadCMS v2 no longer actively maintained, we were at a crossroads. To ensure the long-term stability and evolution of the platform our clients and projects relied on, we made a crucial decision: we forked the latest release of PayloadCMS v2.</li>
+<li>This fork is now Mzinga Core. By taking ownership of the core, we guarantee its maintenance and evolution, allowing us to innovate while preserving the architectural principles we value. The entire Mzinga.io ecosystem—Mzinga Core, Mzinga Apps, and Mzinga Tools, is now fully open source under the new mzinga-io organization on GitHub. This is our commitment to the community and to the future of this powerful platform.</li>
 </ul>
 
-## ☁️ Deploy instantly with Payload Cloud.
 
-Create a cloud account, connect your GitHub, and [deploy in minutes](https://mzinga.io/new).
+## The Core Concept: Dynamic, API-First Data Modeling
 
-## 🚀 Get started by self-hosting completely free, forever.
+The true power of Mzinga lies in its dynamic nature. You are not limited by a predefined schema. Instead, you can create entirely new classes of entities, or "Collections", at runtime.
 
-Before beginning to work with Payload, make sure you have all of the [required software](https://mzinga.io/docs/getting-started/installation).
+The process is simple and powerful:
+<ul>
+<li>Define: You design your entity structure as a JSON object, defining fields, types, and relationships.</li>
+<li>POST: You post this JSON definition to Mzinga's Custom Entities API.</li>
+<li>Publish: Once the entity is published, Mzinga’s engine automatically goes to work.<li>
+</ul>
+Instantly, the platform provisions a complete set of APIs for your new entity, with no code generation or server restarts required. You get:
+<ul>
+<li>REST APIs: A full suite of CRUD (Create, Read, Update, Delete) endpoints.</li>
+<li>GraphQL APIs: Powerful and flexible query capabilities, automatically reflecting your schema.</li>
+<li>WebSockets: Real-time data publication for any operation, enabling reactive frontend applications.</li>
+</ul>
 
-```text
-npx create-mzinga-app@latest
-```
-
-Alternatively, it only takes about five minutes to [create an app from scratch](https://mzinga.io/docs/getting-started/installation#from-scratch).
-
-## 🖱️ One-click templates
-
-Jumpstart your next project by starting with a pre-made template. These are production-ready, end-to-end solutions designed to get you to market as fast as possible.
-
-### [🛒 E-Commerce](https://github.com/mzinga-io/mzinga-core/tree/main/templates/ecommerce)
-
-Eliminate the need to combine Shopify and a CMS, and instead do it all with Payload + Stripe. Comes with a beautiful, fully functional front-end complete with shopping cart, checkout, orders, and much more.
-
-### [🌐 Website](https://github.com/mzinga-io/mzinga-core/tree/main/templates/website)
-
-Build any kind of website, blog, or portfolio from small to enterprise. Comes with a beautiful, fully functional front-end complete with posts, projects, comments, and much more.
-
-We're constantly adding more templates to our [Templates Directory](https://github.com/mzinga-io/mzinga-core/tree/main/templates). If you maintain your own template, consider adding the `payload-template` topic to your GitHub repository for others to find.
-
-- [Official Templates](https://github.com/mzinga-io/mzinga-core/tree/main/templates)
-- [Community Templates](https://github.com/topics/payload-template)
-
-## ✨ Features
-
-- Completely free and open-source
-- [GraphQL](https://mzinga.io/docs/graphql/overview), [REST](https://mzinga.io/docs/rest-api/overview), and [Local](https://mzinga.io/docs/local-api/overview) APIs
-- [Easily customizable ReactJS Admin](https://mzinga.io/docs/admin/overview)
-- [Fully self-hosted](https://mzinga.io/docs/production/deployment)
-- [Extensible Authentication](https://mzinga.io/docs/authentication/overview)
-- [Local file storage & upload](https://mzinga.io/docs/upload/overview)
-- [Version History and Drafts](https://mzinga.io/docs/versions/overview)
-- [Field-based Localization](https://mzinga.io/docs/configuration/localization)
-- [Block-based Layout Builder](https://mzinga.io/docs/fields/blocks)
-- [Extensible SlateJS rich text editor](https://mzinga.io/docs/fields/rich-text)
-- [Array field type](https://mzinga.io/docs/fields/array)
-- [Field conditional logic](https://mzinga.io/docs/fields/overview#conditional-logic)
-- Extremely granular [Access Control](https://mzinga.io/docs/access-control/overview)
-- [Document and field-level hooks](https://mzinga.io/docs/hooks/overview) for every action Payload provides
-- Built with Typescript & very Typescript-friendly
-- Intensely fast API
-- Highly secure thanks to HTTP-only cookies, CSRF protection, and more
 
 <a target="_blank" href="https://github.com/mzinga-io/mzinga-core/discussions"><strong>Request Feature</strong></a>
 
+
 ## 🗒️ Documentation
 
-Check out the [Payload website](https://mzinga.io/docs/getting-started/what-is-payload) to find in-depth documentation for everything that Payload offers.
+Check out the [Doc Directory](https://github.com/mzinga-io/mzinga-core/tree/main/docs) of the repo to find in-depth documentation for everything that the core solution offers.
 
-Migrating from v1 to v2? Check out the [2.0 Release Notes](https://github.com/mzinga-io/mzinga-core/releases/tag/v2.0.0) on how to do it.
 
 ## 🙋 Contributing
 
-If you want to add contributions to this repository, please follow the instructions in [contributing.md](./CONTRIBUTING.md).
+If you want to add contributions to this repository, please follow the instructions in [contributing.md](https://github.com/mzinga-io/mzinga-core/blob/main/CONTRIBUTING.md).
 
-## 📚 Examples
+## 🚀 Run Mzinga
 
-The [Examples Directory](./examples) is a great resource for learning how to setup Payload in a variety of different ways, but you can also find great examples in our blog and throughout our social media.
+[Mzinga Apps](https://github.com/mzinga-io/mzinga-apps) is the Mzinga application built on these packages: the product to download and run. It is published as public container images (`ghcr.io/mzinga-io/mzinga-api` and `ghcr.io/mzinga-io/mzinga-backoffice`), with a [Helm chart](https://github.com/mzinga-io/helm-charts) to deploy it on Kubernetes.
 
-- [Examples Directory](./examples)
-- [Payload Blog](https://mzinga.io/blog)
-- [Payload YouTube](https://www.youtube.com/@payloadcms)
-
-## 🔌 Plugins
-
-Payload is highly extensible and allows you to install or distribute plugins that add or remove functionality. There are both officially-supported and community-supported plugins available. If you maintain your own plugin, consider adding the `payload-plugin` topic to your GitHub repository for others to find.
-
-- [Official Plugins](https://github.com/orgs/payloadcms/repositories?q=topic%3Apayload-plugin)
-- [Community Plugins](https://github.com/topics/payload-plugin)
+The packages in this repository stay public on npm, so you can extend Mzinga or build your own application on them: see the [documentation](https://docs.mzinga.io).
 
 ## 🚨 Need help?
 
-There are lots of good conversations and resources in our Github Discussions board and our Discord Server. If you're struggling with something, chances are, someone's already solved what you're up against. :point_down:
+You can open a new conversations in our Github Discussions board or create a new Issue if you identify a problem.
 
 - [GitHub Discussions](https://github.com/mzinga-io/mzinga-core/discussions)
 - [GitHub Issues](https://github.com/mzinga-io/mzinga-core/issues)
-- [Discord](https://t.co/30APlsQUPB)
-- [Community Help](https://mzinga.io/community-help)
+
 
 ## ⭐ Like what we're doing? Give us a star
 
-![payload-github-star](https://cms.payloadcms.com/media/payload-github-star.gif)
-
 ## 👏 Thanks to all our contributors
 
-<img align="left" src="https://contributors-img.web.app/image?repo=payloadcms/payload"/>
+<img align="left" src="https://contributors-img.web.app/image?repo=mzinga-io/mzinga-core"/>

@@ -3,7 +3,7 @@ import type { SanitizedCollectionConfig } from '../../collections/config/types'
 import type { Field, FieldAffectingData } from '../../fields/config/types'
 import type { SanitizedGlobalConfig } from '../../globals/config/types'
 /* eslint-disable no-await-in-loop */
-import type { Operator, PayloadRequest, Where, WhereField } from '../../types'
+import type { Operator, MzingaRequest, Where, WhereField } from '../../types'
 import type { EntityPolicies } from './types'
 
 import QueryError from '../../errors/QueryError'
@@ -16,7 +16,7 @@ type Args = {
   errors?: { path: string }[]
   overrideAccess: boolean
   policies?: EntityPolicies
-  req: PayloadRequest
+  req: MzingaRequest
   versionFields?: Field[]
   where: Where
 } & (

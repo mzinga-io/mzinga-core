@@ -2,13 +2,14 @@ import type { SanitizedConfig } from 'mzinga/config'
 import type { Configuration } from 'webpack'
 
 import MiniCSSExtractPlugin from 'mini-css-extract-plugin'
+import { readEnv } from 'mzinga/dist/utilities/env'
 import { SwcMinifyWebpackPlugin } from 'swc-minify-webpack-plugin'
 import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer'
 
 import { getBaseConfig } from './base'
 
-export const getProdConfig = (payloadConfig: SanitizedConfig): Configuration => {
-  const baseConfig = getBaseConfig(payloadConfig) as any
+export const getProdConfig = (mzingaConfig: SanitizedConfig): Configuration => {
+  const baseConfig = getBaseConfig(mzingaConfig) as any
 
   let webpackConfig: Configuration = {
     ...baseConfig,
@@ -25,7 +26,10 @@ export const getProdConfig = (payloadConfig: SanitizedConfig): Configuration => 
             {
               loader: require.resolve('css-loader'),
               options: {
-                url: (url) => !url.startsWith('/'),
+                // Leave root-relative urls (served by the app) as they are
+                url: { filter: (url: string) => !url.startsWith('/') },
+                // css-loader 7 defaults to named exports; keep `import classes from './x.module.scss'` working
+                modules: { auto: true, exportLocalsConvention: 'as-is', namedExport: false },
               },
             },
             {
@@ -36,7 +40,15 @@ export const getProdConfig = (payloadConfig: SanitizedConfig): Configuration => 
                 },
               },
             },
-            require.resolve('sass-loader'),
+            {
+              loader: require.resolve('sass-loader'),
+              options: {
+                sassOptions: {
+                  // Mzinga's styles use `@use`; projects' own SCSS may still use `@import` (removed in Dart Sass 3)
+                  silenceDeprecations: ['import'],
+                },
+              },
+            },
           ],
         },
       ],
@@ -57,8 +69,8 @@ export const getProdConfig = (payloadConfig: SanitizedConfig): Configuration => 
     output: {
       chunkFilename: '[name].[chunkhash].js',
       filename: '[name].[chunkhash].js',
-      path: payloadConfig.admin.buildPath,
-      publicPath: `${payloadConfig.routes.admin}/`,
+      path: mzingaConfig.admin.buildPath,
+      publicPath: `${mzingaConfig.routes.admin}/`,
     },
     plugins: [
       ...baseConfig.plugins,
@@ -66,13 +78,13 @@ export const getProdConfig = (payloadConfig: SanitizedConfig): Configuration => 
         filename: '[name].[contenthash].css',
         ignoreOrder: true,
       }),
-      ...(process.env.PAYLOAD_ANALYZE_BUNDLE ? [new BundleAnalyzerPlugin()] : []),
+      ...(readEnv('ANALYZE_BUNDLE') ? [new BundleAnalyzerPlugin()] : []),
     ],
     stats: 'errors-only',
   }
 
-  if (payloadConfig.admin.webpack && typeof payloadConfig.admin.webpack === 'function') {
-    webpackConfig = payloadConfig.admin.webpack(webpackConfig)
+  if (mzingaConfig.admin.webpack && typeof mzingaConfig.admin.webpack === 'function') {
+    webpackConfig = mzingaConfig.admin.webpack(webpackConfig)
   }
 
   return webpackConfig

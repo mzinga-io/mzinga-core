@@ -4,9 +4,9 @@ import passport from 'passport'
 
 import type { SanitizedConfig } from '../../config/types'
 
-export type PayloadAuthenticate = (req: Request, res: Response, next: NextFunction) => NextFunction
+export type MzingaAuthenticate = (req: Request, res: Response, next: NextFunction) => NextFunction
 
-export default (config: SanitizedConfig): PayloadAuthenticate => {
+export default (config: SanitizedConfig): MzingaAuthenticate => {
   const defaultMethods = ['jwt', 'anonymous']
 
   const methods = config.collections.reduce((enabledMethods, collection) => {

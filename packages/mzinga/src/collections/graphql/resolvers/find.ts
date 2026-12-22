@@ -1,11 +1,12 @@
 /* eslint-disable no-param-reassign */
 import type { PaginatedDocs } from '../../../database/types'
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Select, Where } from '../../../types'
 import type { Collection } from '../../config/types'
 
 import { fieldsProjection } from 'graphql-fields-list'
-import type { GraphQLResolveInfo } from 'graphql/type'
+import type { GraphQLResolveInfo } from 'graphql'
+import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import find from '../../operations/find'
 
@@ -22,7 +23,7 @@ export type Resolver = (
     where?: Where
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
   info?: GraphQLResolveInfo,
@@ -35,10 +36,10 @@ export default function findResolver(collection: Collection): Resolver {
     const locale = req.locale
     const fallbackLocale = req.fallbackLocale
 
-    req = isolateObjectProperty(req, ['locale', 'fallbackLocale', 'transactionID'])
+    req = isolateObjectProperty(req, ['locale', 'fallbackLocale'])
     req.locale = args.locale || locale
     req.fallbackLocale = args.fallbackLocale || fallbackLocale
-    if (!req.query) req.query = {}
+    ensureRequestQuery(req)
 
     const draft: boolean =
       (args.draft ?? req.query?.draft === 'false')
@@ -65,7 +66,9 @@ export default function findResolver(collection: Collection): Resolver {
       draft: args.draft,
       limit: args.limit,
       page: args.page,
-      req,
+      // Isolated here, not in context.req: parallel queries of one request must not
+      // share (and commit) each other's transaction.
+      req: isolateObjectProperty<MzingaRequest>(req, 'transactionID'),
       sort: args.sort,
       where: args.where,
       select,

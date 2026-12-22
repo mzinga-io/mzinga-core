@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken'
 import url from 'url'
 
 import type { Collection } from '../../collections/config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { User } from '../types'
 
 import getExtractJWT from '../getExtractJWT'
@@ -17,7 +17,7 @@ export type Result = {
 
 export type Arguments = {
   collection: Collection
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 async function me(args: Arguments): Promise<Result> {

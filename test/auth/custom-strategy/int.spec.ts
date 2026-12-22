@@ -2,8 +2,6 @@ import payload from '../../../packages/mzinga/src'
 import { initPayloadTest } from '../../helpers/configHelpers'
 import { slug } from './config'
 
-require('isomorphic-fetch')
-
 let apiUrl
 
 const [code, secret, name] = ['test', 'strategy', 'Tester']

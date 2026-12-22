@@ -1,4 +1,4 @@
-import type { FileData, PayloadRequest } from 'mzinga/types'
+import type { FileData, MzingaRequest } from 'mzinga/types'
 
 import type { File } from '../types'
 
@@ -7,7 +7,7 @@ export function getIncomingFiles({
   req,
 }: {
   data: Partial<FileData>
-  req: PayloadRequest
+  req: MzingaRequest
 }): File[] {
   const file = req.files?.file
 

@@ -1,5 +1,5 @@
 import type { UpdateVersion } from 'mzinga/database'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import type { MongooseAdapter } from '.'
 
@@ -8,14 +8,14 @@ import { withSession } from './withSession'
 
 export const updateVersion: UpdateVersion = async function updateVersion(
   this: MongooseAdapter,
-  { id, collection, locale, req = {} as PayloadRequest, versionData, where },
+  { id, collection, locale, req = {} as MzingaRequest, versionData, where },
 ) {
   const VersionModel = this.versions[collection]
   const whereToUse = where || { id: { equals: id } }
   const options = {
     ...(await withSession(this, req)),
     lean: true,
-    new: true,
+    returnDocument: 'after' as const,
   }
 
   const query = await VersionModel.buildQuery({

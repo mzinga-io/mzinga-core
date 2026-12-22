@@ -45,16 +45,23 @@ const validateFields = (
   return errors
 }
 
+/** Validation errors of one sanitized collection config (empty when valid). */
+export const validateCollection = (collection: SanitizedCollectionConfig): string[] => {
+  const errors: string[] = []
+  const result = collectionSchema.validate(collection, { abortEarly: false })
+  if (result.error) {
+    result.error.details.forEach(({ message }) => {
+      errors.push(`Collection "${collection.slug}" > ${message}`)
+    })
+  }
+  errors.push(...validateFields('Collection', collection))
+  return errors
+}
+
 const validateCollections = async (collections: SanitizedCollectionConfig[]): Promise<string[]> => {
   const errors: string[] = []
   collections.forEach((collection) => {
-    const result = collectionSchema.validate(collection, { abortEarly: false })
-    if (result.error) {
-      result.error.details.forEach(({ message }) => {
-        errors.push(`Collection "${collection.slug}" > ${message}`)
-      })
-    }
-    errors.push(...validateFields('Collection', collection))
+    errors.push(...validateCollection(collection))
   })
 
   return errors
@@ -96,7 +103,7 @@ const validateSchema = async (
     logger.error(
       `There were ${
         (result.error?.details?.length || 0) + nestedErrors.length
-      } errors validating your Payload config`,
+      } errors validating your Mzinga config`,
     )
 
     let i = 0

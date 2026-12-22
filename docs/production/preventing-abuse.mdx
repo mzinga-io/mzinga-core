@@ -2,13 +2,13 @@
 title: Preventing Production API Abuse
 label: Preventing Abuse
 order: 20
-desc: Payload has built-in security that can be configured to combat production API abuse such as limiting login attempts and IP requests.
-keywords: abuse, production, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, express
+desc: Mzinga has built-in security that can be configured to combat production API abuse such as limiting login attempts and IP requests.
+keywords: abuse, production, config, configuration, documentation, Data API, headless CMS, javascript, node, react, express
 ---
 
 ## Introduction
 
-Payload has built-in security best practices that can be configured to your application-specific needs.
+Mzinga has built-in security best practices that can be configured to your application-specific needs.
 
 ### Limit Failed Login Attempts
 
@@ -16,11 +16,11 @@ Set the max number of failed login attempts before a user account is locked out 
 
 ### Rate Limiting Requests
 
-To prevent DDoS, brute-force, and similar attacks, you can set IP-based rate limits so that once a certain threshold of requests has been hit by a single IP, further requests from the same IP will be ignored. The Payload config `rateLimit` property accepts an object with the following properties:
+To prevent DDoS, brute-force, and similar attacks, you can set IP-based rate limits so that once a certain threshold of requests has been hit by a single IP, further requests from the same IP will be ignored. The Mzinga config `rateLimit` property accepts an object with the following properties:
 
 | Option           | Description                                                                                                             |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| **`window`**     | Time in milliseconds to track requests per IP. Defaults to `900000` (15 minutes).                                        |
+| **`window`**     | Time in milliseconds to track requests per IP. Defaults to `900000` (15 minutes).                                       |
 | **`max`**        | Number of requests served from a single IP before limiting. Defaults to `500`.                                          |
 | **`skip`**       | Express middleware function that can return true (or promise resulting in true) that will bypass limit.                 |
 | **`trustProxy`** | True or false, to enable to allow requests to pass through a proxy such as a load balancer or an `nginx` reverse proxy. |
@@ -28,39 +28,42 @@ To prevent DDoS, brute-force, and similar attacks, you can set IP-based rate lim
 <Banner type="warning">
   **Warning:**
 
-  Very commonly, NodeJS apps are served behind `nginx` reverse proxies and similar. If you use
-  rate-limiting while you're behind a proxy, **all** IP addresses from everyone that
-  uses your API will appear as if they are from a local origin (127.0.0.1), and your users will get
-  rate-limited very quickly without cause. If you plan to host your app behind a proxy, make sure
-  you set **trustProxy** to **true**.
+Very commonly, NodeJS apps are served behind `nginx` reverse proxies and similar. If you use
+rate-limiting while you're behind a proxy, **all** IP addresses from everyone that
+uses your API will appear as if they are from a local origin (127.0.0.1), and your users will get
+rate-limited very quickly without cause. If you plan to host your app behind a proxy, make sure
+you set **trustProxy** to **true**.
+
 </Banner>
 
 ### Max Depth
 
-Querying a collection and automatically including related documents via `depth` incurs a performance cost. Also, it's possible that your configs may have circular relationships, meaning scenarios where an infinite amount of relationships might populate back and forth until your server times out and crashes. You can prevent any potential of depth-related issues by setting a `maxDepth` property on your Payload config.. The maximum allowed depth should be as small as possible without interrupting dev experience, and it defaults to `10`.
+Querying a collection and automatically including related documents via `depth` incurs a performance cost. Also, it's possible that your configs may have circular relationships, meaning scenarios where an infinite amount of relationships might populate back and forth until your server times out and crashes. You can prevent any potential of depth-related issues by setting a `maxDepth` property on your Mzinga config.. The maximum allowed depth should be as small as possible without interrupting dev experience, and it defaults to `10`.
 
 ### Cross-Site Request Forgery (CSRF)
 
-CSRF prevention will verify the authenticity of each request to your API to prevent a malicious action from another site from authorized users. See how to configure CSRF [here](/docs/authentication/overview#csrf-protection).
+CSRF prevention will verify the authenticity of each request to your API to prevent a malicious action from another site from authorized users. See how to configure CSRF [here](../authentication/overview.mdx#csrf-protection).
 
 ### Cross Origin Resource Sharing (CORS)
 
-To securely allow headless operation you will need to configure the allowed origins for requests to be able to use the Payload API. You can see how to set CORS as well as other payload configuration settings [here](/docs/configuration/overview)
+To securely allow headless operation you will need to configure the allowed origins for requests to be able to use the Mzinga API. You can see how to set CORS as well as other payload configuration settings [here](../configuration/overview.mdx)
 
 ### Limiting GraphQL Complexity
 
-Because GraphQL gives the power of query writing outside a server's control, someone with bad intentions might write a maliciously complex query and bog down your server. To prevent resource-intensive GraphQL requests, Payload provides a way specify complexity limits which are based on a complexity score that is calculated for each request.
+Because GraphQL gives the power of query writing outside a server's control, someone with bad intentions might write a maliciously complex query and bog down your server. To prevent resource-intensive GraphQL requests, Mzinga provides a way specify complexity limits which are based on a complexity score that is calculated for each request.
 
-Any GraphQL request that is calculated to be too expensive is rejected. On the Payload config, in `graphQL` you can set the `maxComplexity` value as an integer. For reference, the default complexity value for each added field is 1, and all `relationship` and `upload` fields are assigned a value of 10.
+Any GraphQL request that is calculated to be too expensive is rejected. On the Mzinga config, in `graphQL` you can set the `maxComplexity` value as an integer. For reference, the default complexity value for each added field is 1, and all `relationship` and `upload` fields are assigned a value of 10. The default `maxComplexity` is 1000.
 
-If you do not need GraphQL it is advised that you disable it altogether with the Payload config by setting `graphQL.disable: true`. Should you wish to enable GraphQL again, you can remove this property or set it `false`, any time. By turning it off, Payload will bypass creating schemas from your collections and will not register the express route.
+Since Mzinga 2.0, introspection fields (`__schema`, `__type` and their sub-fields) count towards the complexity score too, and a request may contain at most 10,000 fields and fragments. The standard introspection query used by GraphQL IDEs and code generators scores about 230, so keep `maxComplexity` above that if you rely on introspection.
+
+If you do not need GraphQL it is advised that you disable it altogether with the Mzinga config by setting `graphQL.disable: true`. Should you wish to enable GraphQL again, you can remove this property or set it `false`, any time. By turning it off, Mzinga will bypass creating schemas from your collections and will not register the express route.
 
 ### Malicious File Uploads
 
-Payload does not execute uploaded files on the server, but depending on your setup it may be used to transmit and store potentially dangerous files. If your configuration allows file uploads there is the potential that a bad actor uploads a malicious file that is then served to other users. Consider the following ways to mitigate the risks.
+Mzinga does not execute uploaded files on the server, but depending on your setup it may be used to transmit and store potentially dangerous files. If your configuration allows file uploads there is the potential that a bad actor uploads a malicious file that is then served to other users. Consider the following ways to mitigate the risks.
 
-First, enable email [verification](/docs/authentication/config#email-verification) when users are allowed to register new accounts and add other bot prevention services.
+First, enable email [verification](../authentication/config.mdx#email-verification) when users are allowed to register new accounts and add other bot prevention services.
 
-Review that `create` and `update` access on file upload collections are as restrictive as your application needs allow. Consider limiting `read` access of uploaded user's files and how you might limit user uploaded files from being served outside of Payload.
+Review that `create` and `update` access on file upload collections are as restrictive as your application needs allow. Consider limiting `read` access of uploaded user's files and how you might limit user uploaded files from being served outside of Mzinga.
 
-You can also add a [3rd party library](https://github.com/Cisco-Talos/clamav) to scan files in a [hook](/docs/hooks/collections) or have antivirus software in place.
+You can also add a [3rd party library](https://github.com/Cisco-Talos/clamav) to scan files in a [hook](../hooks/collections.mdx) or have antivirus software in place.

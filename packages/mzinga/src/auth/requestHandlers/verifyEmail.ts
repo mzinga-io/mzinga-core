@@ -1,13 +1,12 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
+import type { MzingaRequest } from '../../express/types'
 
-import type { PayloadRequest } from '../../express/types'
-
+import httpStatus from '../../utilities/httpStatus'
 import verifyEmail from '../operations/verifyEmail'
 
 async function verifyEmailHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<any> {
@@ -15,7 +14,7 @@ async function verifyEmailHandler(
     await verifyEmail({
       collection: req.collection,
       req,
-      token: req.params.token,
+      token: req.params.token as string,
     })
 
     return res.status(httpStatus.OK).json({

@@ -1,7 +1,7 @@
 /* eslint-disable no-shadow */
-import { useModal } from '@faceless-ui/modal'
 import { useCallback, useEffect } from 'react'
 
+import { useModal } from '../utilities/esm/facelessModal'
 import { setsAreEqual } from '../utilities/setsAreEqual'
 
 // Required to be outside of hook, else debounce would be necessary
@@ -107,8 +107,7 @@ const useHotkey = (
         (!cmdCtrlKey || (hasCmd && pressedKeys.has('meta')) || (!hasCmd && e.ctrlKey))
       ) {
         // get the maximum edit depth by counting the number of open drawers. modalState is and object which contains the state of all drawers.
-        const maxEditDepth =
-          Object.keys(modalState).filter((key) => modalState[key]?.isOpen)?.length + 1 ?? 1
+        const maxEditDepth = Object.keys(modalState).filter((key) => modalState[key]?.isOpen).length + 1
 
         if (maxEditDepth !== editDepth) {
           // We only want to execute the hotkey from the most top-level drawer / edit depth.

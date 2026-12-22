@@ -3,8 +3,6 @@ import type { BlockField } from 'mzinga/types'
 import payload from '../../packages/mzinga/src'
 import { initPayloadTest } from '../helpers/configHelpers'
 
-require('isomorphic-fetch')
-
 describe('Config', () => {
   beforeAll(async () => {
     await initPayloadTest({ __dirname, init: { local: true } })
@@ -63,7 +61,7 @@ describe('Config', () => {
 
     it('allows a custom field in global endpoints', () => {
       const [global] = payload.config.globals
-      const [endpoint] = global.endpoints
+      const [endpoint] = global.endpoints || []
 
       expect(endpoint.custom).toEqual({ params: [{ in: 'query', name: 'name', type: 'string' }] })
     })

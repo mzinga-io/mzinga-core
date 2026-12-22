@@ -1,6 +1,6 @@
 import type { NextFunction, Response } from 'express'
 
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document, Select } from '../../types'
 
 import { sanitizeCollectionID } from '../../utilities/sanitizeCollectionID'
@@ -12,12 +12,12 @@ export type FindByIDResult = {
 }
 
 export default async function findByIDHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<Response<FindByIDResult> | void> {
   const id = sanitizeCollectionID({
-    id: req.params.id,
+    id: req.params.id as string,
     collectionSlug: req.collection.config.slug,
     payload: req.payload,
   })

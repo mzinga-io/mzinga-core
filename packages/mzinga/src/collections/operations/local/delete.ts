@@ -1,5 +1,5 @@
-import type { GeneratedTypes } from '../../..'
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { TypedCollections } from '../../..'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Document, Where } from '../../../types'
 import type { BulkOperationResult } from '../../config/types'
@@ -9,7 +9,7 @@ import { createLocalReq } from '../../../utilities/createLocalReq'
 import deleteOperation from '../delete'
 import deleteByID from '../deleteByID'
 
-export type BaseOptions<T extends keyof GeneratedTypes['collections']> = {
+export type BaseOptions<T extends keyof TypedCollections> = {
   collection: T
   /**
    * context, which will then be passed to req.context, which can be read by hooks
@@ -19,41 +19,39 @@ export type BaseOptions<T extends keyof GeneratedTypes['collections']> = {
   fallbackLocale?: string
   locale?: string
   overrideAccess?: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
   showHiddenFields?: boolean
   user?: Document
 }
 
-export type ByIDOptions<T extends keyof GeneratedTypes['collections']> = {
+export type ByIDOptions<T extends keyof TypedCollections> = {
   id: number | string
   where?: never
 } & BaseOptions<T>
 
-export type ManyOptions<T extends keyof GeneratedTypes['collections']> = {
+export type ManyOptions<T extends keyof TypedCollections> = {
   id?: never
   where: Where
 } & BaseOptions<T>
 
-export type Options<TSlug extends keyof GeneratedTypes['collections']> =
-  | ByIDOptions<TSlug>
-  | ManyOptions<TSlug>
+export type Options<TSlug extends keyof TypedCollections> = ByIDOptions<TSlug> | ManyOptions<TSlug>
 
-async function deleteLocal<TSlug extends keyof GeneratedTypes['collections']>(
+async function deleteLocal<TSlug extends keyof TypedCollections>(
   payload: Payload,
   options: ByIDOptions<TSlug>,
-): Promise<GeneratedTypes['collections'][TSlug]>
-async function deleteLocal<TSlug extends keyof GeneratedTypes['collections']>(
+): Promise<TypedCollections[TSlug]>
+async function deleteLocal<TSlug extends keyof TypedCollections>(
   payload: Payload,
   options: ManyOptions<TSlug>,
 ): Promise<BulkOperationResult<TSlug>>
-async function deleteLocal<TSlug extends keyof GeneratedTypes['collections']>(
+async function deleteLocal<TSlug extends keyof TypedCollections>(
   payload: Payload,
   options: Options<TSlug>,
-): Promise<BulkOperationResult<TSlug> | GeneratedTypes['collections'][TSlug]>
-async function deleteLocal<TSlug extends keyof GeneratedTypes['collections']>(
+): Promise<BulkOperationResult<TSlug> | TypedCollections[TSlug]>
+async function deleteLocal<TSlug extends keyof TypedCollections>(
   payload: Payload,
   options: Options<TSlug>,
-): Promise<BulkOperationResult<TSlug> | GeneratedTypes['collections'][TSlug]> {
+): Promise<BulkOperationResult<TSlug> | TypedCollections[TSlug]> {
   const {
     id,
     collection: collectionSlug,

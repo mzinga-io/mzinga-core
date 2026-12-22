@@ -13,7 +13,7 @@ const baseClass = 'multi-value-remove'
 
 export const MultiValueRemove: React.FC<
   MultiValueRemoveProps<OptionType> & {
-    innerProps: JSX.IntrinsicElements['button']
+    innerProps: React.JSX.IntrinsicElements['button']
   }
 > = (props) => {
   const {

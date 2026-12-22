@@ -1,9 +1,9 @@
-import { useWindowInfo } from '@faceless-ui/window-info'
 import React, { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { Props } from './types'
 
+import { useWindowInfo } from '../../../../utilities/esm/facelessWindowInfo'
 import formatFilesize from '../../../../../uploads/formatFilesize'
 import { getTranslation } from '../../../../../utilities/getTranslation'
 import Button from '../../../elements/Button'

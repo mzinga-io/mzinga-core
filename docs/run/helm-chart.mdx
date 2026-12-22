@@ -1,0 +1,72 @@
+---
+title: Helm chart
+label: Helm chart
+order: 30
+desc: Deploy Mzinga on Kubernetes with the mzinga Helm chart.
+keywords: helm, kubernetes, chart, deploy, mzinga-apps
+---
+
+The `mzinga` Helm chart deploys mzinga-apps on Kubernetes (1.25 or later). Its source is in [mzinga-io/helm-charts](https://github.com/mzinga-io/helm-charts), and its [README](https://github.com/mzinga-io/helm-charts/blob/main/charts/mzinga/README.md) documents every value.
+
+## Install
+
+Add the chart repository:
+
+```bash
+helm repo add mzingaio https://mzinga-io.github.io/helm-charts
+helm repo update
+```
+
+The chart ships no default credentials: set at least the server secret and, while the local email and password login is enabled, the password of the first admin user. Rendering fails with a message when one is missing.
+
+```yaml
+# values.yaml
+secret: '[SECRET]' # a long random value, for example from: openssl rand -hex 32
+tenant:
+  password: '[ADMIN_PASSWORD]'
+```
+
+Then install the chart:
+
+```bash
+helm install mzinga mzingaio/mzinga --version 2.0.0 -f values.yaml
+```
+
+Pin the chart version, as above: each chart version ships one mzinga-apps release (its `appVersion`). Mzinga 2.0 releases core, apps and the chart together as 2.0.0; chart 1.0.0 is the last 0.x chart renumbered.
+
+To keep the credentials out of your values file, create a Kubernetes Secret yourself and set `credentials.existingSecret` instead (see "Credentials" in the chart README).
+
+<Banner type="warning">
+  Keep the value of `secret` once set: changing it logs every user out and makes data encrypted
+  with the old value unreadable.
+</Banner>
+
+## Images
+
+Each image is `<registry>/<repository>:<tag>`. An empty `tag` uses the chart's `appVersion`, the mzinga-apps release that chart version ships. Chart 2.0 uses the official images on the GitHub container registry (`ghcr.io/mzinga-io/mzinga-api` and `ghcr.io/mzinga-io/mzinga-backoffice`, see [Container images](./container-images.mdx)).
+
+Charts before 2.0 default to the legacy registry. To use the official images with them:
+
+```yaml
+api:
+  image:
+    registry: ghcr.io
+    repository: mzinga-io/mzinga-api
+backoffice:
+  image:
+    registry: ghcr.io
+    repository: mzinga-io/mzinga-backoffice
+```
+
+## What to configure next
+
+The chart README covers, among others:
+
+- **Exposure and hostnames:** Ingress (default) or Gateway API routes, and the hostname of each workload.
+- **File storage:** local volume (default), Amazon S3, Azure Blob Storage or Google Cloud Storage, with workload identity.
+- **Access control and single sign-on:** roles, API keys, and login through Zitadel or another OpenID Connect provider.
+- **Event delivery:** webhooks, event subscriptions and the outbox.
+- **Availability:** replicas and autoscaling per tier, disruption budgets and topology spread.
+- **Scheduled tasks:** where the scheduler loop runs.
+
+Read [Production](../production/deployment.mdx) for general advice on running Mzinga in production.

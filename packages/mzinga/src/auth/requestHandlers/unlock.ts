@@ -1,13 +1,12 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
+import type { MzingaRequest } from '../../express/types'
 
-import type { PayloadRequest } from '../../express/types'
-
+import httpStatus from '../../utilities/httpStatus'
 import unlock from '../operations/unlock'
 
 export default async function unlockHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<any> {

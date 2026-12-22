@@ -1,12 +1,12 @@
 import type { i18n as Ii18n } from 'i18next'
 
 import React from 'react'
-import ReactDiffViewer, { DiffMethod } from 'react-diff-viewer-continued'
 import { useTranslation } from 'react-i18next'
 
 import type { OptionObject, SelectField } from '../../../../../../../fields/config/types'
 import type { Props } from '../types'
 
+import ReactDiffViewer, { DiffMethod } from '../../../../../../utilities/esm/reactDiffViewer'
 import { getTranslation } from '../../../../../../../utilities/getTranslation'
 import Label from '../../Label'
 import { diffStyles } from '../styles'

@@ -1,5 +1,5 @@
-import type { GeneratedTypes, RequestContext } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { RequestContext, TypedGlobals } from '../../..'
+import type { MzingaRequest } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Document, Select } from '../../../types'
 import type { TypeWithVersion } from '../../../versions/types'
@@ -8,7 +8,7 @@ import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import findVersionByID from '../findVersionByID'
 
-export type Options<T extends keyof GeneratedTypes['globals']> = {
+export type Options<T extends keyof TypedGlobals> = {
   context?: RequestContext
   depth?: number
   disableErrors?: boolean
@@ -16,17 +16,17 @@ export type Options<T extends keyof GeneratedTypes['globals']> = {
   id: string
   locale?: string
   overrideAccess?: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
   showHiddenFields?: boolean
   slug: T
   user?: Document
   select?: Select
 }
 
-export default async function findVersionByIDLocal<T extends keyof GeneratedTypes['globals']>(
+export default async function findVersionByIDLocal<T extends keyof TypedGlobals>(
   payload: Payload,
   options: Options<T>,
-): Promise<TypeWithVersion<GeneratedTypes['globals'][T]>> {
+): Promise<TypeWithVersion<TypedGlobals[T]>> {
   const {
     id,
     slug: globalSlug,

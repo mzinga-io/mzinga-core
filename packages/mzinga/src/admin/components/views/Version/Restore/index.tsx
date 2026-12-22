@@ -1,11 +1,11 @@
-import { Modal, useModal } from '@faceless-ui/modal'
 import React, { Fragment, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { toast } from 'react-toastify'
 
 import type { Props } from './types'
 
+import { Modal, useModal } from '../../../../utilities/esm/facelessModal'
 import { Button, MinimalTemplate, Pill } from '../../..'
 import { getTranslation } from '../../../../../utilities/getTranslation'
 import { requests } from '../../../../api'
@@ -27,7 +27,7 @@ const Restore: React.FC<Props> = ({
     routes: { admin, api },
     serverURL,
   } = useConfig()
-  const history = useHistory()
+  const navigate = useNavigate()
   const { toggleModal } = useModal()
   const [processing, setProcessing] = useState(false)
   const { i18n, t } = useTranslation('version')
@@ -66,13 +66,15 @@ const Restore: React.FC<Props> = ({
     if (res.status === 200) {
       const json = await res.json()
       toast.success(json.message)
-      history.push(redirectURL, {
-        refetchDocumentData: true,
+      void navigate(redirectURL, {
+        state: {
+          refetchDocumentData: true,
+        },
       })
     } else {
       toast.error(t('problemRestoringVersion'))
     }
-  }, [fetchURL, history, redirectURL, t, i18n])
+  }, [fetchURL, navigate, redirectURL, t, i18n])
 
   return (
     <Fragment>

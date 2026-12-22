@@ -1,17 +1,18 @@
 import type { CollectionPermission } from '../../auth'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { AllOperations } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
 import { getEntityPolicies } from '../../utilities/getEntityPolicies'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 
 const allOperations: AllOperations[] = ['create', 'read', 'update', 'delete']
 
 type Arguments = {
   id: string
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 export async function docAccess(args: Arguments): Promise<CollectionPermission> {
@@ -37,8 +38,9 @@ export async function docAccess(args: Arguments): Promise<CollectionPermission> 
     collectionOperations.push('readVersions')
   }
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await joinTransaction(req)
 
     const result = await getEntityPolicies({
       id,
@@ -48,11 +50,11 @@ export async function docAccess(args: Arguments): Promise<CollectionPermission> 
       type: 'collection',
     })
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (e: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, e)
     throw e
+  } finally {
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }

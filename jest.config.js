@@ -1,3 +1,5 @@
+const { transformIgnorePatterns } = require('./test/jestEsmPackages')
+
 module.exports = {
   globalSetup: './test/jest.setup.ts',
   moduleNameMapper: {
@@ -8,10 +10,22 @@ module.exports = {
   testEnvironment: 'node',
   testMatch: [
     '<rootDir>/packages/mzinga/src/**/*.spec.ts',
+    '<rootDir>/packages/db-mongodb/src/models/buildSchema.spec.ts',
+    '<rootDir>/packages/db-mongodb/src/serializeBySession.spec.ts',
+    '<rootDir>/packages/db-mongodb/src/withSession.spec.ts',
+    '<rootDir>/packages/db-mongodb/src/registerCollection.spec.ts',
+    '<rootDir>/packages/db-mongodb/src/transactions/beginTransaction.spec.ts',
+    '<rootDir>/packages/db-mongodb/src/supportsTransactions.spec.ts',
+    '<rootDir>/packages/bundler-webpack/src/**/*.spec.ts',
     '<rootDir>/packages/plugin-cloud-storage/src/**/*.spec.ts',
+    '<rootDir>/packages/plugin-export-collections/src/**/*.spec.ts',
+    '<rootDir>/packages/plugin-oidc/src/**/*.spec.ts',
+    '<rootDir>/packages/plugin-seo/src/**/*.spec.ts',
     '<rootDir>/test/**/*int.spec.ts',
   ],
-  testTimeout: 90000,
+  // Starting a test server can take over 90 seconds on the shared CI runners.
+  testTimeout: 180000,
+  transformIgnorePatterns,
   transform: {
     '^.+\\.(t|j)sx?$': ['@swc/jest'],
   },

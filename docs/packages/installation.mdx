@@ -1,0 +1,179 @@
+---
+title: Use the packages in your own project
+label: Use the packages
+order: 30
+desc: Add the Mzinga packages to your own Express app to build on Mzinga. Needs Node.js 22.12 or later and MongoDB.
+keywords: documentation, getting started, guide, Data API, headless CMS, javascript, node, react, express
+---
+
+The Mzinga packages (`mzinga` and `@mzinga/*` on npm) are what [mzinga-apps](https://github.com/mzinga-io/mzinga-apps) is built on. Use them to build your own application on Mzinga, or to develop plugins. If you only want to run Mzinga, use the pre-built mzinga-apps images instead: see [Run Mzinga](../run/overview.mdx).
+
+#### Software Requirements
+
+Mzinga requires the following software:
+
+- Any JavaScript package manager (npm, pnpm or Yarn)
+- Node.js 22.12 or later
+- TypeScript 5.6 or later, installed as `typescript` in version 5.x or 6.0 (see [TypeScript version](../typescript/overview.mdx#typescript-version) to use TypeScript 7)
+- MongoDB 4.4 or later, the only [supported database](../database/overview.mdx). [Transactions](../database/transactions.mdx) need a replica set.
+
+<Banner type="warning">
+  Before proceeding any further, please ensure that you have the above requirements met.
+</Banner>
+
+## Install the packages
+
+Mzinga runs inside a TypeScript + Express app. To add it to a new or existing app, install `mzinga`, the MongoDB adapter, a bundler for the admin panel and the rich text editor:
+
+```
+npm install mzinga @mzinga/db-mongodb @mzinga/bundler-webpack @mzinga/richtext-slate
+```
+
+Your project also declares the packages that Mzinga expects you to provide, at the same major versions Mzinga uses, so that only one copy of each is installed and bundled:
+
+```
+npm install express@5 react@19 react-dom@19
+npm install --save-dev typescript@6 @types/express @types/react@19 @types/react-dom@19
+```
+
+If your custom components use routing, add `react-router` 7 too (not `react-router-dom`). The full list, with the version for each package, is in [Dependencies your project declares](../upgrading/migrating-to-2.0.mdx#dependencies-your-project-declares). Use the same version for `mzinga` and every `@mzinga/*` package.
+
+From there, the first step is writing a baseline config. Create a new `payload.config.ts` (or `mzinga.config.ts`) in your project's `/src` directory (or whatever your root TS dir is). The simplest config contains the following:
+
+```ts
+import { webpackBundler } from '@mzinga/bundler-webpack'
+import { mongooseAdapter } from '@mzinga/db-mongodb'
+import { slateEditor } from '@mzinga/richtext-slate'
+import { buildConfig } from 'mzinga/config'
+
+export default buildConfig({
+  admin: {
+    bundler: webpackBundler(),
+  },
+  db: mongooseAdapter({
+    url: process.env.DATABASE_URI,
+  }),
+  editor: slateEditor({}),
+  // By default, Mzinga will boot up normally
+  // and you will be provided with a base `User` collection.
+  // But, here is where you define how you'd like Mzinga to work!
+})
+```
+
+Write the above code into your newly created config file. This baseline config will automatically provide you with a default `User` collection. For more information about users and authentication, including how to provide your own user config, jump to the [Authentication](../authentication/config.mdx) section.
+
+Although this is just the bare minimum config, there are _many_ more options that you can control here. To reference the full config and all of its options, [click here](../configuration/overview.mdx).
+
+### Server
+
+Now that you've got a baseline Mzinga config, it's time to initialize Mzinga. It requires an Express 5 server that you provide, so if you're not familiar with how to set up a baseline Express server, please read up on exactly what Express is and why to use it. Express' own [Documentation](https://expressjs.com/en/starter/hello-world.html) is a good place to start. Otherwise, follow along below for how to build your own Express server to use with Mzinga.
+
+1. Create a new `server.ts` file in the root directory of your app
+1. Add the following code to `server.ts`:
+
+```ts
+import express from 'express'
+
+const app = express()
+
+app.listen(3000, async () => {
+  console.log('Express is now listening for incoming connections on port 3000.')
+})
+```
+
+This server doesn't do anything just yet. But, after you have this in place, we can initialize Mzinga via its asynchronous `init()` method, which accepts a small set of arguments to tell it how to operate.
+
+To initialize Mzinga, update your `server.ts` file to reflect the following code:
+
+```ts
+import express from 'express'
+import payload from 'mzinga'
+
+require('dotenv').config()
+const app = express()
+
+const start = async () => {
+  await payload.init({
+    secret: process.env.MZINGA_SECRET,
+    express: app,
+  })
+
+  app.listen(3000, async () => {
+    console.log('Express is now listening for incoming connections on port 3000.')
+  })
+}
+
+start()
+```
+
+A quick reminder: in this configuration, we're making use of environment variables, `process.env.MZINGA_SECRET` and `process.env.DATABASE_URI`. Often, it's smart to store these values in an `.env` file at the root of your directory and set different values for each of your environments (local, stage, prod, etc). The `dotenv` package is very handy and works well alongside of Mzinga. A typical `.env` file will look like this:
+
+```
+DATABASE_URI=mongodb://127.0.0.1/your-mzinga-app
+MZINGA_SECRET=your-mzinga-secret
+```
+
+Here is a list of all properties available to pass through `payload.init`:
+
+##### secret
+
+**Required**. This is a secure string that will be used to authenticate with Mzinga. It can be random but should be at least 14 characters and be very difficult to guess.
+
+Mzinga uses this secret key to generate secure user tokens (JWT). Behind the scenes, we do not use your secret key to encrypt directly - instead, we first take the secret key and create an encrypted string using the SHA-256 hash function. Then, we reduce the encrypted string to its first 32 characters. This final value is what Mzinga uses for encryption.
+
+##### config
+
+Allows you to pass your config directly instead of letting Mzinga find your config file, for example in serverless environments. The config passed here should match your `payload.config.ts` (or `mzinga.config.ts`) file.
+
+##### disableOnInit
+
+A boolean that disables running your `onInit` function when Mzinga starts up.
+
+##### disableDBConnect
+
+A boolean that disables the database connection when Mzinga starts up.
+
+##### email
+
+An object used to configure SMTP. [Read more](../email/overview.mdx).
+
+##### express
+
+This is your Express app as shown above. Mzinga will tie into your existing `app` and scope all of its functionalities to sub-routers. By default, Mzinga will add an `/admin` router and an `/api` router, but you can customize these paths.
+
+##### local
+
+A boolean that when set to `true` tells Mzinga to start in local-only mode which will bypass setting up API routes. When set to `true`, `express` is not required. This is useful when running scripts that need to use Mzinga's [local-api](../local-api/overview.mdx).
+
+##### logger
+
+A logger you have already created, used instead of the built-in one. It must be compatible with Pino 10.
+
+##### loggerDestination
+
+Specify destination stream for the built-in Pino logger that Mzinga uses for internal logging. See [Pino Docs](https://getpino.io/#/docs/api?id=pino-destination) for more info on what is available.
+
+##### loggerOptions
+
+Specify options for the built-in Pino logger that Mzinga uses for internal logging. See [Pino Docs](https://getpino.io/#/docs/api?id=options) for more info on what is available.
+
+<Banner type="info">
+  Mzinga 2.0 uses Pino 10 and pino-pretty 13. A logger passed with the `logger` option must be a
+  Pino 10 logger. Pass objects and errors before the message, for example `payload.logger.error(
+  {err}, 'Could not sync')`: Pino ignores extra arguments after a message without placeholders, and
+  its types now reject them.
+</Banner>
+
+##### onInit
+
+A function that is called immediately following startup that receives the Mzinga instance as its only argument.
+
+### Test it out
+
+After you've gotten this far, it's time to boot up Mzinga. Start your project in your application's folder to get going.
+
+After it starts, you can go to `http://localhost:3000/admin` to create your first Mzinga user!
+
+### Docker
+
+Looking to deploy your project with Docker? Example Dockerfile and docker-compose.yml files are in the [Deployment docs](../production/deployment.mdx#docker).

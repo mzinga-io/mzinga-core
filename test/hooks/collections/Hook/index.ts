@@ -12,9 +12,14 @@ const Hooks: CollectionConfig = {
   },
   hooks: {
     beforeOperation: [
-      ({ req }) => {
-        if (!req.transactionID) {
+      ({ operation, req }) => {
+        // writes run in a transaction; reads don't start one (TX1)
+        const write = ['create', 'update', 'delete'].includes(operation)
+        if (write && !req.transactionID) {
           throw new Error('transactionID is missing in beforeOperation hook')
+        }
+        if (operation === 'read' && req.transactionID) {
+          throw new Error('a read started a transaction')
         }
       },
     ],

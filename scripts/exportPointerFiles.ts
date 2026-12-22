@@ -29,11 +29,17 @@ function fixImports(fileExtension: string, content: string, depth: number): stri
   const replacementPrefix = (depth === 0 ? './' : '../'.repeat(depth)) + 'dist/'
 
   if (fileExtension === '.scss') {
-    // Adjust paths in @import statements for SCSS
+    // Adjust paths in @use, @forward and @import statements for SCSS
     content = content.replace(
-      new RegExp(`(@import\\s+['"])${parentDirReference}`, 'gs'),
+      new RegExp(`(@(?:use|forward|import)\\s+['"])${parentDirReference}`, 'gs'),
       `$1${replacementPrefix}`,
     )
+    // A path left relative to src/exports would point outside the published package.
+    if (/['"](?:\.\.\/)+(?!\.\.\/|dist\/)/.test(content)) {
+      throw new Error(
+        `exportPointerFiles: unresolved relative path in an SCSS pointer file:\n${content}`,
+      )
+    }
     return content
   }
 

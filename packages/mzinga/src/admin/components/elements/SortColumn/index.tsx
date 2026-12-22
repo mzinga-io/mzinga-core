@@ -1,7 +1,7 @@
 import queryString from 'qs'
 import React, { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 
 import type { Props } from './types'
 
@@ -15,7 +15,7 @@ const baseClass = 'sort-column'
 const SortColumn: React.FC<Props> = (props) => {
   const { name, disable = false, label } = props
   const params = useSearchParams()
-  const history = useHistory()
+  const navigate = useNavigate()
   const { i18n, t } = useTranslation('general')
 
   const { sort } = params
@@ -31,7 +31,7 @@ const SortColumn: React.FC<Props> = (props) => {
 
   const setSort = useCallback(
     (newSort) => {
-      history.push({
+      void navigate({
         search: queryString.stringify(
           {
             ...params,
@@ -41,7 +41,7 @@ const SortColumn: React.FC<Props> = (props) => {
         ),
       })
     },
-    [params, history],
+    [params, navigate],
   )
 
   return (

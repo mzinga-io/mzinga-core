@@ -1,5 +1,5 @@
-import type { GeneratedTypes, RequestContext } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { RequestContext, TypedCollections } from '../../..'
+import type { MzingaRequest } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Result } from '../resetPassword'
 
@@ -7,7 +7,7 @@ import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import resetPassword from '../resetPassword'
 
-export type Options<T extends keyof GeneratedTypes['collections']> = {
+export type Options<T extends keyof TypedCollections> = {
   collection: T
   context?: RequestContext
   data: {
@@ -15,10 +15,10 @@ export type Options<T extends keyof GeneratedTypes['collections']> = {
     token: string
   }
   overrideAccess: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
 }
 
-async function localResetPassword<T extends keyof GeneratedTypes['collections']>(
+async function localResetPassword<T extends keyof TypedCollections>(
   payload: Payload,
   options: Options<T>,
 ): Promise<Result> {

@@ -1,4 +1,6 @@
 import * as Locales from 'date-fns/locale'
+import type { DatePickerProps } from 'react-datepicker'
+
 import React from 'react'
 import DatePicker, { registerLocale } from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
@@ -82,7 +84,7 @@ const DateTime: React.FC<Props> = (props) => {
     timeFormat,
     timeIntervals,
     ...overrides,
-  }
+  } as DatePickerProps
 
   const classes = [baseClass, `${baseClass}__appearance--${pickerAppearance}`]
     .filter(Boolean)
@@ -107,12 +109,6 @@ const DateTime: React.FC<Props> = (props) => {
           {...dateTimePickerProps}
           dropdownMode="select"
           locale={locale}
-          popperModifiers={[
-            {
-              name: 'preventOverflow',
-              enabled: true,
-            },
-          ]}
           showMonthDropdown
           showYearDropdown
         />

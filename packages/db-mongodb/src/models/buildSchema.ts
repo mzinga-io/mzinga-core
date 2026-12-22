@@ -308,6 +308,8 @@ const fieldToSchemaMap: Record<string, FieldSchemaGenerator> = {
     const baseSchema = {
       ...formattedBaseSchema,
       type: buildSchema(adapter, field.fields, {
+        // A nested `id` is a plain field, not the document id.
+        allowIDField: true,
         disableUnique: buildSchemaOptions.disableUnique,
         draftsEnabled: buildSchemaOptions.draftsEnabled,
         indexSortableFields,
@@ -551,6 +553,7 @@ const fieldToSchemaMap: Record<string, FieldSchemaGenerator> = {
       if (tabHasName(tab)) {
         const baseSchema = {
           type: buildSchema(adapter, tab.fields, {
+            allowIDField: true,
             disableUnique: buildSchemaOptions.disableUnique,
             draftsEnabled: buildSchemaOptions.draftsEnabled,
             options: {

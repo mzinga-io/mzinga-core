@@ -1,0 +1,31 @@
+/* Mzinga docs theme. System fonts only: no external font or CDN requests. */
+:root {
+  --ifm-color-primary: #1f6f5c;
+  --ifm-color-primary-dark: #1c6453;
+  --ifm-color-primary-darker: #1a5e4e;
+  --ifm-color-primary-darkest: #154d40;
+  --ifm-color-primary-light: #227a65;
+  --ifm-color-primary-lighter: #24806a;
+  --ifm-color-primary-lightest: #29917a;
+  --ifm-code-font-size: 92%;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #4fc3a1;
+  --ifm-color-primary-dark: #3ebb96;
+  --ifm-color-primary-darker: #3ab08d;
+  --ifm-color-primary-darkest: #309174;
+  --ifm-color-primary-light: #64cbad;
+  --ifm-color-primary-lighter: #6fcfb3;
+  --ifm-color-primary-lightest: #8fdac4;
+  --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.1);
+}
+
+.rest-examples details {
+  margin-bottom: 0.75rem;
+}
+
+.rest-examples summary {
+  cursor: pointer;
+}

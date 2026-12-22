@@ -34,8 +34,8 @@ const Default: React.FC<
   return (
     <Fragment>
       <Meta
-        description={`${t('dashboard')} Payload`}
-        keywords={`${t('dashboard')}, Payload`}
+        description={`${t('dashboard')} Mzinga`}
+        keywords={`${t('dashboard')}, Mzinga`}
         title={t('dashboard')}
       />
       <div className={`${baseClass}__nav-toggler-wrapper`} id="nav-toggler">

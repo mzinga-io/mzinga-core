@@ -1,7 +1,7 @@
 import type { DeepPartial } from 'ts-essentials'
 
-import type { GeneratedTypes, RequestContext } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { RequestContext, TypedGlobals } from '../../..'
+import type { MzingaRequest } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Document } from '../../../types'
 
@@ -9,24 +9,24 @@ import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import update from '../update'
 
-export type Options<TSlug extends keyof GeneratedTypes['globals']> = {
+export type Options<TSlug extends keyof TypedGlobals> = {
   context?: RequestContext
-  data: DeepPartial<Omit<GeneratedTypes['globals'][TSlug], 'id'>>
+  data: DeepPartial<Omit<TypedGlobals[TSlug], 'id'>>
   depth?: number
   draft?: boolean
   fallbackLocale?: string
   locale?: string
   overrideAccess?: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
   showHiddenFields?: boolean
   slug: TSlug
   user?: Document
 }
 
-export default async function updateLocal<TSlug extends keyof GeneratedTypes['globals']>(
+export default async function updateLocal<TSlug extends keyof TypedGlobals>(
   payload: Payload,
   options: Options<TSlug>,
-): Promise<GeneratedTypes['globals'][TSlug]> {
+): Promise<TypedGlobals[TSlug]> {
   const { slug: globalSlug, data, depth, draft, overrideAccess = true, showHiddenFields } = options
 
   const globalConfig = payload.globals.config.find((config) => config.slug === globalSlug)

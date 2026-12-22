@@ -2,7 +2,7 @@
 import merge from 'deepmerge'
 
 import type { SanitizedCollectionConfig } from '../../../collections/config/types'
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { SanitizedGlobalConfig } from '../../../globals/config/types'
 import type { Operation } from '../../../types'
 import type { Field, TabAsField } from '../../config/types'
@@ -24,7 +24,7 @@ type Args = {
   mergeLocaleActions: (() => void)[]
   operation: Operation
   path: string
-  req: PayloadRequest
+  req: MzingaRequest
   siblingData: Record<string, unknown>
   siblingDoc: Record<string, unknown>
   siblingDocWithLocales?: Record<string, unknown>

@@ -1,10 +1,10 @@
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 
 type Args = {
   collectionSlug: string
   filename: string
   path: string
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 const docWithFilenameExists = async ({ collectionSlug, filename, req }: Args): Promise<boolean> => {

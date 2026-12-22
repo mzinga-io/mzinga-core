@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRouteMatch } from 'react-router-dom'
+import { useParams } from 'react-router'
 
 import type { FieldPermissions } from '../../../../auth'
 import type { Field, FieldAffectingData } from '../../../../fields/config/types'
@@ -10,7 +10,7 @@ import type { CompareOption, Props } from './types'
 
 import { fieldAffectsData } from '../../../../fields/config/types'
 import { getTranslation } from '../../../../utilities/getTranslation'
-import usePayloadAPI from '../../../hooks/usePayloadAPI'
+import useMzingaAPI from '../../../hooks/useMzingaAPI'
 import { formatDate } from '../../../utilities/formatDate'
 import { Gutter } from '../../elements/Gutter'
 import { useStepNav } from '../../elements/StepNav'
@@ -41,9 +41,7 @@ const VersionView: React.FC<Props> = ({ collection, global }) => {
 
   const { setViewActions } = useActions()
 
-  const {
-    params: { id, versionID },
-  } = useRouteMatch<{ id?: string; versionID: string }>()
+  const { id, versionID } = useParams<{ id?: string; versionID: string }>()
 
   const [compareValue, setCompareValue] = useState<CompareOption>()
   const [localeOptions] = useState<Option[]>(() => {
@@ -95,16 +93,16 @@ const VersionView: React.FC<Props> = ({ collection, global }) => {
 
   const compareFetchURL = compareValue?.value && `${compareBaseURL}/${compareValue.value}`
 
-  const [{ data: doc, isError }] = usePayloadAPI(versionFetchURL, {
+  const [{ data: doc, isError }] = useMzingaAPI(versionFetchURL, {
     initialParams: { depth: 1, locale: '*' },
   })
-  const [{ data: publishedDoc }] = usePayloadAPI(originalDocFetchURL, {
+  const [{ data: publishedDoc }] = useMzingaAPI(originalDocFetchURL, {
     initialParams: { depth: 1, locale: '*' },
   })
-  const [{ data: mostRecentDoc }] = usePayloadAPI(originalDocFetchURL, {
+  const [{ data: mostRecentDoc }] = useMzingaAPI(originalDocFetchURL, {
     initialParams: { depth: 1, draft: true, locale: '*' },
   })
-  const [{ data: compareDoc }] = usePayloadAPI(compareFetchURL, {
+  const [{ data: compareDoc }] = useMzingaAPI(compareFetchURL, {
     initialParams: { depth: 1, draft: 'true', locale: '*' },
   })
 
@@ -123,11 +121,11 @@ const VersionView: React.FC<Props> = ({ collection, global }) => {
     }
   }
 
-  const [{ data: draft }] = usePayloadAPI(compareBaseURL, {
+  const [{ data: draft }] = useMzingaAPI(compareBaseURL, {
     initialParams: hasDraftsEnabled ? { ...sharedParams('draft') } : {},
   })
 
-  const [{ data: published }] = usePayloadAPI(compareBaseURL, {
+  const [{ data: published }] = useMzingaAPI(compareBaseURL, {
     initialParams: hasDraftsEnabled ? { ...sharedParams('published') } : {},
   })
 

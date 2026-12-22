@@ -1,4 +1,4 @@
-import type { PayloadRequest } from '../../packages/mzinga/src/types'
+import type { MzingaRequest } from '../../packages/mzinga/src/types'
 import type { Post, RelyOnRequestHeader, Restricted } from './payload-types'
 
 import payload from '../../packages/mzinga/src'
@@ -184,7 +184,7 @@ describe('Access Control', () => {
         const req = Object.defineProperty({}, 'headers', {
           value: requestHeaders,
           enumerable: false,
-        }) as PayloadRequest
+        }) as MzingaRequest
         const name = 'name'
         const overrideAccess = false
 

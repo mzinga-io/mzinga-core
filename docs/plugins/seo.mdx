@@ -2,11 +2,11 @@
 title: SEO Plugin
 label: SEO
 order: 20
-desc: Manage SEO metadata from your Payload admin
+desc: Manage SEO metadata from your Mzinga admin
 keywords: plugins, seo, meta, search, engine, ranking, google
 ---
 
-[![NPM](https://img.shields.io/npm/v/@payloadcms/plugin-seo)](https://www.npmjs.com/package/@payloadcms/plugin-seo)
+[`@mzinga/plugin-seo` on npm](https://www.npmjs.com/package/@mzinga/plugin-seo)
 
 This plugin allows you to easily manage SEO metadata for your application from within your admin panel. When enabled on your collections and globals, it adds a new `meta` field group containing `title`, `description`, and `image` by default. Your front-end application can then use this data to render meta tags however your application requires. For example, you would inject a `title` tag into the `<head>` of your page using `meta.title` as its content.
 
@@ -17,10 +17,10 @@ To help you visualize what your page might look like in a search engine, a previ
 <Banner type="info">
   This plugin is completely open-source and the [source code can be found
   here](https://github.com/mzinga-io/mzinga-core/tree/main/packages/plugin-seo). If you need help,
-  check out our [Community Help](https://payloadcms.com/community-help). If you think you've found a
-  bug, please [open a new
-  issue](https://github.com/mzinga-io/mzinga-core/issues/new?assignees=&labels=plugin%3A%20seo&template=bug_report.md&title=plugin-seo%3A)
-  with as much detail as possible.
+  check out our [GitHub Discussions](https://github.com/mzinga-io/mzinga-core/discussions). If you
+  think you've found a bug, please [open a new
+  issue](https://github.com/mzinga-io/mzinga-core/issues/new/choose) with as much detail as
+  possible.
 </Banner>
 
 ##### Core features
@@ -37,15 +37,15 @@ To help you visualize what your page might look like in a search engine, a previ
 Install the plugin using any JavaScript package manager like [Yarn](https://yarnpkg.com), [NPM](https://npmjs.com), or [PNPM](https://pnpm.io):
 
 ```bash
-  yarn add @payloadcms/plugin-seo
+  yarn add @mzinga/plugin-seo
 ```
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload config](https://payloadcms.com/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Mzinga config](../configuration/overview.mdx), call the plugin with [options](#options):
 
 ```ts
-import { buildConfig } from 'payload/config';
+import { buildConfig } from 'mzinga/config';
 import seoPlugin from '@mzinga/plugin-seo';
 
 const config = buildConfig({
@@ -102,7 +102,7 @@ Set the `uploadsCollection` to your application's upload-enabled collection slug
 
 ##### `tabbedUI`
 
-When the `tabbedUI` property is `true`, it appends an `SEO` tab onto your config using Payload's [Tabs Field](https://payloadcms.com/docs/fields/tabs). If your collection is not already tab-enabled, meaning the first field in your config is not of type `tabs`, then one will be created for you called `Content`. Defaults to `false`.
+When the `tabbedUI` property is `true`, it appends an `SEO` tab onto your config using Mzinga's [Tabs Field](../fields/tabs.mdx). If your collection is not already tab-enabled, meaning the first field in your config is not of type `tabs`, then one will be created for you called `Content`. Defaults to `false`.
 
 <Banner type="info">
   If you wish to continue to use top-level or sidebar fields with `tabbedUI`, you must not let the
@@ -208,14 +208,10 @@ All types can be directly imported:
 import {
   PluginConfig,
   GenerateTitle,
-  GenerateDescription
-  GenerateURL
-} from '@mzinga/plugin-seo/types';
+  GenerateDescription,
+  GenerateURL,
+} from '@mzinga/plugin-seo/types'
 ```
-
-## Examples
-
-The [Templates Directory](https://github.com/mzinga-io/mzinga-core/tree/main/templates) contains an official [Website Template](https://github.com/mzinga-io/mzinga-core/tree/main/templates/website) and [E-commerce Template](https://github.com/mzinga-io/mzinga-core/tree/main/templates/ecommerce) which demonstrates exactly how to configure this plugin in Payload and implement it on your front-end.
 
 ## Screenshots
 

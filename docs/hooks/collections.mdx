@@ -3,7 +3,7 @@ title: Collection Hooks
 label: Collections
 order: 20
 desc: You can add hooks to any Collection, several hook types are available including beforeChange, afterRead, afterDelete and more.
-keywords: hooks, collections, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, express
+keywords: hooks, collections, config, configuration, documentation, Data API, headless CMS, javascript, node, react, express
 ---
 
 Collections feature the ability to define the following hooks:
@@ -36,7 +36,7 @@ All collection Hook properties accept arrays of synchronous or asynchronous func
 `collections/exampleHooks.js`
 
 ```ts
-import { CollectionConfig } from 'payload/types';
+import { CollectionConfig } from 'mzinga/types';
 
 export const ExampleHooks: CollectionConfig = {
   slug: 'example-hooks',
@@ -74,7 +74,7 @@ The `beforeOperation` hook can be used to modify the arguments that operations a
 Available Collection operations include `create`, `read`, `update`, `delete`, `login`, `refresh`, and `forgotPassword`.
 
 ```ts
-import { CollectionBeforeOperationHook } from 'payload/types'
+import { CollectionBeforeOperationHook } from 'mzinga/types'
 
 const beforeOperationHook: CollectionBeforeOperationHook = async ({
   args, // original arguments passed into the operation
@@ -96,7 +96,7 @@ Please do note that this does not run before the client-side validation. If you 
 3. `validate` runs on the server
 
 ```ts
-import { CollectionBeforeValidateHook } from 'payload/types'
+import { CollectionBeforeValidateHook } from 'mzinga/types'
 
 const beforeValidateHook: CollectionBeforeValidateHook = async ({
   data, // incoming data to update or create with
@@ -113,7 +113,7 @@ const beforeValidateHook: CollectionBeforeValidateHook = async ({
 Immediately following validation, `beforeChange` hooks will run within `create` and `update` operations. At this stage, you can be confident that the data that will be saved to the document is valid in accordance to your field validations. You can optionally modify the shape of data to be saved.
 
 ```ts
-import { CollectionBeforeChangeHook } from 'payload/types'
+import { CollectionBeforeChangeHook } from 'mzinga/types'
 
 const beforeChangeHook: CollectionBeforeChangeHook = async ({
   data, // incoming data to update or create with
@@ -130,7 +130,7 @@ const beforeChangeHook: CollectionBeforeChangeHook = async ({
 After a document is created or updated, the `afterChange` hook runs. This hook is helpful to recalculate statistics such as total sales within a global, syncing user profile changes to a CRM, and more.
 
 ```ts
-import { CollectionAfterChangeHook } from 'payload/types'
+import { CollectionAfterChangeHook } from 'mzinga/types'
 
 const afterChangeHook: CollectionAfterChangeHook = async ({
   doc, // full document data
@@ -147,7 +147,7 @@ const afterChangeHook: CollectionAfterChangeHook = async ({
 Runs before `find` and `findByID` operations are transformed for output by `afterRead`. This hook fires before hidden fields are removed and before localized fields are flattened into the requested locale. Using this Hook will provide you with all locales and all hidden fields via the `doc` argument.
 
 ```ts
-import { CollectionBeforeReadHook } from 'payload/types'
+import { CollectionBeforeReadHook } from 'mzinga/types'
 
 const beforeReadHook: CollectionBeforeReadHook = async ({
   doc, // full document data
@@ -163,7 +163,7 @@ const beforeReadHook: CollectionBeforeReadHook = async ({
 Runs as the last step before documents are returned. Flattens locales, hides protected fields, and removes fields that users do not have access to.
 
 ```ts
-import { CollectionAfterReadHook } from 'payload/types'
+import { CollectionAfterReadHook } from 'mzinga/types'
 
 const afterReadHook: CollectionAfterReadHook = async ({
   doc, // full document data
@@ -180,7 +180,7 @@ const afterReadHook: CollectionAfterReadHook = async ({
 Runs before the `delete` operation. Returned values are discarded.
 
 ```ts
-import { CollectionBeforeDeleteHook } from 'payload/types';
+import { CollectionBeforeDeleteHook } from 'mzinga/types';
 
 const beforeDeleteHook: CollectionBeforeDeleteHook = async ({
   req, // full express request
@@ -193,7 +193,7 @@ const beforeDeleteHook: CollectionBeforeDeleteHook = async ({
 Runs immediately after the `delete` operation removes records from the database. Returned values are discarded.
 
 ```ts
-import { CollectionAfterDeleteHook } from 'payload/types';
+import { CollectionAfterDeleteHook } from 'mzinga/types';
 
 const afterDeleteHook: CollectionAfterDeleteHook = async ({
   req, // full express request
@@ -209,7 +209,7 @@ The `afterOperation` hook can be used to modify the result of operations or exec
 Available Collection operations include `create`, `find`, `findByID`, `update`, `updateByID`, `delete`, `deleteByID`, `login`, `refresh`, and `forgotPassword`.
 
 ```ts
-import { CollectionAfterOperationHook } from 'payload/types'
+import { CollectionAfterOperationHook } from 'mzinga/types'
 
 const afterOperationHook: CollectionAfterOperationHook = async ({
   args, // arguments passed into the operation
@@ -226,7 +226,7 @@ const afterOperationHook: CollectionAfterOperationHook = async ({
 For auth-enabled Collections, this hook runs during `login` operations where a user with the provided credentials exist, but before a token is generated and added to the response. You can optionally modify the user that is returned, or throw an error in order to deny the login operation.
 
 ```ts
-import { CollectionBeforeLoginHook } from 'payload/types'
+import { CollectionBeforeLoginHook } from 'mzinga/types'
 
 const beforeLoginHook: CollectionBeforeLoginHook = async ({
   req, // full express request
@@ -241,7 +241,7 @@ const beforeLoginHook: CollectionBeforeLoginHook = async ({
 For auth-enabled Collections, this hook runs after successful `login` operations. You can optionally modify the user that is returned.
 
 ```ts
-import { CollectionAfterLoginHook } from 'payload/types';
+import { CollectionAfterLoginHook } from 'mzinga/types';
 
 const afterLoginHook: CollectionAfterLoginHook = async ({
   req, // full express request
@@ -255,7 +255,7 @@ const afterLoginHook: CollectionAfterLoginHook = async ({
 For auth-enabled Collections, this hook runs after `logout` operations.
 
 ```ts
-import { CollectionAfterLogoutHook } from 'payload/types';
+import { CollectionAfterLogoutHook } from 'mzinga/types';
 
 const afterLogoutHook: CollectionAfterLogoutHook = async ({
   req, // full express request
@@ -267,7 +267,7 @@ const afterLogoutHook: CollectionAfterLogoutHook = async ({
 For auth-enabled Collections, this hook runs after `refresh` operations.
 
 ```ts
-import { CollectionAfterRefreshHook } from 'payload/types';
+import { CollectionAfterRefreshHook } from 'mzinga/types';
 
 const afterRefreshHook: CollectionAfterRefreshHook = async ({
   req, // full express request
@@ -281,7 +281,7 @@ const afterRefreshHook: CollectionAfterRefreshHook = async ({
 For auth-enabled Collections, this hook runs after `me` operations.
 
 ```ts
-import { CollectionAfterMeHook } from 'payload/types';
+import { CollectionAfterMeHook } from 'mzinga/types';
 
 const afterMeHook: CollectionAfterMeHook = async ({
   req, // full express request
@@ -294,11 +294,11 @@ const afterMeHook: CollectionAfterMeHook = async ({
 For auth-enabled Collections, this hook runs after successful `forgotPassword` operations. Returned values are discarded.
 
 ```ts
-import { CollectionAfterForgotPasswordHook } from 'payload/types'
+import { CollectionAfterForgotPasswordHook } from 'mzinga/types'
 
 const afterForgotPasswordHook: CollectionAfterForgotPasswordHook = async ({
   args, // arguments passed into the operation
-  context, 
+  context,
   collection, // The collection which this hook is being run on
 }) => {...}
 ```
@@ -308,11 +308,11 @@ const afterForgotPasswordHook: CollectionAfterForgotPasswordHook = async ({
 For auth-enabled Collections, this hook allows you to optionally replace the default behavior of the `refresh` operation with your own. If you optionally return a value from your hook, the operation will not perform its own logic and continue.
 
 ```ts
-import type { CollectionRefreshHook } from 'payload/types'
+import type { CollectionRefreshHook } from 'mzinga/types'
 
 const myRefreshHook: CollectionRefreshHook = async ({
   args, // arguments passed into the `refresh` operation
-  user, // the user as queried from the database 
+  user, // the user as queried from the database
 }) => {...}
 ```
 
@@ -321,17 +321,17 @@ const myRefreshHook: CollectionRefreshHook = async ({
 For auth-enabled Collections, this hook allows you to optionally replace the default behavior of the `me` operation with your own. If you optionally return a value from your hook, the operation will not perform its own logic and continue.
 
 ```ts
-import type { CollectionMeHook } from 'payload/types'
+import type { CollectionMeHook } from 'mzinga/types'
 
 const meHook: CollectionMeHook = async ({
   args, // arguments passed into the `me` operation
-  user, // the user as queried from the database 
+  user, // the user as queried from the database
 }) => {...}
 ```
 
 ## TypeScript
 
-Payload exports a type for each Collection hook which can be accessed as follows:
+Mzinga exports a type for each Collection hook which can be accessed as follows:
 
 ```ts
 import type {
@@ -351,5 +351,5 @@ import type {
   CollectionAfterForgotPasswordHook,
   CollectionRefreshHook,
   CollectionMeHook,
-} from 'payload/types'
+} from 'mzinga/types'
 ```

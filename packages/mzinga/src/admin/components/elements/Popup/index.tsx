@@ -1,8 +1,8 @@
-import { useWindowInfo } from '@faceless-ui/window-info'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { Props } from './types'
 
+import { useWindowInfo } from '../../../utilities/esm/facelessWindowInfo'
 import useIntersect from '../../../hooks/useIntersect'
 import { PopupTrigger } from './PopupTrigger'
 import './index.scss'

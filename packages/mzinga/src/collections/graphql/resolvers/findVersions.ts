@@ -3,10 +3,11 @@
 import type { Response } from 'express'
 
 import type { PaginatedDocs } from '../../../database/types'
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Where } from '../../../types'
 import type { Collection } from '../../config/types'
 
+import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import findVersions from '../../operations/findVersions'
 
@@ -21,7 +22,7 @@ export type Resolver = (
     where: Where
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
 ) => Promise<PaginatedDocs<any>>
@@ -35,14 +36,14 @@ export default function findVersionsResolver(collection: Collection): Resolver {
     req = isolateObjectProperty(req, 'fallbackLocale')
     req.locale = args.locale || locale
     req.fallbackLocale = args.fallbackLocale || fallbackLocale
-    if (!req.query) req.query = {}
+    ensureRequestQuery(req)
 
     const draft: boolean =
-      args.draft ?? req.query?.draft === 'false'
+      (args.draft ?? req.query?.draft === 'false')
         ? false
         : req.query?.draft === 'true'
-        ? true
-        : undefined
+          ? true
+          : undefined
     if (typeof draft === 'boolean') req.query.draft = String(draft)
 
     context.req = req
@@ -52,7 +53,7 @@ export default function findVersionsResolver(collection: Collection): Resolver {
       depth: 0,
       limit: args.limit,
       page: args.page,
-      req: isolateObjectProperty<PayloadRequest>(req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(req, 'transactionID'),
       sort: args.sort,
       where: args.where,
     }

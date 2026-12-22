@@ -1,7 +1,7 @@
 import queryString from 'qs'
 import React, { useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 
 import type { Field } from '../../../../exports/types'
 import type { Where } from '../../../../types'
@@ -159,7 +159,7 @@ const WhereBuilder: React.FC<Props> = (props) => {
     modifySearchQuery = true,
   } = props
 
-  const history = useHistory()
+  const navigate = useNavigate()
   const params = useSearchParams()
   const { i18n, t } = useTranslation('general')
 
@@ -189,7 +189,7 @@ const WhereBuilder: React.FC<Props> = (props) => {
   // This handles updating the search query (URL) when the where conditions change
   useThrottledEffect(
     () => {
-      const currentParams = queryString.parse(history.location.search, {
+      const currentParams = queryString.parse(window.location.search, {
         depth: 10,
         ignoreQueryPrefix: true,
       }) as { where: Where }
@@ -244,16 +244,19 @@ const WhereBuilder: React.FC<Props> = (props) => {
         modifySearchQuery &&
         ((hasExistingConditions && !hasNewWhereConditions) || hasNewWhereConditions)
       ) {
-        history.replace({
-          search: queryString.stringify(
-            {
-              ...currentParams,
-              page: 1,
-              where: reducedQuery,
-            },
-            { addQueryPrefix: true },
-          ),
-        })
+        void navigate(
+          {
+            search: queryString.stringify(
+              {
+                ...currentParams,
+                page: 1,
+                where: reducedQuery,
+              },
+              { addQueryPrefix: true },
+            ),
+          },
+          { replace: true },
+        )
       }
     },
     500,

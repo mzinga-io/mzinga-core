@@ -16,11 +16,16 @@ const initialContext: ThemeContext = {
 
 const Context = createContext(initialContext)
 
-const localStorageKey = 'payload-theme'
+const localStorageKey = 'mzinga-theme'
+// Still read so a theme chosen before 2.0 is kept.
+const legacyLocalStorageKey = 'payload-theme'
+
+const readStoredTheme = (): null | string =>
+  window.localStorage.getItem(localStorageKey) ?? window.localStorage.getItem(legacyLocalStorageKey)
 
 const getTheme = () => {
   let theme: Theme
-  const themeFromStorage = window.localStorage.getItem(localStorageKey)
+  const themeFromStorage = readStoredTheme()
 
   if (themeFromStorage === 'light' || themeFromStorage === 'dark') {
     theme = themeFromStorage
@@ -38,7 +43,7 @@ const getTheme = () => {
 export const ThemeProvider: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>(getTheme)
   const [autoMode, setAutoMode] = useState(() => {
-    const themeFromStorage = window.localStorage.getItem(localStorageKey)
+    const themeFromStorage = readStoredTheme()
     return !themeFromStorage
   })
 
@@ -49,8 +54,8 @@ export const ThemeProvider: React.FC<{ children?: React.ReactNode }> = ({ childr
       window.localStorage.setItem(localStorageKey, themeToSet)
       document.documentElement.setAttribute('data-theme', themeToSet)
     } else if (themeToSet === 'auto') {
-      const existingThemeFromStorage = window.localStorage.getItem(localStorageKey)
-      if (existingThemeFromStorage) window.localStorage.removeItem(localStorageKey)
+      window.localStorage.removeItem(localStorageKey)
+      window.localStorage.removeItem(legacyLocalStorageKey)
       const themeFromOS =
         window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
           ? 'dark'

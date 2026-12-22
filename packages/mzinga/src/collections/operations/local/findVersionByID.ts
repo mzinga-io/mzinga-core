@@ -1,5 +1,5 @@
-import type { GeneratedTypes } from '../../..'
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { TypedCollections } from '../../..'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Document, Select } from '../../../types'
 import type { TypeWithVersion } from '../../../versions/types'
@@ -8,7 +8,7 @@ import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import findVersionByID from '../findVersionByID'
 
-export type Options<T extends keyof GeneratedTypes['collections']> = {
+export type Options<T extends keyof TypedCollections> = {
   collection: T
   /**
    * context, which will then be passed to req.context, which can be read by hooks
@@ -21,16 +21,16 @@ export type Options<T extends keyof GeneratedTypes['collections']> = {
   id: string
   locale?: string
   overrideAccess?: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
   showHiddenFields?: boolean
   user?: Document
   select?: Select
 }
 
-export default async function findVersionByIDLocal<T extends keyof GeneratedTypes['collections']>(
+export default async function findVersionByIDLocal<T extends keyof TypedCollections>(
   payload: Payload,
   options: Options<T>,
-): Promise<TypeWithVersion<GeneratedTypes['collections'][T]>> {
+): Promise<TypeWithVersion<TypedCollections[T]>> {
   const {
     id,
     collection: collectionSlug,

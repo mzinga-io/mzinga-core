@@ -8,7 +8,7 @@ import Logger from '../utilities/logger'
 
 export async function generateGraphQLSchema(): Promise<void> {
   const logger = Logger()
-  const config = await loadConfig()
+  const config = await loadConfig(logger)
 
   config.db = null
 

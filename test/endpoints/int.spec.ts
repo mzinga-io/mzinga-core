@@ -10,14 +10,13 @@ import {
   rootEndpoint,
 } from './shared'
 
-require('isomorphic-fetch')
-
 let client: RESTClient
+let serverURL: string
 
 describe('Endpoints', () => {
   beforeAll(async () => {
     const config = await initPayloadTest({ __dirname, init: { local: false } })
-    const { serverURL } = config
+    ;({ serverURL } = config)
     client = new RESTClient(config, { serverURL, defaultSlug: collectionSlug })
   })
 
@@ -48,13 +47,8 @@ describe('Endpoints', () => {
     })
 
     it('should disable built-in endpoints when false', async () => {
-      let result
-      try {
-        result = await client.endpoint(`/api/${noEndpointsCollectionSlug}`, 'get')
-      } catch (err: unknown) {
-        result = err
-      }
-      expect(result instanceof Error).toBe(true)
+      const response = await fetch(`${serverURL}/api/${noEndpointsCollectionSlug}`)
+      expect(response.status).toBe(404)
     })
   })
 
@@ -71,13 +65,8 @@ describe('Endpoints', () => {
       expect(params).toMatchObject(data)
     })
     it('should disable built-in endpoints when false', async () => {
-      let result
-      try {
-        result = await client.endpoint(`/api/globals/${noEndpointsGlobalSlug}`, 'get')
-      } catch (err: unknown) {
-        result = err
-      }
-      expect(result instanceof Error).toBe(true)
+      const response = await fetch(`${serverURL}/api/globals/${noEndpointsGlobalSlug}`)
+      expect(response.status).toBe(404)
     })
   })
 

@@ -1,22 +1,22 @@
-import type { GeneratedTypes, RequestContext } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { RequestContext, TypedCollections } from '../../..'
+import type { MzingaRequest } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 
 import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import unlock from '../unlock'
 
-export type Options<T extends keyof GeneratedTypes['collections']> = {
+export type Options<T extends keyof TypedCollections> = {
   collection: T
   context?: RequestContext
   data: {
     email
   }
   overrideAccess: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
 }
 
-async function localUnlock<T extends keyof GeneratedTypes['collections']>(
+async function localUnlock<T extends keyof TypedCollections>(
   payload: Payload,
   options: Options<T>,
 ): Promise<boolean> {

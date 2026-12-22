@@ -1,10 +1,10 @@
 import type { User } from '../auth'
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 
 export type PreferenceRequest = {
   key: string
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   user: User
 }
 
