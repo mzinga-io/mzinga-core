@@ -496,6 +496,45 @@ describe('admin', () => {
       await expect(page.locator('.collection-list__no-results')).toBeVisible()
     })
 
+    test('should bulk delete only the documents found by the search', async () => {
+      await deleteAllPosts()
+      await Promise.all([
+        ...Array.from({ length: 11 }, (_, i) => createPost({ title: `remove ${i}` })),
+        createPost({ title: 'keep 1' }),
+        createPost({ title: 'keep 2' }),
+      ])
+
+      await page.goto(`${url.list}?limit=10`)
+      await page.locator('.search-filter__input').fill('remove')
+      await expect(page.locator('.collection-list__page-info')).toHaveText('1-10 of 11')
+      await page.locator('input#select-all').check()
+      await page.locator('.list-selection__button').click()
+      await page.locator('.delete-documents__toggle').click()
+      await page.locator('#confirm-delete').click()
+      await expect(page.locator('.Toastify__toast--success')).toHaveText(
+        'Deleted 11 Posts successfully.',
+      )
+
+      const { docs } = await payload.find({ collection: postsCollectionSlug, sort: 'title' })
+      expect(docs.map(({ title }) => title)).toEqual(['keep 1', 'keep 2'])
+    })
+
+    test('should bulk delete all documents without a search', async () => {
+      await deleteAllPosts()
+      await Promise.all(Array.from({ length: 11 }, () => createPost()))
+
+      await page.goto(`${url.list}?limit=10`)
+      await expect(page.locator('.collection-list__page-info')).toHaveText('1-10 of 11')
+      await page.locator('input#select-all').check()
+      await page.locator('.list-selection__button').click()
+      await page.locator('.delete-documents__toggle').click()
+      await page.locator('#confirm-delete').click()
+      await expect(page.locator('.Toastify__toast--success')).toHaveText(
+        'Deleted 11 Posts successfully.',
+      )
+      await expect(page.locator('.collection-list__no-results')).toBeVisible()
+    })
+
     test('should bulk update', async () => {
       // First, delete all posts created by the seed
       await deleteAllPosts()

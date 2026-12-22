@@ -50,6 +50,7 @@ const DefaultList: React.FC<Props> = (props) => {
     newDocumentURL,
     resetParams,
     titleField,
+    where,
   } = props
 
   const {
@@ -73,7 +74,7 @@ const DefaultList: React.FC<Props> = (props) => {
         BeforeList.map((Component, i) => <Component key={i} {...props} />)}
 
       <Meta title={getTranslation(collection.labels.plural, i18n)} />
-      <SelectionProvider docs={data.docs} totalDocs={data.totalDocs}>
+      <SelectionProvider docs={data.docs} totalDocs={data.totalDocs} where={where}>
         <Gutter className={`${baseClass}__wrap`}>
           <header className={`${baseClass}__header`}>
             {customHeader && customHeader}

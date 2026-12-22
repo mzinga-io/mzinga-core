@@ -72,6 +72,7 @@ const ListView: React.FC<ListIndexProps> = (props) => {
   const navigate = useNavigate()
   const { t } = useTranslation('general')
   const [fetchURL, setFetchURL] = useState<string>('')
+  const [listWhere, setListWhere] = useState<Where>({})
   const [fields] = useState<Field[]>(() => formatFields(collection))
   const collectionPermissions = permissions?.collections?.[slug]
   const hasCreatePermission = collectionPermissions?.create?.permission
@@ -142,6 +143,7 @@ const ListView: React.FC<ListIndexProps> = (props) => {
         params.where = copyOfWhere
       }
 
+      setListWhere(params.where)
       setParams(params)
     },
     [limit, page, setParams, sort, where, search, listSearchableFields, titleField?.name],
@@ -247,6 +249,7 @@ const ListView: React.FC<ListIndexProps> = (props) => {
           newDocumentURL,
           resetParams,
           titleField,
+          where: listWhere,
         }}
       />
     </TableColumnsProvider>
