@@ -52,7 +52,10 @@ export default async function deleteHandler(
       total,
     })
 
-    res.status(httpStatus.BAD_REQUEST).json({
+    // Some documents were deleted: not a failed request, and not a full success either
+    const status = result.docs.length > 0 ? httpStatus.MULTI_STATUS : httpStatus.BAD_REQUEST
+
+    res.status(status).json({
       message,
       ...result,
     })
