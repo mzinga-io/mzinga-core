@@ -1,0 +1,63 @@
+---
+title: OpenAPI
+label: OpenAPI
+order: 20
+desc: Describe the REST API of your collections and globals in OpenAPI, for each caller.
+keywords: rest, api, openapi, swagger, documentation, client, sdk, typescript
+---
+
+`@mzinga/openapi` describes the REST API of your collections and globals in [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3), to generate clients or import it into tools like Postman.
+
+```ts
+import { buildConfig } from 'mzinga/config'
+import { openAPIPlugin } from '@mzinga/openapi'
+
+export default buildConfig({
+  // ...
+  plugins: [openAPIPlugin()],
+})
+```
+
+`GET /api/openapi.json` then returns the description **for the caller**: only the collections, operations and fields they have permission for. Hidden fields are never included. The document is made on each request, so it follows changes to the configuration, and must not be shared between users by a cache.
+
+| Option           | Description                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| `path`           | Path under the API route. Default: `/openapi.json`                                       |
+| `allowAnonymous` | Also answer without a login, with what an anonymous caller can reach. Default: `false`   |
+| `exclude`        | Slugs of collections and globals to leave out                                            |
+| `info`           | `title`, `version` and `description` of the document                                     |
+
+### Custom endpoints
+
+A custom endpoint is included when it describes itself: `custom.openapi` holds an OpenAPI [operation](https://spec.openapis.org/oas/v3.0.3#operation-object). Path parameters are added for you.
+
+```ts
+endpoints: [
+  {
+    path: '/:id/tracking',
+    method: 'get',
+    handler: getTracking,
+    custom: {
+      openapi: {
+        operationId: 'orders_tracking',
+        summary: 'Get the tracking information of an order',
+      },
+    },
+  },
+]
+```
+
+<Banner type="warning">
+  Mzinga can't know who may call a custom endpoint. Its description is shown to everyone who can
+  read the document.
+</Banner>
+
+### Without the plugin
+
+`createOpenAPIDocument(config)` returns the description of the whole configuration, for example in a build step. Pass `permissions` (from `getAccessResults` in `mzinga/auth`) to limit it to a caller.
+
+### Good to know
+
+- With `depth`, a related document can be its ID or the document, and the schemas allow both. In requests it is always the ID.
+- With `locale=all`, localized fields are objects by locale. The schemas describe a single locale.
+- Rich text and JSON fields are described only loosely.
