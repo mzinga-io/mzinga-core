@@ -1,69 +1,85 @@
+# Mzinga Core
+
 <p align="left">
   <a href="https://github.com/mzinga-io/mzinga-core/actions"><img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/mzinga-io/mzinga-core/main.yml?style=flat-square"></a>
+  <a href="https://www.npmjs.com/package/mzinga"><img alt="npm" src="https://img.shields.io/npm/v/mzinga?style=flat-square"></a>
+  <a href="https://docs.mzinga.io"><img alt="Documentation" src="https://img.shields.io/badge/docs-docs.mzinga.io-blue?style=flat-square"></a>
 </p>
 
+**Mzinga Core** is the open source engine of [Mzinga](https://github.com/mzinga-io), a Data API platform on Node.js, MongoDB and React: you define collections and fields, and Mzinga serves them as REST and GraphQL APIs with authentication, access control, hooks, versions, localization and an admin panel.
 
-<h3>The Story: Why We Forked PayloadCMS v2</h3>
-<ul>
-<li>Our journey began with a deep appreciation for PayloadCMS. The team at Newesis embraced PayloadCMS from its early days, recognizing its powerful architecture and contributing as individual developers to the open-source project. Mzinga was initially born as a suite of extensions on top of PayloadCMS version 2, adding new capabilities to an already excellent core.</li>
-<li>When PayloadCMS evolved to version 3, it introduced significant architectural changes. After careful consideration, we decided that the v2 architecture remained the ideal foundation for our vision of a highly extensible, event-driven data platform.</li>
-<li>With PayloadCMS v2 no longer actively maintained, we were at a crossroads. To ensure the long-term stability and evolution of the platform our clients and projects relied on, we made a crucial decision: we forked the latest release of PayloadCMS v2.</li>
-<li>This fork is now Mzinga Core. By taking ownership of the core, we guarantee its maintenance and evolution, allowing us to innovate while preserving the architectural principles we value. The entire Mzinga.io ecosystem—Mzinga Core, Mzinga Apps, and Mzinga Tools, is now fully open source under the new mzinga-io organization on GitHub. This is our commitment to the community and to the future of this powerful platform.</li>
-</ul>
+📖 **Documentation: [docs.mzinga.io](https://docs.mzinga.io)**
 
+## The story: why we forked Payload CMS v2
 
-## The Core Concept: Dynamic, API-First Data Modeling
+The team at Newesis adopted [Payload CMS](https://payloadcms.com/) from its early days and contributed to it as individual developers. Mzinga began as a set of extensions on top of Payload version 2.
 
-The true power of Mzinga lies in its dynamic nature. You are not limited by a predefined schema. Instead, you can create entirely new classes of entities, or "Collections", at runtime.
+Payload 3 changed the architecture significantly. We decided that the v2 architecture remained the right foundation for a highly extensible, event-driven data platform, and with v2 no longer actively maintained, we forked its latest release. That fork is Mzinga Core: a hard fork that we maintain and evolve ourselves, with every fix made here.
 
-The process is simple and powerful:
-<ul>
-<li>Define: You design your entity structure as a JSON object, defining fields, types, and relationships.</li>
-<li>POST: You post this JSON definition to Mzinga's Custom Entities API.</li>
-<li>Publish: Once the entity is published, Mzinga’s engine automatically goes to work.<li>
-</ul>
-Instantly, the platform provisions a complete set of APIs for your new entity, with no code generation or server restarts required. You get:
-<ul>
-<li>REST APIs: A full suite of CRUD (Create, Read, Update, Delete) endpoints.</li>
-<li>GraphQL APIs: Powerful and flexible query capabilities, automatically reflecting your schema.</li>
-<li>WebSockets: Real-time data publication for any operation, enabling reactive frontend applications.</li>
-</ul>
+The whole ecosystem, [Mzinga Core](https://github.com/mzinga-io/mzinga-core), [Mzinga Apps](https://github.com/mzinga-io/mzinga-apps) and the [Helm charts](https://github.com/mzinga-io/helm-charts), is open source under the [mzinga-io](https://github.com/mzinga-io) organization.
 
+## Dynamic, API-first data modeling
 
-<a target="_blank" href="https://github.com/mzinga-io/mzinga-core/discussions"><strong>Request Feature</strong></a>
+You are not limited to a schema fixed at build time. New collections can be added while Mzinga runs:
 
+1. **Define** the entity as JSON: fields, types, relationships, access.
+2. **Post** the definition to the API (or create it in the admin panel).
+3. **Use it.** Mzinga registers the collection on every running instance, without code generation or a restart, and serves:
+   - **REST:** the full set of create, read, update and delete endpoints;
+   - **GraphQL:** queries and mutations that follow the schema;
+   - **real-time updates** to Socket.IO clients, filtered by each client's access (with Mzinga Apps' real-time mode).
 
-## 🗒️ Documentation
+See [Collections registered at runtime](https://docs.mzinga.io/collections/live-collections) and [Custom entities](https://docs.mzinga.io/administration/custom-entities).
 
-The documentation is published at [docs.mzinga.io](https://docs.mzinga.io). Its source is in the [docs directory](./docs) of this repository (the site itself is in [website](./website)).
+## Packages
 
-### Upgrading to Mzinga 2.0
+| Package | |
+|---|---|
+| [`mzinga`](./packages/mzinga) | The core: config, database layer, REST and GraphQL APIs, auth, admin panel |
+| [`@mzinga/db-mongodb`](./packages/db-mongodb) | MongoDB adapter (MongoDB is the only supported database) |
+| [`@mzinga/bundler-webpack`](./packages/bundler-webpack) | Webpack bundler for the admin panel |
+| [`@mzinga/richtext-slate`](./packages/richtext-slate) | Slate rich text editor |
+| [`@mzinga/plugin-oidc`](./packages/plugin-oidc) | OpenID Connect login and bearer tokens (Zitadel, Keycloak and other providers) |
+| [`@mzinga/plugin-cloud-storage`](./packages/plugin-cloud-storage) | Uploads on Amazon S3, Azure Blob Storage or Google Cloud Storage, with signed URLs |
+| [`@mzinga/plugin-export-collections`](./packages/plugin-export-collections) | Export collection lists as CSV or JSON from the admin panel |
+| [`@mzinga/plugin-form-builder`](./packages/plugin-form-builder) | Forms and form submissions |
+| [`@mzinga/plugin-seo`](./packages/plugin-seo) | SEO fields |
+| [`@mzinga/eslint-config`](./packages/eslint-config) | ESLint and Prettier settings |
 
-Mzinga 2.0 has breaking changes (Node.js 22.12, Express 5, mongoose 9, React 19, `MZINGA_*` environment variables and more). Follow the [migration guide](./docs/upgrading/migrating-to-2.0.mdx) to upgrade a project from Mzinga 1.x. Operators of a running instance follow [Upgrading to Apps 2.0](./docs/upgrading/upgrading-mzinga-apps-2.0.mdx).
+Mzinga 2.x needs **Node.js 22.12 or later** and **MongoDB 4.4 or later** (a replica set for transactions). All packages of one project use the same version.
 
-**Support:** 2.x is the current line; 1.x receives security fixes only; mzinga-apps and chart 0.x receive no updates (apps 1.0.0 is 0.31.1 renumbered, so 0.x → 1.0.0 is transparent). See [Versions and support](./docs/upgrading/versions-and-support.mdx).
+## Run Mzinga
 
+[Mzinga Apps](https://github.com/mzinga-io/mzinga-apps) is the application built on these packages: the product to download and run. It is published as public container images (`ghcr.io/mzinga-io/mzinga-api` and `ghcr.io/mzinga-io/mzinga-backoffice`), with a [Helm chart](https://github.com/mzinga-io/helm-charts) to deploy it on Kubernetes. See [Run Mzinga](https://docs.mzinga.io/run/overview).
 
-## 🙋 Contributing
+The packages stay public on npm, so you can extend Mzinga or build your own application on them.
 
-If you want to add contributions to this repository, please follow the instructions in [contributing.md](./CONTRIBUTING.md).
+## Versions and support
 
-## 🚀 Run Mzinga
+| Line | Status |
+|---|---|
+| **2.x** | Current: features, bug fixes and security fixes |
+| **1.x** | Security fixes only |
 
-[Mzinga Apps](https://github.com/mzinga-io/mzinga-apps) is the Mzinga application built on these packages: the product to download and run. It is published as public container images (`ghcr.io/mzinga-io/mzinga-api` and `ghcr.io/mzinga-io/mzinga-backoffice`), with a [Helm chart](https://github.com/mzinga-io/helm-charts) to deploy it on Kubernetes.
+Mzinga 2.0 released core, apps and the Helm chart together as 2.0.0. mzinga-apps and the chart 0.x receive no updates; apps 1.0.0 is apps 0.31.1 renumbered, so moving from 0.x to 1.0.0 changes nothing. See [Versions and support](./docs/upgrading/versions-and-support.mdx).
 
-The packages in this repository stay public on npm, so you can extend Mzinga or build your own application on them: see the [documentation](https://docs.mzinga.io).
+**Upgrading to 2.0.** Mzinga 2.0 has breaking changes (Node.js 22.12, Express 5, mongoose 9, React 19, `MZINGA_*` environment variables and more):
 
-## 🚨 Need help?
+- developers on the packages: [Migrating to Mzinga 2.0](./docs/upgrading/migrating-to-2.0.mdx);
+- operators of a running instance: [Upgrading to Apps 2.0](./docs/upgrading/upgrading-mzinga-apps-2.0.mdx).
 
-You can open a new conversations in our Github Discussions board or create a new Issue if you identify a problem.
+## Documentation source
 
-- [GitHub Discussions](https://github.com/mzinga-io/mzinga-core/discussions)
-- [GitHub Issues](https://github.com/mzinga-io/mzinga-core/issues)
+The documentation is published at [docs.mzinga.io](https://docs.mzinga.io). Its source is in the [docs](./docs) directory; the site is in [website](./website).
 
+## Contributing
 
-## ⭐ Like what we're doing? Give us a star
+Read [CONTRIBUTING.md](./CONTRIBUTING.md). Ideas and questions go to [GitHub Discussions](https://github.com/mzinga-io/mzinga-core/discussions), problems to [GitHub Issues](https://github.com/mzinga-io/mzinga-core/issues). Report security issues privately, as described in [SECURITY.md](./SECURITY.md).
 
-## 👏 Thanks to all our contributors
+## License
+
+[MIT](./license.md), keeping the original Payload notice. `@mzinga/plugin-oidc` and `@mzinga/plugin-export-collections` are Apache-2.0.
+
+## Contributors
 
 <img align="left" src="https://contributors-img.web.app/image?repo=mzinga-io/mzinga-core"/>
