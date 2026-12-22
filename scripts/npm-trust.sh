@@ -25,11 +25,15 @@
 # Examples:
 #   scripts/npm-trust.sh --dry-run
 #   scripts/npm-trust.sh
-#   scripts/npm-trust.sh --file publish.yml
+#   scripts/npm-trust.sh --file main.yml
 #
-# Defaults: --repo mzinga-io/mzinga-core, --file publish.yml --file main.yml
-# (publish.yml runs on release / workflow_dispatch; main.yml calls it through
-# workflow_call). Each package/file pair that is already configured is skipped,
+# Defaults: --repo mzinga-io/mzinga-core, --file main.yml --file publish.yml.
+# npm checks the workflow that started the run: main.yml for every release
+# (it calls publish.yml), publish.yml only when it is started by hand. If npm
+# accepts one configuration per package, main.yml is the one that matters.
+#
+# Run it shortly before a release: npm removes a new configuration that has no
+# successful publish within 2 days. Each package/file pair that is already configured is skipped,
 # so the script is safe to re-run.
 set -uo pipefail
 
@@ -49,7 +53,7 @@ while [[ $# -gt 0 ]]; do
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
 done
-[[ ${#FILES[@]} -eq 0 ]] && FILES=(publish.yml main.yml)
+[[ ${#FILES[@]} -eq 0 ]] && FILES=(main.yml publish.yml)
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -155,6 +159,6 @@ if [[ ${#failed[@]} -gt 0 ]]; then
   echo
   echo "If failures say a configuration already exists, the registry may allow only"
   echo "one trusted publisher per package. Inspect with 'npm trust list <pkg>' and"
-  echo "re-run with a single --file (publish.yml)."
+  echo "re-run with --file main.yml, the workflow that publishes releases."
   exit 1
 fi
