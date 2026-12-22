@@ -583,6 +583,31 @@ describe('Auth', () => {
           expect(loginAttempts).toBe(0)
           expect(lockUntil).toBeNull()
         })
+
+        it('should not add up failed attempts across successful logins', async () => {
+          const login = () =>
+            fetch(`${apiUrl}/${slug}/login`, {
+              body: JSON.stringify({ email: userEmail, password }),
+              headers: { 'Content-Type': 'application/json' },
+              method: 'post',
+            })
+          const attempts = async () => {
+            const { docs } = await payload.find({
+              collection: slug,
+              showHiddenFields: true,
+              where: { email: { equals: userEmail } },
+            })
+            return docs[0].loginAttempts
+          }
+
+          // As many failures as the limit (2), but never two in a row.
+          for (let i = 0; i < 2; i += 1) {
+            await tryLogin()
+            expect(await attempts()).toBe(1)
+            expect((await login()).status).toBe(200)
+            expect(await attempts()).toBe(0)
+          }
+        })
       })
     })
 
