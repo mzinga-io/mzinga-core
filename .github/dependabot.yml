@@ -23,6 +23,12 @@ updates:
     directory: /
     schedule:
       interval: daily
+    ignore:
+      # mongoose brings its own driver (9.13 needs mongodb ~7.9). A newer one next
+      # to it means two drivers, whose sessions and types don't mix: update it
+      # together with mongoose.
+      - dependency-name: mongodb
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
     groups:
       minors:
         update-types:
