@@ -5,11 +5,11 @@
 | Version                   | Security fixes                                   |
 | ------------------------- | ------------------------------------------------ |
 | 2.x (latest minor)        | Yes                                              |
-| 1.x (latest minor)        | Yes, security fixes only: plan the upgrade to 2.x |
-| Older minors of 1.x, 2.x  | No: upgrade to the latest minor                  |
+| 1.x                       | No, since 22 December 2026: upgrade to 2.x        |
+| Older minors of 2.x       | No: upgrade to the latest minor                  |
 | Payload CMS v2 (upstream) | Not covered by this policy                       |
 
-Fixes are released as a new patch or minor of every affected `mzinga` and `@mzinga/*` package, on each supported line. See [Versions and support](./docs/upgrading/versions-and-support.mdx).
+Fixes are released as a new patch or minor of every affected `mzinga` and `@mzinga/*` package. See [Versions and support](./docs/upgrading/versions-and-support.mdx).
 
 ## Scope
 

@@ -8,7 +8,7 @@ keywords: upgrade, mzinga-apps 2.0, helm chart 2.0, migration, tenant, operation
 
 This page is for operators who run Mzinga with the pre-built images or the Helm chart and upgrade an instance from **mzinga-apps 0.x (chart 0.x)** to **mzinga-apps 2.0 (chart 2.0)**, which is built on Mzinga 2.0. If you develop on the packages instead, read [Migrating to Mzinga 2.0](./migrating-to-2.0.mdx).
 
-Mzinga 2.0 releases core, apps and the Helm chart together as 2.0.0. Apps 1.0.0 is apps 0.31.1 and chart 1.0.0 is chart 0.13.6, renumbered without changes, so upgrading from them is the same as upgrading from 0.x. 1.x receives security fixes only and 0.x no updates: see [Versions and support](./versions-and-support.mdx). The `1.0.0-alpha.N` and `1.0.0-beta.N` apps images were early 2.0 prereleases: use `2.0.0-*` instead.
+Mzinga 2.0 releases core, apps and the Helm chart together as 2.0.0. Apps 1.0.0 is apps 0.31.1 and chart 1.0.0 is chart 0.13.6, renumbered without changes, so upgrading from them is the same as upgrading from 0.x. 1.x and 0.x no longer receive updates, security fixes included: see [Versions and support](./versions-and-support.mdx). The `1.0.0-alpha.N` and `1.0.0-beta.N` apps images were early 2.0 prereleases: use `2.0.0-*` instead.
 
 You can upgrade from any 0.x release. At its first start, apps 2.0 runs the data migrations that 0.x left to scripts, so most of the work is preparing the values and moving integrations afterwards.
 
