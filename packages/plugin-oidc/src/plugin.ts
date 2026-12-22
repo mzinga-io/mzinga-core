@@ -8,7 +8,7 @@ import type { ServiceAccountOptions } from './bearer'
 import type { FieldMapping, MissingRolesPolicy, OIDCClaims } from './userSync'
 
 import { OIDCBearerStrategy } from './bearer'
-import { OIDCLoginButton } from './components/LoginButton'
+import { OIDC_LOGIN_BUTTON_MARKER, OIDCLoginButton } from './components/LoginButton'
 import { loginUrlFor } from './loginUrl'
 import { readProvider, readSettings } from './settings'
 import { OIDCStrategy } from './strategy'
@@ -125,6 +125,43 @@ const identityFields: CollectionConfig['fields'] = [
   },
 ]
 
+const hasOIDCLoginButton = (config: Config): boolean =>
+  ['beforeLogin', 'afterLogin'].some((placement) =>
+    ((config.admin?.components?.[placement] as unknown[]) || []).some((component) =>
+      Boolean(component && (component as any)[OIDC_LOGIN_BUTTON_MARKER]),
+    ),
+  )
+
+/** The plugin's translations, without replacing the ones the config already has. */
+const withTranslations = (config: Config): Config['i18n'] => {
+  const resources = (config.i18n?.resources || {}) as Record<
+    string,
+    Record<string, Record<string, string>>
+  >
+  return {
+    ...config.i18n,
+    resources: {
+      ...resources,
+      en: { ...resources.en, oidc: { ...TRANSLATIONS.en, ...resources.en?.oidc } },
+      it: { ...resources.it, oidc: { ...TRANSLATIONS.it, ...resources.it?.oidc } },
+    },
+  }
+}
+
+/** Adds `button` to the login page, unless an OIDC login button is already there. */
+const withLoginButton = (config: Config, placement: string, button: unknown): Config['admin'] => {
+  if (hasOIDCLoginButton(config)) {
+    return config.admin
+  }
+  return {
+    ...config.admin,
+    components: {
+      ...config.admin?.components,
+      [placement]: [...((config.admin?.components?.[placement] as unknown[]) || []), button],
+    },
+  }
+}
+
 /**
  * Adds OpenID Connect login to the admin user collection: a login button, the
  * `OIDCStrategy` for the session cookie set by `OIDCRoutes`, the
@@ -231,28 +268,11 @@ const addOIDCStrategy =
       },
     }
 
-    const resources = (incomingConfig.i18n?.resources || {}) as Record<
-      string,
-      Record<string, Record<string, string>>
-    >
     return {
       ...incomingConfig,
-      admin: {
-        ...incomingConfig.admin,
-        components: {
-          ...incomingConfig.admin?.components,
-          [placement]: [...(incomingConfig.admin?.components?.[placement] || []), loginButton],
-        },
-      },
+      admin: withLoginButton(incomingConfig, placement, loginButton),
       collections: incomingConfig.collections.map((c) => (c.slug === userSlug ? collection : c)),
-      i18n: {
-        ...incomingConfig.i18n,
-        resources: {
-          ...resources,
-          en: { ...resources.en, oidc: { ...TRANSLATIONS.en, ...resources.en?.oidc } },
-          it: { ...resources.it, oidc: { ...TRANSLATIONS.it, ...resources.it?.oidc } },
-        },
-      },
+      i18n: withTranslations(incomingConfig),
     }
   }
 
@@ -269,6 +289,30 @@ export const OIDCStrategyPlugin = (pluginConfig: OIDCStrategyPluginConfig = {}):
 }
 
 export const ZitadelStrategyPlugin = OIDCStrategyPlugin
+
+/**
+ * Adds only the login button and its labels: no strategy, routes or fields.
+ *
+ * For admin bundles built without the tenant's variables (a container image
+ * used by several tenants): the button reads them when the admin panel runs
+ * (`window._env_`) and shows only where single sign-on is enabled. Add it to
+ * every build; `OIDCStrategyPlugin` doesn't add a second button.
+ */
+export const OIDCLoginButtonPlugin = (ui: OIDCUIConfig = {}): Plugin => {
+  const plugin: Plugin = (incomingConfig: Config): Config => {
+    const createButton = ui.LoginButton || OIDCLoginButton
+    const button = createButton(
+      ui.loginButtonLabel ? { loginButtonLabel: ui.loginButtonLabel } : {},
+    )
+    return {
+      ...incomingConfig,
+      admin: withLoginButton(incomingConfig, `${ui.beforeOrAfterLogin || 'after'}Login`, button),
+      i18n: withTranslations(incomingConfig),
+    }
+  }
+  plugin.collection = (collection) => collection
+  return plugin
+}
 
 /** @deprecated Use `OIDCStrategyPluginConfig`. Will be removed in Mzinga 3.0. */
 export type ZitadelStrategyPluginConfig = OIDCStrategyPluginConfig
