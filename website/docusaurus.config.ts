@@ -136,6 +136,7 @@ const config: Config = {
             { label: 'What is Mzinga?', to: '/' },
             { label: 'Run Mzinga', to: '/run/overview' },
             { label: 'Administration', to: '/administration/overview' },
+            { label: 'Versions and support', to: '/upgrading/versions-and-support' },
             { label: 'Migrating to 2.0', to: '/upgrading/migrating-to-2.0' },
             { label: 'Upgrading to Apps 2.0', to: '/upgrading/upgrading-mzinga-apps-2.0' },
           ],
