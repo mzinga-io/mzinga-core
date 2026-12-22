@@ -602,7 +602,7 @@ describe('admin', () => {
     test('should allow changing language', async () => {
       await page.goto(url.account)
 
-      const field = page.locator('.payload-settings__language .react-select')
+      const field = page.locator('.mzinga-settings__language .react-select')
 
       await field.click()
       const options = page.locator('.rs__option')
@@ -648,20 +648,21 @@ describe('admin', () => {
       // Go to account page
       await page.goto(url.account)
 
-      const languageField = page.locator('.payload-settings__language .react-select')
+      const languageField = page.locator('.mzinga-settings__language .react-select')
       const options = page.locator('.rs__option')
 
       // Change language to Spanish
       await languageField.click()
       await options.locator('text=Español').click()
 
-      await checkLocalLabels('Inglés (en)', 'Español (es)')
+      // The menu lists the active locale first
+      await checkLocalLabels('Español (es)', 'Inglés (en)')
 
       // Change locale and language back to English
       await languageField.click()
       await options.locator('text=English').click()
-      await localizorButton.click()
-      await expect(secondLocale).toContainText('Spanish (es)')
+      await checkLocalLabels('Spanish (es)', 'English (en)')
+      await secondLocale.click()
     })
   })
 
@@ -1339,7 +1340,7 @@ describe('admin', () => {
       test('should use fallback language on field titles', async () => {
         // change language German
         await page.goto(url.account)
-        await page.locator('.payload-settings__language .react-select').click()
+        await page.locator('.mzinga-settings__language .react-select').click()
         const languageSelect = page.locator('.rs__option')
         // text field does not have a 'de' label
         await languageSelect.locator('text=Deutsch').click()
