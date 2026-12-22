@@ -52,6 +52,7 @@ mzinga-apps is configured with environment variables. The [mzinga-apps README](h
 | `PORT`                     | Port the server listens on.                                              | No       |
 | `MZINGA_PUBLIC_SERVER_URL` | Public URL of the server, used for links.                                | No       |
 | `REDIS_URI`                | Redis connection string, for the optional cache.                         | No       |
+| `MZINGA_TRUST_PROXY`       | Number of reverse proxies in front of Mzinga, for the per-client rate limit. Default `1`; `0` when clients connect directly. From 2.0.1. | No |
 
 The 0.x names (`PAYLOAD_SECRET`, `PAYLOAD_PUBLIC_*` and the other `PAYLOAD_*` variables) are still read until Mzinga 3.0. When both names are set with different values, the `MZINGA_*` one wins, with a warning.
 

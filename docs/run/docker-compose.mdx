@@ -8,7 +8,7 @@ keywords: docker compose, local, try, development, mzinga-apps
 
 The [mzinga-apps](https://github.com/mzinga-io/mzinga-apps) repository includes a `docker-compose.yml` that starts Mzinga together with the services it uses. It is meant for trying Mzinga and for local development, not for production.
 
-You need Docker and Git.
+You need Docker and Git. The Mzinga image is published for `linux/amd64` only, so Apple Silicon machines run it emulated and it starts more slowly.
 
 1. Clone the repository and create your `.env` file from the template:
 
@@ -42,5 +42,3 @@ You need Docker and Git.
 </Banner>
 
 The [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#running-with-docker-compose) has the details, including how to run the app with `npm run dev` against your own MongoDB.
-
-{/* TODO: the mzinga-apps Docker Compose section predates 2.0 (it mentions Node.js 18 and pins an older backoffice image on the legacy registry); align this page when apps 2.0 updates it. */}

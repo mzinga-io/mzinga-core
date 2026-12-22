@@ -32,4 +32,4 @@ pnpm serve   # serves the build folder
 
 ## Deployment
 
-[`.github/workflows/docs.yml`](../.github/workflows/docs.yml) builds the site on every pull request that changes `docs/` or `website/`, and publishes it to GitHub Pages on every push to the branch the 2.0 docs live on (`release/2.0` until 2.0 GA, then `main`). The custom domain is configured in the repository's Pages settings.
+[`.github/workflows/docs.yml`](../.github/workflows/docs.yml) builds the site on every pull request that changes `docs/` or `website/`, and publishes it to GitHub Pages on every push to `main` that changes them. The custom domain is configured in the repository's Pages settings.
