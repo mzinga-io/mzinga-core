@@ -805,6 +805,8 @@ describe('admin', () => {
 
         const columnCountLocator = 'table > thead > tr > th'
         await createPost()
+        // the list was opened before these changes: load it again
+        await page.reload()
 
         await page.locator('.list-controls__toggle-columns').click()
 
@@ -866,6 +868,8 @@ describe('admin', () => {
 
         const { id } = await createPost({ title: 'post1' })
         await createPost({ title: 'post2' })
+        // the list was opened before these changes: load it again
+        await page.reload()
 
         // open the column controls
         await page.locator('.list-controls__toggle-columns').click()
@@ -916,6 +920,8 @@ describe('admin', () => {
       test('resets filter value and operator on field update', async () => {
         const { id } = await createPost({ title: 'post1' })
         await createPost({ title: 'post2' })
+        // the list was opened before these changes: load it again
+        await page.reload()
 
         // open the column controls
         await page.locator('.list-controls__toggle-columns').click()
