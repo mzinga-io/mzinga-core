@@ -3,9 +3,8 @@ import type { Config } from '@docusaurus/types'
 
 import { themes as prismThemes } from 'prism-react-renderer'
 
-// Branch the "Edit this page" links point to. The 2.0 docs live on release/2.0 until 2.0 GA;
-// switch this to 'main' together with the deploy branch in .github/workflows/docs.yml.
-const editBranch = 'release/2.0'
+// Branch the "Edit this page" links point to: the one .github/workflows/docs.yml deploys.
+const editBranch = 'main'
 
 const github = 'https://github.com/mzinga-io'
 
