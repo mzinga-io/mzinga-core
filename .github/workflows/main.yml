@@ -104,8 +104,6 @@ jobs:
   tests:
     runs-on: [self-hosted]
     needs: core-build
-    # Always on for the 2.0 line (pushes to release/2.0 and PRs into it).
-    if: ${{ vars.ENABLE_TESTS == '1' || github.ref == 'refs/heads/release/2.0' || github.base_ref == 'release/2.0' }}
     strategy:
       # max-parallel: 1
       fail-fast: false
@@ -202,8 +200,6 @@ jobs:
   tests-e2e:
     runs-on: [self-hosted]
     needs: core-build
-    # Always on for the 2.0 line (pushes to release/2.0 and PRs into it).
-    if: ${{ vars.ENABLE_TESTS == '1' || github.ref == 'refs/heads/release/2.0' || github.base_ref == 'release/2.0' }}
     strategy:
       fail-fast: false
       # Each suite compiles the admin bundle: more than three at once starve
@@ -307,15 +303,12 @@ jobs:
           # The webpack dev build alone takes 6-13 minutes on the shared runners.
           timeout_minutes: 30
           command: pnpm test:e2e ${{ matrix.suite }} --bail
-        continue-on-error: ${{ matrix.suite == 'admin' }}
         env:
           MZINGA_TEST_MONGO_URL: mongodb://127.0.0.1:27017/mzingatest?replicaSet=rs0
 
   tests-type-generation:
     runs-on: [self-hosted]
     needs: core-build
-    # Always on for the 2.0 line (pushes to release/2.0 and PRs into it).
-    if: ${{ vars.ENABLE_TESTS == '1' || github.ref == 'refs/heads/release/2.0' || github.base_ref == 'release/2.0' }}
 
     steps:
       - name: 'Cleanup build folder'

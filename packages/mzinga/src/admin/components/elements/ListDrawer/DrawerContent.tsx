@@ -59,6 +59,7 @@ export const ListDrawerContent: React.FC<ListDrawerProps> = ({
   const [page, setPage] = useState(1)
   const [where, setWhere] = useState(null)
   const [search, setSearch] = useState('')
+  const [listWhere, setListWhere] = useState<Where>({})
 
   const {
     collections,
@@ -175,6 +176,7 @@ export const ListDrawerContent: React.FC<ListDrawerProps> = ({
     if (copyOfWhere) params.where = copyOfWhere
     if (versions?.drafts) params.draft = 'true'
 
+    setListWhere(copyOfWhere)
     setParams(params)
   }, [
     page,
@@ -312,6 +314,7 @@ export const ListDrawerContent: React.FC<ListDrawerProps> = ({
             setLimit,
             setSort,
             titleField,
+            where: listWhere,
           }}
         />
       </DocumentInfoProvider>

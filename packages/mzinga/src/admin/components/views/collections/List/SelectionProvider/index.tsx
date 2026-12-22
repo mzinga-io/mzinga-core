@@ -1,10 +1,10 @@
 import queryString from 'qs'
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router'
 
 import type { Where } from '../../../../../../types'
 
 import { useLocale } from '../../../../utilities/Locale'
+import { getAllAvailableWhere } from './getAllAvailableWhere'
 
 export enum SelectAllStatus {
   AllAvailable = 'allAvailable',
@@ -29,21 +29,34 @@ type Props = {
   children: React.ReactNode
   docs: any[]
   totalDocs: number
+  /**
+   * The filter `docs` were loaded with, search included. "Select all" acts on it; without it,
+   * only the documents on the page can be selected.
+   */
+  where?: Where
 }
-export const SelectionProvider: React.FC<Props> = ({ children, docs = [], totalDocs }) => {
+export const SelectionProvider: React.FC<Props> = ({
+  children,
+  docs = [],
+  totalDocs,
+  where: listWhere,
+}) => {
   const contextRef = useRef({} as SelectionContext)
 
-  const location = useLocation()
   const { code: locale } = useLocale()
   const [selected, setSelected] = useState<SelectionContext['selected']>({})
   const [selectAll, setSelectAll] = useState<SelectAllStatus>(SelectAllStatus.None)
   const [count, setCount] = useState(0)
+  const canSelectAllAvailable = listWhere !== undefined
+  const listWhereKey = JSON.stringify(listWhere)
 
   const toggleAll = useCallback(
     (allAvailable = false) => {
       const rows = {}
       if (allAvailable) {
-        setSelectAll(SelectAllStatus.AllAvailable)
+        setSelectAll(
+          canSelectAllAvailable ? SelectAllStatus.AllAvailable : SelectAllStatus.AllInPage,
+        )
         docs.forEach(({ id }) => {
           rows[id] = true
         })
@@ -62,7 +75,7 @@ export const SelectionProvider: React.FC<Props> = ({ children, docs = [], totalD
       }
       setSelected(rows)
     },
-    [docs, selectAll],
+    [canSelectAllAvailable, docs, selectAll],
   )
 
   const setSelection = useCallback(
@@ -84,11 +97,7 @@ export const SelectionProvider: React.FC<Props> = ({ children, docs = [], totalD
     (additionalParams?: Where): string => {
       let where: Where
       if (selectAll === SelectAllStatus.AllAvailable) {
-        const params = queryString.parse(location.search, { ignoreQueryPrefix: true })
-          .where as Where
-        where = params || {
-          id: { not_equals: '' },
-        }
+        where = getAllAvailableWhere(listWhere)
       } else {
         where = {
           id: {
@@ -111,7 +120,7 @@ export const SelectionProvider: React.FC<Props> = ({ children, docs = [], totalD
         { addQueryPrefix: true },
       )
     },
-    [location.search, selectAll, selected, locale],
+    [listWhere, selectAll, selected, locale],
   )
 
   useEffect(() => {
@@ -143,7 +152,9 @@ export const SelectionProvider: React.FC<Props> = ({ children, docs = [], totalD
       setSelected(rows)
     }
     setSelectAll(SelectAllStatus.None)
-  }, [docs])
+    // Also when the filter changes: the documents it matches aren't loaded yet, and a
+    // selection made with the previous filter must not apply to them.
+  }, [docs, listWhereKey])
 
   useEffect(() => {
     const newCount =
