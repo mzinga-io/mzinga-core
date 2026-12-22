@@ -29,11 +29,20 @@ on:
         required: false
         default: 'latest'
         type: string
+# Publishing uses npm Trusted Publishing (OIDC): no NPM_TOKEN secret is needed.
+# The npm CLI exchanges the GitHub Actions OIDC token for a short-lived,
+# single-use publish token. Requirements (https://docs.npmjs.com/trusted-publishers):
+#   - GitHub-hosted runner (self-hosted runners are not supported)
+#   - `id-token: write` permission (callers via workflow_call must grant it too)
+#   - npm CLI >= 11.5.1 and Node >= 22.14.0
+#   - a trusted publisher configured on npmjs.com for every package, for both
+#     `publish.yml` (release / workflow_dispatch) and `main.yml` (workflow_call)
 permissions:
   contents: read
+  id-token: write
 jobs:
   build:
-    runs-on: [self-hosted]
+    runs-on: ubuntu-latest
     env:
       RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
       NPM_DIST_TAG: ${{ inputs.npm_tag || (github.event.release.prerelease && 'rc') || 'latest' }}
@@ -65,8 +74,32 @@ jobs:
       - name: Set package versions from the release tag
         run: pnpm version:all "$RELEASE_TAG"
 
-      - run: echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > ~/.npmrc
+      - name: Upgrade npm (trusted publishing requires npm >= 11.5.1)
+        run: npm install -g npm@11
 
-      - run: pnpm --filter "./packages/**" publish --no-git-checks --access=public --tag "$NPM_DIST_TAG"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # `pnpm pack` does not run `prepublishOnly`, so build explicitly
+      # (this is what `pnpm publish` used to trigger per package).
+      - name: Build packages
+        run: pnpm --filter "./packages/**" run prepublishOnly
+
+      # `pnpm pack` rewrites `workspace:` dependencies and applies `publishConfig`,
+      # producing the same tarballs `pnpm publish` would.
+      - name: Pack packages
+        run: pnpm --filter "./packages/**" exec pnpm pack --pack-destination "$RUNNER_TEMP/npm-tarballs"
+
+      # `npm publish` authenticates through OIDC (no token in .npmrc or env).
+      - name: Publish packages (OIDC)
+        run: |
+          set -euo pipefail
+          for tarball in "$RUNNER_TEMP"/npm-tarballs/*.tgz; do
+            manifest="$(tar -xOzf "$tarball" package/package.json)"
+            name="$(node -pe 'JSON.parse(require("fs").readFileSync(0, "utf8")).name' <<<"$manifest")"
+            version="$(node -pe 'JSON.parse(require("fs").readFileSync(0, "utf8")).version' <<<"$manifest")"
+            # Mirror `pnpm publish -r`: skip versions already on the registry
+            if npm view "${name}@${version}" version >/dev/null 2>&1; then
+              echo "Skipping ${name}@${version}: already published"
+              continue
+            fi
+            echo "Publishing ${name}@${version} with dist-tag '$NPM_DIST_TAG'"
+            npm publish "$tarball" --access public --tag "$NPM_DIST_TAG"
+          done
