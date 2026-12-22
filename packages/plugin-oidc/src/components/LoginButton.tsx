@@ -1,12 +1,27 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { readRuntimeLoginSettings } from '../runtimeEnv'
+
 export type LoginButtonProps = {
-  /** Translation key (namespace `oidc`) or plain text. */
+  /** Translation key (namespace `oidc`) or plain text. Defaults to a label for the provider. */
   loginButtonLabel?: string
-  /** Server login route; see `OIDCRoutes`. */
+  /**
+   * Server login route; see `OIDCRoutes`. Without it, the button reads the
+   * settings when the admin panel runs (`window._env_`) and shows only when
+   * single sign-on is enabled there.
+   */
   loginUrl?: string
 }
+
+const RUNTIME_LABELS = {
+  generic: 'login-with-sso',
+  keycloak: 'login-with-keycloak',
+  zitadel: 'login-with-zitadel',
+}
+
+/** Set on the components this plugin creates, so the button is added only once. */
+export const OIDC_LOGIN_BUTTON_MARKER = '__mzingaOIDCLoginButton'
 
 /**
  * Returns the login button component. It links to the server login route,
@@ -16,7 +31,17 @@ export type LoginButtonProps = {
 export const OIDCLoginButton = (props?: LoginButtonProps): React.FC => {
   const Button: React.FC = () => {
     const { t } = useTranslation('oidc')
-    const { loginButtonLabel, loginUrl } = props || {}
+    const { loginButtonLabel, loginUrl: fixedLoginUrl } = props || {}
+    let loginUrl = fixedLoginUrl
+    let label = loginButtonLabel
+    if (!loginUrl) {
+      const runtime = readRuntimeLoginSettings()
+      if (!runtime.enabled) {
+        return null
+      }
+      loginUrl = runtime.loginUrl
+      label = label || RUNTIME_LABELS[runtime.provider]
+    }
     if (!loginUrl) {
       return null
     }
@@ -29,10 +54,11 @@ export const OIDCLoginButton = (props?: LoginButtonProps): React.FC => {
           width: '100%',
         }}
       >
-        {t(loginButtonLabel)}
+        {t(label || RUNTIME_LABELS.generic)}
       </a>
     )
   }
+  ;(Button as any)[OIDC_LOGIN_BUTTON_MARKER] = true
   return Button
 }
 

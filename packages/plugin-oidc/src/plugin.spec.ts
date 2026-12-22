@@ -3,7 +3,8 @@
  */
 import type { Config } from 'mzinga/config'
 
-import { OIDCStrategyPlugin, ZitadelStrategyPlugin } from './plugin'
+import { OIDC_LOGIN_BUTTON_MARKER } from './components/LoginButton'
+import { OIDCLoginButtonPlugin, OIDCStrategyPlugin, ZitadelStrategyPlugin } from './plugin'
 
 const baseConfig = (): Config =>
   ({
@@ -128,5 +129,43 @@ describe('OIDCStrategyPlugin', () => {
 
   it('keeps the Zitadel name as an alias', () => {
     expect(ZitadelStrategyPlugin).toBe(OIDCStrategyPlugin)
+  })
+})
+
+describe('OIDCLoginButtonPlugin', () => {
+  const OLD_ENV = process.env
+  beforeEach(() => {
+    process.env = { ...OLD_ENV }
+    delete process.env.PAYLOAD_PUBLIC_OIDC_REDIRECT_URI
+  })
+  afterAll(() => {
+    process.env = OLD_ENV
+  })
+
+  it('adds only the button and the labels, even without settings at build time', () => {
+    const input = baseConfig()
+    const config = OIDCLoginButtonPlugin()(input) as Config
+    const [button] = config.admin.components.afterLogin as any[]
+    expect(button[OIDC_LOGIN_BUTTON_MARKER]).toBe(true)
+    expect(config.collections).toBe(input.collections)
+    expect(config.i18n.resources.en.oidc['login-with-zitadel']).toBe('Login with Zitadel')
+    expect(config.i18n.resources.en.oidc['login-with-sso']).toBe('Custom label')
+  })
+
+  it('is added once, and OIDCStrategyPlugin adds no second button', () => {
+    process.env.PAYLOAD_PUBLIC_OIDC_REDIRECT_URI = 'https://bo.example.test/oauth/oidc/callback'
+    const withButton = OIDCLoginButtonPlugin()(OIDCLoginButtonPlugin()(baseConfig())) as Config
+    const config = OIDCStrategyPlugin()(withButton) as Config
+    expect(config.admin.components.afterLogin).toHaveLength(1)
+    const users = config.collections.find((c) => c.slug === 'users')
+    expect(
+      (users.auth as { strategies: { name: string }[] }).strategies.map((s) => s.name),
+    ).toStrictEqual(['oidc'])
+  })
+
+  it("doesn't add a second button after OIDCStrategyPlugin", () => {
+    process.env.PAYLOAD_PUBLIC_OIDC_REDIRECT_URI = 'https://bo.example.test/oauth/oidc/callback'
+    const config = OIDCLoginButtonPlugin()(OIDCStrategyPlugin()(baseConfig())) as Config
+    expect(config.admin.components.afterLogin).toHaveLength(1)
   })
 })
