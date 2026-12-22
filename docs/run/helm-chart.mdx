@@ -68,5 +68,24 @@ The chart README covers, among others:
 - **Event delivery:** webhooks, event subscriptions and the outbox.
 - **Availability:** replicas and autoscaling per tier, disruption budgets and topology spread.
 - **Scheduled tasks:** where the scheduler loop runs.
+- **Outbox relay** (from chart 2.1): `relay.mode: dedicated` delivers events from a Deployment of its own instead of the api and backoffice pods.
+
+## Monitoring
+
+From chart 2.1, every Mzinga pod serves Prometheus metrics at `/metrics` on port 8888. They stay inside the cluster: `exposure.publicMetrics` is now `false` by default.
+
+If you use the [Prometheus Operator](https://prometheus-operator.dev/), the chart can create the scrape configuration and the alerts:
+
+```yaml
+monitoring:
+  labels:
+    release: kube-prometheus-stack # what your Prometheus selects
+  podMonitor:
+    enabled: true
+  alerts:
+    enabled: true
+```
+
+The alerts report events that Mzinga gave up delivering (`MzingaEventsDead`) and events that wait too long (`MzingaEventsDelayed`). See [Events](../administration/events.mdx#delivery) for how to follow and replay deliveries.
 
 Read [Production](../production/deployment.mdx) for general advice on running Mzinga in production.

@@ -230,6 +230,22 @@ Follow and replay deliveries in the subscription's edit page, or with the manage
 
 Statuses are `pending`, `delivered`, `dead` and `cancelled` (the subscription was disabled or deleted first).
 
+### Monitoring
+
+From Mzinga apps 2.1, `METRICS_PORT` serves the Prometheus metrics on a port of their own, with the state of the outbox:
+
+| Metric | Meaning |
+| --- | --- |
+| `mzinga_outbox_pending_events` | Events that wait for delivery, retries included |
+| `mzinga_outbox_dead_events` | Events with a target that gave up, until they are replayed |
+| `mzinga_outbox_oldest_pending_age_seconds` | Age of the oldest event that waits |
+
+Every instance of a tenant reports the same values: aggregate them with `max`, not `sum`. The [Helm chart](../run/helm-chart.mdx#monitoring) sets the port and has optional alerts.
+
+### Where the relay runs
+
+By default every api and backoffice instance runs the relay, and each event is taken by one of them. `OUTBOX_RELAY_ENABLED=false` turns it off in an instance, for example to keep deliveries away from the instances that serve requests. At least one instance must run it, otherwise events wait. On Kubernetes, the chart can run it in a Deployment of its own (`relay.mode: dedicated`).
+
 ## Signing
 
 With **Sign deliveries** on, HTTP deliveries carry [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md) headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`), so receivers can check them with any Standard Webhooks library.
