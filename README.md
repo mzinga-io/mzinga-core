@@ -59,9 +59,9 @@ The packages stay public on npm, so you can extend Mzinga or build your own appl
 | Line | Status |
 |---|---|
 | **2.x** | Current: features, bug fixes and security fixes |
-| **1.x** | Security fixes only |
+| **1.x** | End of support (22 December 2026): no updates, security fixes included. Upgrade to 2.x |
 
-Mzinga 2.0 released core, apps and the Helm chart together as 2.0.0. mzinga-apps and the chart 0.x receive no updates; apps 1.0.0 is apps 0.31.1 renumbered, so moving from 0.x to 1.0.0 changes nothing. See [Versions and support](./docs/upgrading/versions-and-support.mdx).
+Mzinga 2.0 released core, apps and the Helm chart together as 2.0.0. mzinga-apps and the chart 0.x receive no updates either; they can upgrade straight to 2.x. See [Versions and support](./docs/upgrading/versions-and-support.mdx).
 
 **Upgrading to 2.0.** Mzinga 2.0 has breaking changes (Node.js 22.12, Express 5, mongoose 9, React 19, `MZINGA_*` environment variables and more):
 
