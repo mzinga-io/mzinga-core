@@ -34,7 +34,7 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
-    "json-2-csv": "^5.7.1",
+    "json-2-csv": "^5.7.2",
     "qs": "6.17.2"
   },
   "peerDependencies": {
