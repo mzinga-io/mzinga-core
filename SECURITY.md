@@ -2,13 +2,14 @@
 
 ## Supported versions
 
-| Version                   | Security fixes                  |
-| ------------------------- | ------------------------------- |
-| 1.x (latest minor)        | Yes                             |
-| Older 1.x minors          | No: upgrade to the latest minor |
-| Payload CMS v2 (upstream) | Not covered by this policy      |
+| Version                   | Security fixes                                   |
+| ------------------------- | ------------------------------------------------ |
+| 2.x (latest minor)        | Yes                                              |
+| 1.x (latest minor)        | Yes, security fixes only: plan the upgrade to 2.x |
+| Older minors of 1.x, 2.x  | No: upgrade to the latest minor                  |
+| Payload CMS v2 (upstream) | Not covered by this policy                       |
 
-Fixes are released as a new 1.x patch or minor of every affected `mzinga` and `@mzinga/*` package.
+Fixes are released as a new patch or minor of every affected `mzinga` and `@mzinga/*` package, on each supported line. See [Versions and support](./docs/upgrading/versions-and-support.mdx).
 
 ## Scope
 

@@ -1,0 +1,44 @@
+---
+title: Versions, support and upgrade paths
+label: Versions and support
+order: 10
+desc: Which Mzinga versions are supported, and how to upgrade from Mzinga 0.x or 1.x to Mzinga 2.0.
+keywords: versions, support, security fixes, end of life, upgrade, migration, mzinga 0.x, mzinga 1.x, mzinga 2.0
+---
+
+Mzinga 2.0 releases the core packages (`mzinga` and `@mzinga/*`), the application (`mzinga-apps` images) and the Helm chart (`mzinga`) together, all as **2.0.0**. From 2.0 on, the three share the major version.
+
+## Supported versions
+
+| Line | Status | What it receives |
+|---|---|---|
+| **2.x** | Current | New features, bug fixes and security fixes. |
+| **1.x** | Maintenance | **Security fixes only.** No new features and no other bug fixes. Plan the upgrade to 2.x. |
+| **0.x** (mzinga-apps and chart) | End of life | **No updates of any kind**, security fixes included. Upgrade to 1.0.0, then to 2.x. |
+
+Security fixes for 1.x ship as a new 1.x patch release of the affected packages, images or chart. See each repository's `SECURITY.md` for how to report a vulnerability.
+
+## Which version you run
+
+| Component | 0.x | 1.x | 2.x |
+|---|---|---|---|
+| Core packages (`mzinga`, `@mzinga/*`) | Never released | 1.0.0 to 1.3.x | 2.0.0 and later |
+| mzinga-apps images | Up to 0.31.1 | 1.0.x | 2.0.0 and later |
+| Helm chart `mzinga` | Up to 0.13.6 | 1.0.x | 2.0.0 and later |
+
+Apps 0.31.1 and 1.0.0 are built on core 1.3.0. The 1.x images are in the legacy registry (`newesissrl.azurecr.io/mzinga/payload/gh/api` and `.../backoffice`); 2.x images are public on `ghcr.io/mzinga-io/mzinga-api` and `ghcr.io/mzinga-io/mzinga-backoffice`.
+
+## From 0.x to 1.0.0: a transparent upgrade
+
+**mzinga-apps 1.0.0 is mzinga-apps 0.31.1**, the last 0.x release, promoted to 1.0.0 with no code changes: only the version number differs. Likewise, **chart `mzinga` 1.0.0 is chart 0.13.6** (application version 0.31.1) renumbered. The renumbering only aligns apps and the chart with the core packages, which were already on 1.x.
+
+So, from any 0.x release, upgrading to 1.0.0 is exactly the same as upgrading to 0.31.1 (chart 0.13.6): no configuration changes, no data migrations, no new behaviour. If you already run 0.31.1, moving to 1.0.0 changes nothing but the tag.
+
+## From 1.x (or 0.x) to 2.0: a major upgrade
+
+Mzinga 2.0 has breaking changes. Start from 1.0.0, or from any 0.x release: apps 2.0 runs the data migrations that 0.x left to scripts at its first start, so you don't need to stop at 1.0.0 first.
+
+- **You run the images or the Helm chart** (an operator of an instance): follow [Upgrading a running instance to Mzinga Apps 2.0](./upgrading-mzinga-apps-2.0.mdx).
+- **You develop on the packages** (`mzinga` 1.x in your own project): follow [Migrating to Mzinga 2.0](./migrating-to-2.0.mdx).
+
+Back up the database before upgrading: the 2.0 migrations change data, and going back to 1.x means restoring the backup.
