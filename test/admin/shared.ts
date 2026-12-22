@@ -21,3 +21,6 @@ export const customTabViewTitle = 'Custom View With Tab Component'
 export const customNestedTabViewPath = `${customTabViewPath}/nested-view`
 
 export const customNestedTabViewTitle = 'Custom Nested Tab View'
+
+/** Posts with this title can't be deleted (see the beforeDelete hook) */
+export const notDeletableTitle = 'not deletable'

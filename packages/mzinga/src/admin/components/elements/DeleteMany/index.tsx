@@ -52,21 +52,25 @@ const DeleteMany: React.FC<Props> = (props) => {
         try {
           const json = await res.json()
           toggleModal(modalSlug)
+          const hasErrors = json.errors?.length > 0
+
+          // Also when only some documents were deleted: the list must not keep showing them
           if (res.status < 400) {
-            toast.success(json.message || t('deletedSuccessfully'), { autoClose: 3000 })
             toggleAll()
+          }
+          if (res.status < 400 || hasErrors) {
             resetParams({ page: selectAll ? 1 : undefined })
+          }
+
+          if (res.status < 400 && !hasErrors) {
+            toast.success(json.message || t('deletedSuccessfully'), { autoClose: 3000 })
             return null
           }
 
-          if (json.errors) {
-            let message = json.message
-
-            if (json.errors) {
-              json.errors.forEach((error) => {
-                message = message + '\n' + error.message
-              })
-            }
+          if (hasErrors) {
+            const message = [json.message, ...json.errors.map((error) => error.message)]
+              .filter(Boolean)
+              .join('\n')
 
             toast.error(message)
           } else {

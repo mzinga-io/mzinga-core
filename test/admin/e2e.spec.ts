@@ -32,6 +32,7 @@ import {
   customTabViewTitle,
   customViewPath,
   customViewTitle,
+  notDeletableTitle,
   slugPluralLabel,
 } from './shared'
 import {
@@ -517,6 +518,33 @@ describe('admin', () => {
 
       const { docs } = await payload.find({ collection: postsCollectionSlug, sort: 'title' })
       expect(docs.map(({ title }) => title)).toEqual(['keep 1', 'keep 2'])
+    })
+
+    test('should report a partial bulk delete and refresh the list', async () => {
+      await deleteAllPosts()
+      const [kept] = await Promise.all([
+        createPost({ title: notDeletableTitle }),
+        createPost({ title: 'deletable 1' }),
+        createPost({ title: 'deletable 2' }),
+      ])
+
+      await page.goto(url.list)
+      await page.locator('input#select-all').check()
+      await page.locator('.delete-documents__toggle').click()
+      await page.locator('#confirm-delete').click()
+      await expect(page.locator('.Toastify__toast--error')).toContainText(
+        'Unable to delete 1 out of 3 Posts.',
+      )
+      await expect(page.locator('.Toastify__toast--error')).toContainText('This post is in use')
+      await expect(page.locator('tbody tr')).toHaveCount(1)
+      await expect(page.locator('tbody tr')).toContainText(notDeletableTitle)
+
+      // Leave no undeletable post behind for the other tests
+      await payload.update({
+        id: kept.id,
+        collection: postsCollectionSlug,
+        data: { title: 'deletable 3' },
+      })
     })
 
     test('should bulk delete all documents without a search', async () => {

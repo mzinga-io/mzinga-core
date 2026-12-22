@@ -107,6 +107,7 @@ export interface ErrorOnHook {
   text?: string
   errorBeforeChange?: boolean
   errorAfterDelete?: boolean
+  errorBeforeDelete?: boolean
   updatedAt: string
   createdAt: string
 }
