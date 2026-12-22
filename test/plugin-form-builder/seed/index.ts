@@ -1,11 +1,11 @@
 import type { Payload } from '../../../packages/mzinga/src'
-import type { PayloadRequest } from '../../../packages/mzinga/src/express/types'
+import type { MzingaRequest } from '../../../packages/mzinga/src/express/types'
 
 import { formSubmissionsSlug, formsSlug, pagesSlug } from '../shared'
 
 export const seed = async (payload: Payload): Promise<boolean> => {
   payload.logger.info('Seeding data...')
-  const req = {} as PayloadRequest
+  const req = {} as MzingaRequest
 
   try {
     await payload.create({

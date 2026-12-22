@@ -1,16 +1,16 @@
-import httpStatus from 'http-status'
-
 import type { Collection } from '../../collections/config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 
 import { APIError } from '../../errors'
 import { commitTransaction } from '../../utilities/commitTransaction'
+import httpStatus from '../../utilities/httpStatus'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 
 export type Args = {
   collection: Collection
-  req: PayloadRequest
+  req: MzingaRequest
   token: string
 }
 
@@ -20,8 +20,9 @@ async function verifyEmail(args: Args): Promise<boolean> {
     throw new APIError('Missing required data.', httpStatus.BAD_REQUEST)
   }
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await initTransaction(req)
 
     const user = await req.payload.db.findOne<any>({
       collection: collection.config.slug,
@@ -46,12 +47,12 @@ async function verifyEmail(args: Args): Promise<boolean> {
       req,
     })
 
-    if (shouldCommit) await commitTransaction(req)
-
     return true
   } catch (error: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 

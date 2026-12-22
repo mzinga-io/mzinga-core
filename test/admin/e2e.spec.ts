@@ -32,6 +32,7 @@ import {
   customTabViewTitle,
   customViewPath,
   customViewTitle,
+  notDeletableTitle,
   slugPluralLabel,
 } from './shared'
 import {
@@ -496,6 +497,72 @@ describe('admin', () => {
       await expect(page.locator('.collection-list__no-results')).toBeVisible()
     })
 
+    test('should bulk delete only the documents found by the search', async () => {
+      await deleteAllPosts()
+      await Promise.all([
+        ...Array.from({ length: 11 }, (_, i) => createPost({ title: `remove ${i}` })),
+        createPost({ title: 'keep 1' }),
+        createPost({ title: 'keep 2' }),
+      ])
+
+      await page.goto(`${url.list}?limit=10`)
+      await page.locator('.search-filter__input').fill('remove')
+      await expect(page.locator('.collection-list__page-info')).toHaveText('1-10 of 11')
+      await page.locator('input#select-all').check()
+      await page.locator('.list-selection__button').click()
+      await page.locator('.delete-documents__toggle').click()
+      await page.locator('#confirm-delete').click()
+      await expect(page.locator('.Toastify__toast--success')).toHaveText(
+        'Deleted 11 Posts successfully.',
+      )
+
+      const { docs } = await payload.find({ collection: postsCollectionSlug, sort: 'title' })
+      expect(docs.map(({ title }) => title)).toEqual(['keep 1', 'keep 2'])
+    })
+
+    test('should report a partial bulk delete and refresh the list', async () => {
+      await deleteAllPosts()
+      const [kept] = await Promise.all([
+        createPost({ title: notDeletableTitle }),
+        createPost({ title: 'deletable 1' }),
+        createPost({ title: 'deletable 2' }),
+      ])
+
+      await page.goto(url.list)
+      await page.locator('input#select-all').check()
+      await page.locator('.delete-documents__toggle').click()
+      await page.locator('#confirm-delete').click()
+      await expect(page.locator('.Toastify__toast--error')).toContainText(
+        'Unable to delete 1 out of 3 Posts.',
+      )
+      await expect(page.locator('.Toastify__toast--error')).toContainText('This post is in use')
+      await expect(page.locator('tbody tr')).toHaveCount(1)
+      await expect(page.locator('tbody tr')).toContainText(notDeletableTitle)
+
+      // Leave no undeletable post behind for the other tests
+      await payload.update({
+        id: kept.id,
+        collection: postsCollectionSlug,
+        data: { title: 'deletable 3' },
+      })
+    })
+
+    test('should bulk delete all documents without a search', async () => {
+      await deleteAllPosts()
+      await Promise.all(Array.from({ length: 11 }, () => createPost()))
+
+      await page.goto(`${url.list}?limit=10`)
+      await expect(page.locator('.collection-list__page-info')).toHaveText('1-10 of 11')
+      await page.locator('input#select-all').check()
+      await page.locator('.list-selection__button').click()
+      await page.locator('.delete-documents__toggle').click()
+      await page.locator('#confirm-delete').click()
+      await expect(page.locator('.Toastify__toast--success')).toHaveText(
+        'Deleted 11 Posts successfully.',
+      )
+      await expect(page.locator('.collection-list__no-results')).toBeVisible()
+    })
+
     test('should bulk update', async () => {
       // First, delete all posts created by the seed
       await deleteAllPosts()
@@ -563,7 +630,7 @@ describe('admin', () => {
     test('should allow changing language', async () => {
       await page.goto(url.account)
 
-      const field = page.locator('.payload-settings__language .react-select')
+      const field = page.locator('.mzinga-settings__language .react-select')
 
       await field.click()
       const options = page.locator('.rs__option')
@@ -609,20 +676,21 @@ describe('admin', () => {
       // Go to account page
       await page.goto(url.account)
 
-      const languageField = page.locator('.payload-settings__language .react-select')
+      const languageField = page.locator('.mzinga-settings__language .react-select')
       const options = page.locator('.rs__option')
 
       // Change language to Spanish
       await languageField.click()
       await options.locator('text=Español').click()
 
-      await checkLocalLabels('Inglés (en)', 'Español (es)')
+      // The menu lists the active locale first
+      await checkLocalLabels('Español (es)', 'Inglés (en)')
 
       // Change locale and language back to English
       await languageField.click()
       await options.locator('text=English').click()
-      await localizorButton.click()
-      await expect(secondLocale).toContainText('Spanish (es)')
+      await checkLocalLabels('Spanish (es)', 'English (en)')
+      await secondLocale.click()
     })
   })
 
@@ -1300,7 +1368,7 @@ describe('admin', () => {
       test('should use fallback language on field titles', async () => {
         // change language German
         await page.goto(url.account)
-        await page.locator('.payload-settings__language .react-select').click()
+        await page.locator('.mzinga-settings__language .react-select').click()
         const languageSelect = page.locator('.rs__option')
         // text field does not have a 'de' label
         await languageSelect.locator('text=Deutsch').click()

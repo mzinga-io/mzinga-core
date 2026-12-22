@@ -1,6 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import type { FindOneArgs } from '../../database/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { Collection, TypeWithID } from '../config/types'
 
 import { Select } from 'mzinga/types'
@@ -9,7 +10,7 @@ import { combineQueries } from '../../database/combineQueries'
 import { NotFound } from '../../errors'
 import { afterRead } from '../../fields/hooks/afterRead'
 import { commitTransaction } from '../../utilities/commitTransaction'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import replaceWithDraftIfAvailable from '../../versions/drafts/replaceWithDraftIfAvailable'
 import { buildAfterOperation } from './utils'
@@ -22,7 +23,7 @@ export type Arguments = {
   draft?: boolean
   id: number | string
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
   select?: Select
 }
@@ -30,8 +31,9 @@ export type Arguments = {
 async function findByID<T extends TypeWithID>(incomingArgs: Arguments): Promise<T> {
   let args = incomingArgs
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(args.req)
+    shouldCommit = await joinTransaction(args.req)
 
     // /////////////////////////////////////
     // beforeOperation - Collection
@@ -79,7 +81,7 @@ async function findByID<T extends TypeWithID>(incomingArgs: Arguments): Promise<
       locale,
       req: {
         transactionID: req.transactionID,
-      } as PayloadRequest,
+      } as MzingaRequest,
       where: combineQueries({ id: { equals: id } }, accessResult),
       select,
     }
@@ -187,12 +189,12 @@ async function findByID<T extends TypeWithID>(incomingArgs: Arguments): Promise<
     // Return results
     // /////////////////////////////////////
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

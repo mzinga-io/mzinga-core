@@ -1,18 +1,17 @@
 import type { NextFunction, Response } from 'express'
 import type { Logger } from 'pino'
 
-import httpStatus from 'http-status'
-
 import type { SanitizedConfig } from '../../config/types'
 import type { ErrorResponse } from '../responses/formatError'
-import type { PayloadRequest } from '../types'
+import type { MzingaRequest } from '../types'
 
 import APIError from '../../errors/APIError'
+import httpStatus from '../../utilities/httpStatus'
 import formatErrorResponse from '../responses/formatError'
 
 export type ErrorHandler = (
   err: APIError,
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ) => Promise<Response<ErrorResponse> | void>
@@ -23,7 +22,7 @@ const errorHandler =
   (config: SanitizedConfig, logger: Logger) =>
   async (
     err: APIError,
-    req: PayloadRequest,
+    req: MzingaRequest,
     res: Response,
     next: NextFunction,
   ): Promise<Response<ErrorResponse> | void> => {
@@ -61,6 +60,12 @@ const errorHandler =
         response,
         status,
       })
+    }
+
+    // Express 5 throws on status codes that aren't integers between 100 and 999.
+    status = Number(status)
+    if (!Number.isInteger(status) || status < 100 || status > 999) {
+      status = httpStatus.INTERNAL_SERVER_ERROR
     }
 
     res.status(status).send(response)

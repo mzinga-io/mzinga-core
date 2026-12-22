@@ -1,0 +1,44 @@
+---
+title: Try Mzinga with Docker Compose
+label: Docker Compose
+order: 40
+desc: Run mzinga-apps and its services on your own machine with Docker Compose, to try Mzinga.
+keywords: docker compose, local, try, development, mzinga-apps
+---
+
+The [mzinga-apps](https://github.com/mzinga-io/mzinga-apps) repository includes a `docker-compose.yml` that starts Mzinga together with the services it uses. It is meant for trying Mzinga and for local development, not for production.
+
+You need Docker and Git. The Mzinga image is published for `linux/amd64` only, so Apple Silicon machines run it emulated and it starts more slowly.
+
+1. Clone the repository and create your `.env` file from the template:
+
+   ```bash
+   git clone https://github.com/mzinga-io/mzinga-apps.git
+   cd mzinga-apps
+   cp .env.template .env
+   ```
+
+2. Edit `.env`. Besides the [main variables](./overview.mdx#configuration), Docker Compose needs:
+
+   | Variable              | Value                                                                       |
+   | --------------------- | --------------------------------------------------------------------------- |
+   | `MONGO_HOST`          | The IP address of your machine on the local network.                        |
+   | `DRIVER_OPTS_DEVICE`  | Absolute path of the folder where the containers keep their data.           |
+   | `DRIVER_OPTS_TYPE`    | `none`                                                                      |
+   | `DRIVER_OPTS_OPTIONS` | `bind`                                                                      |
+
+3. Create the data folder (the path you set in `DRIVER_OPTS_DEVICE`) and start the stack:
+
+   ```bash
+   mkdir -p ~/mzinga-data
+   docker compose up
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000), or the port you set in `PORT`.
+
+<Banner type="warning">
+  If `DRIVER_OPTS_DEVICE` points to `/tmp`, your data is deleted when Docker or your machine
+  restarts. Use it only for throwaway tests.
+</Banner>
+
+The [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#running-with-docker-compose) has the details, including how to run the app with `npm run dev` against your own MongoDB.

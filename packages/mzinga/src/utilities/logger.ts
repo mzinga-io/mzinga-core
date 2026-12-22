@@ -1,7 +1,10 @@
 import pino from 'pino'
 import prettifier from 'pino-pretty'
 
-export type PayloadLogger = pino.Logger
+export type MzingaLogger = pino.Logger
+
+/** @deprecated Use `MzingaLogger`. The `Payload*` name will be removed in Mzinga 3.0. */
+export type PayloadLogger = MzingaLogger
 
 const prettyOptions = {
   colorize: false,
@@ -24,10 +27,10 @@ export const prettySyncLoggerDestination = prettifier({
 })
 
 const getLogger = (
-  name = 'payload',
+  name = 'mzinga',
   options?: pino.LoggerOptions,
   destination?: pino.DestinationStream,
-): PayloadLogger =>
+): MzingaLogger =>
   pino(
     {
       name: options?.name || name,

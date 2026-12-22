@@ -16,3 +16,9 @@ fb7d1be2f3325d076b7c967b1730afcef37922c2
 
 # lint and format create-mzinga-app
 5fd3d430001efe86515262ded5e26f00c1451181
+
+# Mzinga* names for the public types and hooks (#126)
+203547f71211087dd8f9d9942f3aca52715923ad
+
+# Prettier 3.10 printer changes (#156)
+116b1725064b538e0dff4d4a5037492f96687e2b

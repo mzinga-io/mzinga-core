@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router'
 
 import type { Fields } from '../../forms/Form/types'
 import type { DefaultGlobalViewProps } from './Default'
 import type { IndexProps } from './types'
 
-import usePayloadAPI from '../../../hooks/usePayloadAPI'
+import useMzingaAPI from '../../../hooks/useMzingaAPI'
 import buildStateFromSchema from '../../forms/Form/buildStateFromSchema'
 import { fieldTypes } from '../../forms/field-types'
 import { useAuth } from '../../utilities/Auth'
@@ -22,7 +22,7 @@ import DefaultGlobalView from './Default'
 const GlobalView: React.FC<IndexProps> = (props) => {
   const { global } = props
 
-  const { state: locationState } = useLocation<{ data?: Record<string, unknown> }>()
+  const locationState = useLocation().state as { data?: Record<string, unknown> } | null
   const { code: locale } = useLocale()
   const { permissions, user } = useAuth()
   const [initialState, setInitialState] = useState<Fields>()
@@ -87,7 +87,7 @@ const GlobalView: React.FC<IndexProps> = (props) => {
     ],
   )
 
-  const [{ data, isLoading: isLoadingData }] = usePayloadAPI(`${serverURL}${api}/globals/${slug}`, {
+  const [{ data, isLoading: isLoadingData }] = useMzingaAPI(`${serverURL}${api}/globals/${slug}`, {
     initialData: null,
     initialParams: { depth: 0, draft: 'true', 'fallback-locale': 'null' },
   })

@@ -1,4 +1,3 @@
-import { useModal } from '@faceless-ui/modal'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
@@ -7,9 +6,10 @@ import type { CollectionPermission } from '../../../../auth'
 import type { Fields } from '../../forms/Form/types'
 import type { DocumentDrawerProps } from './types'
 
+import { useModal } from '../../../utilities/esm/facelessModal'
 import { baseClass } from '.'
 import { getTranslation } from '../../../../utilities/getTranslation'
-import usePayloadAPI from '../../../hooks/usePayloadAPI'
+import useMzingaAPI from '../../../hooks/useMzingaAPI'
 import buildStateFromSchema from '../../forms/Form/buildStateFromSchema'
 import { fieldTypes } from '../../forms/field-types'
 import { useRelatedCollections } from '../../forms/field-types/Relationship/AddNew/useRelatedCollections'
@@ -56,7 +56,7 @@ const Content: React.FC<DocumentDrawerProps> = ({
 
   // no need to an additional requests when creating new documents
   const initialID = useRef(id)
-  const [{ data, isError, isLoading: isLoadingDocument }] = usePayloadAPI(
+  const [{ data, isError, isLoading: isLoadingDocument }] = useMzingaAPI(
     initialID.current ? `${serverURL}${api}/${collectionSlug}/${initialID.current}` : null,
     { initialParams: { depth: 0, draft: 'true', 'fallback-locale': 'null' } },
   )

@@ -44,12 +44,7 @@ export type RichTextElement =
   | 'upload'
   | RichTextCustomElement
 export type RichTextLeaf =
-  | 'bold'
-  | 'code'
-  | 'italic'
-  | 'strikethrough'
-  | 'underline'
-  | RichTextCustomLeaf
+  'bold' | 'code' | 'italic' | 'strikethrough' | 'underline' | RichTextCustomLeaf
 
 export type AdapterArguments = {
   admin?: {

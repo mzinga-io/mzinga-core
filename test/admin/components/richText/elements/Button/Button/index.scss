@@ -1,4 +1,4 @@
-@import '../../../../../../../packages/mzinga/src/admin/scss/styles.scss';
+@use '../../../../../../../packages/mzinga/src/admin/scss/styles' as *;
 
 .button-rich-text-button {
   .btn {

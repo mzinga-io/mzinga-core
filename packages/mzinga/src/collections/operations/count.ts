@@ -1,12 +1,13 @@
 import type { AccessResult } from '../../config/types'
-import type { PayloadRequest, Where } from '../../types/index'
+import type { MzingaRequest, Where } from '../../types/index'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { Collection, TypeWithID } from '../config/types'
 
 import executeAccess from '../../auth/executeAccess'
 import { combineQueries } from '../../database/combineQueries'
 import { validateQueryPaths } from '../../database/queryValidation/validateQueryPaths'
 import { commitTransaction } from '../../utilities/commitTransaction'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import { buildAfterOperation } from './utils'
 
@@ -14,7 +15,7 @@ export type Arguments = {
   collection: Collection
   disableErrors?: boolean
   overrideAccess?: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
   where?: Where
 }
 
@@ -23,8 +24,9 @@ async function count<T extends TypeWithID & Record<string, unknown>>(
 ): Promise<{ totalDocs: number }> {
   let args = incomingArgs
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(args.req)
+    shouldCommit = await joinTransaction(args.req)
 
     // /////////////////////////////////////
     // beforeOperation - Collection
@@ -101,12 +103,12 @@ async function count<T extends TypeWithID & Record<string, unknown>>(
     // Return results
     // /////////////////////////////////////
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

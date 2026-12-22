@@ -1,11 +1,11 @@
-import type { CollectionConfig, IncomingUploadType, PayloadRequest } from 'mzinga/types'
+import type { CollectionConfig, IncomingUploadType, MzingaRequest } from 'mzinga/types'
 
 export async function getFilePrefix({
   collection,
   req,
 }: {
   collection: CollectionConfig
-  req: PayloadRequest
+  req: MzingaRequest
 }): Promise<string> {
   const imageSizes = (collection?.upload as IncomingUploadType)?.imageSizes || []
   const files = await req.payload.find({

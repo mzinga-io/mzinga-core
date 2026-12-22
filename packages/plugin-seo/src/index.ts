@@ -1,4 +1,4 @@
-import type { Config } from 'mzinga/config'
+import type { CollectionPluginHook, Config, Plugin } from 'mzinga/config'
 import type { Field, GroupField, TabsField } from 'mzinga/dist/fields/config/types'
 
 import { deepMerge } from 'mzinga/utilities'
@@ -12,145 +12,152 @@ import translations from './translations'
 import { Overview } from './ui/Overview'
 import { getPreviewField } from './ui/Preview'
 
-const seo =
-  (pluginConfig: PluginConfig) =>
-  (config: Config): Config => {
-    const seoFields: GroupField[] = [
-      {
-        name: 'meta',
-        type: 'group',
-        fields: [
-          {
-            name: 'overview',
-            type: 'ui',
-            admin: {
-              components: {
-                Field: Overview,
-              },
+/** True when the fields already hold the SEO `meta` group, at the top level or in a tab. */
+const hasSEOFields = (fields: Field[] = []): boolean =>
+  fields.some(
+    (field) =>
+      ('name' in field && field.name === 'meta' && field.type === 'group') ||
+      (field.type === 'tabs' && field.tabs.some((tab) => hasSEOFields(tab.fields))),
+  )
+
+const seo = (pluginConfig: PluginConfig): Plugin => {
+  const seoFields: GroupField[] = [
+    {
+      name: 'meta',
+      type: 'group',
+      fields: [
+        {
+          name: 'overview',
+          type: 'ui',
+          admin: {
+            components: {
+              Field: Overview,
             },
-            label: 'Overview',
           },
-          // @ts-expect-error
-          {
-            name: 'title',
-            type: 'text',
-            admin: {
-              components: {
-                Field: (props) => getMetaTitleField({ ...props, pluginConfig }),
-              },
+          label: 'Overview',
+        },
+        // @ts-expect-error
+        {
+          name: 'title',
+          type: 'text',
+          admin: {
+            components: {
+              Field: (props) => getMetaTitleField({ ...props, pluginConfig }),
             },
-            localized: true,
-            ...(pluginConfig?.fieldOverrides?.title ?? {}),
           },
-          {
-            name: 'description',
-            type: 'textarea',
-            admin: {
-              components: {
-                Field: (props) => getMetaDescriptionField({ ...props, pluginConfig }),
-              },
+          localized: true,
+          ...(pluginConfig?.fieldOverrides?.title ?? {}),
+        },
+        {
+          name: 'description',
+          type: 'textarea',
+          admin: {
+            components: {
+              Field: (props) => getMetaDescriptionField({ ...props, pluginConfig }),
             },
-            localized: true,
-            ...(pluginConfig?.fieldOverrides?.description ?? {}),
           },
-          ...(pluginConfig?.uploadsCollection
-            ? [
-                // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-                {
-                  name: 'image',
-                  type: 'upload',
-                  admin: {
-                    components: {
-                      Field: (props) => getMetaImageField({ ...props, pluginConfig }),
-                    },
-                    description:
-                      'Maximum upload file size: 12MB. Recommended file size for images is <500KB.',
+          localized: true,
+          ...(pluginConfig?.fieldOverrides?.description ?? {}),
+        },
+        ...(pluginConfig?.uploadsCollection
+          ? [
+              // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+              {
+                name: 'image',
+                type: 'upload',
+                admin: {
+                  components: {
+                    Field: (props) => getMetaImageField({ ...props, pluginConfig }),
                   },
-                  label: 'Meta Image',
-                  localized: true,
-                  relationTo: pluginConfig?.uploadsCollection,
-                  ...(pluginConfig?.fieldOverrides?.image ?? {}),
-                } as Field,
-              ]
-            : []),
-          ...(pluginConfig?.fields || []),
-          {
-            name: 'preview',
-            type: 'ui',
-            admin: {
-              components: {
-                Field: (props) => getPreviewField({ ...props, pluginConfig }),
-              },
+                  description:
+                    'Maximum upload file size: 12MB. Recommended file size for images is <500KB.',
+                },
+                label: 'Meta Image',
+                localized: true,
+                relationTo: pluginConfig?.uploadsCollection,
+                ...(pluginConfig?.fieldOverrides?.image ?? {}),
+              } as Field,
+            ]
+          : []),
+        ...(pluginConfig?.fields || []),
+        {
+          name: 'preview',
+          type: 'ui',
+          admin: {
+            components: {
+              Field: (props) => getPreviewField({ ...props, pluginConfig }),
             },
-            label: 'Preview',
           },
+          label: 'Preview',
+        },
+      ],
+      interfaceName: pluginConfig.interfaceName,
+      label: 'SEO',
+    },
+  ]
+
+  // Idempotent: core runs the hook after the plugin function as well, and a
+  // collection that already has a `meta` group (or an SEO tab) is left as it is.
+  const addSEO: CollectionPluginHook = (collection) => {
+    if (!pluginConfig?.collections?.includes(collection.slug) || hasSEOFields(collection.fields)) {
+      return collection
+    }
+
+    if (pluginConfig?.tabbedUI) {
+      // prevent issues with auth enabled collections having an email field that shouldn't be moved to the SEO tab
+      const emailField =
+        (collection.auth ||
+          !(typeof collection.auth === 'object' && collection.auth.disableLocalStrategy)) &&
+        collection.fields?.find((field) => 'name' in field && field.name === 'email')
+
+      const seoTabs: TabsField[] = [
+        {
+          type: 'tabs',
+          tabs: [
+            // append a new tab onto the end of the tabs array, if there is one at the first index
+            // if needed, create a new `Content` tab in the first index for this collection's base fields
+            ...(collection?.fields?.[0]?.type === 'tabs'
+              ? collection.fields[0]?.tabs
+              : [
+                  {
+                    fields: [
+                      ...((emailField
+                        ? collection.fields.filter(
+                            (field) => 'name' in field && field.name !== 'email',
+                          )
+                        : collection.fields) || []),
+                    ],
+                    label: collection?.labels?.singular || 'Content',
+                  },
+                ]),
+            {
+              fields: seoFields,
+              label: 'SEO',
+            },
+          ],
+        },
+      ]
+
+      return {
+        ...collection,
+        fields: [
+          ...(emailField ? [emailField] : []),
+          ...seoTabs,
+          ...(collection?.fields?.[0]?.type === 'tabs' ? collection.fields.slice(1) : []),
         ],
-        interfaceName: pluginConfig.interfaceName,
-        label: 'SEO',
-      },
-    ]
+      }
+    }
 
     return {
+      ...collection,
+      fields: [...(collection?.fields || []), ...seoFields],
+    }
+  }
+
+  const plugin: Plugin = (config: Config): Config => {
+    return {
       ...config,
-      collections:
-        config.collections?.map((collection) => {
-          const { slug } = collection
-          const isEnabled = pluginConfig?.collections?.includes(slug)
-
-          if (isEnabled) {
-            if (pluginConfig?.tabbedUI) {
-              // prevent issues with auth enabled collections having an email field that shouldn't be moved to the SEO tab
-              const emailField =
-                (collection.auth ||
-                  !(typeof collection.auth === 'object' && collection.auth.disableLocalStrategy)) &&
-                collection.fields?.find((field) => 'name' in field && field.name === 'email')
-
-              const seoTabs: TabsField[] = [
-                {
-                  type: 'tabs',
-                  tabs: [
-                    // append a new tab onto the end of the tabs array, if there is one at the first index
-                    // if needed, create a new `Content` tab in the first index for this collection's base fields
-                    ...(collection?.fields?.[0]?.type === 'tabs'
-                      ? collection.fields[0]?.tabs
-                      : [
-                          {
-                            fields: [
-                              ...((emailField
-                                ? collection.fields.filter(
-                                    (field) => 'name' in field && field.name !== 'email',
-                                  )
-                                : collection.fields) || []),
-                            ],
-                            label: collection?.labels?.singular || 'Content',
-                          },
-                        ]),
-                    {
-                      fields: seoFields,
-                      label: 'SEO',
-                    },
-                  ],
-                },
-              ]
-
-              return {
-                ...collection,
-                fields: [
-                  ...(emailField ? [emailField] : []),
-                  ...seoTabs,
-                  ...(collection?.fields?.[0]?.type === 'tabs' ? collection.fields.slice(1) : []),
-                ],
-              }
-            }
-
-            return {
-              ...collection,
-              fields: [...(collection?.fields || []), ...seoFields],
-            }
-          }
-
-          return collection
-        }) || [],
+      collections: config.collections?.map((collection) => addSEO(collection, config)) || [],
       globals:
         config.globals?.map((global) => {
           const { slug } = global
@@ -205,5 +212,8 @@ const seo =
       },
     }
   }
+  plugin.collection = addSEO
+  return plugin
+}
 
 export default seo

@@ -8,8 +8,8 @@ import { devUser } from '../credentials'
 
 const [testSuiteDir] = process.argv.slice(4)
 const migrationDir = path.resolve(
-  (process.env.PAYLOAD_CONFIG_PATH
-    ? path.join(process.env.PAYLOAD_CONFIG_PATH, '..')
+  (process.env.MZINGA_CONFIG_PATH
+    ? path.join(process.env.MZINGA_CONFIG_PATH, '..')
     : testSuiteDir) || __dirname,
   'migrations',
 )
@@ -40,6 +40,50 @@ const createDatabaseTestConfig = async () => {
             },
           },
         ],
+      },
+      {
+        // afterChange runs a nested create that fails (posts require a title) and only logs
+        // the error. The nested failure rolls back the shared transaction, so the create of
+        // this document must fail too.
+        slug: 'nested-failures',
+        fields: [
+          {
+            name: 'title',
+            type: 'text',
+          },
+          {
+            name: 'requestMode',
+            type: 'select',
+            options: ['same', 'child', 'parallel'],
+          },
+        ],
+        hooks: {
+          afterChange: [
+            async ({ doc, req }) => {
+              const nestedCreate = (data: Record<string, unknown>) =>
+                req.payload.create({
+                  collection: 'posts',
+                  data,
+                  req: doc.requestMode === 'child' ? Object.create(req) : req,
+                })
+
+              try {
+                if (doc.requestMode === 'parallel') {
+                  await Promise.allSettled([
+                    nestedCreate({ title: `${doc.title}-sibling` }),
+                    nestedCreate({}),
+                  ])
+                } else {
+                  await nestedCreate({})
+                }
+              } catch (error: unknown) {
+                req.payload.logger.error({ err: error, msg: 'nested create failed' })
+              }
+
+              return doc
+            },
+          ],
+        },
       },
       {
         slug: 'relation-a',
@@ -186,7 +230,7 @@ const createDatabaseTestConfig = async () => {
   if (process.env.PAYLOAD_DATABASE === 'mongoose' || !process.env.PAYLOAD_DATABASE) {
     configWithDefaults.db = mongooseAdapter({
       migrationDir,
-      url: 'mongodb://127.0.0.1/payloadtests',
+      url: 'mongodb://127.0.0.1/mzingatests',
       // Disable JSON parsing to retain existing data shape(s)
       jsonParse: false,
       // Disable strict mode for Mongoose

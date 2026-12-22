@@ -1,17 +1,7 @@
 import type { CollectionConfig } from '../../../../packages/mzinga/src/collections/config/types'
 
-import {
-  BlocksFeature,
-  HTMLConverterFeature,
-  LinkFeature,
-  TreeViewFeature,
-  UploadFeature,
-  lexicalEditor,
-} from '../../../../packages/richtext-lexical/src'
-import { lexicalHTML } from '../../../../packages/richtext-lexical/src/field/features/converters/html/field'
 import { slateEditor } from '../../../../packages/richtext-slate/src'
 import { richTextFieldsSlug } from '../../slugs'
-import { RelationshipBlock, SelectFieldBlock, TextBlock, UploadAndRichTextBlock } from './blocks'
 
 const RichTextFields: CollectionConfig = {
   slug: richTextFieldsSlug,
@@ -26,84 +16,6 @@ const RichTextFields: CollectionConfig = {
       name: 'title',
       type: 'text',
       required: true,
-    },
-    {
-      name: 'lexicalCustomFields',
-      type: 'richText',
-      required: true,
-      editor: lexicalEditor({
-        features: ({ defaultFeatures }) => [
-          ...defaultFeatures,
-          TreeViewFeature(),
-          HTMLConverterFeature({}),
-          LinkFeature({
-            fields: [
-              {
-                name: 'rel',
-                label: 'Rel Attribute',
-                type: 'select',
-                hasMany: true,
-                options: ['noopener', 'noreferrer', 'nofollow'],
-                admin: {
-                  description:
-                    'The rel attribute defines the relationship between a linked resource and the current document. This is a custom link field.',
-                },
-              },
-            ],
-          }),
-          UploadFeature({
-            collections: {
-              uploads: {
-                fields: [
-                  {
-                    name: 'caption',
-                    type: 'richText',
-                    editor: lexicalEditor(),
-                  },
-                ],
-              },
-            },
-          }),
-          BlocksFeature({
-            blocks: [TextBlock, UploadAndRichTextBlock, SelectFieldBlock, RelationshipBlock],
-          }),
-        ],
-      }),
-    },
-    lexicalHTML('lexicalCustomFields', { name: 'lexicalCustomFields_html' }),
-    {
-      name: 'lexical',
-      type: 'richText',
-      admin: {
-        description: 'This rich text field uses the lexical editor.',
-      },
-      defaultValue: {
-        root: {
-          children: [
-            {
-              children: [
-                {
-                  text: 'This is a paragraph.',
-                  type: 'text',
-                },
-              ],
-              direction: null,
-              format: '',
-              indent: 0,
-              type: 'paragraph',
-              version: 1,
-            },
-          ],
-          direction: null,
-          format: '',
-          indent: 0,
-          type: 'root',
-          version: 1,
-        },
-      },
-      editor: lexicalEditor({
-        features: ({ defaultFeatures }) => [...defaultFeatures, TreeViewFeature()],
-      }),
     },
     {
       name: 'selectHasMany',

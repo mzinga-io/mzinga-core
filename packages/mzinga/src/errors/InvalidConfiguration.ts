@@ -1,5 +1,4 @@
-import httpStatus from 'http-status'
-
+import httpStatus from '../utilities/httpStatus'
 import APIError from './APIError'
 
 class InvalidConfiguration extends APIError {

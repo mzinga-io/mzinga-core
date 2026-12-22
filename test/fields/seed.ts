@@ -12,8 +12,6 @@ import { conditionalLogicDoc } from './collections/ConditionalLogic/shared'
 import { dateDoc } from './collections/Date/shared'
 import { groupDoc } from './collections/Group/shared'
 import { jsonDoc } from './collections/JSON/shared'
-import { lexicalDocData } from './collections/Lexical/data'
-import { lexicalMigrateDocData } from './collections/LexicalMigrate/data'
 import { numberDoc } from './collections/Number/shared'
 import { pointDoc } from './collections/Point/shared'
 import { radiosDoc } from './collections/Radio/shared'
@@ -32,8 +30,6 @@ import {
   dateFieldsSlug,
   groupFieldsSlug,
   jsonFieldsSlug,
-  lexicalFieldsSlug,
-  lexicalMigrateFieldsSlug,
   numberFieldsSlug,
   pointFieldsSlug,
   radioFieldsSlug,
@@ -112,31 +108,11 @@ export async function clearAndSeedEverything(_payload: Payload) {
 
       await _payload.create({ collection: richTextFieldsSlug, data: richTextBulletsDocWithRelId })
 
-      const createdRichTextDoc = await _payload.create({
+      await _payload.create({
         collection: richTextFieldsSlug,
         data: richTextDocWithRelationship,
       })
 
-      const formattedRichTextDocID =
-        _payload.db.defaultIDType === 'number'
-          ? createdRichTextDoc.id
-          : `"${createdRichTextDoc.id}"`
-
-      const lexicalDocWithRelId = JSON.parse(
-        JSON.stringify(lexicalDocData)
-          .replace(/"\{\{ARRAY_DOC_ID\}\}"/g, `${formattedID}`)
-          .replace(/"\{\{UPLOAD_DOC_ID\}\}"/g, `${formattedJPGID}`)
-          .replace(/"\{\{TEXT_DOC_ID\}\}"/g, `${formattedTextID}`)
-          .replace(/"\{\{RICH_TEXT_DOC_ID\}\}"/g, `${formattedRichTextDocID}`),
-      )
-
-      const lexicalMigrateDocWithRelId = JSON.parse(
-        JSON.stringify(lexicalMigrateDocData)
-          .replace(/"\{\{ARRAY_DOC_ID\}\}"/g, `${formattedID}`)
-          .replace(/"\{\{UPLOAD_DOC_ID\}\}"/g, `${formattedJPGID}`)
-          .replace(/"\{\{TEXT_DOC_ID\}\}"/g, `${formattedTextID}`)
-          .replace(/"\{\{RICH_TEXT_DOC_ID\}\}"/g, `${formattedRichTextDocID}`),
-      )
 
       await Promise.all([
         _payload.create({
@@ -158,12 +134,6 @@ export async function clearAndSeedEverything(_payload: Payload) {
         _payload.create({ collection: jsonFieldsSlug, data: jsonDoc }),
 
         _payload.create({ collection: blockFieldsSlug, data: blocksDocWithRichText }),
-
-        _payload.create({ collection: lexicalFieldsSlug, data: lexicalDocWithRelId }),
-        _payload.create({
-          collection: lexicalMigrateFieldsSlug,
-          data: lexicalMigrateDocWithRelId,
-        }),
 
         _payload.create({ collection: numberFieldsSlug, data: { number: 2 } }),
         _payload.create({ collection: numberFieldsSlug, data: { number: 3 } }),

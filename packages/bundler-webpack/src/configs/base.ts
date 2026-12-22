@@ -6,6 +6,7 @@ import fs from 'fs'
 import HtmlWebpackPlugin from 'html-webpack-plugin'
 import path from 'path'
 import webpack from 'webpack'
+import { publicEnv } from 'mzinga/dist/utilities/env'
 
 const mockModulePath = path.resolve(__dirname, '../mocks/emptyModule.js')
 const mockDotENVPath = path.resolve(__dirname, '../mocks/dotENV.js')
@@ -13,7 +14,7 @@ const mockDBAdapterPath = path.resolve(__dirname, '../mocks/db-adapters.js')
 
 const nodeModulesPaths = findNodeModules({ cwd: process.cwd(), relative: false })
 
-export const getBaseConfig = (payloadConfig: SanitizedConfig): Configuration => {
+export const getBaseConfig = (mzingaConfig: SanitizedConfig): Configuration => {
   let nodeModulesPath = nodeModulesPaths.find((p) => {
     const guess = path.resolve(p, 'mzinga/dist/admin')
     if (fs.existsSync(guess)) {
@@ -32,6 +33,10 @@ export const getBaseConfig = (payloadConfig: SanitizedConfig): Configuration => 
     entry: {
       main: [adminFolderPath],
     },
+    ignoreWarnings: [
+      // react-datepicker loads its optional date-fns-tz peer with require(variable)
+      { message: /Critical dependency/, module: /react-datepicker/ },
+    ],
     module: {
       rules: [
         {
@@ -64,33 +69,28 @@ export const getBaseConfig = (payloadConfig: SanitizedConfig): Configuration => 
     plugins: [
       new webpack.ProvidePlugin({ process: require.resolve('process/browser') }),
       new webpack.DefinePlugin(
-        Object.entries(process.env).reduce((values, [key, val]) => {
-          if (key.indexOf('PAYLOAD_PUBLIC_') === 0) {
-            return {
-              ...values,
-              [`process.env.${key}`]: `'${val}'`,
-            }
-          }
-
-          return values
-        }, {}),
+        Object.fromEntries(
+          Object.entries(publicEnv()).map(([key, val]) => [
+            `process.env.${key}`,
+            JSON.stringify(val),
+          ]),
+        ),
       ),
       new HtmlWebpackPlugin({
         filename: path.normalize('./index.html'),
-        template: payloadConfig.admin.indexHTML,
+        template: mzingaConfig.admin.indexHTML,
       }),
     ],
     resolve: {
       alias: {
         '@mzinga/bundler-webpack': mockModulePath,
         '@mzinga/db-mongodb': mockDBAdapterPath,
-        '@mzinga/db-postgres': mockDBAdapterPath,
         dotenv: mockDotENVPath,
         path: require.resolve('path-browserify'),
         payload$: mockModulePath,
         mzinga$: mockModulePath,
-        'mzinga-config': payloadConfig.paths.rawConfig,
-        'mzinga-user-css': payloadConfig.admin.css,
+        'mzinga-config': mzingaConfig.paths.rawConfig,
+        'mzinga-user-css': mzingaConfig.admin.css,
       },
       extensions: ['.ts', '.tsx', '.js', '.json'],
       fallback: {

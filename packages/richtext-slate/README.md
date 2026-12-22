@@ -1,9 +1,9 @@
-# Payload Slate Rich Text Editor
+# Mzinga Slate Rich Text Editor
 
-Slate Rich Text Editor for [Payload](https://mzinga.io).
+Slate Rich Text Editor for [Mzinga](https://mzinga.io).
 
 - [Main Repository](https://github.com/mzinga-io/mzinga-core)
-- [MZinga Docs](https://mzinga.io/docs)
+- [Mzinga Docs](https://mzinga.io/docs)
 
 ## Installation
 
@@ -23,4 +23,4 @@ export default buildConfig({
 })
 ```
 
-More detailed usage can be found in the [MZinga Docs](https://mzinga.io/docs/configuration/overview).
+More detailed usage can be found in the [Mzinga Docs](https://mzinga.io/docs/configuration/overview).

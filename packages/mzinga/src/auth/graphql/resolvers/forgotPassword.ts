@@ -1,5 +1,5 @@
 import type { Collection } from '../../../collections/config/types'
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import forgotPassword from '../../operations/forgotPassword'
@@ -13,7 +13,7 @@ function forgotPasswordResolver(collection: Collection): any {
       },
       disableEmail: args.disableEmail,
       expiration: args.expiration,
-      req: isolateObjectProperty<PayloadRequest>(context.req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(context.req, 'transactionID'),
     }
 
     await forgotPassword(options)

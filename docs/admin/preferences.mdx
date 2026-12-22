@@ -3,12 +3,12 @@ title: Managing User Preferences
 label: Preferences
 order: 50
 desc: Store the preferences of your users as they interact with the Admin panel.
-keywords: admin, preferences, custom, customize, documentation, Content Management System, cms, headless, javascript, node, react, express
+keywords: admin, preferences, custom, customize, documentation, Data API, headless CMS, javascript, node, react, express
 ---
 
 As your users interact with your Admin panel, you might want to store their preferences in a persistent manner, so that when they revisit the Admin panel, they can pick right back up where they left off.
 
-Out of the box, Payload handles the persistence of your users' preferences in a handful of ways, including:
+Out of the box, Mzinga handles the persistence of your users' preferences in a handful of ways, including:
 
 1. Collection `List` view active columns, and their order, that users define
 1. Their last active locale
@@ -17,8 +17,9 @@ Out of the box, Payload handles the persistence of your users' preferences in a 
 <Banner type="warning">
   **Important:**
 
-  All preferences are stored on an individual user basis. Payload automatically recognizes the user
-  that is reading or setting a preference via all provided authentication methods.
+All preferences are stored on an individual user basis. Mzinga automatically recognizes the user
+that is reading or setting a preference via all provided authentication methods.
+
 </Banner>
 
 ### Use cases
@@ -32,7 +33,7 @@ This API is used significantly for internal operations of the Admin panel, as me
 
 ### Database
 
-Payload automatically creates an internally used `payload-preferences` collection that stores user preferences. Each document in the `payload-preferences` collection contains the following shape:
+Mzinga automatically creates an internally used `payload-preferences` collection that stores user preferences. Each document in the `payload-preferences` collection contains the following shape:
 
 | Key               | Value                                                             |
 | ----------------- | ----------------------------------------------------------------- |
@@ -46,11 +47,11 @@ Payload automatically creates an internally used `payload-preferences` collectio
 
 ### APIs
 
-Preferences are available to both [GraphQL](/docs/graphql/overview#preferences) and [REST](/docs/rest-api/overview#) APIs.
+Preferences are available to both [GraphQL](../graphql/overview.mdx#preferences) and [REST](../rest-api/overview.mdx#preferences) APIs.
 
 ### Adding or reading Preferences in your own components
 
-The Payload admin panel offers a `usePreferences` hook. The hook is only meant for use within the admin panel itself. It provides you with two methods:
+The Mzinga admin panel offers a `usePreferences` hook. The hook is only meant for use within the admin panel itself. It provides you with two methods:
 
 ##### `getPreference`
 
@@ -75,7 +76,7 @@ Here is an example for how you can utilize `usePreferences` within your custom A
 
 ```
 import React, { Fragment, useState, useEffect, useCallback } from 'react';
-import { usePreferences } from 'payload/components/preferences';
+import { usePreferences } from 'mzinga/components/preferences';
 
 const lastUsedColorsPreferenceKey = 'last-used-colors';
 

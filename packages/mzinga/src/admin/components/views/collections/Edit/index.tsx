@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory, useRouteMatch } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router'
 
 import type { CollectionPermission } from '../../../../../auth'
 import type { Fields } from '../../../forms/Form/types'
 import type { DefaultEditViewProps } from './Default'
 import type { IndexProps } from './types'
 
-import usePayloadAPI from '../../../../hooks/usePayloadAPI'
+import useMzingaAPI from '../../../../hooks/useMzingaAPI'
 import buildStateFromSchema from '../../../forms/Form/buildStateFromSchema'
 import { fieldTypes } from '../../../forms/field-types'
 import { useAuth } from '../../../utilities/Auth'
@@ -37,8 +37,10 @@ const EditView: React.FC<IndexProps> = (props) => {
     serverURL,
   } = config
 
-  const { params: { id } = {} } = useRouteMatch<Record<string, string>>()
-  const history = useHistory<{ refetchDocumentData?: boolean }>()
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const locationState = location.state as { refetchDocumentData?: boolean } | null
 
   const [internalState, setInternalState] = useState<Fields>()
   const [updatedAt, setUpdatedAt] = useState<string>()
@@ -48,7 +50,7 @@ const EditView: React.FC<IndexProps> = (props) => {
     useDocumentInfo()
   const { t } = useTranslation('general')
 
-  const [{ data, isError, isLoading: isLoadingData }, { refetchData }] = usePayloadAPI(
+  const [{ data, isError, isLoading: isLoadingData }, { refetchData }] = useMzingaAPI(
     isEditing ? `${serverURL}${api}/${collectionSlug}/${id}` : '',
     { initialData: null, initialParams: { depth: 0, draft: 'true', 'fallback-locale': 'null' } },
   )
@@ -107,15 +109,19 @@ const EditView: React.FC<IndexProps> = (props) => {
 
   useEffect(() => {
     if (redirect) {
-      history.push(redirect)
+      // Follow the redirect once. `navigate` changes on every pathname change, and this view
+      // stays mounted from the create route to the document route, so a redirect left set
+      // would send later navigations (e.g. to a duplicated document) back to this document.
+      setRedirect(undefined)
+      void navigate(redirect)
     }
-  }, [history, redirect])
+  }, [navigate, redirect])
 
   useEffect(() => {
-    if (history.location.state?.refetchDocumentData) {
+    if (locationState?.refetchDocumentData) {
       void refetchData()
     }
-  }, [history.location.state?.refetchDocumentData, refetchData])
+  }, [locationState?.refetchDocumentData, refetchData])
 
   if (isError) {
     return <NotFound marginTop="large" />

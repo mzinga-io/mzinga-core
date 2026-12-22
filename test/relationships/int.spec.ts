@@ -1,6 +1,6 @@
 import { randomBytes } from 'crypto'
 
-import type { PayloadRequest } from '../../packages/mzinga/types'
+import type { MzingaRequest } from '../../packages/mzinga/types'
 import type {
   ChainedRelation,
   CustomIdNumberRelation,
@@ -276,9 +276,6 @@ describe('Relationships', () => {
 
       // https://github.com/mzinga-io/mzinga-core/issues/4240
       it('should allow querying by relationship id field', async () => {
-        /**
-         * This test shows something which breaks on postgres but not on mongodb.
-         */
         const someDirector = await payload.create({
           collection: 'directors',
           data: {
@@ -315,9 +312,6 @@ describe('Relationships', () => {
           },
         })
 
-        // This causes the following error:
-        // "Your "id" field references a column "directors"."id", but the table "directors" is not part of the query! Did you forget to join it?"
-        // This only happens on postgres, not on mongodb
         const query = await payload.find({
           collection: 'movies',
           depth: 5,
@@ -944,7 +938,7 @@ describe('Relationships', () => {
   describe('Creating', () => {
     describe('With transactions', () => {
       it('should be able to create filtered relations within a transaction', async () => {
-        const req = {} as PayloadRequest
+        const req = {} as MzingaRequest
         req.transactionID = await payload.db.beginTransaction?.()
         const related = await payload.create({
           collection: relationSlug,

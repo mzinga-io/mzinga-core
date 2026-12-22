@@ -8,7 +8,7 @@ metadata:
     - title: Website
       url: https://www.mzinga.io
     - title: Documentation
-      url: https://www.mzinga.io/docs
+      url: https://docs.mzinga.io
   annotations:
     github.com/project-slug: mzinga-io/mzinga-core
     backstage.io/techdocs-ref: dir:.

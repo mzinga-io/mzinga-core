@@ -3,7 +3,7 @@ import { promisify } from 'util'
 
 import type { SanitizedCollectionConfig } from '../collections/config/types'
 import type { SanitizedConfig } from '../config/types'
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 
 import { mapAsync } from '../utilities/mapAsync'
 
@@ -12,7 +12,7 @@ const unlinkFile = promisify(fs.unlink)
 type Args = {
   collectionConfig: SanitizedCollectionConfig
   config: SanitizedConfig
-  req: PayloadRequest
+  req: MzingaRequest
 }
 /**
  * Remove temp files if enabled, as express-fileupload does not do this automatically

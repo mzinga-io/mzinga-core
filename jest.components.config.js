@@ -1,3 +1,5 @@
+const { transformIgnorePatterns } = require('./test/jestEsmPackages')
+
 module.exports = {
   moduleNameMapper: {
     '\\.(css|scss)$': '<rootDir>/packages/mzinga/src/bundlers/mocks/emptyModule.js',
@@ -7,7 +9,9 @@ module.exports = {
   setupFilesAfterEnv: ['./test/componentsSetup.js'],
   testEnvironment: 'jsdom',
   testPathIgnorePatterns: ['node_modules', 'dist'],
-  testRegex: '(/src/admin/.*\\.(test|spec))\\.[jt]sx?$',
+  transformIgnorePatterns,
+  testRegex:
+    '(/src/admin/.*|/plugin-export-collections/src/.*|/plugin-oidc/src/.*|/richtext-slate/src/.*)\\.(test|spec)\\.[jt]sx?$',
   testTimeout: 15000,
   transform: {
     '^.+\\.(t|j)sx?$': ['@swc/jest'],

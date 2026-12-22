@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { v4 as uuid } from 'uuid'
+
+import { uuid } from '../../../../utilities/uuid'
 
 const DefaultBlockImage: React.FC = () => {
   const [patternID] = useState(`pattern${uuid()}`)

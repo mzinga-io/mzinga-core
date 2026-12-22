@@ -1,13 +1,12 @@
 import type { UploadedFile } from 'express-fileupload'
 import type { Sharp, Metadata as SharpMetadata, SharpOptions } from 'sharp'
 
-import { fromBuffer } from 'file-type'
 import fs from 'fs'
 import sanitize from 'sanitize-filename'
 import sharp from 'sharp'
 
 import type { SanitizedCollectionConfig } from '../collections/config/types'
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type {
   FileSize,
   FileSizes,
@@ -26,7 +25,7 @@ type ResizeArgs = {
   dimensions: ProbedImageSize
   file: UploadedFile
   mimeType: string
-  req: PayloadRequest
+  req: MzingaRequest
   savedFilename: string
   staticPath: string
   uploadEdits?: UploadEdits
@@ -416,7 +415,8 @@ export default async function resizeAndTransformImageSizes({
         req.payloadUploadSizes[imageResizeConfig.name] = bufferData
       }
 
-      const mimeInfo = await fromBuffer(bufferData)
+      const { fileTypeFromBuffer } = await import('file-type')
+      const mimeInfo = await fileTypeFromBuffer(bufferData)
 
       const imageNameWithDimensions = imageResizeConfig.generateImageName
         ? imageResizeConfig.generateImageName({

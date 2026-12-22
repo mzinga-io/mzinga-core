@@ -1,4 +1,3 @@
-import { useModal } from '@faceless-ui/modal'
 import React, { useCallback, useEffect, useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -7,9 +6,10 @@ import type { Where } from '../../../../exports/types'
 import type { Field } from '../../../../fields/config/types'
 import type { ListDrawerProps } from './types'
 
+import { useModal } from '../../../utilities/esm/facelessModal'
 import { baseClass } from '.'
 import { getTranslation } from '../../../../utilities/getTranslation'
-import usePayloadAPI from '../../../hooks/usePayloadAPI'
+import useMzingaAPI from '../../../hooks/useMzingaAPI'
 import { useUseTitleField } from '../../../hooks/useUseAsTitle'
 import Label from '../../forms/Label'
 import X from '../../icons/X'
@@ -59,6 +59,7 @@ export const ListDrawerContent: React.FC<ListDrawerProps> = ({
   const [page, setPage] = useState(1)
   const [where, setWhere] = useState(null)
   const [search, setSearch] = useState('')
+  const [listWhere, setListWhere] = useState<Where>({})
 
   const {
     collections,
@@ -129,7 +130,7 @@ export const ListDrawerContent: React.FC<ListDrawerProps> = ({
   const isOpen = isModalOpen(drawerSlug)
   const apiURL = isOpen ? `${serverURL}${api}/${selectedCollectionConfig.slug}` : null
   const [cacheBust, dispatchCacheBust] = useReducer((state) => state + 1, 0) // used to force a re-fetch even when apiURL is unchanged
-  const [{ data, isError }, { setParams }] = usePayloadAPI(apiURL, {})
+  const [{ data, isError }, { setParams }] = useMzingaAPI(apiURL, {})
   const moreThanOneAvailableCollection = enabledCollectionConfigs.length > 1
 
   useEffect(() => {
@@ -175,6 +176,7 @@ export const ListDrawerContent: React.FC<ListDrawerProps> = ({
     if (copyOfWhere) params.where = copyOfWhere
     if (versions?.drafts) params.draft = 'true'
 
+    setListWhere(copyOfWhere)
     setParams(params)
   }, [
     page,
@@ -312,6 +314,7 @@ export const ListDrawerContent: React.FC<ListDrawerProps> = ({
             setLimit,
             setSort,
             titleField,
+            where: listWhere,
           }}
         />
       </DocumentInfoProvider>

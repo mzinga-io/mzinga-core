@@ -1,7 +1,7 @@
 import queryString from 'qs'
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 
 import type { OptionObject } from '../../../../fields/config/types'
 import type { Props } from './types'
@@ -18,7 +18,7 @@ const baseClass = 'sort-complex'
 const SortComplex: React.FC<Props> = (props) => {
   const { collection, handleChange, modifySearchQuery = true } = props
 
-  const history = useHistory()
+  const navigate = useNavigate()
   const params = useSearchParams()
   const { i18n, t } = useTranslation('general')
   const [sortOptions, setSortOptions] = useState<OptionObject[]>()
@@ -46,18 +46,21 @@ const SortComplex: React.FC<Props> = (props) => {
       if (handleChange) handleChange(newSortValue)
 
       if (params.sort !== newSortValue && modifySearchQuery) {
-        history.replace({
-          search: queryString.stringify(
-            {
-              ...params,
-              sort: newSortValue,
-            },
-            { addQueryPrefix: true },
-          ),
-        })
+        void navigate(
+          {
+            search: queryString.stringify(
+              {
+                ...params,
+                sort: newSortValue,
+              },
+              { addQueryPrefix: true },
+            ),
+          },
+          { replace: true },
+        )
       }
     }
-  }, [history, params, sortField, sortOrder, modifySearchQuery, handleChange])
+  }, [navigate, params, sortField, sortOrder, modifySearchQuery, handleChange])
 
   useEffect(() => {
     setSortOptions([

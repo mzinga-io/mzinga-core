@@ -1,5 +1,5 @@
 import type { Endpoint } from 'mzinga/config'
-import type { CollectionConfig, FileData, PayloadRequest, TypeWithID } from 'mzinga/types'
+import type { CollectionConfig, FileData, MzingaRequest, TypeWithID } from 'mzinga/types'
 
 import { APIError } from 'mzinga/errors'
 
@@ -73,7 +73,7 @@ export const buildContentDisposition = (
   return `${disposition}; filename="${asciiFallback}"; filename*=UTF-8''${encoded}`
 }
 
-const getQueryString = (req: PayloadRequest, key: string): string | undefined => {
+const getQueryString = (req: MzingaRequest, key: string): string | undefined => {
   const value = req.query?.[key]
   return typeof value === 'string' ? value : undefined
 }
@@ -87,7 +87,7 @@ const parseDisposition = (value: string | undefined): 'attachment' | 'inline' | 
 type UploadDoc = FileData & TypeWithID & TypeWithPrefix
 
 export const getSignedURLEndpoint = ({ adapter, collection, options }: Args): Endpoint => ({
-  handler: async (req: PayloadRequest, res, next) => {
+  handler: async (req: MzingaRequest, res, next) => {
     try {
       if (!adapter.generateSignedURL) {
         throw new APIError(
@@ -105,7 +105,7 @@ export const getSignedURLEndpoint = ({ adapter, collection, options }: Args): En
       // Runs the collection's read access control for the current user.
       // Throws NotFound / Forbidden when the caller may not read the document.
       const doc = (await req.payload.findByID({
-        id: req.params.id,
+        id: req.params.id as string,
         collection: collection.slug,
         depth: 0,
         overrideAccess: false,

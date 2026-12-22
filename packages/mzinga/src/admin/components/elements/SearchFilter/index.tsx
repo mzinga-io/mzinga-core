@@ -1,7 +1,7 @@
 import queryString from 'qs'
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 
 import type { Props } from './types'
 
@@ -23,7 +23,7 @@ const SearchFilter: React.FC<Props> = (props) => {
   } = props
 
   const params = useSearchParams()
-  const history = useHistory()
+  const navigate = useNavigate()
   const { i18n, t } = useTranslation('general')
 
   const [search, setSearch] = useState(typeof params?.search === 'string' ? params?.search : '')
@@ -38,13 +38,16 @@ const SearchFilter: React.FC<Props> = (props) => {
       if (handleChange) handleChange(debouncedSearch)
 
       if (modifySearchQuery) {
-        history.replace({
-          search: queryString.stringify({
-            ...params,
-            page: 1,
-            search: debouncedSearch || undefined,
-          }),
-        })
+        void navigate(
+          {
+            search: queryString.stringify({
+              ...params,
+              page: 1,
+              search: debouncedSearch || undefined,
+            }),
+          },
+          { replace: true },
+        )
       }
 
       setPreviousSearch(debouncedSearch)
@@ -52,7 +55,7 @@ const SearchFilter: React.FC<Props> = (props) => {
   }, [
     debouncedSearch,
     previousSearch,
-    history,
+    navigate,
     fieldName,
     params,
     handleChange,

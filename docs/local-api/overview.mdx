@@ -2,11 +2,11 @@
 title: Local API
 label: Overview
 order: 10
-desc: The Payload Local API allows you to interact with your database and execute the same operations that are available through REST and GraphQL within Node, directly on your server.
-keywords: local api, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, express
+desc: The Mzinga Local API allows you to interact with your database and execute the same operations that are available through REST and GraphQL within Node, directly on your server.
+keywords: local api, config, configuration, documentation, Data API, headless CMS, javascript, node, react, express
 ---
 
-The Payload Local API gives you the ability to execute the same operations that are available through REST and GraphQL
+The Mzinga Local API gives you the ability to execute the same operations that are available through REST and GraphQL
 within Node, directly on your server. Here, you don't need to deal with server latency or network speed whatsoever and
 can interact directly with your database.
 
@@ -14,8 +14,8 @@ can interact directly with your database.
   **Tip:**
 
 The Local API is incredibly powerful when used with server-side rendering app frameworks like
-NextJS. With other headless CMS, you need to request your data from third-party servers which can
-add significant loading time to your server-rendered pages. With Payload, you don't have to leave
+NextJS. With hosted data platforms, you need to request your data from third-party servers which can
+add significant loading time to your server-rendered pages. With Mzinga, you don't have to leave
 your server to gather the data you need. It can be incredibly fast and is definitely a game
 changer.
 
@@ -24,7 +24,7 @@ changer.
 Here are some common examples of how you can use the Local API:
 
 - Seeding data via Node seed scripts that you write and maintain
-- Opening custom Express routes which feature additional functionality but still rely on Payload
+- Opening custom Express routes which feature additional functionality but still rely on Mzinga
 - Within access control and hook functions
 
 ### Accessing payload
@@ -34,14 +34,14 @@ You can gain access to the currently running `payload` object via two ways:
 ##### Importing it
 
 You can import or require `payload` into your own files after it's been initialized, but you need to make sure that
-your `import` / `require` statements come **after** you call `payload.init()`—otherwise Payload won't have been
+your `import` / `require` statements come **after** you call `payload.init()`—otherwise Mzinga won't have been
 initialized yet. That might be obvious. To us, it's usually not.
 
 Example:
 
 ```ts
 import payload from 'mzinga'
-import { CollectionAfterChangeHook } from 'payload/types'
+import { CollectionAfterChangeHook } from 'mzinga/types'
 
 const afterChangeHook: CollectionAfterChangeHook = async () => {
   const posts = await payload.find({
@@ -52,7 +52,7 @@ const afterChangeHook: CollectionAfterChangeHook = async () => {
 
 ##### Accessing from the `req`
 
-Payload is available anywhere you have access to the Express `req` - including within your access control and hook
+Mzinga is available anywhere you have access to the Express `req` - including within your access control and hook
 functions.
 
 Example:
@@ -74,14 +74,14 @@ executed in.
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `collection`       | Required for Collection operations. Specifies the Collection slug to operate against.                                                                                                                                                                                                                                                                                 |
 | `data`             | The data to use within the operation. Required for `create`, `update`.                                                                                                                                                                                                                                                                                                |
-| `depth`            | [Control auto-population](/docs/getting-started/concepts#depth) of nested relationship and upload fields.                                                                                                                                                                                                                                                             |
-| `locale`           | Specify [locale](/docs/configuration/localization) for any returned documents.                                                                                                                                                                                                                                                                                        |
-| `fallbackLocale`   | Specify a [fallback locale](/docs/configuration/localization) to use for any returned documents.                                                                                                                                                                                                                                                                      |
+| `depth`            | [Control auto-population](../introduction/concepts.mdx#depth) of nested relationship and upload fields.                                                                                                                                                                                                                                                             |
+| `locale`           | Specify [locale](../localization/overview.mdx) for any returned documents.                                                                                                                                                                                                                                                                                        |
+| `fallbackLocale`   | Specify a [fallback locale](../localization/overview.mdx) to use for any returned documents.                                                                                                                                                                                                                                                                      |
 | `overrideAccess`   | Skip access control. By default, this property is set to true within all Local API operations.                                                                                                                                                                                                                                                                        |
 | `user`             | If you set `overrideAccess` to `false`, you can pass a user to use against the access control checks.                                                                                                                                                                                                                                                                 |
 | `showHiddenFields` | Opt-in to receiving hidden fields. By default, they are hidden from returned documents in accordance to your config.                                                                                                                                                                                                                                                  |
 | `pagination`       | Set to false to return all documents and avoid querying for document counts.                                                                                                                                                                                                                                                                                          |
-| `context`          | [Context](/docs/hooks/context), which will then be passed to `context` and `req.context`, which can be read by hooks. Useful if you want to pass additional information to the hooks which shouldn't be necessarily part of the document, for example a `triggerBeforeChange` option which can be read by the BeforeChange hook to determine if it should run or not. |
+| `context`          | [Context](../hooks/context.mdx), which will then be passed to `context` and `req.context`, which can be read by hooks. Useful if you want to pass additional information to the hooks which shouldn't be necessarily part of the document, for example a `triggerBeforeChange` option which can be read by the BeforeChange hook to determine if it should run or not. |
 
 _There are more options available on an operation by operation basis outlined below._
 
@@ -133,7 +133,7 @@ const post = await payload.create({
 
 ```js
 // Result will be a paginated set of Posts.
-// See /docs/queries/pagination for more.
+// See https://docs.mzinga.io/queries/pagination for more.
 const result = await payload.find({
   collection: 'posts', // required
   depth: 2,
@@ -292,7 +292,7 @@ const result = await payload.delete({
 
 ## Auth Operations
 
-If a collection has [`Authentication`](/docs/authentication/overview) enabled, additional Local API operations will be
+If a collection has [`Authentication`](../authentication/overview.mdx) enabled, additional Local API operations will be
 available:
 
 #### Login
@@ -413,7 +413,7 @@ const result = await payload.updateGlobal({
         url: 'https://google.com',
       },
       {
-        url: 'https://payloadcms.com',
+        url: 'https://example.com',
       },
     ],
   },
@@ -429,17 +429,17 @@ const result = await payload.updateGlobal({
 ## Next.js Conflict with Local API
 
 There is a known issue when using the Local API with Next.js version `13.4.13` and higher. Next.js executes within a
-separate child process, and Payload has not been initalized yet in these instances. That means that unless you
-explicitly initialize Payload within your operation, it will not be running and return no data / an empty object.
+separate child process, and Mzinga has not been initalized yet in these instances. That means that unless you
+explicitly initialize Mzinga within your operation, it will not be running and return no data / an empty object.
 
-As a workaround, we recommend leveraging the following pattern to determine and ensure Payload is initalized:
+As a workaround, we recommend leveraging the following pattern to determine and ensure Mzinga is initalized:
 
 ```
 import dotenv from 'dotenv'
 import path from 'path'
 import type { Payload } from 'mzinga'
 import payload from 'mzinga'
-import type { InitOptions } from 'payload/config'
+import type { InitOptions } from 'mzinga/config'
 import { seed as seedData } from './seed'
 
 dotenv.config({
@@ -461,8 +461,8 @@ export const getPayloadClient = async ({ initOptions, seed }: Args = {}): Promis
   if (!process.env.DATABASE_URI) {
     throw new Error('DATABASE_URI environment variable is missing')
   }
-  if (!process.env.PAYLOAD_SECRET) {
-    throw new Error('PAYLOAD_SECRET environment variable is missing')
+  if (!process.env.MZINGA_SECRET) {
+    throw new Error('MZINGA_SECRET environment variable is missing')
   }
   if (cached.client) {
     return cached.client
@@ -470,13 +470,13 @@ export const getPayloadClient = async ({ initOptions, seed }: Args = {}): Promis
   if (!cached.promise) {
     cached.promise = payload.init({
       mongoURL: process.env.DATABASE_URI,
-      secret: process.env.PAYLOAD_SECRET,
+      secret: process.env.MZINGA_SECRET,
       local: initOptions?.express ? false : true,
       ...(initOptions || {}),
     })
   }
   try {
-    process.env.PAYLOAD_DROP_DATABASE = seed ? 'true' : 'false'
+    process.env.MZINGA_DROP_DATABASE = seed ? 'true' : 'false'
     cached.client = await cached.promise
     if (seed) {
       payload.logger.info('---- SEEDING DATABASE ----')
@@ -489,9 +489,6 @@ export const getPayloadClient = async ({ initOptions, seed }: Args = {}): Promis
   return cached.client
 }
 ```
-
-To checkout how this works in a project, take a look at
-our [custom server example](https://github.com/mzinga-io/mzinga-core/blob/master/examples/custom-server/src/getPayload.ts).
 
 ## Example Script using Local API
 
@@ -506,11 +503,11 @@ dotenv.config({
   path: path.resolve(__dirname, '../.env'),
 })
 
-const { PAYLOAD_SECRET } = process.env
+const { MZINGA_SECRET } = process.env
 
 const doAction = async (): Promise<void> => {
   await payload.init({
-    secret: PAYLOAD_SECRET,
+    secret: MZINGA_SECRET,
     local: true, // Enables local mode, doesn't spin up a server or frontend
   })
 
@@ -531,7 +528,7 @@ doAction()
 
 ## TypeScript
 
-Local API calls will automatically infer your [generated types](/docs/typescript/generating-types).
+Local API calls will automatically infer your [generated types](../typescript/generating-types.mdx).
 
 Here is an example of usage:
 

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 import type { Props, RenderedTypeProps } from './types'
 
@@ -31,7 +31,7 @@ export const Banner: React.FC<Props> = ({
   let RenderedType: React.ComponentType<RenderedTypeProps> | string = 'div'
 
   if (onClick && !to) RenderedType = 'button'
-  if (to) RenderedType = Link
+  if (to) RenderedType = Link as React.ComponentType<RenderedTypeProps>
 
   return (
     <RenderedType className={classes} onClick={onClick} to={to || undefined}>

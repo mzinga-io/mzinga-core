@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
-import httpStatus from 'http-status'
 
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { TypeWithVersion } from '../../versions/types'
 import type { Collection, TypeWithID } from '../config/types'
 
@@ -10,7 +10,8 @@ import { combineQueries } from '../../database/combineQueries'
 import { APIError, Forbidden, NotFound } from '../../errors'
 import { afterRead } from '../../fields/hooks/afterRead'
 import { commitTransaction } from '../../utilities/commitTransaction'
-import { initTransaction } from '../../utilities/initTransaction'
+import httpStatus from '../../utilities/httpStatus'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import { Select } from 'mzinga/types'
 
@@ -21,7 +22,7 @@ export type Arguments = {
   disableErrors?: boolean
   id: number | string
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields?: boolean
   select?: Select
 }
@@ -46,8 +47,9 @@ async function findVersionByID<T extends TypeWithID = any>(
     throw new APIError('Missing ID of version.', httpStatus.BAD_REQUEST)
   }
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await joinTransaction(req)
 
     // /////////////////////////////////////
     // Access
@@ -146,12 +148,12 @@ async function findVersionByID<T extends TypeWithID = any>(
     // Return results
     // /////////////////////////////////////
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 

@@ -162,11 +162,9 @@ function buildMutationInputType(
     }),
     relationship: (inputObjectTypeConfig: InputObjectTypeConfig, field: RelationshipField) => {
       const { relationTo } = field
-      type PayloadGraphQLRelationshipType =
-        | GraphQLInputObjectType
-        | GraphQLList<GraphQLScalarType>
-        | GraphQLScalarType
-      let type: PayloadGraphQLRelationshipType
+      type RelationshipInputType =
+        GraphQLInputObjectType | GraphQLList<GraphQLScalarType> | GraphQLScalarType
+      let type: RelationshipInputType
 
       if (Array.isArray(relationTo)) {
         const fullName = `${combineParentName(

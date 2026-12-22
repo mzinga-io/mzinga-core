@@ -1,9 +1,12 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 import isDeepEqual from 'deep-equal'
+// object-to-formdata 5 ships a CommonJS build, but its type declarations are ES module ones,
+// which TypeScript 5.2 reports as TS1479 here.
+// @ts-ignore TS1479
 import { serialize } from 'object-to-formdata'
 import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { toast } from 'react-toastify'
 
 import type { Field } from '../../../../fields/config/types'
@@ -32,6 +35,7 @@ import { WatchFormErrors } from './WatchFormErrors'
 import { buildFieldSchemaMap } from './buildFieldSchemaMap'
 import buildInitialState from './buildInitialState'
 import buildStateFromSchema from './buildStateFromSchema'
+import { keepFieldsEditedAfterSave } from './keepFieldsEditedAfterSave'
 import {
   FormContext,
   FormFieldsContext,
@@ -70,7 +74,7 @@ const Form: React.FC<Props> = (props) => {
     waitForAutocomplete,
   } = props
 
-  const history = useHistory()
+  const navigate = useNavigate()
   const { code: locale } = useLocale()
   const { i18n, t } = useTranslation('general')
   const { refreshCookie, user } = useAuth()
@@ -85,8 +89,10 @@ const Form: React.FC<Props> = (props) => {
 
   const formRef = useRef<HTMLFormElement>(null)
   const contextRef = useRef({} as FormContextType)
+  // The fields sent by the last successful save (and the id of the saved document), until it is reloaded
+  const savedRef = useRef<{ fields: Fields; id: number | string; locale: string }>(undefined)
 
-  let initialFieldState = {}
+  let initialFieldState: Fields = {}
 
   if (formattedInitialData) initialFieldState = formattedInitialData
   if (initialState) initialFieldState = initialState
@@ -260,6 +266,7 @@ const Form: React.FC<Props> = (props) => {
       }
 
       const formData = contextRef.current.createFormData(overrides)
+      const sentFields = contextRef.current.fields
 
       try {
         const res = await requests[methodToUse.toLowerCase()](actionToUse, {
@@ -287,6 +294,9 @@ const Form: React.FC<Props> = (props) => {
 
         if (res.status < 400) {
           setSubmitted(false)
+          // A new document has no id yet: take it from the response, so that edits typed
+          // while the admin panel moves to the created document are kept too.
+          savedRef.current = { id: id ?? json?.doc?.id, fields: sentFields, locale }
 
           if (typeof onSuccess === 'function') onSuccess(json)
 
@@ -307,7 +317,7 @@ const Form: React.FC<Props> = (props) => {
               }
             }
 
-            history.push(destination)
+            navigate({ pathname: destination.pathname }, { state: destination.state })
           } else if (!disableSuccessStatus) {
             toast.success(json.message || t('submissionSuccessful'), { autoClose: 3000 })
           }
@@ -382,7 +392,9 @@ const Form: React.FC<Props> = (props) => {
       dispatchFields,
       fields,
       handleResponse,
-      history,
+      id,
+      locale,
+      navigate,
       method,
       onSubmit,
       onSuccess,
@@ -630,9 +642,21 @@ const Form: React.FC<Props> = (props) => {
 
   useEffect(() => {
     if (initialState) {
+      // After a save of this document, keep what the user typed while it was being reloaded
+      const saved = savedRef.current
+      savedRef.current = undefined
+      const sameDocument = saved && saved.id === id && saved.locale === locale
+      const { editedAfterSave, state } = keepFieldsEditedAfterSave({
+        currentFields: contextRef.current.fields,
+        reloadedState: initialState,
+        sentFields: sameDocument ? saved.fields : undefined,
+      })
+
       contextRef.current = { ...initContextState } as FormContextType
-      dispatchFields({ type: 'REPLACE_STATE', state: initialState })
+      dispatchFields({ type: 'REPLACE_STATE', state })
+      if (editedAfterSave) setModified(true)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new initial state replaces the form state
   }, [initialState, dispatchFields])
 
   useEffect(() => {

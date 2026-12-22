@@ -2,7 +2,6 @@
 
 import type { Fields } from 'mzinga/types'
 
-import { useModal } from '@faceless-ui/modal'
 import { useDrawerSlug } from 'mzinga/components/elements'
 import { reduceFieldsToValues } from 'mzinga/components/forms'
 import {
@@ -20,6 +19,7 @@ import { ReactEditor, useSlate } from 'slate-react'
 
 import type { FieldProps } from '../../../../types'
 
+import { useModal } from '../../../../utilities/facelessModal'
 import LinkIcon from '../../../icons/Link'
 import ElementButton from '../../Button'
 import isElementActive from '../../isActive'

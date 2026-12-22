@@ -1,0 +1,66 @@
+---
+title: What is Mzinga?
+label: What is Mzinga?
+slug: /
+order: 10
+desc: Mzinga is an open source backend platform that gives you a Data API from a schema you define, built on Node.js, Express, MongoDB and React.
+keywords: documentation, getting started, guide, Data API, API platform, backend, headless CMS, javascript, node, react, express, mzinga
+---
+
+Mzinga is a backend platform for building **Data APIs**. You describe your data as collections and fields, and Mzinga gives you a database layer, REST and GraphQL APIs, authentication, access control, events and an admin panel to manage the data. Websites, mobile apps, internal tools, integrations and other services all read and write through the same API.
+
+Mzinga is often called a *headless CMS*, and it can be one: content for a website is just another kind of data. But it isn't limited to websites. Product catalogues, customer records, configuration, workflow data and anything else you can describe in collections get the same API, the same access rules and the same tooling.
+
+Mzinga started as a fork of [Payload](https://github.com/payloadcms/payload) v2 and is now developed independently, in the open. It is created and maintained by [Newesis Srl](https://www.newesis.com).
+
+## The product and the packages
+
+Mzinga comes in two parts, both open source:
+
+- **[mzinga-apps](https://github.com/mzinga-io/mzinga-apps)** is the product: a complete application you download and run, shipped as pre-built public container images and a Helm chart. Start here if you want to use Mzinga. See [Run Mzinga](../run/overview.mdx).
+- **[mzinga-core](https://github.com/mzinga-io/mzinga-core)** is the set of npm packages (`mzinga` and `@mzinga/*`) that mzinga-apps is built on. Use them to extend Mzinga, write plugins or build your own application on top of it. See [Use the packages](../packages/installation.mdx) and the rest of these docs.
+
+Out of the box, Mzinga gives you:
+
+- Storage for your data in MongoDB, through `@mzinga/db-mongodb`
+- Full [REST](../rest-api/overview.mdx) and [GraphQL](../graphql/overview.mdx) APIs, and a [Local API](../local-api/overview.mdx) to use Mzinga directly from Node.js
+- [Authentication](../authentication/overview.mdx), with registration, email verification, login, password reset and API keys
+- [Access control](../access-control/overview.mdx) at the collection, document and field level
+- [File uploads](../upload/overview.mdx) and image resizing
+- [Versions, drafts and autosave](../versions/overview.mdx)
+- [Localization](../localization/overview.mdx) of your content and [i18n](../localization/i18n.mdx) of the admin panel
+- An [admin panel](../admin/overview.mdx) built with React and generated from your config, that you can extend with your own components
+- [Hooks](../hooks/overview.mdx) to run your own logic before and after every operation
+- [Collections registered at runtime](../collections/live-collections.mdx), without restarting the server
+- [Plugins](../plugins/overview.mdx) for SEO, forms, cloud storage, OpenID Connect login and collection exports
+
+## Event driven
+
+Every change to your data can be published as an event, so other systems react as data changes instead of polling for it. Mzinga Apps sends events to **RabbitMQ** and to **HTTP webhooks**, in the [CloudEvents](https://cloudevents.io/) format, delivered at least once through a transactional outbox: an event is stored in the same transaction as the change, then delivered and retried until it arrives. Admins choose what is published with event subscriptions, in the backoffice or through the management API, without a restart. See [Events and event subscriptions](../administration/events.mdx).
+
+## Configured while it runs
+
+In Mzinga Apps, admins add their own collections ([custom entities](../administration/custom-entities.mdx)), event subscriptions, roles, API clients and access rules while the instance runs, from the backoffice or the [management API](../administration/overview.mdx#management-api). Most changes apply within seconds on every instance, without a release or a restart, and every change is recorded in an audit log.
+
+## What is a Data API platform?
+
+A Data API platform takes care of the backend work every application needs around its data: storage, a consistent API, who may read or change what, validation, history, and notifying other systems when something changes. You define the data model; the platform provides the API and runs it.
+
+Mzinga doesn't render pages or decide how your data is presented. That is the *headless* part: it only serves data through its APIs, and your websites, apps and services use it with whatever technology they are built on. Editors and operators work on the same data in the admin panel, without writing code.
+
+## Why Mzinga?
+
+- **One API for many uses.** The same collections serve websites, apps, back-office tools and integrations, with access rules applied everywhere.
+- **Event driven.** Changes are published to RabbitMQ and webhooks, so integrations react in real time and reliably.
+- **Designed in code.** Collections, fields, access control and hooks are plain TypeScript, so they live in version control and are reviewed like the rest of your code. Editors use the admin panel without writing any code.
+- **Self-hosted.** Mzinga runs wherever you run Node.js and MongoDB, on your own servers or in your own cloud.
+- **Extensible.** Every part of Mzinga can be extended through hooks, custom endpoints, custom admin components and plugins.
+- **Open source.** Mzinga is MIT licensed and maintained in the open on GitHub.
+
+## Next steps
+
+- Read about the [concepts](./concepts.mdx) Mzinga is built on.
+- [Run Mzinga](../run/overview.mdx) with the pre-built images or the Helm chart.
+- [Administer it](../administration/overview.mdx): custom entities, event subscriptions and the management API.
+- [Use the packages](../packages/installation.mdx) in your own project.
+- Upgrading from Mzinga 1.x? Read [Migrating to Mzinga 2.0](../upgrading/migrating-to-2.0.mdx).

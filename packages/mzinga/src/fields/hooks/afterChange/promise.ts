@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import type { SanitizedCollectionConfig } from '../../../collections/config/types'
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { SanitizedGlobalConfig } from '../../../globals/config/types'
 import type { Field, TabAsField } from '../../config/types'
 
@@ -17,7 +17,7 @@ type Args = {
   operation: 'create' | 'update'
   previousDoc: Record<string, unknown>
   previousSiblingDoc: Record<string, unknown>
-  req: PayloadRequest
+  req: MzingaRequest
   siblingData: Record<string, unknown>
   siblingDoc: Record<string, unknown>
 }

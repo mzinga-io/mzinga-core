@@ -1,7 +1,5 @@
-import type { match } from 'react-router-dom'
-
 import React from 'react'
-import { Route } from 'react-router-dom'
+import { Route } from 'react-router'
 
 import type { GlobalPermission, User } from '../../../../../auth'
 import type { EditView } from '../../../../../config/types'
@@ -12,7 +10,6 @@ import Unauthorized from '../../Unauthorized'
 
 const internalViews: globalViewType[] = [
   'Default',
-  'LivePreview',
   'Version',
   'Versions',
   'Relationships',
@@ -22,13 +19,10 @@ const internalViews: globalViewType[] = [
 
 export const globalCustomRoutes = (props: {
   global?: SanitizedGlobalConfig
-  match: match<{
-    [key: string]: string | undefined
-  }>
   permissions: GlobalPermission | null
   user: User | null | undefined
 }): React.ReactElement[] => {
-  const { global, match, permissions, user } = props
+  const { global, permissions, user } = props
 
   let customViews: EditView[] = []
 
@@ -41,8 +35,8 @@ export const globalCustomRoutes = (props: {
         // This way we can easily iterate over the remaining views
         return Boolean(
           !internalViews.includes(viewKey as any) &&
-            typeof view !== 'function' &&
-            typeof view === 'object',
+          typeof view !== 'function' &&
+          typeof view === 'object',
         )
       })
       ?.map(([, view]) => view)
@@ -52,15 +46,19 @@ export const globalCustomRoutes = (props: {
     const routesToReturn = [...acc]
 
     if (typeof ViewComponent === 'function') {
-      routesToReturn.push(<ViewComponent key={ViewComponent.name} user={user} />)
+      // Components without a path can't be routed
+      return routesToReturn
     } else {
       if (global && 'Component' in ViewComponent) {
         const { Component, path } = ViewComponent
 
         routesToReturn.push(
-          <Route exact key={`${global.slug}-${path}`} path={`${match.url}${path}`}>
-            {permissions?.read?.permission ? <Component user={user} /> : <Unauthorized />}
-          </Route>,
+          <Route
+            element={permissions?.read?.permission ? <Component user={user} /> : <Unauthorized />}
+            key={`${global.slug}-${path}`}
+            // relative to the document route
+            path={path.replace(/^\/+/, '')}
+          />,
         )
       }
     }

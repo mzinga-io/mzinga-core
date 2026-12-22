@@ -3,7 +3,7 @@ import type { Response } from 'express'
 import type { GraphQLInputObjectType, GraphQLNonNull, GraphQLObjectType } from 'graphql'
 import type { DeepRequired } from 'ts-essentials'
 
-import type { DatabaseAdapter, GeneratedTypes } from '../..'
+import type { DatabaseAdapter, TypedCollections } from '../..'
 import type {
   CustomPreviewButtonProps,
   CustomPublishButtonType,
@@ -24,10 +24,9 @@ import type {
   Endpoint,
   EntityDescription,
   GeneratePreviewURL,
-  LivePreviewConfig,
 } from '../../config/types'
 import type { DBIdentifierName } from '../../database/types'
-import type { PayloadRequest, RequestContext } from '../../express/types'
+import type { MzingaRequest, RequestContext } from '../../express/types'
 import type { Field } from '../../fields/config/types'
 import type { IncomingUploadType, Upload } from '../../uploads/types'
 import type { IncomingCollectionVersions, SanitizedCollectionVersions } from '../../versions/types'
@@ -55,7 +54,7 @@ export type BeforeOperationHook = (args: {
    * Hook operation being performed
    */
   operation: HookOperationType
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type BeforeValidateHook<T extends TypeWithID = any> = (args: {
@@ -73,7 +72,7 @@ export type BeforeValidateHook<T extends TypeWithID = any> = (args: {
    * `undefined` on 'create' operation
    */
   originalDoc?: T
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type BeforeChangeHook<T extends TypeWithID = any> = (args: {
@@ -91,7 +90,7 @@ export type BeforeChangeHook<T extends TypeWithID = any> = (args: {
    * `undefined` on 'create' operation
    */
   originalDoc?: T
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type AfterChangeHook<T extends TypeWithID = any> = (args: {
@@ -104,7 +103,7 @@ export type AfterChangeHook<T extends TypeWithID = any> = (args: {
    */
   operation: CreateOrUpdateOperation
   previousDoc: T
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type BeforeReadHook<T extends TypeWithID = any> = (args: {
@@ -115,7 +114,7 @@ export type BeforeReadHook<T extends TypeWithID = any> = (args: {
   query: {
     [key: string]: any
   }
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type AfterReadHook<T extends TypeWithID = any> = (args: {
@@ -127,7 +126,7 @@ export type AfterReadHook<T extends TypeWithID = any> = (args: {
   query?: {
     [key: string]: any
   }
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type BeforeDeleteHook = (args: {
@@ -135,7 +134,7 @@ export type BeforeDeleteHook = (args: {
   collection: SanitizedCollectionConfig
   context: RequestContext
   id: number | string
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type AfterDeleteHook<T extends TypeWithID = any> = (args: {
@@ -144,7 +143,7 @@ export type AfterDeleteHook<T extends TypeWithID = any> = (args: {
   context: RequestContext
   doc: T
   id: number | string
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type AfterOperationHook<T extends TypeWithID = any> = (
@@ -166,7 +165,7 @@ export type BeforeLoginHook<T extends TypeWithID = any> = (args: {
   /** The collection which this hook is being run on */
   collection: SanitizedCollectionConfig
   context: RequestContext
-  req: PayloadRequest
+  req: MzingaRequest
   user: T
 }) => any
 
@@ -174,7 +173,7 @@ export type AfterLoginHook<T extends TypeWithID = any> = (args: {
   /** The collection which this hook is being run on */
   collection: SanitizedCollectionConfig
   context: RequestContext
-  req: PayloadRequest
+  req: MzingaRequest
   token: string
   user: T
 }) => any
@@ -183,7 +182,7 @@ export type AfterLogoutHook<T extends TypeWithID = any> = (args: {
   /** The collection which this hook is being run on */
   collection: SanitizedCollectionConfig
   context: RequestContext
-  req: PayloadRequest
+  req: MzingaRequest
   res: Response
 }) => any
 
@@ -191,7 +190,7 @@ export type AfterMeHook<T extends TypeWithID = any> = (args: {
   /** The collection which this hook is being run on */
   collection: SanitizedCollectionConfig
   context: RequestContext
-  req: PayloadRequest
+  req: MzingaRequest
   response: unknown
 }) => any
 
@@ -210,7 +209,7 @@ export type AfterRefreshHook<T extends TypeWithID = any> = (args: {
   collection: SanitizedCollectionConfig
   context: RequestContext
   exp: number
-  req: PayloadRequest
+  req: MzingaRequest
   res: Response
   token: string
 }) => any
@@ -277,7 +276,6 @@ export type CollectionAdminOptions = {
                  * Replace or modify individual nested routes, or add new ones:
                  * + `Default` - `/admin/collections/:collection/:id`
                  * + `API` - `/admin/collections/:collection/:id/api`
-                 * + `LivePreview` - `/admin/collections/:collection/:id/preview`
                  * + `References` - `/admin/collections/:collection/:id/references`
                  * + `Relationships` - `/admin/collections/:collection/:id/relationships`
                  * + `Versions` - `/admin/collections/:collection/:id/versions`
@@ -286,7 +284,6 @@ export type CollectionAdminOptions = {
                  */
                 API?: AdminViewComponent | Partial<EditViewConfig>
                 Default?: AdminViewComponent | Partial<EditViewConfig>
-                LivePreview?: AdminViewComponent | Partial<EditViewConfig>
                 Version?: AdminViewComponent | Partial<EditViewConfig>
                 Versions?: AdminViewComponent | Partial<EditViewConfig>
                 // TODO: uncomment these as they are built
@@ -344,10 +341,6 @@ export type CollectionAdminOptions = {
    * Additional fields to be searched via the full text search
    */
   listSearchableFields?: string[]
-  /**
-   * Live preview options
-   */
-  livePreview?: LivePreviewConfig
   pagination?: {
     defaultLimit?: number
     limits?: number[]
@@ -420,7 +413,7 @@ export type CollectionConfig = {
       }
     | false
   /**
-   * Hooks to modify Payload functionality
+   * Hooks to modify Mzinga functionality
    */
   hooks?: {
     afterChange?: AfterChangeHook[]
@@ -490,11 +483,10 @@ export type CollectionConfig = {
   versions?: IncomingCollectionVersions | boolean
 }
 
-export interface SanitizedCollectionConfig
-  extends Omit<
-    DeepRequired<CollectionConfig>,
-    'auth' | 'endpoints' | 'fields' | 'upload' | 'versions'
-  > {
+export interface SanitizedCollectionConfig extends Omit<
+  DeepRequired<CollectionConfig>,
+  'auth' | 'endpoints' | 'fields' | 'upload' | 'versions'
+> {
   auth: Auth
   endpoints: Omit<Endpoint, 'root'>[] | false
   fields: Field[]
@@ -516,10 +508,10 @@ export type Collection = {
   }
 }
 
-export type BulkOperationResult<TSlug extends keyof GeneratedTypes['collections']> = {
-  docs: GeneratedTypes['collections'][TSlug][]
+export type BulkOperationResult<TSlug extends keyof TypedCollections> = {
+  docs: TypedCollections[TSlug][]
   errors: {
-    id: GeneratedTypes['collections'][TSlug]['id']
+    id: TypedCollections[TSlug]['id']
     message: string
   }[]
 }

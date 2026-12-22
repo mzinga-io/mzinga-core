@@ -1,22 +1,21 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 import type { SanitizedGlobalConfig } from '../config/types'
 
 import formatSuccessResponse from '../../express/responses/formatSuccess'
+import httpStatus from '../../utilities/httpStatus'
 import restoreVersion from '../operations/restoreVersion'
 
 export default function restoreVersionHandler(globalConfig: SanitizedGlobalConfig) {
   return async function handler(
-    req: PayloadRequest,
+    req: MzingaRequest,
     res: Response,
     next: NextFunction,
   ): Promise<Response<Document> | void> {
     const options = {
-      id: req.params.id,
+      id: req.params.id as string,
       depth: Number(req.query.depth),
       globalConfig,
       req,

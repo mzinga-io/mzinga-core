@@ -1,5 +1,5 @@
 import type { SanitizedCollectionConfig } from '../../../collections/config/types'
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { SanitizedGlobalConfig } from '../../../globals/config/types'
 
 import { deepCopyObject } from '../../../utilities/deepCopyObject'
@@ -13,7 +13,7 @@ type Args<T> = {
   global: SanitizedGlobalConfig | null
   operation: 'create' | 'update'
   previousDoc: Record<string, unknown> | T
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 export const afterChange = async <T extends Record<string, unknown>>({

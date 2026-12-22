@@ -1,0 +1,46 @@
+name: security-scan
+
+# Dependency scan of the whole workspace (every package, the admin bundle's
+# dependencies included). Results go to the repository's code scanning alerts,
+# visible to maintainers only; the job log shows no findings. Report-only for
+# now: it never fails the build.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main']
+  schedule:
+    - cron: '17 5 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    runs-on: [self-hosted]
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Scan dependencies
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        continue-on-error: true
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: CRITICAL,HIGH,MEDIUM
+          limit-severities-for-sarif: true
+          format: sarif
+          output: trivy-dependencies.sarif
+          exit-code: '0'
+
+      - name: Upload to code scanning
+        if: ${{ hashFiles('trivy-dependencies.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        continue-on-error: true
+        with:
+          sarif_file: trivy-dependencies.sarif
+          category: trivy-dependencies

@@ -137,7 +137,7 @@ describe('SEO Plugin', () => {
       // Go to account page
       await page.goto(url.account)
 
-      const languageField = page.locator('.payload-settings__language .react-select')
+      const languageField = page.locator('.mzinga-settings__language .react-select')
       const options = page.locator('.rs__option')
 
       // Change language to Spanish

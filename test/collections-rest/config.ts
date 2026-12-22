@@ -260,6 +260,14 @@ export default buildConfigWithDefaults({
             }
           },
         ],
+        beforeDelete: [
+          async ({ id, req }) => {
+            const doc = await req.payload.findByID({ id, collection: errorOnHookSlug, req })
+            if (doc?.errorBeforeDelete) {
+              throw new Error('Error Before Delete Thrown')
+            }
+          },
+        ],
         afterDelete: [
           ({ doc }) => {
             if (doc?.errorAfterDelete) {
@@ -279,6 +287,10 @@ export default buildConfigWithDefaults({
         },
         {
           name: 'errorAfterDelete',
+          type: 'checkbox',
+        },
+        {
+          name: 'errorBeforeDelete',
           type: 'checkbox',
         },
       ],

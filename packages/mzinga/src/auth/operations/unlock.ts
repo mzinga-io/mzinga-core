@@ -1,5 +1,6 @@
 import type { Collection } from '../../collections/config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 
 import { APIError } from '../../errors'
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -14,7 +15,7 @@ export type Args = {
     email: string
   }
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 async function unlock(args: Args): Promise<boolean> {
@@ -29,8 +30,9 @@ async function unlock(args: Args): Promise<boolean> {
     req,
   } = args
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await initTransaction(req)
 
     // /////////////////////////////////////
     // Access
@@ -73,12 +75,12 @@ async function unlock(args: Args): Promise<boolean> {
       result = null
     }
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 

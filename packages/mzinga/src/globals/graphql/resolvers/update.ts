@@ -1,39 +1,40 @@
 /* eslint-disable no-param-reassign */
 import type { DeepPartial } from 'ts-essentials'
 
-import type { GeneratedTypes } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { TypedGlobals } from '../../..'
+import type { MzingaRequest } from '../../../express/types'
 import type { SanitizedGlobalConfig } from '../../config/types'
 
+import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import update from '../../operations/update'
 
-type Resolver<TSlug extends keyof GeneratedTypes['globals']> = (
+type Resolver<TSlug extends keyof TypedGlobals> = (
   _: unknown,
   args: {
-    data?: DeepPartial<Omit<GeneratedTypes['globals'][TSlug], 'id'>>
+    data?: DeepPartial<Omit<TypedGlobals[TSlug], 'id'>>
     draft?: boolean
     fallbackLocale?: string
     locale?: string
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
-) => Promise<GeneratedTypes['globals'][TSlug]>
+) => Promise<TypedGlobals[TSlug]>
 
-export default function updateResolver<TSlug extends keyof GeneratedTypes['globals']>(
+export default function updateResolver<TSlug extends keyof TypedGlobals>(
   globalConfig: SanitizedGlobalConfig,
 ): Resolver<TSlug> {
   return async function resolver(_, args, context) {
     let { req } = context
     const locale = req.locale
     const fallbackLocale = req.fallbackLocale
-    req = isolateObjectProperty<PayloadRequest>(req, 'locale')
-    req = isolateObjectProperty<PayloadRequest>(req, 'fallbackLocale')
+    req = isolateObjectProperty<MzingaRequest>(req, 'locale')
+    req = isolateObjectProperty<MzingaRequest>(req, 'fallbackLocale')
     req.locale = args.locale || locale
     req.fallbackLocale = args.fallbackLocale || fallbackLocale
-    if (!req.query) req.query = {}
+    ensureRequestQuery(req)
 
     const draft: boolean =
       (args.draft ?? req.query?.draft === 'false')
@@ -51,7 +52,7 @@ export default function updateResolver<TSlug extends keyof GeneratedTypes['globa
       depth: 0,
       draft: args.draft,
       globalConfig,
-      req: isolateObjectProperty<PayloadRequest>(req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(req, 'transactionID'),
     }
 
     const result = await update<TSlug>(options)

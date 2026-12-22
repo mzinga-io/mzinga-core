@@ -32,6 +32,8 @@ export type Props = {
   setSort: (sort: string) => void
   titleField?: FieldAffectingData
   toggleColumn: (column: string) => void
+  /** The filter `data` is loaded with, search included. Bulk actions on all documents use it. */
+  where?: Where
 }
 
 export type ListIndexProps = {

@@ -1,5 +1,6 @@
 /* eslint-disable no-restricted-syntax, no-await-in-loop */
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { BaseDatabaseAdapter } from '../types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -19,7 +20,7 @@ export async function migrateReset(this: BaseDatabaseAdapter): Promise<void> {
     return
   }
 
-  const req = { payload } as PayloadRequest
+  const req = { payload } as MzingaRequest
 
   // Rollback all migrations in order
   for (const migration of migrationFiles) {
@@ -29,9 +30,10 @@ export async function migrateReset(this: BaseDatabaseAdapter): Promise<void> {
     )
     if (existingMigration) {
       payload.logger.info({ msg: `Migrating down: ${migration.name}` })
+      let transaction: TransactionToken | false = false
       try {
         const start = Date.now()
-        await initTransaction(req)
+        transaction = await initTransaction(req)
         await migration.down({ payload, req })
         await payload.delete({
           collection: 'payload-migrations',
@@ -42,10 +44,10 @@ export async function migrateReset(this: BaseDatabaseAdapter): Promise<void> {
             },
           },
         })
-        await commitTransaction(req)
+        await commitTransaction(req, transaction)
         payload.logger.info({ msg: `Migrated down:  ${migration.name} (${Date.now() - start}ms)` })
       } catch (err: unknown) {
-        await killTransaction(req)
+        await killTransaction(req, transaction, err)
         payload.logger.error({ err, msg: `Error running migration ${migration.name}` })
         throw err
       }

@@ -7,26 +7,24 @@ import type SMTPConnection from 'nodemailer/lib/smtp-connection'
 import type { DestinationStream, LoggerOptions } from 'pino'
 import type React from 'react'
 import type { DeepRequired } from 'ts-essentials'
-// @ts-expect-error
-import type { InlineConfig } from 'vite'
 import type { Configuration } from 'webpack'
 
 import type { DocumentTab } from '../admin/components/elements/DocumentHeader/Tabs/types'
 import type { RichTextAdapter } from '../admin/components/forms/field-types/RichText/types'
 import type { ContextType } from '../admin/components/utilities/DocumentInfo/types'
 import type { User } from '../auth/types'
-import type { PayloadBundler } from '../bundlers/types'
+import type { MzingaBundler } from '../bundlers/types'
 import type {
   AfterErrorHook,
   CollectionConfig,
   SanitizedCollectionConfig,
 } from '../collections/config/types'
 import type { BaseDatabaseAdapter } from '../database/types'
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type { GlobalConfig, SanitizedGlobalConfig } from '../globals/config/types'
 import type { Payload } from '../mzinga'
 import type { Where } from '../types'
-import type { PayloadLogger } from '../utilities/logger'
+import type { MzingaLogger } from '../utilities/logger'
 
 type Prettify<T> = {
   [K in keyof T]: T[K]
@@ -39,33 +37,20 @@ type Email = {
 }
 
 // eslint-disable-next-line no-use-before-define
-export type Plugin = (config: Config) => Config | Promise<Config>
+/**
+ * Per-collection plugin hook (LR2): returns the collection with the plugin's
+ * changes. Core calls it for every collection at startup, right after the
+ * plugin itself, and for collections registered at runtime through
+ * `payload.collectionsRegistry`. A plugin that implements it should make its
+ * per-collection changes here only, not in the plugin function as well.
+ */
+export type CollectionPluginHook = (
+  collection: CollectionConfig,
+  config: Config,
+) => CollectionConfig
 
-export type LivePreviewConfig = {
-  /**
-   Device breakpoints to use for the `iframe` of the Live Preview window.
-   Options are displayed in the Live Preview toolbar.
-   The `responsive` breakpoint is included by default.
-   */
-  breakpoints?: {
-    height: number | string
-    label: string
-    name: string
-    width: number | string
-  }[]
-  /**
-   The URL of the frontend application. This will be rendered within an `iframe` as its `src`.
-   Payload will send a `window.postMessage()` to this URL with the document data in real-time.
-   The frontend application is responsible for receiving the message and updating the UI accordingly.
-   Use the `useLivePreview` hook to get started in React applications.
-   */
-  url?:
-    | ((args: {
-        data: Record<string, any>
-        documentInfo: ContextType
-        locale: Locale
-      }) => Promise<string> | string)
-    | string
+export type Plugin = ((config: Config) => Config | Promise<Config>) & {
+  collection?: CollectionPluginHook
 }
 
 type GeneratePreviewURLOptions = {
@@ -132,17 +117,17 @@ export type InitOptions = {
   disableOnInit?: boolean
 
   /**
-   * Configuration for Payload's email functionality
+   * Configuration for Mzinga's email functionality
    *
-   * @see https://payloadcms.com/docs/email/overview
+   * @see https://docs.mzinga.io/email/overview
    */
   email?: EmailOptions
 
-  /** Express app for Payload to use */
+  /** Express app for Mzinga to use */
   express?: Express
 
   /**
-   * Make Payload start in local-only mode.
+   * Make Mzinga start in local-only mode.
    *
    * This will bypass setting up REST and GraphQL API routes.
    * Express will not be required if set to `true`.
@@ -150,24 +135,24 @@ export type InitOptions = {
   local?: boolean
 
   /**
-   * A previously instantiated logger instance. Must conform to the PayloadLogger interface which uses Pino
+   * A previously instantiated logger instance. Must conform to the MzingaLogger interface which uses Pino
    * This allows you to bring your own logger instance and let payload use it
    */
-  logger?: PayloadLogger
+  logger?: MzingaLogger
   loggerDestination?: DestinationStream
   /**
-   * Specify options for the built-in Pino logger that Payload uses for internal logging.
+   * Specify options for the built-in Pino logger that Mzinga uses for internal logging.
    *
    * See Pino Docs for options: https://getpino.io/#/docs/api?id=options
    */
   loggerOptions?: LoggerOptions
 
   /**
-   * A function that is called immediately following startup that receives the Payload instance as it's only argument.
+   * A function that is called immediately following startup that receives the Mzinga instance as its only argument.
    */
   onInit?: (payload: Payload) => Promise<void> | void
 
-  /** Secure string that Payload will use for any encryption workflows */
+  /** Secure string that Mzinga will use for any encryption workflows */
   secret: string
 }
 
@@ -182,7 +167,7 @@ export type InitOptions = {
  *
  * @example `{ tenant: { in: tenantIds } }`
  *
- * @see https://payloadcms.com/docs/access-control/overview
+ * @see https://docs.mzinga.io/access-control/overview
  */
 export type AccessResult = Where | boolean
 
@@ -196,26 +181,32 @@ export type AccessArgs<T = any, U = any> = {
   /** ID of the resource being accessed */
   id?: number | string
   /** The original request that requires an access check */
-  req: PayloadRequest<U>
+  req: MzingaRequest<U>
 }
 
 /**
  * Access function runs on the server
  * and is sent to the client allowing the dashboard to show accessible data and actions.
  *
- * @see https://payloadcms.com/docs/access-control/overview
+ * @see https://docs.mzinga.io/access-control/overview
  */
 export type Access<T = any, U = any> = (
   args: AccessArgs<T, U>,
 ) => AccessResult | Promise<AccessResult>
 
-/** Equivalent to express middleware, but with an enhanced request object */
-export interface PayloadHandler {
-  (req: PayloadRequest, res: Response, next: NextFunction): void
+/**
+ * Equivalent to express middleware, but with an enhanced request object.
+ * Express 5 passes errors thrown by async handlers (rejected promises) to `next(err)`.
+ */
+export interface MzingaHandler {
+  (req: MzingaRequest, res: Response, next: NextFunction): void
 }
 
+/** @deprecated Use `MzingaHandler`. The `Payload*` name will be removed in Mzinga 3.0. */
+export type PayloadHandler = MzingaHandler
+
 /**
- * Docs: https://payloadcms.com/docs/rest-api/overview#custom-endpoints
+ * Docs: https://docs.mzinga.io/rest-api/overview#custom-endpoints
  */
 export type Endpoint = {
   /** Extension point to add your custom data. */
@@ -225,17 +216,18 @@ export type Endpoint = {
    *
    * Compatible with Express middleware
    */
-  handler: PayloadHandler | PayloadHandler[]
+  handler: MzingaHandler | MzingaHandler[]
   /** HTTP method (or "all") */
   method: 'connect' | 'delete' | 'get' | 'head' | 'options' | 'patch' | 'post' | 'put'
   /**
    * Pattern that should match the path of the incoming request
    *
-   * Compatible with the Express router
+   * Uses the Express 5 route syntax (path-to-regexp 8): named wildcards (`/*splat`,
+   * `/{*splat}`), optional segments in braces (`/:id{/:version}`), no regular expressions.
    */
   path: string
   /**
-   * Set to `true` to disable the Payload middleware for this endpoint
+   * Set to `true` to disable the Mzinga middleware for this endpoint
    * @default false
    */
   root?: boolean
@@ -280,7 +272,7 @@ export type EditViewConfig =
 
 /**
  * Override existing views
- * i.e. Dashboard, Account, API, LivePreview, etc.
+ * i.e. Dashboard, Account, API, etc.
  * Path is not available here
  * All Tab properties become optional
  * i.e. you can change just the label, if desired
@@ -353,7 +345,7 @@ export type SanitizedLocalizationConfig = Prettify<
 >
 
 /**
- * @see https://payloadcms.com/docs/configuration/localization#localization
+ * @see https://docs.mzinga.io/localization/overview
  */
 export type LocalizationConfig = Prettify<
   LocalizationConfigWithLabels | LocalizationConfigWithNoLabels
@@ -362,7 +354,7 @@ export type LocalizationConfig = Prettify<
 /**
  * This is the central configuration
  *
- * @see https://payloadcms.com/docs/configuration/overview
+ * @see https://docs.mzinga.io/configuration/overview
  */
 export type Config = {
   /** Configure admin dashboard */
@@ -395,11 +387,11 @@ export type Config = {
      * */
     buildPath?: string
     /** Customize the bundler used to run your admin panel. */
-    bundler?: PayloadBundler
+    bundler?: MzingaBundler
     /**
      * Add extra and/or replace built-in components with custom components
      *
-     * @see https://payloadcms.com/docs/admin/components
+     * @see https://docs.mzinga.io/admin/components
      */
     components?: {
       /**
@@ -475,10 +467,6 @@ export type Config = {
     inactivityRoute?: string
     /** Replace the entirety of the index.html file used by the Admin panel. Reference the base index.html file to ensure your replacement has the appropriate HTML elements. */
     indexHTML?: string
-    livePreview?: {
-      collections?: string[]
-      globals?: string[]
-    } & LivePreviewConfig
     /** The route for the logout page. */
     logoutRoute?: string
     /** Base meta data to use for the Admin panel. Included properties are titleSuffix, ogImage, and favicon. */
@@ -503,31 +491,29 @@ export type Config = {
     }
     /** The slug of a Collection that you want be used to log in to the Admin dashboard. */
     user?: string
-    /** Customize the Vite config that's used to generate the Admin panel. */
-    vite?: (config: InlineConfig) => InlineConfig
     /** Customize the Webpack config that's used to generate the Admin panel. */
     webpack?: (config: Configuration) => Configuration
   }
   /**
    * Manage the datamodel of your application
    *
-   * @see https://payloadcms.com/docs/configuration/collections#collection-configs
+   * @see https://docs.mzinga.io/collections/overview#options
    */
   collections?: CollectionConfig[]
   /**
    * Replace the built-in components with custom ones
    */
-  components?: { [key: string]: (() => JSX.Element) | JSX.Element }
+  components?: { [key: string]: (() => React.JSX.Element) | React.JSX.Element }
   /**
-   * Prefix a string to all cookies that Payload sets.
+   * Prefix a string to all cookies that Mzinga sets.
    *
-   * @default "payload"
+   * @default "mzinga"
    */
   cookiePrefix?: string
   /** Either a whitelist array of URLS to allow CORS requests from, or a wildcard string ('*') to accept incoming requests from any domain. */
   cors?: '*' | string[]
 
-  /** A whitelist array of URLs to allow Payload cookies to be accepted from as a form of CSRF protection. */
+  /** A whitelist array of URLs to allow Mzinga cookies to be accepted from as a form of CSRF protection. */
   csrf?: string[]
 
   /** Extension point to add your custom data. */
@@ -539,7 +525,7 @@ export type Config = {
   /**
    * If a user does not specify `depth` while requesting a resource, this depth will be used.
    *
-   * @see https://payloadcms.com/docs/getting-started/concepts#depth
+   * @see https://docs.mzinga.io/introduction/concepts#depth
    *
    * @default 2
    */
@@ -553,9 +539,9 @@ export type Config = {
   /** Default richtext editor to use for richText fields */
   editor: RichTextAdapter<any, any, any>
   /**
-   * Email configuration options. This value is overridden by `email` in Payload.init if passed.
+   * Email configuration options. This value is overridden by `email` in payload.init if passed.
    *
-   * @see https://payloadcms.com/docs/email/overview
+   * @see https://docs.mzinga.io/email/overview
    */
   email?: EmailOptions
   /** Custom REST endpoints */
@@ -563,7 +549,7 @@ export type Config = {
   /**
    * Express-specific middleware options such as compression and JSON parsing.
    *
-   * @see https://payloadcms.com/docs/configuration/express
+   * @see https://docs.mzinga.io/configuration/express
    */
   express?: {
     /** Control the way responses are compressed */
@@ -583,7 +569,7 @@ export type Config = {
     preMiddleware?: any[]
   }
   /**
-   * @see https://payloadcms.com/docs/configuration/globals#global-configs
+   * @see https://docs.mzinga.io/collections/globals#options
    */
   globals?: GlobalConfig[]
   /**
@@ -591,7 +577,7 @@ export type Config = {
    *
    * You can add your own GraphQL queries and mutations to Payload, making use of all the types that Payload has defined for you.
    *
-   * @see https://payloadcms.com/docs/access-control/overview
+   * @see https://docs.mzinga.io/access-control/overview
    */
   graphQL?: {
     disable?: boolean
@@ -600,21 +586,21 @@ export type Config = {
     /**
      * Function that returns an object containing keys to custom GraphQL mutations
      *
-     * @see https://payloadcms.com/docs/access-control/overview
+     * @see https://docs.mzinga.io/access-control/overview
      */
     mutations?: GraphQLExtension
     /**
      * Function that returns an object containing keys to custom GraphQL queries
      *
-     * @see https://payloadcms.com/docs/access-control/overview
+     * @see https://docs.mzinga.io/access-control/overview
      */
     queries?: GraphQLExtension
     schemaOutputFile?: string
   }
   /**
-   * Tap into Payload-wide hooks.
+   * Tap into Mzinga-wide hooks.
    *
-   * @see https://payloadcms.com/docs/hooks/overview
+   * @see https://docs.mzinga.io/hooks/overview
    */
   hooks?: {
     afterError?: AfterErrorHook
@@ -650,17 +636,17 @@ export type Config = {
   /**
    * The maximum allowed depth to be permitted application-wide. This setting helps prevent against malicious queries.
    *
-   * @see https://payloadcms.com/docs/getting-started/concepts#depth
+   * @see https://docs.mzinga.io/introduction/concepts#depth
    *
    * @default 10
    */
   maxDepth?: number
-  /** A function that is called immediately following startup that receives the Payload instance as its only argument. */
+  /** A function that is called immediately following startup that receives the Mzinga instance as its only argument. */
   onInit?: (payload: Payload) => Promise<void> | void
   /**
-   * An array of Payload plugins.
+   * An array of Mzinga plugins.
    *
-   * @see https://payloadcms.com/docs/plugins/overview
+   * @see https://docs.mzinga.io/plugins/overview
    */
   plugins?: Plugin[]
   /**
@@ -674,11 +660,11 @@ export type Config = {
    */
   rateLimit?: {
     max?: number
-    skip?: (req: PayloadRequest) => boolean
+    skip?: (req: MzingaRequest) => boolean
     trustProxy?: boolean
     window?: number
   }
-  /** Control the routing structure that Payload binds itself to. */
+  /** Control the routing structure that Mzinga binds itself to. */
   routes?: {
     /** @default "/admin" */
     admin?: string
@@ -693,10 +679,12 @@ export type Config = {
    * Define the absolute URL of your app including the protocol, for example `https://example.org`.
    * No paths allowed, only protocol, domain and (optionally) port.
    *
-   * @see https://payloadcms.com/docs/configuration/overview#options
+   * @see https://docs.mzinga.io/configuration/overview#options
    */
   serverURL?: string
-  /** Send anonymous telemetry data about general usage. */
+  /**
+   * @deprecated Ignored. Mzinga sends no telemetry; the option is accepted so existing configs keep working, and will be removed in Mzinga 3.0.
+   */
   telemetry?: boolean
   /** Control how typescript interfaces are generated from your collections. */
   typescript?: {
@@ -713,18 +701,25 @@ export type Config = {
 
 export type SanitizedConfig = {
   collections: SanitizedCollectionConfig[]
+  /**
+   * Kept as configured: DeepRequired would recurse into the nodemailer transport class, which
+   * TypeScript can't resolve.
+   */
+  email?: EmailOptions
   endpoints: Endpoint[]
   globals: SanitizedGlobalConfig[]
+  /** i18next options. Not deep-required: they include DOM types (the language detector's `htmlTag`). */
+  i18n: i18nInitOptions
   localization: SanitizedLocalizationConfig | false
   paths: {
     config: string
     configDir: string
     rawConfig: string
   }
-} & Omit<DeepRequired<Config>, 'collections' | 'endpoint' | 'globals' | 'localization'>
+} & Omit<
+  DeepRequired<Config>,
+  'collections' | 'email' | 'endpoint' | 'globals' | 'i18n' | 'localization'
+>
 
 export type EntityDescription =
-  | (() => string)
-  | React.ComponentType<any>
-  | Record<string, string>
-  | string
+  (() => string) | React.ComponentType<any> | Record<string, string> | string

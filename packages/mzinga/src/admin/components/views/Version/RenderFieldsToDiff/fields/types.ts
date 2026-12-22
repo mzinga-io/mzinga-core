@@ -1,7 +1,8 @@
 import type React from 'react'
-import type { DiffMethod } from 'react-diff-viewer-continued'
 
 import type { FieldPermissions } from '../../../../../../auth'
+
+import type { DiffMethod } from '../../../../../utilities/esm/reactDiffViewer'
 
 export type FieldComponents = Record<string, React.FC<Props>>
 

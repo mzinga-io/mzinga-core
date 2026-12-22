@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import type { Response } from 'express'
 
-import type { PayloadRequest } from '../../../express/types'
+import type { MzingaRequest } from '../../../express/types'
 import type { Collection } from '../../config/types'
 
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
@@ -13,7 +13,7 @@ export type Resolver = (
     id: number | string
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
 ) => Promise<Document>
@@ -24,7 +24,7 @@ export default function restoreVersionResolver(collection: Collection): Resolver
       id: args.id,
       collection,
       depth: 0,
-      req: isolateObjectProperty<PayloadRequest>(context.req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(context.req, 'transactionID'),
     }
 
     const result = await restoreVersion(options)

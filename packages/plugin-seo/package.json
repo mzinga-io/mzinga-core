@@ -7,12 +7,12 @@
     "url": "https://github.com/mzinga-io/mzinga-core.git",
     "directory": "packages/plugin-seo"
   },
-  "description": "SEO plugin for MZinga",
+  "description": "SEO plugin for Mzinga",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "pnpm copyfiles && pnpm build:swc && pnpm build:types",
-    "build:swc": "swc ./src -d ./dist --config-file .swcrc",
+    "build:swc": "swc ./src -d ./dist --strip-leading-paths --config-file .swcrc --ignore \"**/*.spec.ts\" --ignore \"**/*.spec.tsx\" --ignore \"**/*.spec.js\"",
     "build:types": "tsc --emitDeclarationOnly --outDir dist",
     "copyfiles": "copyfiles -u 1 \"src/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,png,json}\" dist/",
     "lint": "eslint src",
@@ -22,7 +22,7 @@
     "version": "npm version"
   },
   "keywords": [
-    "payload",
+    "mzinga",
     "cms",
     "plugin",
     "typescript",
@@ -30,16 +30,20 @@
     "seo",
     "yoast"
   ],
-  "author": "dev@payloadcms.com",
+  "author": {
+    "email": "info@mzinga.io",
+    "name": "Mzinga",
+    "url": "https://mzinga.io"
+  },
   "license": "MIT",
   "peerDependencies": {
-    "mzinga": "^0.1.0",
-    "react": "18.3.1"
+    "mzinga": "workspace:^",
+    "react": "^19.0.0"
   },
   "devDependencies": {
     "@mzinga/eslint-config": "workspace:*",
-    "@types/express": "4.17.17",
-    "@types/react": "18.3.1",
+    "@types/express": "5.0.6",
+    "@types/react": "19.3.4",
     "mzinga": "workspace:*"
   },
   "exports": {

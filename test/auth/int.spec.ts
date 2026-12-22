@@ -1,6 +1,8 @@
+import { randomUUID as uuid } from 'crypto'
+// graphql-request 7 is an ES module with a CommonJS build; TypeScript 5.2 reports TS1479.
+// @ts-ignore TS1479
 import { GraphQLClient } from 'graphql-request'
-import jwtDecode from 'jwt-decode'
-import { v4 as uuid } from 'uuid'
+import { jwtDecode } from 'jwt-decode'
 
 import type { User } from '../../packages/mzinga/src/auth'
 
@@ -9,8 +11,6 @@ import configPromise from '../auth/config'
 import { devUser } from '../credentials'
 import { initPayloadTest } from '../helpers/configHelpers'
 import { apiKeysSlug, namedSaveToJWTValue, saveToJWTKey, slug } from './shared'
-
-require('isomorphic-fetch')
 
 let apiUrl
 let client: GraphQLClient

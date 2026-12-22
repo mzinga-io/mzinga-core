@@ -1,7 +1,7 @@
 import type { NextFunction, Response } from 'express'
 
 import type { SanitizedCollectionConfig } from '../collections/config/types'
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type { Where } from '../types'
 
 import { Forbidden } from '../errors'
@@ -9,7 +9,7 @@ import executeAccess from './executeAccess'
 
 const getExecuteStaticAccess =
   (config: SanitizedCollectionConfig) =>
-  async (req: PayloadRequest, res: Response, next: NextFunction) => {
+  async (req: MzingaRequest, res: Response, next: NextFunction) => {
     if (req.method === 'OPTIONS') {
       return res.sendStatus(200)
     }

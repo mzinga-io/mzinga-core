@@ -2,9 +2,10 @@ import type { CookieOptions, Response } from 'express'
 
 import jwt from 'jsonwebtoken'
 
-import type { GeneratedTypes } from '../..'
+import type { TypedCollections } from '../..'
 import type { Collection } from '../../collections/config/types'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { User } from '../types'
 
 import { buildAfterOperation } from '../../collections/operations/utils'
@@ -35,18 +36,19 @@ export type Arguments = {
   }
   depth?: number
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   res?: Response
   showHiddenFields?: boolean
 }
 
-async function login<TSlug extends keyof GeneratedTypes['collections']>(
+async function login<TSlug extends keyof TypedCollections>(
   incomingArgs: Arguments,
-): Promise<{ user: GeneratedTypes['collections'][TSlug] } & Result> {
+): Promise<{ user: TypedCollections[TSlug] } & Result> {
   let args = incomingArgs
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(args.req)
+    shouldCommit = await initTransaction(args.req)
 
     // /////////////////////////////////////
     // beforeOperation - Collection
@@ -125,7 +127,9 @@ async function login<TSlug extends keyof GeneratedTypes['collections']>(
         })
       }
 
-      if (shouldCommit) await commitTransaction(req)
+      // Keep the failed attempt even though the login fails. The token is spent: the kill in
+      // `catch` and the commit in `finally` do nothing more.
+      if (shouldCommit) await commitTransaction(req, shouldCommit)
 
       throw new AuthenticationError(req.t)
     }
@@ -246,7 +250,7 @@ async function login<TSlug extends keyof GeneratedTypes['collections']>(
         })) || user
     }, Promise.resolve())
 
-    let result: { user: GeneratedTypes['collections'][TSlug] } & Result = {
+    let result: { user: TypedCollections[TSlug] } & Result = {
       exp: (jwt.decode(token) as jwt.JwtPayload).exp,
       token,
       user,
@@ -256,7 +260,7 @@ async function login<TSlug extends keyof GeneratedTypes['collections']>(
     // afterOperation - Collection
     // /////////////////////////////////////
 
-    result = await buildAfterOperation<GeneratedTypes['collections'][TSlug]>({
+    result = await buildAfterOperation<TypedCollections[TSlug]>({
       args,
       collection: args.collection?.config,
       operation: 'login',
@@ -271,12 +275,12 @@ async function login<TSlug extends keyof GeneratedTypes['collections']>(
     // Return results
     // /////////////////////////////////////
 
-    if (shouldCommit) await commitTransaction(req)
-
     return result
   } catch (error: unknown) {
-    await killTransaction(args.req)
+    await killTransaction(args.req, shouldCommit, error)
     throw error
+  } finally {
+    if (shouldCommit) await commitTransaction(args.req, shouldCommit)
   }
 }
 

@@ -3,17 +3,16 @@ title: Drafts
 label: Drafts
 order: 20
 desc: Enable drafts on collection documents or globals and build true preview environments for your data.
-keywords: version history, drafts, preview, draft, restore, publish, autosave, Content Management System, cms, headless, javascript, node, react, express
+keywords: version history, drafts, preview, draft, restore, publish, autosave, Data API, headless CMS, javascript, node, react, express
 ---
 
-Payload's Draft functionality builds on top of the Versions functionality to allow you to make changes to your collection documents and globals, but publish only when you're ready. This functionality allows you to build powerful Preview environments for your data, where you can make sure your changes look good before publishing documents.
+Mzinga's Draft functionality builds on top of the Versions functionality to allow you to make changes to your collection documents and globals, but publish only when you're ready. This functionality allows you to build powerful Preview environments for your data, where you can make sure your changes look good before publishing documents.
 
 <Banner type="warning">Drafts rely on Versions being enabled in order to function.</Banner>
 
 By enabling Versions with Drafts, your collections and globals can maintain _newer_, and _unpublished_ versions of your documents. It's perfect for cases where you might want to work on a document, update it and save your progress, but not necessarily make it publicly published right away. Drafts are extremely helpful when building preview implementations.
 
-![Drafts Enabled](/images/docs/drafts-enabled.png)
-_If Drafts are enabled, the typical Save button is replaced with new actions which allow you to either save a draft, or publish your changes._
+If Drafts are enabled, the typical Save button is replaced with new actions which allow you to either save a draft, or publish your changes.
 
 ### Options
 
@@ -21,12 +20,12 @@ Collections and Globals both support the same options for configuring drafts. Yo
 
 | Draft Option | Description                                                                                                                                                      |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `autosave`   | Enable `autosave` to automatically save progress while documents are edited. To enable, set to `true` or pass an object with [options](/docs/versions/autosave). |
+| `autosave`   | Enable `autosave` to automatically save progress while documents are edited. To enable, set to `true` or pass an object with [options](./autosave.mdx). |
 | `validate`   | Set `validate` to `true` to validate draft documents when saved. Default is `false`.                                                                             |
 
 ### Database changes
 
-By enabling drafts on a collection or a global, Payload will **automatically inject a new field into your schema** called `_status`. The `_status` field is used internally by Payload to store if a document is set to `draft` or `published`.
+By enabling drafts on a collection or a global, Mzinga will **automatically inject a new field into your schema** called `_status`. The `_status` field is used internally by Mzinga to store if a document is set to `draft` or `published`.
 
 **Admin UI status indication**
 
@@ -58,7 +57,7 @@ If `draft` is enabled while creating or updating a document, all fields are cons
 
 In addition to the `draft` argument within `create` and `update` operations, a `draft` argument is also exposed for `find` and `findByID` operations.
 
-If `draft` is set to `true` while reading a document, **Payload will automatically replace returned document(s) with their newest drafts** if any newer drafts are available.
+If `draft` is set to `true` while reading a document, **Mzinga will automatically replace returned document(s) with their newest drafts** if any newer drafts are available.
 
 **For example, let's take the following scenario:**
 
@@ -70,24 +69,24 @@ Here, you will have a published document that resides in your main collection, a
 
 If you simply fetch your created document using a `find` or `findByID` operation, your published document will be returned and the drafts will be ignored.
 
-But, if you specify `draft` as `true`, Payload will automatically replace your published document's content with content coming from the most recently saved `version`. In this case, as we have created _two_ versions in the above scenario, Payload will send back data from the newest (second) draft and your document will appear as the most recently drafted version instead of the published version.
+But, if you specify `draft` as `true`, Mzinga will automatically replace your published document's content with content coming from the most recently saved `version`. In this case, as we have created _two_ versions in the above scenario, Mzinga will send back data from the newest (second) draft and your document will appear as the most recently drafted version instead of the published version.
 
 ### Controlling who can see Collection drafts
 
 <Banner type="warning">
-  If you're using the **drafts** feature, it's important for you to consider who can
-  view your drafts, and who can view only published documents. Luckily, Payload makes this extremely
-  simple and puts the power completely in your hands.
+  If you're using the **drafts** feature, it's important for you to consider who can view your
+  drafts, and who can view only published documents. Luckily, Mzinga makes this extremely simple and
+  puts the power completely in your hands.
 </Banner>
 
 ##### Restricting draft access
 
-You can use the `read` [Access Control](/docs/access-control/collections#read) method to restrict who is able to view drafts of your documents by simply returning a [query constraint](/docs/queries/overview) which restricts the documents that any given user is able to retrieve.
+You can use the `read` [Access Control](../access-control/collections.mdx#read) method to restrict who is able to view drafts of your documents by simply returning a [query constraint](../queries/overview.mdx) which restricts the documents that any given user is able to retrieve.
 
 Here is an example that utilizes the `_status` field to require a user to be logged in to retrieve drafts:
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -117,8 +116,9 @@ export const Pages: CollectionConfig = {
 <Banner type="warning">
   **Note regarding adding versions to an existing collection**
 
-  If you already have a collection with documents, and you <em>opt in</em> to draft functionality
-  after you have already created existing documents, all of your old documents{' '}
+If you already have a collection with documents, and you <em>opt in</em> to draft functionality
+after you have already created existing documents, all of your old documents{' '}
+
   <em>will not have a _status field</em> until you resave them. For this reason, if you are{' '}
   <em>adding</em> versions into an existing collection, you might want to write your access control
   function to allow for users to read both documents where{' '}
@@ -129,7 +129,7 @@ export const Pages: CollectionConfig = {
 Here is an example for how to write an access control function that grants access to both documents where `_status` is equal to "published" and where `_status` does not exist:
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -168,8 +168,8 @@ export const Pages: CollectionConfig = {
 
 ### Unpublishing drafts
 
-If a document is published, the Payload Admin UI will be updated to show an "unpublish" button at the top of the sidebar, which will "unpublish" the currently published document. Consider this as a way to "revert" a document back to a draft state. On the API side, this is done by simply setting `_status: 'draft'` on any document.
+If a document is published, the Mzinga Admin UI will be updated to show an "unpublish" button at the top of the sidebar, which will "unpublish" the currently published document. Consider this as a way to "revert" a document back to a draft state. On the API side, this is done by simply setting `_status: 'draft'` on any document.
 
 ### Reverting to published
 
-If a document is published, and you have made further changes which are saved as a draft, Payload will show a "revert to published" button at the top of the sidebar which will allow you to reject your draft changes and "revert" back to the published state of the document. Your drafts will still be saved, but a new version will be created that will reflect the last published state of the document.
+If a document is published, and you have made further changes which are saved as a draft, Mzinga will show a "revert to published" button at the top of the sidebar which will allow you to reject your draft changes and "revert" back to the published state of the document. Your drafts will still be saved, but a new version will be created that will reflect the last published state of the document.

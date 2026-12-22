@@ -1,24 +1,23 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 import type { SanitizedGlobalConfig } from '../config/types'
 
+import httpStatus from '../../utilities/httpStatus'
 import { isNumber } from '../../utilities/isNumber'
 import findOne from '../operations/findOne'
 
 export type FindOneGlobalResult = Response<Document> | void
 export type FindOneGlobalResponse = (
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ) => Promise<FindOneGlobalResult>
 
 export default function findOneHandler(globalConfig: SanitizedGlobalConfig): FindOneGlobalResponse {
   return async function handler(
-    req: PayloadRequest,
+    req: MzingaRequest,
     res: Response,
     next: NextFunction,
   ): Promise<FindOneGlobalResult> {

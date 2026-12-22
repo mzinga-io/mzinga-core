@@ -1,17 +1,16 @@
 import type { Sharp, Metadata as SharpMetadata } from 'sharp'
 
-import type { PayloadRequest } from '../types/index.js'
+import type { MzingaRequest } from '../types/index.js'
 
 export type WithMetadata =
-  | ((options: { metadata: SharpMetadata; req: PayloadRequest }) => Promise<boolean>)
-  | boolean
+  ((options: { metadata: SharpMetadata; req: MzingaRequest }) => Promise<boolean>) | boolean
 
 export async function optionallyAppendMetadata({
   req,
   sharpFile,
   withMetadata,
 }: {
-  req: PayloadRequest
+  req: MzingaRequest
   sharpFile: Sharp
   withMetadata: WithMetadata
 }): Promise<Sharp> {

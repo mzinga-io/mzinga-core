@@ -3,7 +3,6 @@
 import type { Fields } from 'mzinga/types'
 import type { HTMLAttributes } from 'react'
 
-import { useModal } from '@faceless-ui/modal'
 import { Button, Popup } from 'mzinga/components'
 import { useDrawerSlug } from 'mzinga/components/elements'
 import { reduceFieldsToValues } from 'mzinga/components/forms'
@@ -23,6 +22,7 @@ import { ReactEditor, useSlate } from 'slate-react'
 
 import type { FieldProps } from '../../../../types'
 
+import { useModal } from '../../../../utilities/facelessModal'
 import { LinkDrawer } from '../LinkDrawer'
 import { transformExtraFields, unwrapLink } from '../utilities'
 import './index.scss'

@@ -1,12 +1,11 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document, Where } from '../../types'
 
 import formatSuccessResponse from '../../express/responses/formatSuccess'
 import { getTranslation } from '../../utilities/getTranslation'
+import httpStatus from '../../utilities/httpStatus'
 import deleteOperation from '../operations/delete'
 
 export type DeleteResult = {
@@ -15,7 +14,7 @@ export type DeleteResult = {
 }
 
 export default async function deleteHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<Response<DeleteResult> | void> {
@@ -53,7 +52,10 @@ export default async function deleteHandler(
       total,
     })
 
-    res.status(httpStatus.BAD_REQUEST).json({
+    // Some documents were deleted: not a failed request, and not a full success either
+    const status = result.docs.length > 0 ? httpStatus.MULTI_STATUS : httpStatus.BAD_REQUEST
+
+    res.status(status).json({
       message,
       ...result,
     })

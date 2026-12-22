@@ -3,7 +3,7 @@ title: Context
 label: Context
 order: 50
 desc: Context allows you to pass in extra data that can be shared between hooks
-keywords: hooks, context, payload context, payloadcontext, data, extra data, shared data, shared, extra
+keywords: hooks, context, mzinga context, data, extra data, shared data, shared, extra
 ---
 
 The `context` object in hooks is used to share data across different hooks. The persists throughout the entire lifecycle of a request and is available within every hook. This allows you to add logic to your hooks based on the request state by setting properties to `req.context` and using them elsewhere.
@@ -51,9 +51,7 @@ const Customer: CollectionConfig = {
       },
     ],
   },
-  fields: [
-    /* ... */
-  ],
+  fields: [/* ... */],
 }
 ```
 
@@ -80,9 +78,7 @@ const Customer: CollectionConfig = {
       },
     ],
   },
-  fields: [
-    /* ... */
-  ],
+  fields: [/* ... */],
 }
 ```
 
@@ -114,9 +110,7 @@ const MyCollection: CollectionConfig = {
       },
     ],
   },
-  fields: [
-    /* ... */
-  ],
+  fields: [/* ... */],
 }
 ```
 
@@ -124,18 +118,18 @@ const MyCollection: CollectionConfig = {
 
 The default typescript interface for `context` is `{ [key: string]: unknown }`. If you prefer a more strict typing in your project or when authoring plugins for others, you can override this using the `declare` syntax.
 
-This is known as "type augmentation" - a TypeScript feature which allows us to add types to existing objects. Simply put this in any .ts or .d.ts file:
+This is known as "type augmentation" - a TypeScript feature which allows us to add types to existing objects. Put this in any .ts or .d.ts file that is a module (it has at least one `import` or `export`; add `export {}` if it has none), so that TypeScript treats it as an augmentation of the `mzinga` module:
 
 ```ts
-import { RequestContext as OriginalRequestContext } from 'mzinga'
-
-declare module 'payload' {
-  // Create a new interface that merges your additional fields with the original one
-  export interface RequestContext extends OriginalRequestContext {
+declare module 'mzinga' {
+  // Merged with the original interface: add your fields here
+  export interface RequestContext {
     myObject?: string
     // ...
   }
 }
 ```
+
+Before Mzinga 2.0 these docs used `declare module 'payload'`, which has no effect: augment `mzinga`.
 
 This will add a the property `myObject` with a type of string to every context object. Make sure to follow this example correctly, as type augmentation can mess up your types if you do it wrong.

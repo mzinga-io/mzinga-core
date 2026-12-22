@@ -1,7 +1,7 @@
 import qs from 'qs'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 
 import { defaults } from '../../../../collections/config/defaults'
 import Chevron from '../../icons/Chevron'
@@ -30,7 +30,7 @@ const PerPage: React.FC<Props> = ({
   resetPage = false,
 }) => {
   const params = useSearchParams()
-  const history = useHistory()
+  const navigate = useNavigate()
   const { t } = useTranslation('general')
 
   return (
@@ -59,16 +59,19 @@ const PerPage: React.FC<Props> = ({
                   close()
                   if (handleChange) handleChange(limitNumber)
                   if (modifySearchParams) {
-                    history.replace({
-                      search: qs.stringify(
-                        {
-                          ...params,
-                          limit: limitNumber,
-                          page: resetPage ? 1 : params.page,
-                        },
-                        { addQueryPrefix: true },
-                      ),
-                    })
+                    void navigate(
+                      {
+                        search: qs.stringify(
+                          {
+                            ...params,
+                            limit: limitNumber,
+                            page: resetPage ? 1 : params.page,
+                          },
+                          { addQueryPrefix: true },
+                        ),
+                      },
+                      { replace: true },
+                    )
                   }
                 }}
               >

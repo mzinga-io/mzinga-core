@@ -1,0 +1,181 @@
+---
+title: Real-time updates
+label: Real-time
+order: 35
+desc: Receive changes to Mzinga collections over WebSockets, with the same access rules as the REST API. Run the real-time service, connect a client, subscribe and handle deletes.
+keywords: real-time, realtime, websocket, socket.io, live updates, subscribe, change stream, access control, deployment modes, MZINGA_MODE
+---
+
+mzinga-apps can push changes to clients over WebSockets ([Socket.IO](https://socket.io/docs/v4/)). A client subscribes to collections and receives each created or changed document, and a notice when a document is deleted or it can no longer see it.
+
+A client receives exactly what the same request to the REST API would return to it. The service reads every change back through the REST API pipeline, with the client's credential. That applies collection and field access, hooks and localization, and for collections with drafts, only published versions. A client without a credential gets what anonymous API requests see.
+
+## Deployment modes
+
+One image serves three roles. `MZINGA_MODE` chooses what a process serves:
+
+| `MZINGA_MODE`          | Admin panel | REST and GraphQL | Management API | WebSockets |
+| ---------------------- | ----------- | ---------------- | -------------- | ---------- |
+| `backoffice` (default) | yes         | yes              | yes            | no         |
+| `api`                  | no          | yes              | no             | no         |
+| `realtime`             | no          | no               | no             | yes        |
+
+The Helm chart sets the mode of each deployment: the backoffice host runs `backoffice`, the API host `api`, and the WebSocket host (`ws.enabled: true`) `realtime`. A single process, for example with Docker Compose, keeps the default and serves no WebSockets. Health probes (`/probes/health`, `/probes/ready`) answer in every mode.
+
+A `realtime` process is not ready until its MongoDB change stream is open. It needs MongoDB as a replica set, as the chart deploys it.
+
+## Connect
+
+```js
+import { io } from 'socket.io-client'
+
+const socket = io('https://ws.tenant.example.com', {
+  auth: {
+    token: 'JWT [TOKEN]', // optional, see below
+    locale: 'it', // optional, as ?locale= on the REST API
+  },
+})
+```
+
+The credential is taken from, in this order:
+
+1. `auth.token`: a Mzinga token (`JWT ...`), an OIDC access token (`Bearer ...`) or an API client key (`api-clients API-Key ...`).
+2. The `Authorization` header, for server-side clients.
+3. The session cookie, only when the page's origin is listed in `REALTIME_ALLOWED_ORIGINS` (chart: `ws.allowedOrigins`).
+
+Without any of these the client is anonymous. An invalid credential is refused: the connection fails with `unauthorized`. Credentials are checked again every minute; a socket whose credential stops working (logout, expired token, revoked key) receives `unauthorized` and is closed. Credentials are never read from the URL.
+
+## Subscribe
+
+```js
+const { subscribed, refused } = await socket.emitWithAck('subscribe', ['alerts', 'news'])
+// refused: [{ collection: 'news', reason: 'forbidden' }]
+
+await socket.emitWithAck('unsubscribe', 'news')
+```
+
+`subscribe` and `unsubscribe` take a collection slug or a list and answer with an acknowledgement. A collection is refused with a reason:
+
+| Reason            | Meaning                                                    |
+| ----------------- | ---------------------------------------------------------- |
+| `not available`   | Not in `REALTIME_COLLECTIONS` (chart: `ws.collections`).   |
+| `not found`       | No such collection.                                        |
+| `forbidden`       | The client can't read it.                                  |
+| `unavailable (…)` | The read failed; try again.                                |
+
+Collections in `REALTIME_DEFAULT_COLLECTIONS` (chart: `ws.defaultCollections`, `alerts` by default) are subscribed when a socket connects, for clients that never send `subscribe`. If one is refused, the socket receives `subscribe:refused` with the list.
+
+## Events
+
+```js
+socket.on('alerts', (doc) => {
+  // created or changed: the same document as GET /api/alerts/:id?depth=1
+})
+socket.on('alerts:delete', ({ id }) => {
+  // deleted, or no longer visible to this client (made private, unpublished, ...)
+})
+socket.on('unauthorized', () => {
+  // the credential stopped working; the socket is closed
+})
+```
+
+- `<collection>`: the document as the REST API returns it to this client: `id`, relationships populated one level deep, fields in the requested locale.
+- `<collection>:delete`: sent only to clients that could see the document, so it doesn't reveal the IDs of documents they couldn't read. "Could see" means the document was sent to them, or it was among the newest documents they could read when they subscribed (`REALTIME_WARMUP_LIMIT`).
+
+Changes are sent in order for each collection. A document that becomes visible only because time passes, for example when its publish date is reached, isn't announced: there is no change to read.
+
+## Moving from the WSS service
+
+The separate WSS service (`mzinga-wss-publisher`, used with Mzinga 0.x) is replaced by `MZINGA_MODE=realtime` in Mzinga 2.0. Clients keep Socket.IO and the event named after the collection, but the message changes. The same alert change as in [Message samples](../administration/events.mdx#message-samples-an-alert-v1-and-v2):
+
+**WSS service (0.x):** event `alerts`, the MongoDB document as stored.
+
+```json
+{
+  "_id": "6b2798db399afb85f51b78f6",
+  "title": {
+    "en": "Planned maintenance"
+  },
+  "alertType": {
+    "_id": "6b2798d8399afb85f51b78f5",
+    "type": "maintenance",
+    "iconURL": "https://cdn.example.com/icons/maintenance.svg",
+    "createdAt": "2026-12-20T08:59:04.628Z",
+    "updatedAt": "2026-12-20T08:59:04.628Z",
+    "__v": 0
+  },
+  "content": {
+    "en": "The service is read-only on Sunday from 02:00 to 05:00 UTC."
+  },
+  "destinationURL": "https://status.example.com",
+  "publishDate": "2026-12-20T09:00:00.000Z",
+  "isPrivate": false,
+  "createdAt": "2026-12-20T08:59:07.089Z",
+  "updatedAt": "2026-12-20T08:59:12.536Z",
+  "__v": 0
+}
+```
+
+**`realtime` (2.0):** event `alerts`, the document as `GET /api/alerts/<id>` returns it to this client.
+
+```json
+{
+  "id": "6b2798db399afb85f51b78f6",
+  "title": "Planned maintenance",
+  "alertType": {
+    "id": "6b2798d8399afb85f51b78f5",
+    "type": "maintenance",
+    "iconURL": "https://cdn.example.com/icons/maintenance.svg",
+    "createdAt": "2026-12-20T08:59:04.628Z",
+    "updatedAt": "2026-12-20T08:59:04.628Z"
+  },
+  "content": "The service is read-only on Sunday from 02:00 to 05:00 UTC.",
+  "destinationURL": "https://status.example.com",
+  "publishDate": "2026-12-20T09:00:00.000Z",
+  "isPrivate": false,
+  "createdAt": "2026-12-20T08:59:07.089Z",
+  "updatedAt": "2026-12-20T08:59:12.536Z"
+}
+```
+
+When the alert is deleted, or the client can no longer read it, `realtime` also sends the event `alerts:delete`:
+
+```json
+{ "id": "6b2798db399afb85f51b78f6" }
+```
+
+| | WSS service (0.x) | `realtime` (2.0) |
+| --- | --- | --- |
+| Document ID | `_id` | `id` |
+| Localized fields | an object with every locale (`{ "en": "..." }`) | the value in the client's locale (`auth.locale`, else the default locale) |
+| Relationships | `alertType` and `thumb` replaced by the stored documents (`_id`, `__v`) | as the REST API populates them (depth 1) |
+| Internal keys | `__v` | none |
+| Receivers | every connected client | clients that subscribed to `alerts`, through the REST API's access rules |
+| Deletes | not sent | `alerts:delete` with `{ "id" }` |
+| Connection | no credential | optional `auth.token`; anonymous clients get what anonymous requests see |
+
+Moving a client: connect to the `realtime` host, call `emitWithAck("subscribe", ["alerts"])` (or set `REALTIME_DEFAULT_COLLECTIONS=alerts` for clients that can't be changed yet), read `id` instead of `_id`, read localized fields as plain values, and handle `alerts:delete`.
+
+## Settings
+
+| Variable                        | Default      | Effect                                                                                                   |
+| ------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------- |
+| `MZINGA_MODE`                   | `backoffice` | `realtime` for the real-time service.                                                                    |
+| `REALTIME_COLLECTIONS`          | (all)        | Comma-separated collections clients may subscribe to. Empty: any collection the client can read.         |
+| `REALTIME_DEFAULT_COLLECTIONS`  | (none)       | Collections every socket is subscribed to when it connects.                                              |
+| `REALTIME_ALLOWED_ORIGINS`      | (none)       | Origins whose session cookie is accepted. Tokens and API keys work from any origin.                      |
+| `REALTIME_AUTH_RECHECK_SECONDS` | `60`         | How often credentials are checked again.                                                                 |
+| `REALTIME_WARMUP_LIMIT`         | `1000`       | Newest documents read when a client first subscribes to a collection, to know which deletes it may get.  |
+| `REALTIME_VISIBLE_CACHE_SIZE`   | `10000`      | Document IDs remembered per client group and collection, for deletes.                                    |
+| `REALTIME_READ_DELAY_MS` | `2000` | Wait after each change before reading it, so the secondaries have applied it. Counted from the change's arrival; `0` reads at once. |
+| `REALTIME_PATH`                 | `/socket.io` | Socket.IO path.                                                                                          |
+
+The service uses the same settings as the API (secret, single sign-on, storage, access settings): give it the same environment, as the chart does.
+
+## Scaling
+
+- Every `realtime` pod reads all changes, so clients can connect to any pod.
+- Clients with the same credential and locale share one read per change.
+- With more than one pod, Socket.IO's HTTP long-polling needs sticky sessions. The chart sets cookie affinity on its ingress-nginx Ingress. Otherwise, connect with `transports: ['websocket']`.
+- The api and ws deployments read from the secondaries with majority read concern (`readPreference=secondaryPreferred&readConcernLevel=majority`, the chart's default), and the backoffice from the primary. The service waits `REALTIME_READ_DELAY_MS` (2 seconds) after each change before reading it, so the secondaries have applied it. Before reading, the service checks that the secondary has the change (the document's new `updatedAt`); if not, it waits the delay again, at most twice, then reads anyway and logs a warning. If your secondaries often lag more than that, raise the delay. The ws deployment is a frontend service: keep it on the secondaries (see [Reads and writes](./overview.mdx#reads-and-writes)).
+- A `realtime` pod picks up new auth or upload collections only after a restart; plain custom entities appear without one.

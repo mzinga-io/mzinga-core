@@ -1,11 +1,10 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 
 import { NotFound } from '../../errors'
+import httpStatus from '../../utilities/httpStatus'
 import { sanitizeCollectionID } from '../../utilities/sanitizeCollectionID'
 import deleteByID from '../operations/deleteByID'
 
@@ -15,12 +14,12 @@ export type DeleteResult = {
 }
 
 export default async function deleteByIDHandler(
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ): Promise<Response<DeleteResult> | void> {
   const id = sanitizeCollectionID({
-    id: req.params.id,
+    id: req.params.id as string,
     collectionSlug: req.collection.config.slug,
     payload: req.payload,
   })

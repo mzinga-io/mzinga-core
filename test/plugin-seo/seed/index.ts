@@ -2,14 +2,14 @@ import type { Payload } from 'mzinga'
 
 import path from 'path'
 
-import type { PayloadRequest } from '../../../packages/mzinga/types'
+import type { MzingaRequest } from '../../../packages/mzinga/types'
 
 import getFileByPath from '../../../packages/mzinga/src/uploads/getFileByPath'
 import { mediaSlug } from '../shared'
 
 export const seed = async (payload: Payload): Promise<boolean> => {
   payload.logger.info('Seeding data...')
-  const req = {} as PayloadRequest
+  const req = {} as MzingaRequest
 
   try {
     // Create image

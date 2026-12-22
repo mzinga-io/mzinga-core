@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import type { SanitizedCollectionConfig } from '../../../collections/config/types'
-import type { PayloadRequest, RequestContext } from '../../../express/types'
+import type { MzingaRequest, RequestContext } from '../../../express/types'
 import type { SanitizedGlobalConfig } from '../../../globals/config/types'
 import type { Field, TabAsField } from '../../config/types'
 
@@ -20,7 +20,7 @@ type Args<T> = {
   id?: number | string
   operation: 'create' | 'update'
   overrideAccess: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   siblingData: Record<string, unknown>
   siblingDoc: Record<string, unknown>
   siblingDocKeys: Set<string>
@@ -52,7 +52,7 @@ export const promise = async <T>({
     // Remove the key from siblingDocKeys
     // the goal is to keep any existing data present
     // before updating, for users that want to maintain
-    // external data in the same collections as Payload manages,
+    // external data in the same collections as Mzinga manages,
     // without having fields defined for them
     if (siblingDocKeys.has(field.name)) {
       siblingDocKeys.delete(field.name)

@@ -1,18 +1,19 @@
 import type { PaginateOptions } from 'mongoose'
 import type { QueryDrafts } from 'mzinga/database'
-import type { PayloadRequest } from 'mzinga/types'
+import type { MzingaRequest } from 'mzinga/types'
 
 import { combineQueries, flattenWhereToOperators } from 'mzinga/database'
 
 import type { MongooseAdapter } from '.'
 
 import { buildSortParam } from './queries/buildSortParam'
+import { countNear } from './utilities/countNear'
 import sanitizeInternalFields from './utilities/sanitizeInternalFields'
 import { withSession } from './withSession'
 
 export const queryDrafts: QueryDrafts = async function queryDrafts(
   this: MongooseAdapter,
-  { collection, limit, locale, page, pagination, req = {} as PayloadRequest, sort: sortArg, where },
+  { collection, limit, locale, page, pagination, req = {} as MzingaRequest, sort: sortArg, where },
 ) {
   const VersionModel = this.versions[collection]
   const collectionConfig = this.payload.collections[collection].config
@@ -45,10 +46,10 @@ export const queryDrafts: QueryDrafts = async function queryDrafts(
   })
 
   // useEstimatedCount is faster, but not accurate, as it ignores any filters. It is thus set to true if there are no filters.
+  // Queries with `near` are counted by countNear below.
   const useEstimatedCount =
-    hasNearConstraint || !versionQuery || Object.keys(versionQuery).length === 0
+    !hasNearConstraint && (!versionQuery || Object.keys(versionQuery).length === 0)
   const paginationOptions: PaginateOptions = {
-    forceCountFn: hasNearConstraint,
     lean: true,
     leanWithId: true,
     options,
@@ -64,6 +65,11 @@ export const queryDrafts: QueryDrafts = async function queryDrafts(
       locale: locale && locale !== 'all' && locale !== '*' ? locale : defaultLocale,
       ...this.collation,
     }
+  }
+
+  if (hasNearConstraint) {
+    paginationOptions.useCustomCountFn = () =>
+      countNear(VersionModel, versionQuery, paginationOptions.collation)
   }
 
   if (

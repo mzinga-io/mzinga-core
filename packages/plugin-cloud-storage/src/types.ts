@@ -1,11 +1,5 @@
 import type { NextFunction, Response } from 'express'
-import type {
-  CollectionConfig,
-  FileData,
-  ImageSize,
-  PayloadRequest,
-  TypeWithID,
-} from 'mzinga/types'
+import type { CollectionConfig, FileData, ImageSize, MzingaRequest, TypeWithID } from 'mzinga/types'
 import type { Configuration as WebpackConfig } from 'webpack'
 
 export interface File {
@@ -20,7 +14,7 @@ export type HandleUpload = (args: {
   collection: CollectionConfig
   data: any
   file: File
-  req: PayloadRequest
+  req: MzingaRequest
 }) => Promise<void> | void
 
 export interface TypeWithPrefix {
@@ -31,7 +25,7 @@ export type HandleDelete = (args: {
   collection: CollectionConfig
   doc: FileData & TypeWithID & TypeWithPrefix
   filename: string
-  req: PayloadRequest
+  req: MzingaRequest
 }) => Promise<void> | void
 
 export type GenerateURL = (args: {
@@ -56,7 +50,7 @@ export type GenerateSignedURL = (args: {
 }) => Promise<string>
 
 export type StaticHandler = (
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ) => Promise<unknown> | unknown

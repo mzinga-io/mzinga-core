@@ -1,7 +1,7 @@
 import type { CollectionPermission, GlobalPermission } from '../auth/types'
 import type { SanitizedCollectionConfig, TypeWithID } from '../collections/config/types'
 import type { Access } from '../config/types'
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type { FieldAccess } from '../fields/config/types'
 import type { SanitizedGlobalConfig } from '../globals/config/types'
 import type { AllOperations, Document, Where } from '../types'
@@ -12,7 +12,7 @@ type Args = {
   entity: SanitizedCollectionConfig | SanitizedGlobalConfig
   id?: string
   operations: AllOperations[]
-  req: PayloadRequest
+  req: MzingaRequest
   type: 'collection' | 'global'
 }
 

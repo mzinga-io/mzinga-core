@@ -1,0 +1,69 @@
+---
+title: Run Mzinga
+label: Overview
+order: 10
+desc: Mzinga is shipped as mzinga-apps, a ready-to-run application with pre-built container images and a Helm chart. Learn how to run it and how it is configured.
+keywords: run, install, deploy, docker, kubernetes, helm, container images, mzinga-apps, configuration, environment variables
+---
+
+The Mzinga product you download and run is [mzinga-apps](https://github.com/mzinga-io/mzinga-apps): a complete application built on the Mzinga packages, with MongoDB for data, optional Redis for caching and RabbitMQ for message-driven workflows. You don't need to write code to run it.
+
+| Way to run                                 | Use it for                        |
+| ------------------------------------------ | --------------------------------- |
+| [Container images](./container-images.mdx) | Any container platform            |
+| [Helm chart](./helm-chart.mdx)             | Kubernetes                        |
+| [Docker Compose](./docker-compose.mdx)     | Trying Mzinga on your own machine |
+
+If you want to build your own application on the Mzinga packages instead, see [Use the packages](../packages/installation.mdx).
+
+Upgrading an instance from mzinga-apps 0.x (chart 0.x)? Follow [Upgrading to Apps 2.0](../upgrading/upgrading-mzinga-apps-2.0.mdx).
+
+## How it is deployed
+
+A deployment runs the same Mzinga server in up to three workloads, each on its own hostname. `MZINGA_MODE` tells each one what to serve:
+
+- **backoffice** (`backoffice`) serves the admin panel, the REST and GraphQL APIs and the management API (`/api/management/v1`).
+- **api** (`api`) serves only the REST and GraphQL APIs, for websites and apps.
+- **ws** (`realtime`, optional) pushes changes to clients over WebSockets; see [Real-time updates](./realtime.mdx).
+
+All of them use the same database and the same configuration, so access and single sign-on settings must have the same values everywhere. A single process, as with Docker Compose, runs the default `backoffice` mode.
+
+### Reads and writes
+
+The frontend services (api and ws) are eventually consistent: they read from the database secondaries (`readPreference=secondaryPreferred&readConcernLevel=majority`, the chart's default), and their responses can be cached by a CDN, so content a few seconds old is expected. This keeps thousands of frontend users and applications off the primary. The backoffice reads and writes on the primary only, in transactions.
+
+Frontends that write, for example to update a user profile, submit a form, or let a signed-in user create or edit content, send the write to the api deployment as that user (session token or API key). Don't expose the backoffice to frontends for this. On the api deployment:
+
+- Writes always go to the primary, whatever the read preference, and run in a transaction; the reads a write makes (access checks, hooks) join that transaction and read from the primary too.
+- The response contains the stored document. Use it instead of reading the document again straight away, which can reach a secondary that doesn't have the change yet.
+- The user or API key that signs the request is looked up on a secondary, so a user disabled or a key revoked a few seconds ago can still work briefly.
+- Public writes such as forms need rate limiting and spam protection.
+
+## Configuration
+
+mzinga-apps is configured with environment variables. The [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#basic-configuration) lists all of them; the main ones are:
+
+| Variable                   | Description                                                              | Required |
+| -------------------------- | ------------------------------------------------------------------------ | -------- |
+| `MONGODB_URI`              | MongoDB connection string.                                               | Yes      |
+| `MZINGA_SECRET`            | Secret used to sign sessions and derive encryption keys. Keep it stable. | Yes      |
+| `TENANT`                   | Tenant identifier.                                                       | Yes      |
+| `ENV`                      | Environment name, for example `prod` or `dev`.                           | Yes      |
+| `PORT`                     | Port the server listens on.                                              | No       |
+| `MZINGA_PUBLIC_SERVER_URL` | Public URL of the server, used for links.                                | No       |
+| `REDIS_URI`                | Redis connection string, for the optional cache.                         | No       |
+| `MZINGA_TRUST_PROXY`       | Number of reverse proxies in front of Mzinga, for the per-client rate limit. Default `1`; `0` when clients connect directly. From 2.0.1. | No |
+
+The 0.x names (`PAYLOAD_SECRET`, `PAYLOAD_PUBLIC_*` and the other `PAYLOAD_*` variables) are still read until Mzinga 3.0. When both names are set with different values, the `MZINGA_*` one wins, with a warning.
+
+Other features are configured with their own groups of variables, each described in the mzinga-apps README:
+
+- [Roles and access](https://github.com/mzinga-io/mzinga-apps#roles-and-access): which roles can open the admin panel and write content, API keys and single sign-on.
+- [File storage](https://github.com/mzinga-io/mzinga-apps#file-storage): local disk, Amazon S3 (or an S3-compatible service), Azure Blob Storage or Google Cloud Storage, with signed download URLs.
+- [Webhooks and event subscriptions](https://github.com/mzinga-io/mzinga-apps#webhook-notifications-in-mzinga): notify other systems when content changes, with guaranteed delivery through an outbox (see also [Events](../administration/events.mdx)).
+- [Receiving webhooks](../administration/inbound-webhooks.mdx): let other tools push their events into custom entities.
+
+<Banner type="warning">
+  Variables whose name starts with `MZINGA_PUBLIC_` (or `PAYLOAD_PUBLIC_`) are also sent to the browser. Never put
+  secrets in them.
+</Banner>

@@ -1,5 +1,5 @@
 import type { SanitizedCollectionConfig } from '../collections/config/types'
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type { Payload } from '../index'
 
 type Args = {
@@ -9,7 +9,7 @@ type Args = {
    */
   ids: (number | string)[]
   payload: Payload
-  req: PayloadRequest
+  req: MzingaRequest
 }
 export const deleteUserPreferences = async ({ collectionConfig, ids, payload, req }: Args) => {
   if (collectionConfig.auth) {

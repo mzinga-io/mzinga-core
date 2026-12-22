@@ -1,22 +1,21 @@
 import type { NextFunction, Response } from 'express'
 
-import httpStatus from 'http-status'
-
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { Document } from '../../types'
 import type { SanitizedGlobalConfig } from '../config/types'
 
+import httpStatus from '../../utilities/httpStatus'
 import update from '../operations/update'
 
 export type UpdateGlobalResult = Promise<Response<Document> | void>
 export type UpdateGlobalResponse = (
-  req: PayloadRequest,
+  req: MzingaRequest,
   res: Response,
   next: NextFunction,
 ) => UpdateGlobalResult
 
 export default function updateHandler(globalConfig: SanitizedGlobalConfig): UpdateGlobalResponse {
-  return async function handler(req: PayloadRequest, res: Response, next: NextFunction) {
+  return async function handler(req: MzingaRequest, res: Response, next: NextFunction) {
     try {
       const { slug } = globalConfig
       const draft = req.query.draft === 'true'

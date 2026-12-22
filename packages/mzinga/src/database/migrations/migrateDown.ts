@@ -1,5 +1,6 @@
 /* eslint-disable no-restricted-syntax, no-await-in-loop */
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { BaseDatabaseAdapter } from '../types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
@@ -34,11 +35,13 @@ export async function migrateDown(this: BaseDatabaseAdapter): Promise<void> {
     }
 
     const start = Date.now()
-    const req = { payload } as PayloadRequest
+    const req = { payload } as MzingaRequest
+
+    let transaction: TransactionToken | false = false
 
     try {
       payload.logger.info({ msg: `Migrating down: ${migrationFile.name}` })
-      await initTransaction(req)
+      transaction = await initTransaction(req)
       await migrationFile.down({ payload, req })
       payload.logger.info({
         msg: `Migrated down:  ${migrationFile.name} (${Date.now() - start}ms)`,
@@ -50,9 +53,9 @@ export async function migrateDown(this: BaseDatabaseAdapter): Promise<void> {
         req,
       })
 
-      await commitTransaction(req)
+      await commitTransaction(req, transaction)
     } catch (err: unknown) {
-      await killTransaction(req)
+      await killTransaction(req, transaction, err)
       payload.logger.error({
         err,
         msg: `Error running migration ${migrationFile.name}`,

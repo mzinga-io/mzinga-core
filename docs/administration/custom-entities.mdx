@@ -1,0 +1,106 @@
+---
+title: Custom entities
+label: Custom entities
+order: 20
+desc: Add your own collections to a running Mzinga instance from the backoffice or the API, with their fields, access rules and events, without a release.
+keywords: custom entities, custom collections, data model, schema, live registration, access, accessByRoles, safeAccess, management API, backoffice
+---
+
+A **custom entity** is a collection you add to a running Mzinga instance, without changing code or releasing a new version. It gets the same features as a built-in collection: REST and GraphQL APIs, access control, versions, hooks, [events](./events.mdx), the audit log and a page in the backoffice.
+
+A definition is a document in the `customEntities` collection. Its JSON is a [collection config](../collections/overview.mdx) written as data: `labels`, `fields` (any [field type](../fields/overview.mdx)), `admin`, `versions`, and the access settings described below.
+
+## Create one in the backoffice
+
+1. Open **Admin > Custom Entities** and click **Create new**.
+2. Enter a name and a slug. The slug becomes the API path: `/api/<slug>`.
+3. Pick a template in the JSON editor, or write the definition yourself. Templates set every operation's access explicitly:
+
+| Template | Access |
+| --- | --- |
+| Simple | Logged-in users read; staff (`admin`, `editor`) create and update; admins delete. |
+| Simple Public | Same, but anyone reads, anonymous users included. |
+| Advanced: versioning | Version history that staff can view and restore. |
+| Advanced: versioning and published status | Drafts and publishing; non-staff see published records only. |
+| Advanced: versioning, published status and private flag | Anonymous users see published, non-private records; logged-in users see all published records; staff see everything. |
+| Field permissions (three templates) | Staff-only fields, members-only fields, or an owner field so users see only their own records. |
+| Extension entity | Adds fields and rules to an existing collection. |
+
+4. **Publish** the definition. Drafts are saved but never applied.
+
+The new collection appears in the API on every instance within about a second. Reload the backoffice page to see it in the menu.
+
+## Create one with the API
+
+Custom entity definitions are managed through the REST API of the `customEntities` collection, by admins (an [API client](./overview.mdx#calling-the-apis) with the `admin` role):
+
+```bash
+curl -X POST "https://api.tenant.example.com/api/customEntities" \
+  -H "Authorization: api-clients API-Key [API_KEY]" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Products",
+    "slug": "products",
+    "_status": "published",
+    "jsonDefinition": {
+      "json": {
+        "labels": { "singular": "Product", "plural": "Products" },
+        "fields": [
+          { "name": "sku", "type": "text", "required": true, "unique": true },
+          { "name": "title", "type": "text", "required": true },
+          { "name": "price", "type": "number" }
+        ],
+        "accessByRoles": {
+          "create": ["admin", "integration"],
+          "read": ["admin", "editor", "integration"],
+          "update": ["admin", "integration"],
+          "delete": ["admin"]
+        }
+      }
+    }
+  }'
+```
+
+Then use the new collection like any other: `GET /api/products`, `POST /api/products`, and so on. `PATCH /api/customEntities/<id>` changes a definition and `DELETE /api/customEntities/<id>` removes it. Every change is recorded in the [audit log](./overview.mdx#audit-log).
+
+Every definition read through the API has two status fields:
+
+- `applyStatus`: `applied`, `pending` (for a few seconds), `pendingRestart`, `draft`, or `unknown` (no instance has reported yet). Wait for `applied` before writing to a new entity.
+- `restartRequired`: `true` when the change waits for a restart.
+
+## Access
+
+A definition sets access per operation (`create`, `read`, `update`, `delete`, `readVersions`, `unlock`):
+
+- `accessByRoles`: the roles allowed per operation, for example `"update": ["admin", "editor"]`. Admins aren't added automatically. Saving a definition that names a role that doesn't exist fails.
+- `safeAccess`: a function written as a string, for example `"read": "({ req }) => Boolean(req.user)"`. It can return a [query](../queries/overview.mdx) to filter records. When both set the same operation, `accessByRoles` wins.
+
+Fields accept `safeAccess` for `read`, `create` and `update`, including fields inside groups, arrays, rows and tabs.
+
+Operations a definition doesn't set are open to staff only (roles that can create, edit and delete content). `CUSTOM_ENTITIES_DEFAULT_ACCESS=open` brings back the 0.x behaviour for one more major version.
+
+Admins can narrow access further, without editing the definition, with **access rules**, and check the result in the **permissions matrix** (see [Administration](./overview.mdx)).
+
+## Changes that need a restart
+
+Plain entities are applied live. Some definitions are read only when an instance starts:
+
+- auth and upload entities;
+- extension definitions (`extends`), which add fields to an existing collection;
+- the plain entities those reference.
+
+A change to one of them waits for a restart. The backoffice lists those definitions on the dashboard and in the Custom Entities list, with a **Restart now** button for admins. From the API, either:
+
+- add `?restart=true` to the write (`POST`, `PATCH` or `DELETE` on `/api/customEntities`); the response's `restart` field says whether a restart started (`not_needed`, or `not_supported` without the Helm chart's restart permission); or
+- make all your changes, then call `POST /api/management/v1/instances/restart` once.
+
+`GET /api/management/v1/instances` lists the running instances and the definitions still waiting.
+
+## Things to know
+
+- A relationship can only point to a collection that exists. A definition can't be deleted while another one references it: remove the relationship first.
+- A custom entity can't reuse the slug of a built-in or plugin collection.
+- Entities added at runtime aren't cached by the Redis cache plugin; they are always read from the database.
+- `CUSTOM_ENTITIES_LIVE_REGISTRATION=false` turns live changes off: definitions are read at startup only, as in apps 0.x.
+- To accept idempotent bulk writes keyed on another system's ID, set `"custom": { "externalIdField": "sku" }` in the definition and use `POST /api/<slug>/upsert` (see the [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#bulk-upsert-by-external-id)).
+- Other tools (GitLab, Azure DevOps, Jira, ...) can write to a custom entity with their own webhooks: see [Receiving webhooks from other tools](./inbound-webhooks.mdx).

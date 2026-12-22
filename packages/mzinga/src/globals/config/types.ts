@@ -15,10 +15,9 @@ import type {
   Endpoint,
   EntityDescription,
   GeneratePreviewURL,
-  LivePreviewConfig,
 } from '../../config/types'
 import type { DBIdentifierName } from '../../database/types'
-import type { PayloadRequest, RequestContext } from '../../express/types'
+import type { MzingaRequest, RequestContext } from '../../express/types'
 import type { Field } from '../../fields/config/types'
 import type { Where } from '../../types'
 import type { IncomingGlobalVersions, SanitizedGlobalVersions } from '../../versions/types'
@@ -33,7 +32,7 @@ export type BeforeValidateHook = (args: {
   /** The global which this hook is being run on */
   global: SanitizedGlobalConfig
   originalDoc?: any
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type BeforeChangeHook = (args: {
@@ -42,7 +41,7 @@ export type BeforeChangeHook = (args: {
   /** The global which this hook is being run on */
   global: SanitizedGlobalConfig
   originalDoc?: any
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type AfterChangeHook = (args: {
@@ -51,7 +50,7 @@ export type AfterChangeHook = (args: {
   /** The global which this hook is being run on */
   global: SanitizedGlobalConfig
   previousDoc: any
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type BeforeReadHook = (args: {
@@ -59,7 +58,7 @@ export type BeforeReadHook = (args: {
   doc: any
   /** The global which this hook is being run on */
   global: SanitizedGlobalConfig
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type AfterReadHook = (args: {
@@ -69,7 +68,7 @@ export type AfterReadHook = (args: {
   /** The global which this hook is being run on */
   global: SanitizedGlobalConfig
   query?: Where
-  req: PayloadRequest
+  req: MzingaRequest
 }) => any
 
 export type GlobalAdminOptions = {
@@ -111,7 +110,6 @@ export type GlobalAdminOptions = {
                  * Replace or modify individual nested routes, or add new ones:
                  * + `Default` - `/admin/globals/:slug`
                  * + `API` - `/admin/globals/:id/api`
-                 * + `LivePreview` - `/admin/globals/:id/preview`
                  * + `References` - `/admin/globals/:id/references`
                  * + `Relationships` - `/admin/globals/:id/relationships`
                  * + `Versions` - `/admin/globals/:id/versions`
@@ -120,7 +118,6 @@ export type GlobalAdminOptions = {
                  */
                 API?: AdminViewComponent | Partial<EditViewConfig>
                 Default?: AdminViewComponent | Partial<EditViewConfig>
-                LivePreview?: AdminViewComponent | Partial<EditViewConfig>
                 Version?: AdminViewComponent | Partial<EditViewConfig>
                 Versions?: AdminViewComponent | Partial<EditViewConfig>
                 // TODO: uncomment these as they are built
@@ -155,10 +152,6 @@ export type GlobalAdminOptions = {
    * Hide the API URL within the Edit view
    */
   hideAPIURL?: boolean
-  /**
-   * Live preview options
-   */
-  livePreview?: LivePreviewConfig
   /**
    * Function to generate custom preview URL
    */
@@ -207,8 +200,10 @@ export type GlobalConfig = {
   versions?: IncomingGlobalVersions | boolean
 }
 
-export interface SanitizedGlobalConfig
-  extends Omit<DeepRequired<GlobalConfig>, 'endpoints' | 'fields' | 'versions'> {
+export interface SanitizedGlobalConfig extends Omit<
+  DeepRequired<GlobalConfig>,
+  'endpoints' | 'fields' | 'versions'
+> {
   endpoints: Omit<Endpoint, 'root'>[] | false
   fields: Field[]
   versions: SanitizedGlobalVersions

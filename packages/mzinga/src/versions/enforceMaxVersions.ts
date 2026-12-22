@@ -1,7 +1,7 @@
 import type { SanitizedCollectionConfig } from '../collections/config/types'
 import type { SanitizedGlobalConfig } from '../globals/config/types'
 import type { Payload } from '../mzinga'
-import type { PayloadRequest, Where } from '../types'
+import type { MzingaRequest, Where } from '../types'
 
 type Args = {
   collection?: SanitizedCollectionConfig
@@ -9,7 +9,7 @@ type Args = {
   id?: number | string
   max: number
   payload: Payload
-  req?: PayloadRequest
+  req?: MzingaRequest
 }
 
 export const enforceMaxVersions = async ({

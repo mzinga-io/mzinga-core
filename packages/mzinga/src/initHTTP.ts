@@ -4,7 +4,7 @@ import type { NextFunction, Response } from 'express'
 import express from 'express'
 
 import type { InitOptions } from './config/types'
-import type { PayloadRequest } from './express/types'
+import type { MzingaRequest } from './express/types'
 import type { Payload } from './mzinga'
 
 import initAuth from './auth/init'
@@ -27,7 +27,7 @@ export const initHTTP = async (incomingOptions: InitOptions): Promise<Payload> =
   const options = { ...incomingOptions }
   if (typeof options.local === 'undefined') options.local = false
 
-  // Disable onInit because it will be called in top-level Payload
+  // Disable onInit because it will be called in top-level Mzinga
   options.disableOnInit = true
 
   const payload = await getPayload(options)
@@ -37,20 +37,21 @@ export const initHTTP = async (incomingOptions: InitOptions): Promise<Payload> =
     payload.router.use(...expressMiddleware(payload))
     initAuth(payload)
 
+    // Before the collection routes: endpoints with `root: true` mount on it.
+    payload.express = options.express
+
     initCollectionsHTTP(payload)
     initGlobalsHTTP(payload)
 
-    options.express.use((req: PayloadRequest, res, next) => {
+    options.express.use((req: MzingaRequest, res, next) => {
       req.payload = payload
       next()
     })
 
-    options.express.use((req: PayloadRequest, res: Response, next: NextFunction): void => {
+    options.express.use((req: MzingaRequest, res: Response, next: NextFunction): void => {
       req.payloadDataLoader = getDataLoader(req)
       return next()
     })
-
-    payload.express = options.express
 
     if (payload.config.rateLimit.trustProxy) {
       payload.express.set('trust proxy', 1)
@@ -71,7 +72,7 @@ export const initHTTP = async (incomingOptions: InitOptions): Promise<Payload> =
           }
         },
         identifyAPI('GraphQL'),
-        (req: PayloadRequest, res: Response, next) => graphQLHandler(req, res)(req, res, next),
+        (req: MzingaRequest, res: Response, next) => graphQLHandler(req, res)(req, res, next),
       )
       initGraphQLPlayground(payload)
     }

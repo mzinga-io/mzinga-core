@@ -540,7 +540,7 @@ export function entityToJSONSchema(
 }
 
 /**
- * This is used for generating the TypeScript types (payload-types.ts) with the payload generate:types command.
+ * This is used for generating the TypeScript types (mzinga-types.ts) with the mzinga generate:types command.
  */
 export function configToJSONSchema(
   config: SanitizedConfig,

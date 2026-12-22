@@ -1,8 +1,8 @@
 import type { TransactionOptions } from 'mongodb'
 import type { BeginTransaction } from 'mzinga/database'
 
+import { randomUUID as uuid } from 'crypto'
 import { APIError } from 'mzinga/errors'
-import { v4 as uuid } from 'uuid'
 
 import type { MongooseAdapter } from '../index'
 
@@ -23,7 +23,13 @@ export const beginTransaction: BeginTransaction = async function beginTransactio
   if (this.sessions[id].inTransaction()) {
     this.payload.logger.warn('beginTransaction called while transaction already exists')
   } else {
-    this.sessions[id].startTransaction(options || (this.transactionOptions as TransactionOptions))
+    // MongoDB reads in a transaction only from the primary. Without this, a connection
+    // string with another read preference (readPreference=secondaryPreferred) would make
+    // every operation fail, because the transaction inherits the client's preference.
+    this.sessions[id].startTransaction({
+      readPreference: 'primary',
+      ...(options || (this.transactionOptions as TransactionOptions)),
+    })
   }
 
   return id

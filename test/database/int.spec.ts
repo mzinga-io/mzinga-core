@@ -1,16 +1,17 @@
-import { sql } from 'drizzle-orm'
+import { randomUUID as uuid } from 'crypto'
 import fs from 'fs'
+// graphql-request 7 is an ES module with a CommonJS build; TypeScript 5.2 reports TS1479.
+// @ts-ignore TS1479
 import { GraphQLClient } from 'graphql-request'
 import path from 'path'
-import { v4 as uuid } from 'uuid'
 
 import type { MongooseAdapter } from '../../packages/db-mongodb/src'
-import type { PostgresAdapter } from '../../packages/db-postgres/src/types'
 import type { TypeWithID } from '../../packages/mzinga/src/collections/config/types'
-import type { PayloadRequest } from '../../packages/mzinga/src/express/types'
+import type { MzingaRequest } from '../../packages/mzinga/src/express/types'
 import type { CustomSchema } from './payload-types'
 
 import payload from '../../packages/mzinga/src'
+import { TransactionRolledBackError, ValidationError } from '../../packages/mzinga/src/errors'
 import { migrate } from '../../packages/mzinga/src/bin/migrate'
 import { commitTransaction } from '../../packages/mzinga/src/utilities/commitTransaction'
 import { initTransaction } from '../../packages/mzinga/src/utilities/initTransaction'
@@ -45,21 +46,8 @@ describe('database', () => {
   })
 
   describe('migrations', () => {
-    beforeAll(async () => {
-      if (process.env.PAYLOAD_DROP_DATABASE === 'true' && 'drizzle' in payload.db) {
-        const db = payload.db as unknown as PostgresAdapter
-        const drizzle = db.drizzle
-        const schemaName = db.schemaName || 'public'
-
-        await drizzle.execute(
-          sql.raw(`drop schema ${schemaName} cascade;
-        create schema ${schemaName};`),
-        )
-      }
-    })
-
     afterAll(() => {
-      removeFiles(path.normalize(payload.db.migrationDir), (name) => !name.includes('test_v5'))
+      removeFiles(path.normalize(payload.db.migrationDir))
     })
 
     it('should run migrate:create', async () => {
@@ -72,32 +60,6 @@ describe('database', () => {
       // read files names in migrationsDir
       const migrationFile = path.normalize(fs.readdirSync(payload.db.migrationDir)[0])
       expect(migrationFile).toContain('_test')
-    })
-
-    it('should run migrate:create with older drizzle version schema', async () => {
-      const db = payload.db as unknown as PostgresAdapter
-
-      // eslint-disable-next-line jest/no-if
-      if (db.name !== 'postgres') return
-
-      // eslint-disable-next-line jest/no-if
-      if (db.schemaName && db.schemaName !== 'public') {
-        return
-      }
-
-      const args = {
-        _: ['migrate:create', 'test'],
-        forceAcceptWarning: true,
-      }
-      const ogMigrationDir = payload.db.migrationDir
-      payload.db.migrationDir = path.resolve(__dirname, 'v5_migrations')
-      await migrate(args)
-
-      // read files names in migrationsDir
-      const migrationFile = path.normalize(fs.readdirSync(payload.db.migrationDir)[2])
-      expect(migrationFile).toContain('_test')
-      removeFiles(path.normalize(payload.db.migrationDir), (name) => !name.includes('test_v5'))
-      payload.db.migrationDir = ogMigrationDir
     })
 
     it('should run migrate', async () => {
@@ -173,52 +135,11 @@ describe('database', () => {
     it('should use custom dbNames', () => {
       expect(payload.db).toBeDefined()
 
-      if (payload.db.name === 'mongoose') {
-        // @ts-expect-error
-        const db: MongooseAdapter = payload.db
+      const db: MongooseAdapter = payload.db
 
-        expect(db.collections['custom-schema'].modelName).toStrictEqual('customs')
-        expect(db.versions['custom-schema'].modelName).toStrictEqual('_customs_versions')
-        expect(db.versions.global.modelName).toStrictEqual('_customGlobal_versions')
-      } else {
-        // @ts-expect-error
-        const db: PostgresAdapter = payload.db
-
-        // collection
-        expect(db.tables.customs).toBeDefined()
-
-        // collection versions
-        expect(db.tables._customs_v).toBeDefined()
-
-        // collection relationships
-        expect(db.tables.customs_rels).toBeDefined()
-
-        // collection localized
-        expect(db.tables.customs_locales).toBeDefined()
-
-        // global
-        expect(db.tables.customGlobal).toBeDefined()
-        expect(db.tables._customGlobal_v).toBeDefined()
-
-        // select
-        expect(db.tables.customs_customSelect).toBeDefined()
-
-        // array
-        expect(db.tables.customArrays).toBeDefined()
-
-        // array localized
-        expect(db.tables.customArrays_locales).toBeDefined()
-
-        // blocks
-        expect(db.tables.customBlocks).toBeDefined()
-
-        // localized blocks
-        expect(db.tables.customBlocks_locales).toBeDefined()
-
-        // enum names
-        expect(db.enums.selectEnum).toBeDefined()
-        expect(db.enums.radioEnum).toBeDefined()
-      }
+      expect(db.collections['custom-schema'].modelName).toStrictEqual('customs')
+      expect(db.versions['custom-schema'].modelName).toStrictEqual('_customs_versions')
+      expect(db.versions.global.modelName).toStrictEqual('_customGlobal_versions')
     })
   })
 
@@ -228,7 +149,7 @@ describe('database', () => {
         const req = {
           payload,
           user,
-        } as PayloadRequest
+        } as MzingaRequest
 
         await initTransaction(req)
 
@@ -278,7 +199,7 @@ describe('database', () => {
         const req = {
           payload,
           user,
-        } as PayloadRequest
+        } as MzingaRequest
 
         let first
         let second
@@ -327,11 +248,45 @@ describe('database', () => {
         expect(secondResult.id).toStrictEqual(second.id)
       })
 
+      it('should not start a transaction for a read', async () => {
+        const req = { payload, user } as MzingaRequest
+        const begin = jest.spyOn(payload.db, 'beginTransaction')
+        try {
+          await payload.find({ collection, req })
+          await payload.count({ collection, req })
+          await payload.findGlobal({ slug: 'global', req })
+          // reads outside a write follow the connection's read preference (TX1)
+          expect(begin).not.toHaveBeenCalled()
+          expect(req.transactionID).toBeUndefined()
+        } finally {
+          begin.mockRestore()
+        }
+      })
+
+      it('should read inside the transaction of a write', async () => {
+        const req = { payload, user } as MzingaRequest
+        await initTransaction(req)
+
+        const created = await payload.create({ collection, data: { title }, req })
+        // the read joins the request's transaction and sees the uncommitted document
+        const found = await payload.findByID({ id: created.id, collection, req })
+        expect(found.id).toStrictEqual(created.id)
+        await expect(() => payload.findByID({ id: created.id, collection })).rejects.toThrow(
+          'The requested resource was not found.',
+        )
+
+        await commitTransaction(req)
+        expect(req.transactionID).toBeUndefined()
+        expect((await payload.findByID({ id: created.id, collection })).id).toStrictEqual(
+          created.id,
+        )
+      })
+
       it('should rollback operations on failure', async () => {
         const req = {
           payload,
           user,
-        } as PayloadRequest
+        } as MzingaRequest
 
         await initTransaction(req)
 
@@ -356,10 +311,13 @@ describe('database', () => {
           // catch error and carry on
         }
 
-        expect(req.transactionID).toBeFalsy()
+        // the request keeps the rolled-back transaction until every operation that shared it
+        // has finished, so later operations on it don't run outside any transaction
+        expect(req.transactionID).toBeTruthy()
 
-        // this should not do anything but is needed to be certain about the next assertion
-        await commitTransaction(req)
+        // the operation that began the transaction learns that it was rolled back
+        await expect(commitTransaction(req)).rejects.toThrow(TransactionRolledBackError)
+        expect(req.transactionID).toBeUndefined()
 
         await expect(() =>
           payload.findByID({
@@ -368,6 +326,63 @@ describe('database', () => {
             req,
           }),
         ).rejects.toThrow('The requested resource was not found.')
+      })
+
+      describe('when a nested operation fails and the hook that ran it catches the error', () => {
+        it.each(['same', 'child', 'parallel'] as const)(
+          'fails the parent create and saves nothing (%s request)',
+          async (requestMode) => {
+            const title = `nested-${requestMode}-${uuid()}`
+            let error: unknown
+
+            await payload
+              .create({
+                collection: 'nested-failures',
+                data: { requestMode, title },
+              })
+              .catch((caught: unknown) => {
+                error = caught
+              })
+
+            expect(error).toBeInstanceOf(TransactionRolledBackError)
+            expect((error as TransactionRolledBackError).cause).toBeInstanceOf(ValidationError)
+
+            const parents = await payload.find({
+              collection: 'nested-failures',
+              where: { title: { equals: title } },
+            })
+            expect(parents.totalDocs).toBe(0)
+
+            const siblings = await payload.find({
+              collection,
+              where: { title: { equals: `${title}-sibling` } },
+            })
+            expect(siblings.totalDocs).toBe(0)
+          },
+        )
+
+        it('fails the parent create in a transaction the caller manages', async () => {
+          const title = `nested-manual-${uuid()}`
+          const req = { payload, user } as MzingaRequest
+          const transaction = await initTransaction(req)
+
+          await expect(
+            payload.create({
+              collection: 'nested-failures',
+              data: { requestMode: 'child', title },
+              req,
+            }),
+          ).rejects.toThrow(TransactionRolledBackError)
+          await expect(commitTransaction(req, transaction)).rejects.toThrow(
+            TransactionRolledBackError,
+          )
+
+          const parents = await payload.find({
+            collection: 'nested-failures',
+            where: { title: { equals: title } },
+          })
+          expect(parents.totalDocs).toBe(0)
+        })
       })
     })
   })

@@ -1,5 +1,5 @@
 import React, { Fragment, forwardRef, isValidElement } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 import type { Props } from './types'
 

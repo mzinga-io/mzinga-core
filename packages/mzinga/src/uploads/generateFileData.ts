@@ -1,16 +1,14 @@
 import type { UploadedFile } from 'express-fileupload'
 import type { OutputInfo, Sharp, SharpOptions } from 'sharp'
 
-import { fromBuffer } from 'file-type'
 import fs from 'fs'
-import mkdirp from 'mkdirp'
 import path from 'path'
 import sanitize from 'sanitize-filename'
 import sharp from 'sharp'
 
 import type { Collection } from '../collections/config/types'
 import type { SanitizedConfig } from '../config/types'
-import type { PayloadRequest } from '../express/types'
+import type { MzingaRequest } from '../express/types'
 import type { FileData, FileToSave, ProbedImageSize, UploadEdits } from './types'
 
 import { FileUploadError, MissingFile } from '../errors'
@@ -32,7 +30,7 @@ type Args<T> = {
   operation: 'create' | 'update'
   originalDoc?: T
   overwriteExistingFiles?: boolean
-  req: PayloadRequest
+  req: MzingaRequest
   throwOnMissingFile?: boolean
 }
 
@@ -117,7 +115,7 @@ export const generateFileData = async <T>({
   }
 
   if (!disableLocalStorage) {
-    mkdirp.sync(staticPath)
+    fs.mkdirSync(staticPath, { recursive: true })
   }
 
   let newData = data
@@ -177,7 +175,8 @@ export const generateFileData = async <T>({
         withMetadata,
       })
       fileBuffer = await sharpFile.toBuffer({ resolveWithObject: true })
-      ;({ ext, mime } = await fromBuffer(fileBuffer.data)) // This is getting an incorrect gif height back.
+      const { fileTypeFromBuffer } = await import('file-type')
+      ;({ ext, mime } = await fileTypeFromBuffer(fileBuffer.data)) // This is getting an incorrect gif height back.
       fileData.width = fileBuffer.info.width
       fileData.height = fileBuffer.info.height
       fileData.filesize = fileBuffer.info.size
@@ -198,7 +197,7 @@ export const generateFileData = async <T>({
       }
     }
 
-    // Adjust SVG mime type. fromBuffer modifies it.
+    // Adjust SVG mime type. fileTypeFromBuffer modifies it.
     if (mime === 'application/xml' && ext === 'svg') mime = 'image/svg+xml'
     fileData.mimeType = mime
 
@@ -355,7 +354,7 @@ function parseUploadEditsFromReqOrIncomingData(args: {
   data: unknown
   operation: 'create' | 'update'
   originalDoc: unknown
-  req: PayloadRequest
+  req: MzingaRequest
 }): UploadEdits {
   const { data, operation, originalDoc, req } = args
 

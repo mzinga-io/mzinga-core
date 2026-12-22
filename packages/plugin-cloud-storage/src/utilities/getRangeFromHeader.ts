@@ -1,7 +1,5 @@
 import type { BlockBlobClient } from '@azure/storage-blob'
 
-import parseRange from 'range-parser'
-
 const getRangeFromHeader = async (
   blockBlobClient: BlockBlobClient,
   rangeHeader?: string,
@@ -17,12 +15,14 @@ const getRangeFromHeader = async (
     return fullRange
   }
 
-  const range = parseRange(size, rangeHeader)
-  if (range === -1 || range === -2 || range.type !== 'bytes' || range.length !== 1) {
+  // range-parser is an ES module: load it with import(), which works from CommonJS
+  const { parse } = await import('range-parser')
+  const { type, ranges } = parse(size, rangeHeader)
+  if (type !== 'bytes' || ranges.length !== 1) {
     return fullRange
   }
 
-  return range[0]
+  return { end: ranges[0].end, start: ranges[0].start }
 }
 
 export default getRangeFromHeader

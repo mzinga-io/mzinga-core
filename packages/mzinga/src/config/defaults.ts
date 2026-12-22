@@ -14,11 +14,11 @@ export const defaults: Omit<Config, 'db' | 'editor'> = {
     indexHTML: path.resolve(__dirname, '../admin/index.html'),
     logoutRoute: '/logout',
     meta: {
-      titleSuffix: '- Payload',
+      titleSuffix: '- Mzinga',
     },
   },
   collections: [],
-  cookiePrefix: 'payload',
+  cookiePrefix: 'mzinga',
   cors: [],
   csrf: [],
   custom: {},
@@ -53,9 +53,8 @@ export const defaults: Omit<Config, 'db' | 'editor'> = {
     graphQLPlayground: '/graphql-playground',
   },
   serverURL: '',
-  telemetry: true,
   typescript: {
-    outputFile: `${typeof process?.cwd === 'function' ? process.cwd() : ''}/payload-types.ts`,
+    outputFile: `${typeof process?.cwd === 'function' ? process.cwd() : ''}/mzinga-types.ts`,
   },
   upload: {},
 }

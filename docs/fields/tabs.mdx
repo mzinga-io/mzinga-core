@@ -3,7 +3,7 @@ title: Tabs Field
 label: Tabs
 order: 170
 desc: The Tabs field is a great way to organize complex editing experiences into specific tab-based areas.
-keywords: tabs, fields, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, express
+keywords: tabs, fields, config, configuration, documentation, Data API, headless CMS, javascript, node, react, express
 ---
 
 <Banner>
@@ -12,19 +12,12 @@ keywords: tabs, fields, config, configuration, documentation, Content Management
   a tabbed interface.
 </Banner>
 
-<LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/fields/tabs.png"
-  srcDark="https://payloadcms.com/images/docs/fields/tabs-dark.png"
-  alt="Shows a tabs field used to separate Hero and Page layout in the Payload admin panel"
-  caption="Tabs field type used to separate Hero fields from Page Layout"
-/>
-
 ### Config
 
 | Option        | Description                                                                                                              |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | **`tabs`** \* | Array of tabs to render within this Tabs field.                                                                          |
-| **`admin`**   | Admin-specific configuration. See the [default field admin config](/docs/fields/overview#admin-config) for more details. |
+| **`admin`**   | Admin-specific configuration. See the [default field admin config](./overview.mdx#admin-config) for more details. |
 | **`custom`**  | Extension point for adding custom data (e.g. for plugins)                                                                |
 
 #### Tab-specific Config
@@ -33,11 +26,11 @@ Each tab must have either a `name` or `label` and the required `fields` array. Y
 
 | Option              | Description                                                                                                                                                                                                  |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **`name`**          | Groups field data into an object when stored and retrieved from the database. [More](/docs/fields/overview#field-names)                                                                                      |
+| **`name`**          | Groups field data into an object when stored and retrieved from the database. [More](./overview.mdx#field-names)                                                                                      |
 | **`label`**         | The label to render on the tab itself. Required when name is undefined, defaults to name converted to words.                                                                                                 |
 | **`fields`** \*     | The fields to render within this tab.                                                                                                                                                                        |
 | **`description`**   | Optionally render a description within this tab to describe the contents of the tab itself.                                                                                                                  |
-| **`interfaceName`** | Create a top level, reusable [Typescript interface](/docs/typescript/generating-types#custom-field-interfaces) & [GraphQL type](/docs/graphql/graphql-schema#custom-field-schemas). (`name` must be present) |
+| **`interfaceName`** | Create a top level, reusable [Typescript interface](../typescript/generating-types.mdx#custom-field-interfaces) & [GraphQL type](../graphql/graphql-schema.mdx#custom-field-schemas). (`name` must be present) |
 
 _\* An asterisk denotes that a property is required._
 
@@ -46,7 +39,7 @@ _\* An asterisk denotes that a property is required._
 `collections/ExampleCollection.ts`
 
 ```ts
-import { CollectionConfig } from 'payload/types'
+import { CollectionConfig } from 'mzinga/types'
 
 export const ExampleCollection: CollectionConfig = {
   slug: 'example-collection',

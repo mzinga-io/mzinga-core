@@ -1,5 +1,5 @@
 import React from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router'
 
 // As this is the demo project, we import our dependencies from the `src` directory.
 import { useConfig } from '../../../../packages/mzinga/src/admin/components/utilities/Config'
@@ -27,20 +27,12 @@ const AfterNavLinks: React.FC = () => {
         Custom Routes
       </h4>
       <h4 className="nav__link" style={{ margin: 0 }}>
-        <NavLink
-          activeClassName="active"
-          style={{ textDecoration: 'none' }}
-          to={`${adminRoute}/custom-default-view`}
-        >
+        <NavLink style={{ textDecoration: 'none' }} to={`${adminRoute}/custom-default-view`}>
           Default Template
         </NavLink>
       </h4>
       <h4 className="nav__link" style={{ margin: 0 }}>
-        <NavLink
-          activeClassName="active"
-          style={{ textDecoration: 'none' }}
-          to={`${adminRoute}/custom-minimal-view`}
-        >
+        <NavLink style={{ textDecoration: 'none' }} to={`${adminRoute}/custom-minimal-view`}>
           Minimal Template
         </NavLink>
       </h4>

@@ -9,8 +9,6 @@ export const dateFieldsSlug = 'date-fields' as const
 export const groupFieldsSlug = 'group-fields' as const
 export const indexedFieldsSlug = 'indexed-fields' as const
 export const jsonFieldsSlug = 'json-fields' as const
-export const lexicalFieldsSlug = 'lexical-fields' as const
-export const lexicalMigrateFieldsSlug = 'lexical-migrate-fields' as const
 export const numberFieldsSlug = 'number-fields' as const
 export const pointFieldsSlug = 'point-fields' as const
 export const radioFieldsSlug = 'radio-fields' as const
@@ -35,8 +33,6 @@ export const collectionSlugs = [
   groupFieldsSlug,
   indexedFieldsSlug,
   jsonFieldsSlug,
-  lexicalFieldsSlug,
-  lexicalMigrateFieldsSlug,
   numberFieldsSlug,
   pointFieldsSlug,
   radioFieldsSlug,

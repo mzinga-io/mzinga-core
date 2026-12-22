@@ -1,10 +1,11 @@
-import type { GeneratedTypes } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { TypedCollections } from '../../..'
+import type { MzingaRequest } from '../../../express/types'
 import type { Collection } from '../../config/types'
 
 import { fieldsProjection } from 'graphql-fields-list'
-import type { GraphQLResolveInfo } from 'graphql/type'
+import type { GraphQLResolveInfo } from 'graphql'
 import { ParsedQs } from 'qs'
+import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import findByID from '../../operations/findByID'
 
@@ -17,15 +18,15 @@ export type Resolver<T> = (
     locale?: string
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
   info?: GraphQLResolveInfo,
 ) => Promise<T>
 
-export default function findByIDResolver<T extends keyof GeneratedTypes['collections']>(
+export default function findByIDResolver<T extends keyof TypedCollections>(
   collection: Collection,
-): Resolver<GeneratedTypes['collections'][T]> {
+): Resolver<TypedCollections[T]> {
   return async function resolver(_, args, context, info) {
     let { req } = context
     const locale = req.locale
@@ -34,7 +35,7 @@ export default function findByIDResolver<T extends keyof GeneratedTypes['collect
     req = isolateObjectProperty(req, 'fallbackLocale')
     req.locale = args.locale || locale
     req.fallbackLocale = args.fallbackLocale || fallbackLocale
-    if (!req.query) req.query = {}
+    ensureRequestQuery(req)
     const draft: boolean =
       (args.draft ?? req.query?.draft === 'false')
         ? false
@@ -50,7 +51,7 @@ export default function findByIDResolver<T extends keyof GeneratedTypes['collect
       collection,
       depth: 0,
       draft: args.draft,
-      req: isolateObjectProperty<PayloadRequest>(req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(req, 'transactionID'),
     }
 
     const result = await findByID(options)

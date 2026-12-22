@@ -1,5 +1,5 @@
-import type { GeneratedTypes, RequestContext } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { RequestContext, TypedGlobals } from '../../..'
+import type { MzingaRequest } from '../../../express/types'
 import type { Payload } from '../../../mzinga'
 import type { Document, Select } from '../../../types'
 
@@ -7,24 +7,24 @@ import { APIError } from '../../../errors'
 import { createLocalReq } from '../../../utilities/createLocalReq'
 import findOne from '../findOne'
 
-export type Options<T extends keyof GeneratedTypes['globals']> = {
+export type Options<T extends keyof TypedGlobals> = {
   context?: RequestContext
   depth?: number
   draft?: boolean
   fallbackLocale?: string
   locale?: string
   overrideAccess?: boolean
-  req?: PayloadRequest
+  req?: MzingaRequest
   showHiddenFields?: boolean
   slug: T
   user?: Document
   select?: Select
 }
 
-export default async function findOneLocal<T extends keyof GeneratedTypes['globals']>(
+export default async function findOneLocal<T extends keyof TypedGlobals>(
   payload: Payload,
   options: Options<T>,
-): Promise<GeneratedTypes['globals'][T]> {
+): Promise<TypedGlobals[T]> {
   const {
     slug: globalSlug,
     depth,

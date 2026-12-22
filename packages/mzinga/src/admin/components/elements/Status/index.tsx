@@ -1,10 +1,10 @@
-import { Modal, useModal } from '@faceless-ui/modal'
 import React, { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
 
 import type { Field } from '../../../../fields/config/types'
 
+import { Modal, useModal } from '../../../utilities/esm/facelessModal'
 import { MinimalTemplate } from '../..'
 import { requests } from '../../../api'
 import { useForm } from '../../forms/Form/context'

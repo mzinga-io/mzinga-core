@@ -2,35 +2,59 @@
 title: TypeScript - Overview
 label: Overview
 order: 10
-desc: Payload is the most powerful TypeScript headless CMS available.
-keywords: headless cms, typescript, documentation, Content Management System, cms, headless, javascript, node, react, express
+desc: Mzinga is written in TypeScript and generates types for your Data API.
+keywords: typescript, documentation, Data API, headless CMS, javascript, node, react, express
 ---
 
-Payload supports TypeScript natively, and not only that, the entirety of the CMS is built with TypeScript. To get started developing with Payload and TypeScript, you can use one of Payload's built-in boilerplates in one line via `create-mzinga-app`:
+Mzinga supports TypeScript natively, and not only that, all of Mzinga is built with TypeScript. To set up a TypeScript project with Mzinga, follow [Use the packages](../packages/installation.mdx).
 
+## TypeScript version
+
+Mzinga is built and type-checked with TypeScript 7. Its type declarations work in projects that use **TypeScript 5.6 or later** (5.9 or later recommended). They were also checked with TypeScript 6.0 and 7.0.
+
+### TypeScript 7 and the `typescript` package
+
+TypeScript 7 is a native compiler. It provides the `tsc` command but no JavaScript API: `require('typescript')` only returns its version. The `mzinga` command (`mzinga build`, `mzinga generate:types`, `mzinga migrate`, ...) loads your TypeScript config through `@swc-node/register`, which needs that API. So do tools such as ts-node, ts-jest and typescript-eslint.
+
+The package that your project installs as `typescript` must therefore be TypeScript 5.6 to 6.0: `mzinga` declares the peer dependency `typescript@>=5.6 <7`, so your package manager warns if it finds another version. If you want TypeScript 7's faster `tsc`, install it next to the TypeScript 6.0 API, as the TypeScript team recommends:
+
+```json
+{
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}
 ```
-npx create-mzinga-app@latest
-```
 
-Pick a TypeScript project type to get started easily.
+With this setup `tsc` runs TypeScript 7, `tsc6` runs TypeScript 6.0, and every tool that imports `typescript` (including the `mzinga` command) gets the TypeScript 6.0 API. The Mzinga repository itself uses this setup.
 
-#### Setting up from Scratch
+<Banner type="warning">
+  Don't install TypeScript 7 under the plain `typescript` name in a Mzinga project: the `mzinga`
+  command fails to start.
+</Banner>
 
-It's also possible to set up a TypeScript project from scratch. We plan to write up a guide for exactly how—so keep an eye out for that, too.
+### The `mzinga` command and your tsconfig
 
-## Using Payload's Exported Types
+The `mzinga` command compiles your config (and everything it imports) with the compiler options of your project's tsconfig: the file named by the `SWC_NODE_PROJECT` or `TS_NODE_PROJECT` environment variable, otherwise the nearest `tsconfig.json` from the current directory up. Import aliases from `paths`, `jsx` and `esModuleInterop` apply; `esModuleInterop` defaults to `true`, and modules are always compiled to CommonJS. Set `DISABLE_SWC=true` to load the config without compiling it, for example when it is already JavaScript.
 
-Payload exports a number of types that you may find useful while writing your own plugins, hooks, access control functions, custom views, GraphQL queries / mutations, or anything else.
+### tsconfig with TypeScript 6 and 7
+
+TypeScript 6.0 deprecated, and TypeScript 7 removed, a set of compiler options: `baseUrl`, `moduleResolution: "node"` / `"node10"`, `target: "es5"`, `esModuleInterop: false` and others. TypeScript 6.0 and 7 also enable `noUncheckedSideEffectImports` by default, which reports side-effect imports of `.scss` or `.css` files (for example in custom admin components). Set `"noUncheckedSideEffectImports": false` in your `tsconfig.json`, or declare those modules, if you import styles that way.
+
+## Using Mzinga's Exported Types
+
+Mzinga exports a number of types that you may find useful while writing your own plugins, hooks, access control functions, custom views, GraphQL queries / mutations, or anything else.
 
 ##### Config Types
 
-- [Base config](/docs/configuration/overview#typescript)
-- [Collections](/docs/configuration/collections#typescript)
-- [Globals](/docs/configuration/globals#typescript)
-- [Fields](/docs/fields/overview#typescript)
+- [Base config](../configuration/overview.mdx#typescript)
+- [Collections](../collections/overview.mdx#typescript)
+- [Globals](../collections/globals.mdx#typescript)
+- [Fields](../fields/overview.mdx#typescript)
 
 ##### Hook Types
 
-- [Collection hooks](/docs/hooks/collections#typescript)
-- [Global hooks](/docs/hooks/globals#typescript)
-- [Field hooks](/docs/hooks/fields#typescript)
+- [Collection hooks](../hooks/collections.mdx#typescript)
+- [Global hooks](../hooks/globals.mdx#typescript)
+- [Field hooks](../hooks/fields.mdx#typescript)

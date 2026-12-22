@@ -1,4 +1,5 @@
 export type {
+  CustomPreviewButtonProps,
   CustomPublishButtonProps,
   CustomPublishButtonType,
   CustomSaveButtonProps,
@@ -49,6 +50,8 @@ export type {
   SanitizedCollectionConfig,
   TypeWithID,
 } from '../collections/config/types'
+
+export type { CollectionsRegistry, CollectionsRegistryEvents } from '../collections/registry'
 
 export type { Access, AccessArgs } from '../config/types'
 
@@ -139,4 +142,4 @@ export * from '../types'
 
 export { validOperators } from '../types/constants'
 
-export { FileData, ImageSize, IncomingUploadType } from '../uploads/types'
+export type { FileData, ImageSize, IncomingUploadType } from '../uploads/types'

@@ -1,16 +1,17 @@
 import type { GlobalPermission } from '../../auth'
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { AllOperations } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { SanitizedGlobalConfig } from '../config/types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
 import { getEntityPolicies } from '../../utilities/getEntityPolicies'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 
 type Arguments = {
   globalConfig: SanitizedGlobalConfig
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 export async function docAccess(args: Arguments): Promise<GlobalPermission> {
@@ -22,18 +23,20 @@ export async function docAccess(args: Arguments): Promise<GlobalPermission> {
     globalOperations.push('readVersions')
   }
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await joinTransaction(req)
     const result = await getEntityPolicies({
       entity: globalConfig,
       operations: globalOperations,
       req,
       type: 'global',
     })
-    if (shouldCommit) await commitTransaction(req)
     return result
   } catch (e: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, e)
     throw e
+  } finally {
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }

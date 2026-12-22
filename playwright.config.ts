@@ -7,7 +7,7 @@ const config: PlaywrightTestConfig = {
   // Look for test files in the "test" directory, relative to this configuration file
   testDir: 'test',
   testMatch: '*e2e.spec.ts',
-  timeout: 300000, // 5 minutes
+  timeout: 600000, // 10 minutes: the first test of a suite waits for the admin bundle
   use: {
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',

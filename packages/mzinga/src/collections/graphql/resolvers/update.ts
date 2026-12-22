@@ -1,29 +1,30 @@
 /* eslint-disable no-param-reassign */
 import type { Response } from 'express'
 
-import type { GeneratedTypes } from '../../..'
-import type { PayloadRequest } from '../../../express/types'
+import type { TypedCollections } from '../../..'
+import type { MzingaRequest } from '../../../express/types'
 import type { Collection } from '../../config/types'
 
+import { ensureRequestQuery } from '../../../express/middleware/addParsedQuery'
 import isolateObjectProperty from '../../../utilities/isolateObjectProperty'
 import updateByID from '../../operations/updateByID'
 
-export type Resolver<TSlug extends keyof GeneratedTypes['collections']> = (
+export type Resolver<TSlug extends keyof TypedCollections> = (
   _: unknown,
   args: {
     autosave: boolean
-    data: GeneratedTypes['collections'][TSlug]
+    data: TypedCollections[TSlug]
     draft: boolean
     id: number | string
     locale?: string
   },
   context: {
-    req: PayloadRequest
+    req: MzingaRequest
     res: Response
   },
-) => Promise<GeneratedTypes['collections'][TSlug]>
+) => Promise<TypedCollections[TSlug]>
 
-export default function updateResolver<TSlug extends keyof GeneratedTypes['collections']>(
+export default function updateResolver<TSlug extends keyof TypedCollections>(
   collection: Collection,
 ): Resolver<TSlug> {
   async function resolver(_, args, context) {
@@ -34,7 +35,7 @@ export default function updateResolver<TSlug extends keyof GeneratedTypes['colle
     req = isolateObjectProperty(req, 'fallbackLocale')
     req.locale = args.locale || locale
     req.fallbackLocale = args.fallbackLocale || fallbackLocale
-    if (!req.query) req.query = {}
+    ensureRequestQuery(req)
 
     const draft: boolean =
       (args.draft ?? req.query?.draft === 'false')
@@ -53,7 +54,7 @@ export default function updateResolver<TSlug extends keyof GeneratedTypes['colle
       data: args.data,
       depth: 0,
       draft: args.draft,
-      req: isolateObjectProperty<PayloadRequest>(req, 'transactionID'),
+      req: isolateObjectProperty<MzingaRequest>(req, 'transactionID'),
     }
 
     const result = await updateByID<TSlug>(options)

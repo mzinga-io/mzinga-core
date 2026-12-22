@@ -1,4 +1,4 @@
-import type { PayloadRequest, RichTextAdapter, RichTextField } from 'mzinga/types'
+import type { MzingaRequest, RichTextAdapter, RichTextField } from 'mzinga/types'
 
 import type { AdapterArguments } from '../types'
 
@@ -15,7 +15,7 @@ type RecurseRichTextArgs = {
   field: RichTextField<any[], AdapterArguments, AdapterArguments>
   overrideAccess: boolean
   promises: Promise<void>[]
-  req: PayloadRequest
+  req: MzingaRequest
   showHiddenFields: boolean
 }
 

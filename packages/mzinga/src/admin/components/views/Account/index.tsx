@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router'
 
 import type { CollectionPermission } from '../../../../auth'
 import type { Fields } from '../../forms/Form/types'
 import type { DefaultAccountViewProps } from './Default'
 
-import usePayloadAPI from '../../../hooks/usePayloadAPI'
+import useMzingaAPI from '../../../hooks/useMzingaAPI'
 import { useStepNav } from '../../elements/StepNav'
 import buildStateFromSchema from '../../forms/Form/buildStateFromSchema'
 import { fieldTypes } from '../../forms/field-types'
@@ -19,7 +19,7 @@ import RenderCustomComponent from '../../utilities/RenderCustomComponent'
 import DefaultAccount from './Default'
 
 const AccountView: React.FC = () => {
-  const { state: locationState } = useLocation<{ data: unknown }>()
+  const locationState = useLocation().state as { data: unknown } | null
   const { code: locale } = useLocale()
   const { setStepNav } = useStepNav()
   const { user } = useAuth()
@@ -48,7 +48,7 @@ const AccountView: React.FC = () => {
 
   const { fields } = collection || {}
 
-  const [{ data, isLoading: isLoadingData }] = usePayloadAPI(`${serverURL}${api}/${slug}/${id}`, {
+  const [{ data, isLoading: isLoadingData }] = useMzingaAPI(`${serverURL}${api}/${slug}/${id}`, {
     initialData: null,
     initialParams: {
       depth: 0,

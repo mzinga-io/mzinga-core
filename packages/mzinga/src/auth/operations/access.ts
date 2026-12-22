@@ -1,17 +1,17 @@
-import type { PayloadRequest } from '../../express/types'
+import type { MzingaRequest } from '../../express/types'
 import type { AllOperations } from '../../types'
+import type { TransactionToken } from '../../utilities/initTransaction'
 import type { Permissions } from '../types'
 
 import { commitTransaction } from '../../utilities/commitTransaction'
 import { getEntityPolicies } from '../../utilities/getEntityPolicies'
-import { initTransaction } from '../../utilities/initTransaction'
+import { joinTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
-import { adminInit as adminInitTelemetry } from '../../utilities/telemetry/events/adminInit'
 
 const allOperations: AllOperations[] = ['create', 'read', 'update', 'delete']
 
 type Arguments = {
-  req: PayloadRequest
+  req: MzingaRequest
 }
 
 async function accessOperation(args: Arguments): Promise<Permissions> {
@@ -22,8 +22,6 @@ async function accessOperation(args: Arguments): Promise<Permissions> {
       user,
     },
   } = args
-
-  adminInitTelemetry(req)
 
   const results = {} as Permissions
 
@@ -41,8 +39,9 @@ async function accessOperation(args: Arguments): Promise<Permissions> {
     results.canAccessAdmin = false
   }
 
+  let shouldCommit: TransactionToken | false = false
   try {
-    const shouldCommit = await initTransaction(req)
+    shouldCommit = await joinTransaction(req)
     await Promise.all(
       config.collections.map(async (collection) => {
         const collectionOperations = [...allOperations]
@@ -93,11 +92,12 @@ async function accessOperation(args: Arguments): Promise<Permissions> {
       }),
     )
 
-    if (shouldCommit) await commitTransaction(req)
     return results
   } catch (e: unknown) {
-    await killTransaction(req)
+    await killTransaction(req, shouldCommit, e)
     throw e
+  } finally {
+    if (shouldCommit) await commitTransaction(req, shouldCommit)
   }
 }
 

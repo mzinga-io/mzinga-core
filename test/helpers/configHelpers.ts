@@ -1,9 +1,8 @@
 import swcRegister from '@swc/register'
+import { randomUUID as uuid } from 'crypto'
 import express from 'express'
-import getPort from 'get-port'
 import path from 'path'
 import shelljs from 'shelljs'
-import { v4 as uuid } from 'uuid'
 
 import type { Payload } from '../../packages/mzinga/src'
 import type { InitOptions } from '../../packages/mzinga/src/config/types'
@@ -36,9 +35,9 @@ export async function initPayloadTest(options: Options): Promise<InitializedPayl
     ...(options.init || {}),
   }
 
-  process.env.PAYLOAD_DROP_DATABASE = 'true'
+  process.env.MZINGA_DROP_DATABASE = 'true'
   process.env.NODE_ENV = 'test'
-  process.env.PAYLOAD_CONFIG_PATH = path.resolve(options.__dirname, './config.ts')
+  process.env.MZINGA_CONFIG_PATH = path.resolve(options.__dirname, './config.ts')
 
   if (!initOptions?.local) {
     initOptions.express = express()
@@ -61,6 +60,7 @@ export async function initPayloadTest(options: Options): Promise<InitializedPayl
 
   await payload.init(initOptions)
 
+  const { default: getPort } = await import('get-port')
   const port = await getPort()
   if (initOptions.express) {
     initOptions.express.listen(port)

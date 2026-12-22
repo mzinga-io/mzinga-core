@@ -1,5 +1,6 @@
-@import 'vars';
-@import '~react-toastify/dist/ReactToastify.css';
+@use 'vars' as *;
+@use 'queries' as *;
+@import '~react-toastify/ReactToastify.css';
 
 .Toastify {
   .Toastify__toast-container {

@@ -8,8 +8,8 @@ import type { Collection, TypeWithID } from '../collections/config/types'
 import type { FindOneArgs } from '../database/types'
 import type { Payload } from '../mzinga'
 
-/** Express request with some Payload related context added */
-export declare type PayloadRequest<U = any> = {
+/** Express request with some Mzinga related context added */
+export declare type MzingaRequest<U = any> = {
   /** Information about the collection that is being accessed
    * - Configuration from mzinga-config.ts
    * - MongoDB model for this collection
@@ -19,7 +19,7 @@ export declare type PayloadRequest<U = any> = {
   /** context allows you to pass your own data to the request object as context
    * This is useful for, for example, passing data from a beforeChange hook to an afterChange hook.
    * payoadContext can also be fully typed using declare module
-   * {@link https://payloadcms.com/docs/hooks/context More info in the Payload Documentation}.
+   * {@link https://docs.mzinga.io/hooks/context More info in the Mzinga Documentation}.
    */
   context: RequestContext
   /** The locale that should be used for a field when it is not translated to the requested locale */
@@ -27,7 +27,7 @@ export declare type PayloadRequest<U = any> = {
   /** Uploaded files */
   files?: {
     /**
-     * This is the file that Payload will use for the file upload, other files are ignored.
+     * This is the file that Mzinga will use for the file upload, other files are ignored.
      *
      */
     file: UploadedFile
@@ -63,6 +63,9 @@ export declare type PayloadRequest<U = any> = {
   /** The signed in user */
   user: (U & User) | null
 } & Request
+
+/** @deprecated Use `MzingaRequest`. The `Payload*` name will be removed in Mzinga 3.0. */
+export declare type PayloadRequest<U = any> = MzingaRequest<U>
 
 export interface RequestContext {
   [key: string]: unknown

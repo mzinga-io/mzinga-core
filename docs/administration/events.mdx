@@ -1,0 +1,248 @@
+---
+title: Events and event subscriptions
+label: Events
+order: 30
+desc: Mzinga publishes an event for every change to RabbitMQ or HTTP webhooks. Configure event subscriptions from the backoffice or the management API, follow deliveries and replay them.
+keywords: events, event driven, event subscriptions, webhooks, RabbitMQ, CloudEvents, outbox, deliveries, replay, signing, management API
+---
+
+Mzinga is event driven. Every change to a collection can be published as an event, so other systems react to data as it changes instead of polling for it. Events can go to:
+
+- **RabbitMQ**, to a topic exchange that any number of consumers bind to;
+- **HTTP webhooks**: a `POST` to a URL you choose.
+
+You choose what to publish with **event subscriptions**: a collection (built-in, plugin or [custom entity](./custom-entities.mdx)), optionally one field, the events (for example `afterChange` and `afterDelete`), and a target. Subscriptions apply to every running instance within about a second, without a restart.
+
+## In the backoffice
+
+1. Open **Admin > Event Subscriptions** and click **Create new**.
+2. Pick the collection, optionally a top-level field (the event is then sent only when that field changes), and the events.
+3. Choose the target: **HTTP** with a URL, or **RabbitMQ**.
+4. Optionally turn on **Sign deliveries** for HTTP targets (see [Signing](#signing)).
+5. Save. The subscription's edit page shows its delivery log, with a button to replay failed deliveries.
+
+## With the management API
+
+The [management API](./overview.mdx#management-api) manages subscriptions for scripts, Terraform and GitOps. Every path below starts with `/api/management/v1`.
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /event-types` | Every collection with its events and top-level fields |
+| `GET /event-subscriptions` | List (filters `collection`, `event`, `enabled`, `source=api\|env\|all`, `limit`, `page`) |
+| `POST /event-subscriptions` | Create |
+| `PUT /event-subscriptions/by-key/:key` | Create or replace by key: idempotent, for pipelines |
+| `GET`, `PATCH`, `DELETE /event-subscriptions/:id` | Read, update part of, delete |
+| `POST /event-subscriptions/:id/test` | Send a `mzinga.test` event to this subscription only |
+| `POST /event-subscriptions/:id/rotate-secret` | New signing secret, with a grace period for the old one |
+
+```bash
+curl -X PUT "https://api.tenant.example.com/api/management/v1/event-subscriptions/by-key/orders-to-erp" \
+  -H "Authorization: api-clients API-Key [API_KEY]" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "key": "orders-to-erp",
+    "collection": "orders",
+    "events": ["afterChange", "afterDelete"],
+    "target": { "type": "http", "url": "https://erp.example.com/mzinga" },
+    "envelopeVersion": 2
+  }'
+```
+
+For RabbitMQ, use `"target": { "type": "rabbitmq" }`. The instance needs `RABBITMQ_URL`.
+
+Admins can limit where HTTP subscriptions may send with `HOOKS_ALLOWED_URL_PATTERNS` (hosts or `*.domain` patterns) and `HOOKS_REQUIRE_HTTPS=true`.
+
+## The event
+
+Events use the [CloudEvents 1.0](https://cloudevents.io/) format (envelope v2, the default for new subscriptions):
+
+```json
+{
+  "specversion": "1.0",
+  "id": "01JF3Q8M2X7Y5K9T4R6W0ZB1CD",
+  "source": "mzinga/<tenant>/<env>",
+  "type": "HOOKSURL_ORDERS_AFTERCHANGE",
+  "subject": "orders/<document id>",
+  "time": "2026-12-14T10:00:00.000Z",
+  "datacontenttype": "application/json",
+  "tenant": "<tenant>",
+  "origin": "user:<id>",
+  "hops": 0,
+  "correlationid": "<correlation id>",
+  "schemaversion": "2",
+  "data": {
+    "hook": { "envKey": "HOOKSURL_ORDERS_AFTERCHANGE", "key": "orders", "type": "afterChange" },
+    "doc": {},
+    "previousDoc": {},
+    "operation": "update"
+  }
+}
+```
+
+- **RabbitMQ:** published to the durable topic exchange `mzinga_events_v2`, with the event `type` as routing key, `contentType: application/cloudevents+json` and the event `id` as `messageId`.
+- **HTTP:** `POST` with `Content-Type: application/cloudevents+json`.
+- **`id`** is the same for every delivery of one event: use it to drop duplicates.
+- **`origin`** says who made the change: `user:<id>`, `apiclient:<name>`, `integration:<name>`, `anonymous` or `system`.
+- **`hops`** prevents loops. A consumer that writes back to Mzinga because of an event sends `X-Mzinga-Hops: <hops + 1>` and `X-Correlation-Id: <correlationid>`. Writes at `HOOKS_MAX_HOPS` (default 5) don't publish further v2 events.
+
+Subscriptions created before Mzinga apps 2.0 keep envelope v1 (the 0.x payload on the `mzinga_events` exchange) until you change them. A v1 and a v2 subscription for the same event both deliver, so consumers can move one at a time.
+
+## Message samples: an alert, v1 and v2
+
+An editor changes the `content` of an alert (`PATCH /api/alerts/<id>`). These are the messages that the `alerts` / `afterChange` subscriptions deliver, captured from Mzinga apps 2.0 (tenant `example`, `ENV=staging`).
+
+**The v1 payload.** v1 HTTP posts it as the body; v1 RabbitMQ wraps it in `{ "type", "data" }`; v2 carries it unchanged under `data`.
+
+```json
+{
+  "hook": {
+    "envKey": "HOOKSURL_ALERTS_AFTERCHANGE",
+    "key": "alerts",
+    "type": "afterChange"
+  },
+  "doc": {
+    "id": "6b2798db399afb85f51b78f6",
+    "title": "Planned maintenance",
+    "alertType": {
+      "id": "6b2798d8399afb85f51b78f5",
+      "type": "maintenance",
+      "iconURL": "https://cdn.example.com/icons/maintenance.svg",
+      "createdAt": "2026-12-20T08:59:04.628Z",
+      "updatedAt": "2026-12-20T08:59:04.628Z"
+    },
+    "content": "The service is read-only on Sunday from 02:00 to 05:00 UTC.",
+    "destinationURL": "https://status.example.com",
+    "publishDate": "2026-12-20T09:00:00.000Z",
+    "isPrivate": false,
+    "createdAt": "2026-12-20T08:59:07.089Z",
+    "updatedAt": "2026-12-20T08:59:12.536Z"
+  },
+  "previousDoc": {
+    "id": "6b2798db399afb85f51b78f6",
+    "title": "Planned maintenance",
+    "alertType": "6b2798d8399afb85f51b78f5",
+    "content": "The service is read-only on Sunday from 02:00 to 04:00 UTC.",
+    "destinationURL": "https://status.example.com",
+    "publishDate": "2026-12-20T09:00:00.000Z",
+    "isPrivate": false,
+    "createdAt": "2026-12-20T08:59:07.089Z",
+    "updatedAt": "2026-12-20T08:59:07.089Z"
+  },
+  "operation": "update"
+}
+```
+
+- `doc` is the document after the change, with relationships populated (`alertType`); `previousDoc` is the stored version before it, with IDs only.
+- `operation` is `create` or `update`; on `create`, `previousDoc` is `{}`. Keys without a value (`data`, `originalDoc`, `findMany`) are left out.
+
+**v1 over HTTP:** `POST <url>` with `Content-Type: application/json` and the v1 payload as body. No event ID, no signature.
+
+**v1 over RabbitMQ:** exchange `mzinga_events` (also routed to `mzinga_events_durable`), routing key `HOOKSURL_ALERTS_AFTERCHANGE`, `contentType: application/json`, and this body:
+
+```jsonc
+{
+  "type": "HOOKSURL_ALERTS_AFTERCHANGE",
+  "data": { "hook": { ... }, "doc": { ... }, "previousDoc": { ... }, "operation": "update" }
+}
+```
+
+**v2 over HTTP:** the CloudEvents envelope, with the Standard Webhooks headers when the subscription signs its deliveries:
+
+```http
+POST <url>
+Content-Type: application/cloudevents+json
+webhook-id: 01MA9ATB93XTB5CGCAD4K9WB0J
+webhook-timestamp: 1797757152
+webhook-signature: v1,zNdvKp1typdK6VrLNlRD8pK1hvZvzv3+mENEgt8w6UE=
+```
+
+```jsonc
+{
+  "specversion": "1.0",
+  "id": "01MA9ATB93XTB5CGCAD4K9WB0J",
+  "source": "mzinga/example/staging",
+  "type": "HOOKSURL_ALERTS_AFTERCHANGE",
+  "subject": "alerts/6b2798db399afb85f51b78f6",
+  "time": "2026-12-20T08:59:12.547Z",
+  "datacontenttype": "application/json",
+  "tenant": "example",
+  "origin": "user:6b262fe84195ea5bc00b3253",
+  "hops": 0,
+  "correlationid": "01MA9ATB93XTB5CGCAD4K9WB0J",
+  "schemaversion": "2",
+  "data": { "hook": { ... }, "doc": { ... }, "previousDoc": { ... }, "operation": "update" }
+}
+```
+
+**v2 over RabbitMQ:** the same envelope as body, on exchange `mzinga_events_v2`, with these properties:
+
+```json
+{
+  "exchange": "mzinga_events_v2",
+  "routingKey": "HOOKSURL_ALERTS_AFTERCHANGE",
+  "properties": {
+    "contentType": "application/cloudevents+json",
+    "messageId": "01MA9ATB93XTB5CGCAD4K9WB0J",
+    "correlationId": "01MA9ATB93XTB5CGCAD4K9WB0J",
+    "type": "HOOKSURL_ALERTS_AFTERCHANGE",
+    "timestamp": 1797757152,
+    "headers": {
+      "mzinga-hops": 0,
+      "mzinga-origin": "user:6b262fe84195ea5bc00b3253",
+      "mzinga-tenant": "example"
+    }
+  }
+}
+```
+
+`id`, `webhook-id` and `messageId` are the same ULID for every v2 delivery of the event. Without an `X-Correlation-Id` on the request, `correlationid` is the event `id`.
+
+| | v1 | v2 |
+| --- | --- | --- |
+| HTTP body | the payload | the envelope, payload under `data` |
+| RabbitMQ body | `{ "type", "data": payload }` | the envelope, payload under `data` |
+| RabbitMQ exchange | `mzinga_events` (and `mzinga_events_durable`) | `mzinga_events_v2` |
+| Content type | `application/json` | `application/cloudevents+json` |
+| Event ID for duplicates | none | `id` (`messageId`, `webhook-id`) |
+| Signature | none | `webhook-signature`, when signing is on |
+| Context | none | `source`, `subject`, `tenant`, `origin`, `hops`, `correlationid` |
+
+A RabbitMQ consumer reads the payload at `body.data` in both versions. An HTTP receiver moving to v2 reads `body.data` instead of `body`, and should drop duplicates by `id`.
+
+## Delivery
+
+Events are delivered **at least once**, through a transactional outbox:
+
+1. The event is stored in MongoDB in the same transaction as the change. If the change is rolled back, no event is sent.
+2. After the commit, a relay delivers it and retries failures with exponential backoff (RabbitMQ with publisher confirms). After `OUTBOX_MAX_ATTEMPTS` (default 12) the delivery is marked `dead` and kept.
+3. A target may receive an event twice after a crash or a timeout. Drop duplicates by `id`.
+
+Follow and replay deliveries in the subscription's edit page, or with the management API:
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /event-subscriptions/:id/deliveries` | A subscription's delivery log: status, attempts, last response code, error, latency |
+| `GET /deliveries` | All deliveries (filters `status`, `collection`, `since`, `until`) |
+| `GET /deliveries/:eventId` | One event and all its targets; `?include=body` adds the payload (the read is audited) |
+| `POST /deliveries/:eventId/replay` | Send the dead targets again (`?all=true`: every target), same event `id` |
+| `POST /event-subscriptions/:id/deliveries/replay` | Replay a subscription's dead deliveries, optionally `{ "since", "until" }` |
+| `GET /deliveries/stats` | `pending`, `dead` and the age of the oldest pending delivery, for alerts |
+
+Statuses are `pending`, `delivered`, `dead` and `cancelled` (the subscription was disabled or deleted first).
+
+## Signing
+
+With **Sign deliveries** on, HTTP deliveries carry [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md) headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`), so receivers can check them with any Standard Webhooks library.
+
+- The secret (`whsec_...`) is returned once, when signing is turned on. Mzinga stores it encrypted with `MZINGA_SECRETS_KEY`; set that key in production.
+- **Generate new secret** in the backoffice, or `POST /event-subscriptions/:id/rotate-secret` with `{ "graceSeconds": 86400 }`: both secrets sign during the grace period.
+
+## Subscriptions from environment variables
+
+Subscriptions can also be set as `HOOKSURL_<COLLECTION>_<EVENT>=<targets>` environment variables, for example `HOOKSURL_ORDERS_AFTERCHANGE=rabbitmq,https://erp.example.com/mzinga`. They need a restart to change and appear read-only in `GET /event-subscriptions?source=env`. Prefer event subscriptions, which change without a restart and are audited.
+
+## Scheduled tasks
+
+**Admin > Scheduled Tasks** fires a task on a cron schedule by updating its `lastExecution` field. Subscribe to that field (`scheduled-tasks`, field `lastExecution`, event `afterChange`) to run your own job from RabbitMQ or HTTP at each slot. Each slot fires once, whatever the number of instances.
+
+All settings (outbox, relay, retries, retention) are listed in the [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#webhook-notifications-in-mzinga).

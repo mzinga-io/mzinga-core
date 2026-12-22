@@ -1,9 +1,8 @@
 import React, { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useRouteMatch } from 'react-router-dom'
+import { Link, useLocation, useMatch } from 'react-router'
 
-import type { DocumentTabConfig } from '../types'
-import type { DocumentTabProps } from '../types'
+import type { DocumentTabConfig, DocumentTabMatch, DocumentTabProps } from '../types'
 
 import { useConfig } from '../../../../utilities/Config'
 import { useDocumentInfo } from '../../../../utilities/DocumentInfo'
@@ -29,9 +28,22 @@ export const DocumentTab: React.FC<DocumentTabProps & DocumentTabConfig> = (prop
   const location = useLocation()
   const config = useConfig()
   const documentInfo = useDocumentInfo()
-  const match = useRouteMatch()
-
   const { routes } = config
+
+  const adminBase = routes.admin.replace(/\/+$/, '')
+  const documentPath = collection
+    ? `${adminBase}/collections/${collection.slug}/:id`
+    : `${adminBase}/globals/${global?.slug}`
+  const pathMatch = useMatch({ end: false, path: documentPath })
+
+  const match: DocumentTabMatch = {
+    isExact:
+      Boolean(pathMatch) &&
+      pathMatch.pathname.replace(/\/+$/, '') === location.pathname.replace(/\/+$/, ''),
+    params: pathMatch?.params || {},
+    path: documentPath,
+    url: pathMatch?.pathnameBase ?? location.pathname,
+  }
   const { versions } = documentInfo
 
   let href = `${match.url}${typeof tabHref === 'string' ? tabHref : ''}`
@@ -51,8 +63,8 @@ export const DocumentTab: React.FC<DocumentTabProps & DocumentTabConfig> = (prop
     typeof checkIsActive === 'function'
       ? checkIsActive({ href, location, match })
       : typeof checkIsActive === 'boolean'
-      ? checkIsActive
-      : location.pathname.startsWith(href)
+        ? checkIsActive
+        : location.pathname.startsWith(href)
 
   if (
     !condition ||
