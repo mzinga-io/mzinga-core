@@ -187,7 +187,7 @@ Note: Collection slugs must be formatted in kebab-case
   operation: "Delete",
   method: "DELETE",
   path: "/api/{collection-slug}",
-  description: "Delete all documents matching the where query",
+  description: "Delete all documents matching the where query. Responds with 200 when all of them were deleted, 207 when some could not be deleted (listed in errors), and 400 when none could",
   example: {
   slug: "deleteDocuments",
   req: {

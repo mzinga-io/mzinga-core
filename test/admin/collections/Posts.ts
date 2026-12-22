@@ -4,7 +4,7 @@ import { slateEditor } from '../../../packages/richtext-slate/src'
 import DemoUIFieldCell from '../components/DemoUIField/Cell'
 import DemoUIFieldField from '../components/DemoUIField/Field'
 import { FieldDescriptionComponent, FieldDescriptionFunction } from '../components/FieldDescription'
-import { slugPluralLabel, slugSingularLabel } from '../shared'
+import { notDeletableTitle, slugPluralLabel, slugSingularLabel } from '../shared'
 import { postsCollectionSlug } from '../slugs'
 
 export const Posts: CollectionConfig = {
@@ -20,6 +20,16 @@ export const Posts: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['id', 'number', 'title', 'description', 'demoUIField'],
     preview: () => 'https://payloadcms.com',
+  },
+  hooks: {
+    beforeDelete: [
+      async ({ id, req }) => {
+        const doc = await req.payload.findByID({ id, collection: postsCollectionSlug, req })
+        if (doc?.title === notDeletableTitle) {
+          throw new Error('This post is in use')
+        }
+      },
+    ],
   },
   versions: {
     drafts: true,

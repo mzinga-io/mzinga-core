@@ -290,11 +290,71 @@ describe('collections-rest', () => {
           where: { text: { equals: 'test' } },
         })
 
-        expect(result.status).toEqual(400)
+        // One was deleted, one failed
+        expect(result.status).toEqual(207)
         expect(result.docs).toHaveLength(1)
         expect(result.errors).toHaveLength(1)
         expect(result.errors[0].message).toBeDefined()
         expect(result.errors[0].id).toBeDefined()
+      })
+
+      it('should answer 400 to a bulk delete that deletes nothing, and keep the documents', async () => {
+        const doc = await payload.create({
+          collection: errorOnHookSlug,
+          data: { errorBeforeDelete: true, text: 'not-deletable' },
+        })
+
+        const result = await client.deleteMany({
+          slug: errorOnHookSlug,
+          where: { text: { equals: 'not-deletable' } },
+        })
+
+        expect(result.status).toEqual(400)
+        expect(result.docs).toHaveLength(0)
+        expect(result.errors).toEqual([{ id: doc.id, message: 'Error Before Delete Thrown' }])
+        const { totalDocs } = await payload.find({
+          collection: errorOnHookSlug,
+          where: { text: { equals: 'not-deletable' } },
+        })
+        expect(totalDocs).toEqual(1)
+      })
+
+      it('should keep the preferences of documents a bulk delete could not delete', async () => {
+        const [kept, deleted] = await Promise.all(
+          [true, false].map((errorBeforeDelete) =>
+            payload.create({
+              collection: errorOnHookSlug,
+              data: { errorBeforeDelete, text: 'preferences' },
+            }),
+          ),
+        )
+        const keyOf = ({ id }) => `collection-${errorOnHookSlug}-${id}`
+        const { docs: users } = await payload.find({ collection: 'users', limit: 1 })
+        await Promise.all(
+          [kept, deleted].map((doc) =>
+            payload.db.create({
+              collection: 'payload-preferences',
+              data: {
+                key: keyOf(doc),
+                user: { relationTo: 'users', value: users[0].id },
+                value: {},
+              },
+              req: {} as any,
+            }),
+          ),
+        )
+
+        const result = await client.deleteMany({
+          slug: errorOnHookSlug,
+          where: { text: { equals: 'preferences' } },
+        })
+
+        expect(result.status).toEqual(207)
+        const { docs } = await payload.find({
+          collection: 'payload-preferences' as any,
+          where: { key: { in: [kept, deleted].map(keyOf) } },
+        })
+        expect(docs.map(({ key }: any) => key)).toEqual([keyOf(kept)])
       })
     })
 

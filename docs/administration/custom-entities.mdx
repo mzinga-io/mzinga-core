@@ -32,7 +32,12 @@ The new collection appears in the API on every instance within about a second. R
 
 ## Create one with the API
 
-Custom entity definitions are managed through the REST API of the `customEntities` collection, by admins (an [API client](./overview.mdx#calling-the-apis) with the `admin` role):
+There are two APIs, both for admins (an [API client](./overview.mdx#calling-the-apis) with the `admin` role):
+
+- the **management API** (`/api/management/v1/entities`, from Mzinga apps 2.1), made for scripts, pipelines and GitOps: it works by slug, can preview a change, and asks for a confirmation before a destructive one. See [Manage definitions from a pipeline](#manage-definitions-from-a-pipeline);
+- the REST API of the `customEntities` collection, the same one the backoffice uses.
+
+With the collection's REST API:
 
 ```bash
 curl -X POST "https://api.tenant.example.com/api/customEntities" \
@@ -68,6 +73,46 @@ Every definition read through the API has two status fields:
 - `applyStatus`: `applied`, `pending` (for a few seconds), `pendingRestart`, `draft`, or `unknown` (no instance has reported yet). Wait for `applied` before writing to a new entity.
 - `restartRequired`: `true` when the change waits for a restart.
 
+## Manage definitions from a pipeline
+
+From Mzinga apps 2.1, the [management API](./overview.mdx#management-api) manages definitions by slug, on the backoffice deployment:
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /entities` | List the definitions |
+| `POST /entities` | Create one |
+| `GET /entities/:slug` | Read one, with its `ETag` |
+| `PUT /entities/:slug` | Create or replace one. It can be repeated safely |
+| `DELETE /entities/:slug` | Delete one |
+| `GET /entities/:slug/status` | Whether every running instance serves the current revision |
+| `GET /entities/deleted` | Deleted definitions that can be restored |
+| `POST /entities/:slug/restore` | Restore a deleted definition |
+
+Preview a change first. `dryRun=true` runs every check and returns the plan without saving: what changes, how many documents hold a value that would be dropped, and whether a restart is needed.
+
+```bash
+curl -X PUT "https://admin.tenant.example.com/api/management/v1/entities/books?dryRun=true" \
+  -H "Authorization: api-clients API-Key [API_KEY]" \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Books", "definition": { "fields": [{ "name": "title", "type": "text" }] } }'
+```
+
+Then send the same request without `dryRun`, and poll `/entities/books/status` until `converged` is `true` before you write documents.
+
+- **Destructive changes** (removing a field, changing its type, removing options that documents may use, deleting an entity that has documents) are refused with `409` and the code `destructive_change`, together with the plan. Add `allowDestructive=true` to confirm. The backoffice and `/api/customEntities` don't ask.
+- **Restarts:** when `applyStatus` is `pendingRestart`, add `restart=true` to the write, or restart once after all your changes. See [Changes that need a restart](#changes-that-need-a-restart).
+- **Drafts:** `"status": "draft"` saves without publishing. The published definition stays in use.
+- **Concurrent edits:** send the `ETag` back as `If-Match`. The write is refused with `412` if someone changed the definition in between.
+- A slug can't be changed: create an entity with the new slug, move the documents, then delete the old one.
+
+The schemas are in the OpenAPI document (`GET /api/management/v1/openapi.json`).
+
+## Delete and restore
+
+Deleting a definition removes the collection from the APIs, not its documents: they stay in the database and are served again when the definition is back.
+
+From Mzinga apps 2.1, the audit log keeps the whole deleted definition for as long as its entries are kept (`AUDIT_LOG_RETENTION_DAYS`, 365 days by default). To bring it back, open **Deleted definitions** above the Custom Entities list and click **Restore**, or call `POST /api/management/v1/entities/<slug>/restore`.
+
 ## Access
 
 A definition sets access per operation (`create`, `read`, `update`, `delete`, `readVersions`, `unlock`):
@@ -99,7 +144,7 @@ A change to one of them waits for a restart. The backoffice lists those definiti
 ## Things to know
 
 - A relationship can only point to a collection that exists. A definition can't be deleted while another one references it: remove the relationship first.
-- A custom entity can't reuse the slug of a built-in or plugin collection.
+- A custom entity can't reuse the slug of a built-in or plugin collection, nor (from Mzinga apps 2.1) of another custom entity.
 - Entities added at runtime aren't cached by the Redis cache plugin; they are always read from the database.
 - `CUSTOM_ENTITIES_LIVE_REGISTRATION=false` turns live changes off: definitions are read at startup only, as in apps 0.x.
 - To accept idempotent bulk writes keyed on another system's ID, set `"custom": { "externalIdField": "sku" }` in the definition and use `POST /api/<slug>/upsert` (see the [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#bulk-upsert-by-external-id)).

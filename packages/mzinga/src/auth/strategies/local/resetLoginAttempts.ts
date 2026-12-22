@@ -15,7 +15,8 @@ export const resetLoginAttempts = async ({
   payload,
   req,
 }: Args): Promise<void> => {
-  if (!('lockUntil' in doc && typeof doc.lockUntil === 'string') || doc.loginAttempts === 0) return
+  // Also without a lock: failed attempts before a successful login must not count towards the next one
+  if (typeof doc.lockUntil !== 'string' && !(Number(doc.loginAttempts) > 0)) return
   await payload.update({
     id: doc.id,
     collection: collection.slug,

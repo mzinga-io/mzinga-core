@@ -121,6 +121,8 @@ async function deleteOperation<TSlug extends keyof TypedCollections>(
     }
 
     const errors = []
+    // Documents removed from the database, also when a later hook failed
+    const deletedIDs = []
 
     /* eslint-disable no-param-reassign */
     const promises = docs.map(async (doc) => {
@@ -183,6 +185,7 @@ async function deleteOperation<TSlug extends keyof TypedCollections>(
         } else {
           await payload.db.deleteOne(deleteOneArgs)
         }
+        deletedIDs.push(id)
 
         // /////////////////////////////////////
         // afterRead - Fields
@@ -257,7 +260,7 @@ async function deleteOperation<TSlug extends keyof TypedCollections>(
 
     await deleteUserPreferences({
       collectionConfig,
-      ids: docs.map(({ id }) => id),
+      ids: deletedIDs,
       payload,
       req,
     })
