@@ -6,6 +6,7 @@ import type { Enlarge, Media } from './payload-types'
 
 import payload from '../../packages/mzinga/src'
 import getFileByPath from '../../packages/mzinga/src/uploads/getFileByPath'
+import { devUser } from '../credentials'
 import { initPayloadTest } from '../helpers/configHelpers'
 import { RESTClient } from '../helpers/rest'
 import configPromise from './config'
@@ -25,9 +26,10 @@ const fileFromDisk = (fileName: string): [Blob, string] => [
 
 describe('Collections - Uploads', () => {
   let client: RESTClient
+  let serverURL: string
 
   beforeAll(async () => {
-    const { serverURL } = await initPayloadTest({ __dirname, init: { local: false } })
+    ;({ serverURL } = await initPayloadTest({ __dirname, init: { local: false } }))
     const config = await configPromise
     client = new RESTClient(config, { serverURL, defaultSlug: mediaSlug })
     await client.login()
@@ -69,6 +71,24 @@ describe('Collections - Uploads', () => {
         expect(sizes).toHaveProperty('tablet')
         expect(sizes).toHaveProperty('mobile')
         expect(sizes).toHaveProperty('icon')
+      })
+
+      it('marks a file that needs a login as private', async () => {
+        const formData = new FormData()
+        formData.append('file', ...fileFromDisk('image.png'))
+        const { doc } = await client.create({ data: formData, file: true })
+        const url = `${serverURL}/media/${doc.filename}`
+        const { token } = await payload.login({
+          collection: 'users',
+          data: { email: devUser.email, password: devUser.password },
+        })
+
+        const anonymous = await fetch(url)
+        const loggedIn = await fetch(url, { headers: { Authorization: `JWT ${token}` } })
+
+        expect(anonymous.status).toBe(403)
+        expect(loggedIn.status).toBe(200)
+        expect(loggedIn.headers.get('cache-control')).toBe('private, no-cache')
       })
 
       it('creates from form data given an svg', async () => {
