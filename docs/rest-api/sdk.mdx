@@ -1,0 +1,158 @@
+---
+title: TypeScript SDK
+label: TypeScript SDK
+order: 30
+desc: A typed client for the REST API of a Mzinga instance, with types generated from its collections and custom entities.
+keywords: sdk, typescript, javascript, client, rest, api, nextjs, frontend, types
+---
+
+`@mzinga/sdk` is a client for the REST API of a Mzinga instance, for websites, applications and integrations. It has no dependencies and works in Node.js 22.12 or later, in browsers and in frameworks like Next.js.
+
+```
+npm install @mzinga/sdk
+```
+
+```ts
+import { createClient } from '@mzinga/sdk'
+import type { Collections, Globals } from './mzinga-types'
+
+const mzinga = createClient<Collections, Globals>({
+  url: 'https://tenant.example.com',
+  apiKey: process.env.MZINGA_API_KEY,
+})
+
+const { docs } = await mzinga.find('stories', {
+  where: { slug: { equals: 'hello' } },
+})
+```
+
+## Generate the types
+
+Each instance has its own collections and custom entities, so you generate the types from yours:
+
+```
+MZINGA_API_KEY=[API_KEY] npx mzinga-sdk generate --url https://tenant.example.com --out src/mzinga-types.ts
+```
+
+Commit the file, and run the command again when the collections or custom entities change. In CI, `--check` fails when the file is out of date.
+
+| Option             | Description                                                      |
+| ------------------ | ---------------------------------------------------------------- |
+| `--out`            | File to write                                                    |
+| `--url`            | Address of the instance. Default: the `MZINGA_URL` variable      |
+| `--check`          | Write nothing; fail if the file is missing or out of date        |
+| `--key-collection` | Collection of the API key. Default: `api-clients`                |
+| `--api-route`      | Path of the REST API. Default: `/api`                            |
+
+The credentials are read only from the environment: `MZINGA_API_KEY`, or `MZINGA_TOKEN` for the token of a login.
+
+- **The types follow permissions.** They hold only the collections, operations and fields the credentials can use. Generate them with the API client of your application, and code that isn't allowed doesn't compile.
+- **The instance needs an API description:** Mzinga Apps 2.2 or later, or the [`@mzinga/openapi`](./openapi.mdx) plugin in your own project.
+- **Leave the file out of your formatter:** `--check` compares it with what the command writes.
+
+Without generated types, `createClient({ url })` accepts every collection, with documents of any shape.
+
+## Log in
+
+| Option   | Use it for                                                                                     |
+| -------- | ---------------------------------------------------------------------------------------------- |
+| `apiKey` | Server code. The key of an API client; set `apiKeyCollection` if it isn't in `api-clients`     |
+| `token`  | Acting as a user, with the token of a login                                                    |
+| neither  | Public content, or the login cookie in a browser                                               |
+
+<Banner type="warning">
+  Never put an API key in code that runs in a browser: everyone can read it there.
+</Banner>
+
+`login` doesn't change the client, so a client shared by many requests never acts as the wrong user. `withToken` returns a client for that user:
+
+```ts
+const { token } = await mzinga.login('users', { email, password })
+const asUser = mzinga.withToken(token)
+const user = await asUser.me('users')
+```
+
+`refreshToken` returns a new token before the current one expires, and `logout` clears the cookie. For browser code on another origin, set `credentials: 'include'` and add that origin to [`cors` and `csrf`](../configuration/overview.mdx).
+
+## Read
+
+```ts
+const page = await mzinga.find('stories', {
+  where: {
+    or: [{ title: { like: 'news' } }, { 'seo.title': { exists: true } }],
+  },
+  sort: '-publishDate',
+  limit: 10,
+  page: 2,
+  depth: 1,
+  locale: 'it',
+})
+const story = await mzinga.findByID('stories', id)
+const total = await mzinga.count('stories')
+const settings = await mzinga.getGlobal('settings')
+```
+
+`where` takes the same [operators](../queries/overview.mdx) as the REST API. Fields inside groups, arrays and relationships are written with dots.
+
+## Write
+
+```ts
+const story = await mzinga.create('stories', { title: 'Hello' })
+await mzinga.update('stories', story.id, { title: 'Hello again' })
+await mzinga.delete('stories', story.id)
+await mzinga.updateGlobal('settings', { siteName: 'My site' })
+```
+
+- **Drafts:** `{ draft: true }` as the last argument saves a draft and leaves the published content as it is. Send `_status: 'published'` to publish.
+- **Files:** `mzinga.create('media', { alt: 'Logo' }, { file, filename: 'logo.svg' })`, where `file` is a `Blob` or `File`.
+- **Versions:** `findVersions` and `restoreVersion`.
+
+### Many documents
+
+```ts
+const { docs, errors } = await mzinga.deleteMany('stories', {
+  where: { status: { equals: 'archived' } },
+})
+```
+
+`updateMany` and `deleteMany` handle each document on its own. They return the documents that were changed in `docs` and the ones that failed in `errors`, so always check `errors`.
+
+They need a `where`. A condition that is `undefined` or an empty list is refused with a `TypeError` before anything is sent, because the server would ignore it and match more documents.
+
+### By external ID
+
+For custom entities of Mzinga Apps with an `externalIdField`, `upsert` creates, updates or deletes up to 500 documents per call:
+
+```ts
+const result = await mzinga.upsert(
+  'products',
+  [
+    { sku: 'A-1', price: 10 },
+    { sku: 'B-2', op: 'delete' },
+  ],
+  { idempotencyKey: 'import-2026-12-23-1' },
+)
+```
+
+Check `failed` and `results`. With an `idempotencyKey`, repeating the same call returns the first result again.
+
+## Errors
+
+A refused request throws a `MzingaError` with the HTTP `status` and the `errors` of the API. For a validation error, `errors[0].data` lists the fields.
+
+```ts
+import { MzingaError } from '@mzinga/sdk'
+
+try {
+  await mzinga.findByID('stories', id)
+} catch (error) {
+  if (error instanceof MzingaError && error.status === 404) return null
+  throw error
+}
+```
+
+## Good to know
+
+- `init` passes options to `fetch` for one request, for example `{ init: { signal } }` or the cache settings of Next.js.
+- `mzinga.request('/path', { method, body, query })` calls any other endpoint under `/api`, such as a [custom one](./overview.mdx#custom-endpoints).
+- The [management API](../administration/overview.mdx) and [real-time updates](../run/realtime.mdx) aren't part of the SDK.
