@@ -160,6 +160,19 @@ describe('Auth', () => {
         expect(data.user.email).toBeDefined()
       })
 
+      it('marks only answers to logged-in callers as private', async () => {
+        const url = `${apiUrl}/${slug}/me`
+        const cacheControl = async (requestHeaders: Record<string, string>) =>
+          (await fetch(url, { headers: requestHeaders })).headers.get('cache-control')
+
+        expect(await cacheControl({ Authorization: `JWT ${token}` })).toBe('private, no-cache')
+        expect(
+          await cacheControl({ Cookie: `${payload.config.cookiePrefix}-token=${token}` }),
+        ).toBe('private, no-cache')
+        expect(await cacheControl({})).toBeNull()
+        expect(await cacheControl({ Authorization: 'JWT invalid' })).toBeNull()
+      })
+
       it('should have fields saved to JWT', async () => {
         const decoded = jwtDecode<User>(token)
         const {
