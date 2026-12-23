@@ -129,6 +129,13 @@ Limitations](https://www.mongodb.com/docs/atlas/reference/free-shared-limitation
 
 </Banner>
 
+##### On Kubernetes
+
+Use a managed service, or MongoDB run by an operator such as the
+[Percona Operator for MongoDB](https://docs.percona.com/percona-operator-for-mongodb/). The MongoDB and RabbitMQ that the
+Mzinga Helm chart can install are designed for minimal setups, testing and small volumes: see
+[Helm chart](../run/helm-chart.mdx#mongodb-and-rabbitmq).
+
 ##### DocumentDB
 
 When using AWS DocumentDB, you will need to configure connection options for authentication in the `connectOptions`
