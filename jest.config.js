@@ -22,6 +22,7 @@ module.exports = {
     '<rootDir>/packages/plugin-export-collections/src/**/*.spec.ts',
     '<rootDir>/packages/plugin-oidc/src/**/*.spec.ts',
     '<rootDir>/packages/plugin-seo/src/**/*.spec.ts',
+    '<rootDir>/packages/sdk/src/**/*.spec.ts',
     '<rootDir>/test/**/*int.spec.ts',
   ],
   // Starting a test server can take over 90 seconds on the shared CI runners.

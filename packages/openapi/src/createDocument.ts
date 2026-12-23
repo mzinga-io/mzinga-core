@@ -367,7 +367,13 @@ export const createOpenAPIDocument = (
       add(base, 'delete', {
         operationId: `${slug}_delete`,
         parameters: ['requiredWhere', 'depth'].map(param),
-        responses: bulk('deleted'),
+        responses: {
+          ...bulk('deleted'),
+          '207': ok(
+            ref(`${name}BulkResult`),
+            'Some documents were deleted and some could not be: see `errors`',
+          ),
+        },
         summary: 'Delete every document that matches a query',
         tags,
       })

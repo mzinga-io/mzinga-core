@@ -6,7 +6,11 @@ desc: Describe the REST API of your collections and globals in OpenAPI, for each
 keywords: rest, api, openapi, swagger, documentation, client, sdk, typescript
 ---
 
-`@mzinga/openapi` describes the REST API of your collections and globals in [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3), to generate clients or import it into tools like Postman.
+`@mzinga/openapi` describes the REST API of your collections and globals in [OpenAPI 3.0](https://spec.openapis.org/oas/v3.0.3), to generate clients or import it into tools like Postman. For TypeScript, use the [SDK](./sdk.mdx): it generates its types from this description.
+
+[Mzinga Apps](../run/overview.mdx) 2.2 or later includes it. Its backoffice also shows the description in Swagger UI, on `/api-docs` (**API > Documentation** in the menu), for logged-in admins and editors. **Try it out** there sends real requests with your own session.
+
+In your own project, add the plugin:
 
 ```ts
 import { buildConfig } from 'mzinga/config'

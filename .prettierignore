@@ -10,3 +10,4 @@
 **/temp
 **/docs/**
 website/.docusaurus
+test/sdk/mzinga-types.ts
