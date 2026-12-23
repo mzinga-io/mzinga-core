@@ -58,6 +58,30 @@ backoffice:
     repository: mzinga-io/mzinga-backoffice
 ```
 
+## MongoDB and RabbitMQ
+
+Mzinga needs a MongoDB replica set, and RabbitMQ if you publish events to it. We recommend a **managed service** (for example MongoDB Atlas), or MongoDB and RabbitMQ **run by an operator** in your cluster, such as the [Percona Operator for MongoDB](https://docs.percona.com/percona-operator-for-mongodb/) and the [RabbitMQ Cluster Operator](https://www.rabbitmq.com/kubernetes/operator/operator-overview). They take care of upgrades, scaling, backups and recovery.
+
+Connect the chart to them with `database.serviceURI` and `database.secretRef`, or with a complete connection string in a Secret (`database.uriSecret`).
+
+From chart 2.3, the chart can also install a MongoDB replica set of three members and a single RabbitMQ, each with its own persistent volumes:
+
+```yaml
+mongodb:
+  enabled: true
+rabbitmq:
+  enabled: true
+```
+
+<Banner type="warning">
+  The MongoDB and RabbitMQ installed by the chart are designed for minimal setups, testing and small
+  volumes. For anything else, use a managed service or an operator.
+</Banner>
+
+They come with Kubernetes NetworkPolicies that let only Mzinga connect to them. We recommend a cluster whose network plugin enforces NetworkPolicies, but it isn't required: without it, everything works the same and the policies have no effect.
+
+Both are off by default. The chart README describes the credentials, the daily backup and how to restore it.
+
 ## What to configure next
 
 The chart README covers, among others:
