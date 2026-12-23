@@ -35,6 +35,7 @@
     // if your tsconfig is something different
     { "path": "./packages/db-mongodb" },
     { "path": "./packages/mzinga" },
+    { "path": "./packages/openapi" },
     { "path": "./packages/plugin-cloud-storage" },
     { "path": "./packages/plugin-export-collections" },
     { "path": "./packages/plugin-form-builder" },
