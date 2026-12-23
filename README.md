@@ -39,6 +39,8 @@ See [Collections registered at runtime](https://docs.mzinga.io/collections/live-
 | [`@mzinga/db-mongodb`](./packages/db-mongodb) | MongoDB adapter (MongoDB is the only supported database) |
 | [`@mzinga/bundler-webpack`](./packages/bundler-webpack) | Webpack bundler for the admin panel |
 | [`@mzinga/richtext-slate`](./packages/richtext-slate) | Slate rich text editor |
+| [`@mzinga/openapi`](./packages/openapi) | OpenAPI description of the REST API, for each caller |
+| [`@mzinga/sdk`](./packages/sdk) | TypeScript client for the REST API, with types generated from your instance |
 | [`@mzinga/plugin-oidc`](./packages/plugin-oidc) | OpenID Connect login and bearer tokens (Zitadel, Keycloak and other providers) |
 | [`@mzinga/plugin-cloud-storage`](./packages/plugin-cloud-storage) | Uploads on Amazon S3, Azure Blob Storage or Google Cloud Storage, with signed URLs |
 | [`@mzinga/plugin-export-collections`](./packages/plugin-export-collections) | Export collection lists as CSV or JSON from the admin panel |

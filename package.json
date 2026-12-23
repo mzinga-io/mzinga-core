@@ -32,11 +32,12 @@
     "test:e2e:debug": "cross-env PWDEBUG=1 DISABLE_LOGGING=true playwright test",
     "test:e2e:headed": "cross-env DISABLE_LOGGING=true playwright test --headed",
     "test:int": "cross-env DISABLE_LOGGING=true jest --forceExit --detectOpenHandles",
-    "test:types": "tsc -p test/generated-types/tsconfig.json && tsc -p test/generated-types/tsconfig.untyped.json && tsc6 -p test/generated-types/tsconfig.json && tsc6 -p test/generated-types/tsconfig.untyped.json",
+    "test:types": "tsc -p test/generated-types/tsconfig.json && tsc -p test/generated-types/tsconfig.untyped.json && tsc6 -p test/generated-types/tsconfig.json && tsc6 -p test/generated-types/tsconfig.untyped.json && tsc -p test/sdk/tsconfig.json && tsc6 -p test/sdk/tsconfig.json",
     "translateNewKeys": "pnpm --filter mzinga run translateNewKeys",
     "version:all": "pnpm --filter \"./packages/**\" version"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
     "@aws-sdk/client-s3": "^3.1194.0",
     "@eslint/compat": "2.1.1",
     "@mzinga/eslint-config": "workspace:*",
