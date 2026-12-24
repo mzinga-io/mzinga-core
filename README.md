@@ -29,6 +29,8 @@ You are not limited to a schema fixed at build time. New collections can be adde
    - **GraphQL:** queries and mutations that follow the schema;
    - **real-time updates** to Socket.IO clients, filtered by each client's access (with Mzinga Apps' real-time mode).
 
+With Mzinga Apps, [pipelines](https://docs.mzinga.io/administration/pipelines) (preview) move data between these collections and other systems without code.
+
 See [Collections registered at runtime](https://docs.mzinga.io/collections/live-collections) and [Custom entities](https://docs.mzinga.io/administration/custom-entities).
 
 ## Packages

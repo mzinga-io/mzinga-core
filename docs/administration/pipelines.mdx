@@ -25,6 +25,8 @@ kestra:
   enabled: true
 ```
 
+This needs chart 2.4.0 or later, with mzinga-apps 2.3.0 or later.
+
 Kestra needs a PostgreSQL database. The chart installs a small one, or uses yours. An existing PostgreSQL was tested in a container, not yet on a managed cloud service. Kestra gets no address of its own: you work in Mzinga, and Kestra's pages open through the backoffice.
 
 The backoffice then has two more collections, **Pipelines** and **Pipeline credentials**. Without Kestra, nothing changes.
@@ -207,4 +209,4 @@ A pipeline can read every content collection, whatever its owner may read otherw
 - **Internal addresses are blocked** for HTTP requests. The list is a setting of the chart.
 - **A transformation may take one minute.**
 
-All fields and settings are in the [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#pipelines-in-development), and the installation is in the [chart's README](https://github.com/mzinga-io/helm-charts).
+All fields and settings are in the [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#pipelines), and the installation is in the [chart's README](https://github.com/mzinga-io/helm-charts).

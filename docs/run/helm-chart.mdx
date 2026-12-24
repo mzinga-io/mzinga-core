@@ -29,10 +29,10 @@ tenant:
 Then install the chart:
 
 ```bash
-helm install mzinga mzingaio/mzinga --version 2.0.3 -f values.yaml
+helm install mzinga mzingaio/mzinga --version 2.4.0 -f values.yaml
 ```
 
-Pin the chart version, as above: each chart version ships one mzinga-apps release (its `appVersion`). The two versions can differ in the last number: chart 2.0.3 ships mzinga-apps 2.0.1. Mzinga 2.0 released core, apps and the chart together as 2.0.0; chart 1.0.0 is the last 0.x chart renumbered.
+Pin the chart version, as above: each chart version ships one mzinga-apps release (its `appVersion`). The two versions can differ: chart 2.4.0 ships mzinga-apps 2.3.0. Mzinga 2.0 released core, apps and the chart together as 2.0.0; chart 1.0.0 is the last 0.x chart renumbered.
 
 To keep the credentials out of your values file, create a Kubernetes Secret yourself and set `credentials.existingSecret` instead (see "Credentials" in the chart README).
 
@@ -92,6 +92,7 @@ The chart README covers, among others:
 - **Event delivery:** webhooks, event subscriptions and the outbox.
 - **Availability:** replicas and autoscaling per tier, disruption budgets and topology spread.
 - **Scheduled tasks:** where the scheduler loop runs.
+- **Pipelines** (from chart 2.4, preview): `kestra.enabled: true` installs Kestra, which runs the [pipelines](../administration/pipelines.mdx), and a PostgreSQL for its data. Off by default.
 - **Outbox relay** (from chart 2.1): `relay.mode: dedicated` delivers events from a Deployment of its own instead of the api and backoffice pods.
 
 ## Monitoring
