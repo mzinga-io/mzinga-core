@@ -2,8 +2,8 @@
 title: Pipelines
 label: Pipelines
 order: 50
-desc: Move and transform data between Mzinga and other systems without code. Start on an event, a schedule or a message, call APIs, ask an AI model, and publish the result.
-keywords: pipelines, integration, automation, workflow, Kestra, JSONata, schedule, RabbitMQ, Kafka, webhooks, AI, OpenAI, Gemini, Anthropic, Ollama, n8n
+desc: Move and transform data and files between Mzinga and other systems without code. Start on an event, a schedule or a message, work with Jira, GitHub, Slack or cloud storage, ask an AI model, and publish the result.
+keywords: pipelines, integration, automation, workflow, Kestra, JSONata, schedule, RabbitMQ, Kafka, webhooks, AI, OpenAI, Gemini, Anthropic, Bedrock, Vertex AI, Ollama, n8n, Jira, Azure DevOps, GitLab, GitHub, Slack, Teams, S3, Azure Blob Storage, Google Cloud Storage, Alibaba OSS, CSV, Excel, Parquet
 ---
 
 A pipeline moves data between Mzinga and other systems, and you define it in the backoffice, without code. It says what starts a run, how the data changes on the way, and where the result goes. Some examples:
@@ -11,9 +11,10 @@ A pipeline moves data between Mzinga and other systems, and you define it in the
 - A new registration becomes a guest when the company is a known partner, and a request to approve otherwise.
 - Every night, all changed issues of a tracker are copied into a custom entity.
 - A new customer message is sorted by an AI model, and a draft answer is stored next to it.
+- Every CSV file that a partner puts into a bucket becomes records of a collection.
 
 <Banner type="warning">
-  Pipelines come with Mzinga 2.3 and are in preview: details can still change.
+  Pipelines come with Mzinga 2.3 and are in preview: details can still change. Parts marked 2.4 need Mzinga 2.4.
 </Banner>
 
 ## Turn it on
@@ -69,15 +70,15 @@ This one sends every new contact to a CRM. In **Pipelines > Create new**, fill i
 
 Next to **Enabled**, the form shows the state. **Active** means that the pipeline runs. **Error** comes with the reason.
 
-To try it, use **Open in Kestra** and then **Execute**. It shows an example of the event to enter. Such a run is a real one: it calls the CRM.
+To try it, use **Run now** under **Runs** and enter an event (from 2.4; before, use **Open in Kestra** and **Execute**). Such a run is a real one: it calls the CRM.
 
 ## Parts of a pipeline
 
 | Part | Choices |
 | --- | --- |
 | Trigger | An event of a collection, a schedule (cron), a message in a RabbitMQ queue or a Kafka topic |
-| Steps (up to 20) | Transform the data, call an API, ask an AI model, do something for each item of a list |
-| Publications (up to 10) | A Mzinga collection, an HTTP API, RabbitMQ, Kafka, email |
+| Steps (up to 20) | Transform the data, call an API, use a [work tool](#work-tools), work with [files](#files) and [cloud storage](#cloud-storage), ask an AI model, do something for each item of a list |
+| Publications (up to 10) | A Mzinga collection, an HTTP API, a work tool, RabbitMQ, Kafka, email |
 | On error | Email addresses that hear about a failed run |
 
 Each step gets the result of the step before. The first one gets the event, the message, or the time of the schedule. The publications all get the result of the last step, and one that fails doesn't stop the others.
@@ -97,6 +98,11 @@ Wherever data is changed or chosen, you write [JSONata](https://docs.jsonata.org
 | Filter a list | `items[status = "open"]` |
 | Change every item | `items.{ "id": id, "name": title }` |
 | Use everything | `$` |
+
+From 2.4, there are two links under each JSONata field:
+
+- **Try it** shows the result of the expression for data that you enter, or for the data of the last run. It works before you save, and calls nothing.
+- **Help for JSONata** opens a page with explanations and samples.
 
 Triggers, steps and publications also take a **condition**: JSONata that must be true. A step whose condition isn't true is skipped, and the next one gets what it got.
 
@@ -120,6 +126,58 @@ An HTTP step calls an API in the middle of a pipeline:
 - **The next step gets** `input`, what this step got, and `response` with `status`, `headers` and `body`. For example: `{ "code": input.code, "company": response.body.name }`.
 - **Refused requests** (4xx) fail the run, except the statuses in `acceptStatuses`. Network errors and server errors are tried again, for about ten minutes.
 - **Lists that come in pages** can be read in full with **All pages of a list**. It knows the ways that common APIs use, such as those of GitHub, GitLab, Jira, Azure DevOps and Microsoft Graph.
+
+## Work tools
+
+From 2.4, the step and publication **Work tool** has ready-made operations. You choose the system and the operation and fill in the fields. Each value is a fixed text or JSONata.
+
+| System | Operations |
+| --- | --- |
+| Jira Cloud | Find, read, create and change issues; comments; transitions |
+| Azure DevOps | Find, read, create and change work items; comments; pull requests |
+| GitLab | Issues, merge requests and their comments |
+| GitHub | Issues, search, comments, pull requests, reviews |
+| Slack | Send messages; read channels, messages and threads |
+| Microsoft Teams | Read channels, messages and replies; send a message to a channel, through a workflow of that channel |
+
+The next step gets the same as after an API call: `input` and `response`. For everything else these systems can do, call their API.
+
+## Files
+
+From 2.4, the step **File** does one of these:
+
+| Task | What |
+| --- | --- |
+| Take a file from Mzinga | The file of a document in a collection with uploads |
+| Create a file | CSV, Excel, JSON, XML, Parquet, text, Markdown or HTML, from the data of the step before |
+| Read the content | Tables become a list of records, JSON and XML become data; text and Base64 too |
+| Save to Mzinga | As a new document, or as the new file of a document |
+| Markdown to HTML | For example for the body of an email |
+| Zip, unzip | Several files in one, and back |
+
+API calls can send files, alone or in a form, and keep an answer as a file. Emails take attachments.
+
+Between two steps a file is only a pointer, `file`. Its content stays in Kestra and is deleted with the run. Files can have up to 100 MB, and up to 5 MB when their content is read. What is saved to Mzinga must also fit its own limit, 5 MB by default (`UPLOADS_FILE_SIZE_BYTES`).
+
+## Cloud storage
+
+From 2.4, the step **Cloud storage** lists, reads, writes and deletes files in Amazon S3, Google Cloud Storage, Azure Blob Storage and Alibaba Cloud OSS, and in storage that works like S3. This pipeline turns every CSV file in a folder into records:
+
+```json
+{
+  "steps": [
+    { "blockType": "storage", "name": "Look for files", "task": "list", "credential": "aws-reports", "bucket": "example-reports", "prefix": "\"incoming/\"" },
+    { "blockType": "forEach", "name": "Each file", "items": "found", "steps": [
+      { "blockType": "storage", "name": "Take it", "task": "read", "credential": "aws-reports", "bucket": "example-reports" },
+      { "blockType": "file", "name": "Read it", "task": "read", "readFormat": "csv" }
+    ] },
+    { "blockType": "jsonata", "name": "All rows", "expression": "[results.content]" }
+  ],
+  "publications": [{ "blockType": "mzinga", "collectionSlug": "orders" }]
+}
+```
+
+The credential names the buckets that pipelines may use. A list fails when it finds 1,000 files or more: use a longer `prefix` then.
 
 ## Do something for each item
 
@@ -169,7 +227,7 @@ An AI step has one of three tasks:
 
 The next step gets `answer`, and `input`, `model` and `tokens`. Mzinga checks the form of the answer: it must be one of the classes, or have the fields. It can't check that the answer is right, so let a person look at what matters.
 
-Providers are OpenAI, Azure OpenAI, Google Gemini, Anthropic, Mistral, Ollama, and any server with an API like OpenAI's, also in your own network. The text goes to the provider: send only what it needs, with `input`.
+Providers are OpenAI, Azure OpenAI, Google Gemini, Anthropic, Mistral, Ollama, from 2.4 Amazon Bedrock and Google Vertex AI, and any server with an API like OpenAI's, also in your own network. The text goes to the provider: send only what it needs, with `input`.
 
 ## Write into a Mzinga collection
 
@@ -179,7 +237,7 @@ Pipelines write as the API client **Kestra pipelines**, with the role `integrati
 
 ## Credentials
 
-Passwords and keys never go into a pipeline. Create a **Pipeline credential** and choose its name in the pipeline. There are types for user name and password, bearer tokens, API keys, OAuth 2.0 client credentials, a login request that returns a token, RabbitMQ, Kafka, mail servers and AI providers.
+Passwords and keys never go into a pipeline. Create a **Pipeline credential** and choose its name in the pipeline. There are types for user name and password, bearer tokens, API keys, OAuth 2.0 client credentials, a login request that returns a token, RabbitMQ, Kafka, mail servers, AI providers and, from 2.4, AWS, Google Cloud, Azure Blob Storage and Alibaba Cloud.
 
 - **Secrets can't be read back.** They are stored in a Kubernetes Secret, not in the database, and no API returns them.
 - **Each credential names its servers.** It isn't sent anywhere else, and when you add a server or change the address, you enter the secret again.
@@ -187,7 +245,15 @@ Passwords and keys never go into a pipeline. Create a **Pipeline credential** an
 
 ## See what happened
 
-**Open in Kestra** shows every run with the input and output of each step, and the logs. You can start a run, repeat one or stop it, but not change the pipeline there. Runs are kept for 30 days and contain the data that went through them, personal data included.
+From 2.4, the form of a pipeline lists its **Runs**. **Details** shows each step with its result and what went wrong. You can also:
+
+- **Run now:** start a run by hand.
+- **Run again:** repeat a run with the same data and the pipeline as it is now, for example after you corrected it.
+- **Stop** a run. A call that is under way ends first.
+
+The same is possible through the API, under `/api/pipelines/<id>/runs`.
+
+**Open in Kestra** shows more details, such as every attempt and the whole log. You can't change the pipeline there. Runs are kept for 30 days and contain the data that went through them, personal data included.
 
 Pipelines, credentials, and runs started by hand are in the [audit log](./overview.mdx#audit-log).
 
@@ -197,7 +263,7 @@ Pipelines, credentials, and runs started by hand are in the [audit log](./overvi
 | --- | --- |
 | `admin` | Everything |
 | `pipelines-admin` | Work with all pipelines and credentials, but not with administration collections such as users or roles |
-| A custom role with **Can define pipelines** | Work with its own pipelines and credentials. It sees their state, but not Kestra's pages |
+| A custom role with **Can define pipelines** | Work with its own pipelines and credentials. It sees their state and, from 2.4, their runs, but not Kestra's pages |
 
 A pipeline can read every content collection, whatever its owner may read otherwise. Give the capability to people you trust with that data.
 
