@@ -11,6 +11,7 @@ import { commitTransaction } from '../../utilities/commitTransaction'
 import getCookieExpiration from '../../utilities/getCookieExpiration'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
+import { runAuthEventHooks } from '../runAuthEventHooks'
 import { authenticateLocalStrategy } from '../strategies/local/authenticate'
 import { generatePasswordSaltHash } from '../strategies/local/generatePasswordSaltHash'
 import { getFieldsToSign } from './getFieldsToSign'
@@ -125,6 +126,9 @@ async function resetPassword(args: Arguments): Promise<Result> {
       overrideAccess,
       req,
     })
+
+    await runAuthEventHooks({ collection: collectionConfig, event: 'passwordReset', req, user })
+
     return {
       token: collectionConfig.auth.removeTokenFromResponses ? undefined : token,
       user: fullUser,

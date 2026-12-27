@@ -5,6 +5,7 @@ import type { MzingaRequest } from '../../express/types'
 
 import { APIError } from '../../errors'
 import httpStatus from '../../utilities/httpStatus'
+import { runAuthEventHooks } from '../runAuthEventHooks'
 
 export type Arguments = {
   collection: Collection
@@ -51,6 +52,8 @@ async function logout(incomingArgs: Arguments): Promise<string> {
         res,
       })) || args
   }, Promise.resolve())
+
+  await runAuthEventHooks({ collection: collectionConfig, event: 'logout', req, user })
 
   res.clearCookie(`${config.cookiePrefix}-token`, cookieOptions)
 

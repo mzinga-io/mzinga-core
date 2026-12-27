@@ -63,3 +63,6 @@ export const startMockIdP = async (): Promise<MockIdP> => {
     userinfo,
   }
 }
+
+/** Filled by the `afterAuthEvent` hook in config.ts. */
+export const authEvents: Record<string, any>[] = []

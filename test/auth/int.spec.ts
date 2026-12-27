@@ -10,7 +10,7 @@ import payload from '../../packages/mzinga/src'
 import configPromise from '../auth/config'
 import { devUser } from '../credentials'
 import { initPayloadTest } from '../helpers/configHelpers'
-import { apiKeysSlug, namedSaveToJWTValue, saveToJWTKey, slug } from './shared'
+import { apiKeysSlug, authEvents, namedSaveToJWTValue, saveToJWTKey, slug } from './shared'
 
 let apiUrl
 let client: GraphQLClient
@@ -621,6 +621,85 @@ describe('Auth', () => {
             expect(await attempts()).toBe(0)
           }
         })
+      })
+    })
+
+    describe('afterAuthEvent hook', () => {
+      const account = 'events@example.test'
+      let id
+      const post = (path: string, body: unknown, extra = {}) =>
+        fetch(`${apiUrl}/${slug}/${path}`, {
+          body: JSON.stringify(body),
+          headers: { ...headers, ...extra },
+          method: 'post',
+        })
+      const known = (event: string, more = {}) => ({
+        caller: undefined,
+        event,
+        method: 'password',
+        reason: undefined,
+        user: { id, collection: slug, email: account },
+        ...more,
+      })
+
+      beforeAll(async () => {
+        ;({ id } = await payload.create({
+          collection: slug,
+          data: { email: account, password },
+        }))
+      })
+      beforeEach(() => {
+        authEvents.length = 0
+      })
+
+      it('reports logins and logouts', async () => {
+        const { token } = await (await post('login', { email: account, password })).json()
+        expect(authEvents).toEqual([known('login', { caller: id })])
+        await post('logout', {}, { Authorization: `JWT ${token}` })
+        expect(authEvents[1]).toEqual(known('logout', { caller: id }))
+      })
+
+      it('reports refused logins with the reason, and never with secrets', async () => {
+        expect((await post('login', { email: 'nobody@example.test', password })).status).toBe(401)
+        expect(authEvents).toEqual([
+          known('loginFailed', { reason: 'unknown-account', user: null }),
+        ])
+        for (let i = 0; i < 3; i += 1) await post('login', { email: account, password: 'wrong' })
+        expect(authEvents.slice(1)).toEqual([
+          known('loginFailed', { reason: 'wrong-password' }),
+          known('loginFailed', { reason: 'wrong-password' }),
+          known('loginFailed', { reason: 'locked' }),
+        ])
+      })
+
+      it('reports an unlocked account', async () => {
+        await payload.unlock({ collection: slug, data: { email: account }, overrideAccess: true })
+        expect(authEvents).toEqual([known('accountUnlocked')])
+      })
+
+      it('reports a password reset', async () => {
+        const token = await payload.forgotPassword({
+          collection: slug,
+          data: { email: account },
+          disableEmail: true,
+        })
+        await payload.resetPassword({
+          collection: slug,
+          data: { password, token },
+          overrideAccess: true,
+        })
+        expect(authEvents).toEqual([known('passwordResetRequested'), known('passwordReset')])
+      })
+
+      it('answers a refused login as such when a hook fails', async () => {
+        await expect(
+          payload.login({
+            collection: slug,
+            context: { failAuthEventHook: true },
+            data: { email: 'nobody@example.test', password },
+          }),
+        ).rejects.toThrow('The email or password provided is incorrect.')
+        expect(authEvents).toHaveLength(1)
       })
     })
 

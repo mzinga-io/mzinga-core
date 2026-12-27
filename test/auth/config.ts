@@ -3,7 +3,7 @@ import { randomUUID as uuid } from 'crypto'
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults'
 import { devUser } from '../credentials'
 import { AuthDebug } from './AuthDebug'
-import { apiKeysSlug, namedSaveToJWTValue, saveToJWTKey, slug } from './shared'
+import { apiKeysSlug, authEvents, namedSaveToJWTValue, saveToJWTKey, slug } from './shared'
 
 export default buildConfigWithDefaults({
   admin: {
@@ -17,6 +17,14 @@ export default buildConfigWithDefaults({
   collections: [
     {
       slug,
+      hooks: {
+        afterAuthEvent: [
+          ({ event, method, reason, req, user }) => {
+            authEvents.push({ caller: req.user?.id, event, method, reason, user })
+            if (req.context?.failAuthEventHook) throw new Error('hook failed')
+          },
+        ],
+      },
       auth: {
         tokenExpiration: 7200, // 2 hours
         verify: false,

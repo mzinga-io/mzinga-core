@@ -17,6 +17,7 @@ import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import sanitizeInternalFields from '../../utilities/sanitizeInternalFields'
 import isLocked from '../isLocked'
+import { runAuthEventHooks } from '../runAuthEventHooks'
 import { authenticateLocalStrategy } from '../strategies/local/authenticate'
 import { incrementLoginAttempts } from '../strategies/local/incrementLoginAttempts'
 import { resetLoginAttempts } from '../strategies/local/resetLoginAttempts'
@@ -47,6 +48,7 @@ async function login<TSlug extends keyof TypedCollections>(
   let args = incomingArgs
 
   let shouldCommit: TransactionToken | false = false
+  let failure: undefined | { reason: string; user?: any }
   try {
     shouldCommit = await initTransaction(args.req)
 
@@ -104,10 +106,12 @@ async function login<TSlug extends keyof TypedCollections>(
     })
 
     if (!user || (args.collection.config.auth.verify && user._verified === false)) {
+      failure = { reason: user ? 'unverified' : 'unknown-account', user }
       throw new AuthenticationError(req.t)
     }
 
     if (user && isLocked(new Date(user.lockUntil).getTime())) {
+      failure = { reason: 'locked', user }
       throw new LockedAuth(req.t)
     }
 
@@ -118,6 +122,7 @@ async function login<TSlug extends keyof TypedCollections>(
     const maxLoginAttemptsEnabled = args.collection.config.auth.maxLoginAttempts > 0
 
     if (!authResult) {
+      failure = { reason: 'wrong-password', user }
       if (maxLoginAttemptsEnabled) {
         await incrementLoginAttempts({
           collection: collectionConfig,
@@ -201,6 +206,12 @@ async function login<TSlug extends keyof TypedCollections>(
     }, Promise.resolve())
 
     // /////////////////////////////////////
+    // afterAuthEvent - Collection
+    // /////////////////////////////////////
+
+    await runAuthEventHooks({ collection: collectionConfig, event: 'login', req, user })
+
+    // /////////////////////////////////////
     // afterRead - Fields
     // /////////////////////////////////////
 
@@ -278,6 +289,24 @@ async function login<TSlug extends keyof TypedCollections>(
     return result
   } catch (error: unknown) {
     await killTransaction(args.req, shouldCommit, error)
+    if (failure) {
+      // After the rollback, so that what a hook writes stays. The caller gets the login error
+      // whatever happens in a hook.
+      try {
+        await runAuthEventHooks({
+          collection: args.collection.config,
+          event: 'loginFailed',
+          reason: failure.reason,
+          req: args.req,
+          user: failure.user,
+        })
+      } catch (hookError: unknown) {
+        args.req.payload.logger.error({
+          err: hookError,
+          msg: 'An afterAuthEvent hook failed after a failed login',
+        })
+      }
+    }
     throw error
   } finally {
     if (shouldCommit) await commitTransaction(args.req, shouldCommit)
