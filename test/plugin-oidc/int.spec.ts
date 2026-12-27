@@ -2,7 +2,12 @@ import type { MockIdP } from './shared'
 
 import payload from '../../packages/mzinga/src'
 import { initPayloadTest } from '../helpers/configHelpers'
-import { audience, knownClientID, postsSlug, startMockIdP, usersSlug } from './shared'
+import {
+  createLoginTransaction,
+  serializeLoginTransaction,
+} from '../../packages/plugin-oidc/src/loginTransaction'
+import { OIDCRoutes } from '../../packages/plugin-oidc/src/routes'
+import { audience, authEvents, knownClientID, postsSlug, startMockIdP, usersSlug } from './shared'
 
 let apiUrl: string
 let idp: MockIdP
@@ -112,6 +117,66 @@ describe('@mzinga/plugin-oidc with the Mzinga auth chain', () => {
       })
       const { body } = await me({ Cookie: 'idp_token=cookie-access-token' })
       expect(body.user).toMatchObject({ email: 'cookie@example.test', roles: ['admin'] })
+    })
+  })
+
+  describe('the login callback', () => {
+    const originalFetch = global.fetch
+    afterEach(() => {
+      global.fetch = originalFetch
+    })
+
+    const callback = async (accessToken: string) => {
+      const routes: Record<string, any> = {}
+      const secret = 'callback-secret'
+      OIDCRoutes({ get: (path, handler) => (routes[path] = handler) } as any, undefined, {
+        clientID: 'int-client',
+        secret,
+        tokenEndpoint: 'http://token.example.test/token',
+      })
+      global.fetch = ((url, init) =>
+        String(url).startsWith('http://token.example.test')
+          ? Promise.resolve(new Response(JSON.stringify({ access_token: accessToken })))
+          : originalFetch(url, init)) as any
+      const tx = createLoginTransaction('/admin')
+      const res: any = {}
+      for (const name of ['clearCookie', 'cookie', 'send', 'set', 'status', 'type'])
+        res[name] = () => res
+      res.redirect = (_, location) => (res.location = location)
+      const req: any = {
+        cookies: { idp_token_tx: serializeLoginTransaction(tx, secret) },
+        query: { code: 'code', state: tx.state },
+      }
+      authEvents.length = 0
+      await routes['/oauth/oidc/callback'](req, res)
+      expect(req.user).toBeUndefined()
+      return res.location
+    }
+
+    it('reports the login to the afterAuthEvent hooks, once', async () => {
+      idp.userinfo.set('callback-token', {
+        email: 'callback@example.test',
+        email_verified: true,
+        realm_access: { roles: ['editor'] },
+        sub: 'callback-user',
+      })
+      expect(await callback('callback-token')).toBe('/admin')
+      const login = {
+        caller: 'callback@example.test',
+        event: 'login',
+        method: 'oidc',
+        reason: undefined,
+        user: 'callback@example.test',
+      }
+      expect(authEvents).toEqual([login])
+      // Later requests of the session aren't logins.
+      await me({ Cookie: 'idp_token=callback-token' })
+      expect(authEvents).toEqual([login])
+    })
+
+    it('completes the login when the provider refuses the token afterwards', async () => {
+      expect(await callback('unknown-token')).toBe('/admin')
+      expect(authEvents).toEqual([])
     })
   })
 

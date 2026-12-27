@@ -214,6 +214,32 @@ export type AfterRefreshHook<T extends TypeWithID = any> = (args: {
   token: string
 }) => any
 
+/** What happened to an account. */
+export type AuthEvent =
+  | 'accountUnlocked'
+  | 'login'
+  | 'loginFailed'
+  | 'logout'
+  | 'passwordReset'
+  | 'passwordResetRequested'
+
+export type AuthEventUser = { collection: string; email?: string; id: number | string }
+
+export type AfterAuthEventHook = (args: {
+  /** The collection which this hook is being run on */
+  collection: SanitizedCollectionConfig
+  context: RequestContext
+  event: AuthEvent
+  /** How the user signs in: `password`, or the name of a strategy such as `oidc` */
+  method: string
+  /** Only for `loginFailed`, for example `wrong-password`, `unknown-account` or `locked` */
+  reason?: string
+  /** `req.user` is the caller, who may be someone else than `user`, or nobody */
+  req: MzingaRequest
+  /** The account; null when no account matches */
+  user: AuthEventUser | null
+}) => Promise<void> | void
+
 export type AfterForgotPasswordHook = (args: {
   args?: any
   /** The collection which this hook is being run on */
@@ -416,6 +442,7 @@ export type CollectionConfig = {
    * Hooks to modify Mzinga functionality
    */
   hooks?: {
+    afterAuthEvent?: AfterAuthEventHook[]
     afterChange?: AfterChangeHook[]
     afterDelete?: AfterDeleteHook[]
     afterError?: AfterErrorHook

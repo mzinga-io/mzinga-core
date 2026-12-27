@@ -9,6 +9,7 @@ import { APIError } from '../../errors'
 import { commitTransaction } from '../../utilities/commitTransaction'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
+import { runAuthEventHooks } from '../runAuthEventHooks'
 
 export type Arguments = {
   collection: Collection
@@ -146,6 +147,17 @@ async function forgotPassword(incomingArgs: Arguments): Promise<null | string> {
       await priorHook
       await hook({ args, collection: args.collection?.config, context: req.context })
     }, Promise.resolve())
+
+    // /////////////////////////////////////
+    // afterAuthEvent - Collection
+    // /////////////////////////////////////
+
+    await runAuthEventHooks({
+      collection: collectionConfig,
+      event: 'passwordResetRequested',
+      req,
+      user,
+    })
 
     // /////////////////////////////////////
     // afterOperation - Collection

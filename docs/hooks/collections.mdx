@@ -26,6 +26,7 @@ Additionally, `auth`-enabled collections feature the following hooks:
 - [afterRefresh](#afterrefresh)
 - [afterMe](#afterme)
 - [afterForgotPassword](#afterforgotpassword)
+- [afterAuthEvent](#afterauthevent)
 - [refresh](#refresh)
 - [me](#me)
 
@@ -61,6 +62,7 @@ export const ExampleHooks: CollectionConfig = {
     afterRefresh: [(args) => {...}],
     afterMe: [(args) => {...}],
     afterForgotPassword: [(args) => {...}],
+    afterAuthEvent: [(args) => {...}],
     refresh: [(args) => {...}],
     me: [(args) => {...}],
   },
@@ -302,6 +304,35 @@ const afterForgotPasswordHook: CollectionAfterForgotPasswordHook = async ({
   collection, // The collection which this hook is being run on
 }) => {...}
 ```
+
+### afterAuthEvent
+
+For auth-enabled Collections, this hook runs after each of these events, for example to keep a record of them. Returned values are discarded.
+
+| Event | When |
+|---|---|
+| `login` | A user logged in, with a password or through single sign-on |
+| `loginFailed` | A login was refused; `reason` says why |
+| `logout` | A user logged out |
+| `passwordResetRequested` | Someone asked for a link to set a new password |
+| `passwordReset` | A new password was set with that link |
+| `accountUnlocked` | An account locked after too many failed logins was unlocked |
+
+```ts
+import type { CollectionAfterAuthEventHook } from 'mzinga/types'
+
+const afterAuthEventHook: CollectionAfterAuthEventHook = async ({
+  event, // the event, see above
+  user, // id, email and collection of the account; null when no account matches
+  method, // `password`, or the name of a strategy such as `oidc`
+  reason, // only for `loginFailed`: `wrong-password`, `unknown-account`, `locked`, `unverified` or `not-allowed`
+  req, // full express request; `req.user` is the caller
+  context,
+  collection, // The collection which this hook is being run on
+}) => {...}
+```
+
+An error thrown in this hook stops the operation, except after a failed login or a login through single sign-on, where it is only logged.
 
 ### refresh
 

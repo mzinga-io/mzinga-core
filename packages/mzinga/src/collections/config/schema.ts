@@ -126,6 +126,7 @@ const collectionSchema = joi.object().keys({
     joi.boolean(),
   ),
   hooks: joi.object({
+    afterAuthEvent: joi.array().items(joi.func()),
     afterChange: joi.array().items(joi.func()),
     afterDelete: joi.array().items(joi.func()),
     afterError: joi.func(),

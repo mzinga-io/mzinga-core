@@ -7,6 +7,7 @@ import { commitTransaction } from '../../utilities/commitTransaction'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
 import executeAccess from '../executeAccess'
+import { runAuthEventHooks } from '../runAuthEventHooks'
 import { resetLoginAttempts } from '../strategies/local/resetLoginAttempts'
 
 export type Args = {
@@ -54,7 +55,7 @@ async function unlock(args: Args): Promise<boolean> {
       throw new APIError('Missing email.')
     }
 
-    const user = await req.payload.db.findOne({
+    const user = await req.payload.db.findOne<any>({
       collection: collectionConfig.slug,
       locale,
       req,
@@ -70,6 +71,7 @@ async function unlock(args: Args): Promise<boolean> {
         payload: req.payload,
         req,
       })
+      await runAuthEventHooks({ collection: collectionConfig, event: 'accountUnlocked', req, user })
       result = true
     } else {
       result = null

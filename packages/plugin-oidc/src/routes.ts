@@ -1,6 +1,7 @@
 import type { CookieOptions, Express, Request, Response } from 'express'
 
 import payload from 'mzinga'
+import { runAuthEventHooks } from 'mzinga/dist/auth/runAuthEventHooks'
 import { readEnv } from 'mzinga/dist/utilities/env'
 import { pino } from 'pino'
 
@@ -58,6 +59,39 @@ export const loginScope = (settings: Pick<OIDCSettings, 'organizationId' | 'scop
   ]
     .filter(Boolean)
     .join(' ')
+
+/**
+ * Tells the `afterAuthEvent` hooks who logged in. The user is looked up as on the next
+ * request, which would create or update it anyway. Nothing here can stop a login.
+ */
+const reportLogin = async (
+  req: Request,
+  token: string,
+  logger: { error: (message: string) => void },
+): Promise<void> => {
+  try {
+    const collection = payload?.collections?.[payload.config?.admin?.user]?.config
+    if (!collection?.hooks?.afterAuthEvent?.length) return
+    const entry = (collection.auth?.strategies || []).find(({ name }) => name === 'oidc')
+    const strategy: any =
+      typeof entry?.strategy === 'function' ? entry.strategy(payload) : entry?.strategy
+    const user = await strategy?.userForToken?.(token)
+    // undefined: the provider didn't answer, so nobody is logged in yet
+    if (user === undefined) return
+    // Its own request object: the user must not end up on the Express request.
+    const hookReq = Object.assign(Object.create(req), { context: {}, payload, user })
+    await runAuthEventHooks({
+      collection,
+      event: user ? 'login' : 'loginFailed',
+      method: 'oidc',
+      ...(user ? {} : { reason: 'not-allowed' }),
+      req: hookReq,
+      user,
+    })
+  } catch (err) {
+    logger.error(`The login could not be reported: ${forLog(err?.message || err)}`)
+  }
+}
 
 /**
  * Mounts the login route (`<redirect URI>/../login`) and the callback route
@@ -205,6 +239,7 @@ export const OIDCRoutes = (
     const maxAge = Number(json.expires_in) > 0 ? Number(json.expires_in) * 1000 : undefined
     logger.debug(`Setting "${cookieName}" cookie (maxAge: ${maxAge}, domain: ${cookieBase.domain})`)
     res.cookie(cookieName, json.access_token, { ...cookieBase, maxAge })
+    await reportLogin(req, json.access_token, logger)
     res.set('Cache-Control', 'no-store')
     res.redirect(302, tx.returnTo)
   })

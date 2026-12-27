@@ -141,13 +141,26 @@ export class OIDCStrategy extends Strategy {
       this.fail()
       return
     }
+    const user = await this.userForToken(idpToken)
+    if (user === undefined) {
+      this.fail()
+      return
+    }
+    this.success(user)
+  }
+
+  /**
+   * The Mzinga user of an access token, created or updated from the userinfo response.
+   * `undefined` when the provider can't be asked or refuses the token, `null` when the
+   * provider knows the user but Mzinga doesn't let them in.
+   */
+  async userForToken(idpToken: string): Promise<any> {
     const settings = await withDiscovery(this.settings)
     if (!settings.userInfoEndpoint) {
       this.logger.warn(
         'No userinfo endpoint configured (MZINGA_PUBLIC_OIDC_USER_INFO or MZINGA_PUBLIC_OIDC_ISSUER)',
       )
-      this.fail()
-      return
+      return undefined
     }
     const response = await fetch(settings.userInfoEndpoint, {
       headers: { Authorization: `Bearer ${idpToken}` },
@@ -156,16 +169,10 @@ export class OIDCStrategy extends Strategy {
       this.logger.info(
         `The userinfo endpoint answered ${response.status}: the session cookie is ignored`,
       )
-      this.fail()
-      return
+      return undefined
     }
     const claims = await this.withRolesFromAccessToken(idpToken, await response.json())
-    const user = await this.sync.resolveUser(claims)
-    if (!user) {
-      this.success(null)
-      return
-    }
-    this.success(user)
+    return (await this.sync.resolveUser(claims)) || null
   }
 
   /**
