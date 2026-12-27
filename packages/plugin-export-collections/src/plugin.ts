@@ -37,7 +37,10 @@ export const exportCollectionsPlugin = (
         ...collection.admin,
         components: {
           ...collection.admin?.components,
-          [componentPlacement]: [ExportListButtons],
+          [componentPlacement]: [
+            ...(collection.admin?.components?.[componentPlacement] || []),
+            ExportListButtons,
+          ],
         },
       },
       endpoints: (collection.endpoints || []).concat([

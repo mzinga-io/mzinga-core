@@ -63,4 +63,16 @@ describe('exportCollectionsPlugin', () => {
     const hook = exportCollectionsPlugin({ disabledCollections: ['books'] }).collection
     expect(hook({ slug: 'books', fields: [] }, {} as Config).endpoints).toBeUndefined()
   })
+
+  it('keeps the components a collection already has there', () => {
+    const Own = () => null
+    const config = exportCollectionsPlugin()({
+      collections: [
+        { slug: 'posts', admin: { components: { BeforeListTable: [Own] } }, fields: [] },
+      ],
+    } as any) as any
+    const { BeforeListTable } = config.collections[0].admin.components
+    expect(BeforeListTable).toHaveLength(2)
+    expect(BeforeListTable[0]).toBe(Own)
+  })
 })
