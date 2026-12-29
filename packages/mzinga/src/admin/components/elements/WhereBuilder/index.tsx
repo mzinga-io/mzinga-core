@@ -1,10 +1,9 @@
 import queryString from 'qs'
-import React, { useReducer, useState } from 'react'
+import React, { useEffect, useReducer, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import type { Field } from '../../../../exports/types'
-import type { Where } from '../../../../types'
 import type { Props } from './types'
 
 import { tabHasName } from '../../../../exports/types'
@@ -17,10 +16,10 @@ import Button from '../Button'
 import { combineLabel } from '../FieldSelect'
 import Condition from './Condition'
 import fieldTypes from './field-types'
+import { readFilters, withoutEmptyValues, writeFilters } from './filtersInAddress'
 import './index.scss'
 import reducer from './reducer'
-import { transformWhereQuery } from './transformWhereQuery'
-import validateWhereQuery from './validateWhereQuery'
+
 const baseClass = 'where-builder'
 
 export type ReduceClientFieldsArgs = {
@@ -147,6 +146,12 @@ const reduceFields = (fields, i18n, labelPrefix, pathPrefix) =>
     return reduced
   }, [])
 
+/** As it would be in the URL, to compare. */
+const serialize = ({ conditions, kept }: ReturnType<typeof readFilters>): string =>
+  queryString.stringify({
+    where: writeFilters({ conditions: withoutEmptyValues(conditions), kept }),
+  })
+
 /**
  * The WhereBuilder component is used to render the filter controls for a collection's list view.
  * It is part of the {@link ListControls} component which is used to render the controls (search, filter, where).
@@ -166,101 +171,62 @@ const WhereBuilder: React.FC<Props> = (props) => {
   // This handles initializing the where conditions from the search query (URL). That way, if you pass in
   // query params to the URL, the where conditions will be initialized from those and displayed in the UI.
   // Example: /admin/collections/posts?where[or][0][and][0][text][equals]=example%20post
-  const [conditions, dispatchConditions] = useReducer(reducer, params.where, (whereFromSearch) => {
-    if (modifySearchQuery && whereFromSearch) {
-      if (validateWhereQuery(whereFromSearch)) {
-        return whereFromSearch.or
-      }
+  // What can't be displayed is kept, and stays in the URL when a filter is added.
+  const [initial] = useState(() => readFilters(modifySearchQuery ? params.where : undefined))
+  const [conditions, dispatchConditions] = useReducer(reducer, initial.conditions)
+  const [kept, setKept] = useState(initial.kept)
+  const lastWritten = useRef<string>(undefined)
+  // The inputs hold their own value: a new key makes them start again from the filters.
+  const [timesReplaced, setTimesReplaced] = useState(0)
 
-      // Transform the where query to be in the right format. This will transform something simple like [text][equals]=example%20post to the right format
-      const transformedWhere = transformWhereQuery(whereFromSearch)
+  const query = serialize({ conditions, kept })
+  const queryInAddress = modifySearchQuery ? serialize(readFilters(params.where)) : ''
 
-      if (validateWhereQuery(transformedWhere)) {
-        return transformedWhere.or
-      }
-
-      console.warn('Invalid where query in URL. Ignoring.')
+  // Something else changed the filters in the URL, for example a link or a component above the list.
+  useEffect(() => {
+    if (!modifySearchQuery || queryInAddress === query || queryInAddress === lastWritten.current) {
+      return
     }
-    return []
-  })
+    const filters = readFilters(params.where)
+    lastWritten.current = undefined
+    setTimesReplaced((times) => times + 1)
+    setKept(filters.kept)
+    dispatchConditions({ type: 'set', conditions: filters.conditions })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryInAddress])
 
   const [reducedFields] = useState(() => reduceFields(collection.fields, i18n, null, null))
 
   // This handles updating the search query (URL) when the where conditions change
   useThrottledEffect(
     () => {
+      if (handleChange) handleChange(writeFilters({ conditions, kept }) || {})
+      if (!modifySearchQuery) return
+
       const currentParams = queryString.parse(window.location.search, {
         depth: 10,
         ignoreQueryPrefix: true,
-      }) as { where: Where }
+      })
+      // Nothing changed: keep the URL, and the page in it, as they are.
+      if (serialize(readFilters(currentParams.where)) === query) return
 
-      const paramsToKeep =
-        typeof currentParams?.where === 'object' && 'or' in currentParams.where
-          ? currentParams.where.or.reduce((keptParams, param) => {
-              const newParam = { ...param }
-              if (param.and) {
-                delete newParam.and
-              }
-              return [...keptParams, newParam]
-            }, [])
-          : []
-
-      const hasNewWhereConditions = conditions.length > 0
-
-      const newWhereQuery = {
-        ...(typeof currentParams?.where === 'object' &&
-        (validateWhereQuery(currentParams?.where) || !hasNewWhereConditions)
-          ? currentParams.where
-          : {}),
-        or: [...conditions, ...paramsToKeep],
-      }
-
-      const reducedQuery = {
-        or: newWhereQuery.or.map((orCondition) => {
-          const andConditions = (orCondition.and || []).map((andCondition) => {
-            const reducedCondition = {}
-            Object.entries(andCondition).forEach(([fieldName, fieldValue]) => {
-              Object.entries(fieldValue).forEach(([operatorKey, operatorValue]) => {
-                reducedCondition[fieldName] = {}
-                reducedCondition[fieldName][operatorKey] = !operatorValue
-                  ? undefined
-                  : operatorValue
-              })
-            })
-            return reducedCondition
-          })
-          return {
-            and: andConditions,
-          }
-        }),
-      }
-
-      if (handleChange) handleChange(newWhereQuery as Where)
-
-      const hasExistingConditions =
-        typeof currentParams?.where === 'object' && 'or' in currentParams.where
-
-      if (
-        modifySearchQuery &&
-        ((hasExistingConditions && !hasNewWhereConditions) || hasNewWhereConditions)
-      ) {
-        void navigate(
-          {
-            search: queryString.stringify(
-              {
-                ...currentParams,
-                page: 1,
-                where: reducedQuery,
-              },
-              { addQueryPrefix: true },
-            ),
-          },
-          { replace: true },
-        )
-      }
+      lastWritten.current = query
+      void navigate(
+        {
+          search: queryString.stringify(
+            {
+              ...currentParams,
+              page: 1,
+              where: writeFilters({ conditions: withoutEmptyValues(conditions), kept }),
+            },
+            { addQueryPrefix: true },
+          ),
+        },
+        { replace: true },
+      )
     },
     500,
-    [conditions, modifySearchQuery, handleChange],
+    [conditions, kept, modifySearchQuery, handleChange],
   )
 
   return (
@@ -289,7 +255,7 @@ const WhereBuilder: React.FC<Props> = (props) => {
                             andIndex={andIndex}
                             dispatch={dispatchConditions}
                             fields={reducedFields}
-                            key={`${fieldName}-${operator}-${andIndex}-${orIndex}`}
+                            key={`${fieldName}-${operator}-${andIndex}-${orIndex}-${timesReplaced}`}
                             orIndex={orIndex}
                             value={condition}
                           />
