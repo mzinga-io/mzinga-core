@@ -1045,6 +1045,47 @@ describe('collections-rest', () => {
           expect(result.docs).toHaveLength(expectedDocs.length)
           expect(result.docs).toEqual(expect.arrayContaining(expectedDocs))
         })
+
+        it('several operators on one field', async () => {
+          const post3 = await createPost({ number: 3 })
+          const between = await client.find<Post>({
+            query: { number: { greater_than: 1, less_than: 3 } },
+          })
+          expect(between.result.docs).toEqual([post2])
+
+          const without = await client.find<Post>({
+            query: { number: { greater_than_equal: 2, not_equals: 2 } },
+          })
+          expect(without.result.docs).toEqual([post3])
+        })
+      })
+
+      it('a relationship next to "or", and two "or"-like conditions', async () => {
+        const one = await payload.create({ collection: relationSlug, data: { name: 'one' } })
+        const two = await payload.create({ collection: relationSlug, data: { name: 'two' } })
+        const mine = await createPost({ title: 'a', relationField: one.id })
+        await createPost({ title: 'a', relationField: two.id })
+        await createPost({ title: 'c', relationField: one.id })
+        const or = [{ title: { equals: 'a' } }, { title: { equals: 'b' } }]
+
+        for (const query of [
+          { or, relationField: { equals: one.id } },
+          { relationField: { equals: one.id }, or },
+          { relationField: { equals: one.id, not_equals: two.id }, or },
+        ]) {
+          const { result } = await client.find<Post>({ query })
+          expect(result.docs.map(({ id }) => id)).toEqual([mine.id])
+        }
+      })
+
+      it('"like" next to "and"', async () => {
+        const mine = await createPost({ title: 'red blue', number: 5 })
+        await createPost({ title: 'red blue', number: 6 })
+        await createPost({ title: 'red', number: 5 })
+        const { result } = await client.find<Post>({
+          query: { title: { like: 'blue red' }, and: [{ number: { equals: 5 } }] },
+        })
+        expect(result.docs.map(({ id }) => id)).toEqual([mine.id])
       })
 
       if (['mongoose'].includes(process.env.PAYLOAD_DATABASE)) {
