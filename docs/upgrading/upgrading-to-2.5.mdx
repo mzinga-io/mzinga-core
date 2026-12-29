@@ -1,0 +1,45 @@
+---
+title: Upgrading to Mzinga 2.5
+label: Upgrading to 2.5
+order: 15
+desc: What changes for stories, web sites and pipelines when you upgrade a Mzinga instance from 2.4 to 2.5.
+keywords: upgrade, mzinga 2.5, stories, languages, pipelines, breaking changes
+---
+
+Most instances only need the new chart version. Read this page if you publish **stories**, read them with `locale=all`, or use **pipelines** or **access rules**.
+
+**Back up the database first.** Mzinga changes the stories and their versions at the first start. To go back to 2.4 afterwards, restore the backup.
+
+## Stories
+
+### One list of blocks for all languages
+
+Until 2.4, each language of a story had its own list of blocks. From 2.5 all languages share one list, and only the texts in the blocks have languages.
+
+- **Reading in one language** (`?locale=it`) gives the same as before.
+- **Reading with `?locale=all`** changes: `body` is a list, and the texts in it are by language. Change the code that reads it.
+- **Stories with different blocks in each language** are worth a look after the upgrade. The old bodies stay in the database, in the collection `stories-before-2-5`.
+
+### Each language is published on its own
+
+- **A site shows a story only in its published languages.** Until 2.4, a story without Italian texts was in the Italian list too. From 2.5 it isn't in that list, and its Italian address answers `404`. Let your site show a page for that.
+- **Stories from before the upgrade** are published in every language in which they have a title.
+- **Scripts that publish** through the API publish only the language in `locale`. Add `publish=all` to publish every language with a title.
+
+Custom entities don't change, unless you [ask for it](../administration/publishing-languages.mdx#in-a-custom-entity).
+
+## Pipelines
+
+- **A pipeline isn't started by its own changes any more.** If one of yours relies on that, turn on **Also start on its own changes** in its trigger.
+- **The Kestra image** changes with this version. The chart brings the right one. If you set an image of your own, change it too.
+- **Preview is over:** pipelines are an official feature. They stay off until you turn them on.
+
+## Access rules and queries
+
+- **Filters are checked when a rule is saved.** A filter with an unknown operator or without one is refused, and the message says what to change.
+- **Rules from before the upgrade** aren't changed. If one has such a filter, Mzinga names the rule in a warning in the log. Open the rule and correct it, because that part of the filter has no effect.
+- **All conditions of a query count,** also two operators on one field, such as `greater_than` and `less_than`, and `like` next to `and`. A query or rule that is written this way can return fewer documents than before.
+
+## Help pages
+
+The backoffice now explains itself: a link above each list and at the top of each form in **Admin** opens a help page, with samples. See [help pages](../administration/overview.mdx#help-pages).
