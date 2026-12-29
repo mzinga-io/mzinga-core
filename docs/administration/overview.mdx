@@ -90,3 +90,11 @@ Without the Helm chart, set `AUDIT_LOG_STDOUT=true`. `"type": "mzinga.audit"` te
 Most changes apply on every instance without a restart. The few that need one (see [Custom entities](./custom-entities.mdx#changes-that-need-a-restart)) are listed on the dashboard, with a **Restart now** button. `POST /api/management/v1/instances/restart` does the same: it replaces the pods one at a time, so with two or more replicas there is no downtime. It needs Kubernetes and the Helm chart's restart permission (`restart.enabled`, on by default). Restarts are never automatic.
 
 The full list of settings for each feature is in the [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#readme).
+
+## Help pages
+
+From Mzinga 2.5, the backoffice has a help page for everything in **Admin**, for custom entities and for pipelines. The link is above each list and at the top of each form. The pages are in English and need no login.
+
+- **Custom entities:** the syntax of a definition, every type of field, and which changes need a restart.
+- **Access rules:** how to write a filter, with its effect on sample documents.
+- **Pipelines and credentials:** every option, how to sign in to each system step by step, and whole samples such as the automatic translation.
