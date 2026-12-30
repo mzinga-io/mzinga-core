@@ -90,13 +90,14 @@ async function forgotPassword(incomingArgs: Arguments): Promise<null | string> {
 
     if (!user) return null
 
-    user.resetPasswordToken = token
-    user.resetPasswordExpiration = new Date(expiration || Date.now() + 3600000).toISOString() // 1 hour
-
+    // Only the fields of the reset: `user` has the values as they are stored
     user = await payload.update({
       id: user.id,
       collection: collectionConfig.slug,
-      data: user,
+      data: {
+        resetPasswordExpiration: new Date(expiration || Date.now() + 3600000).toISOString(), // 1 hour
+        resetPasswordToken: token,
+      },
       req,
     })
 
