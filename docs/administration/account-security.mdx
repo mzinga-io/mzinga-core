@@ -2,15 +2,16 @@
 title: Account security
 label: Account security
 order: 14
-desc: Protect the accounts of a Mzinga instance with a second step at login, expiry dates, a page of sessions and privileged identity management.
-keywords: security, MFA, 2FA, two-factor, second step, authenticator app, TOTP, sessions, expiry date, privileged identity management, PIM, administration, mzinga-apps
+desc: Protect the accounts of a Mzinga instance with a second step at login, password rules, expiry dates, a page of sessions and privileged identity management.
+keywords: security, MFA, 2FA, two-factor, second step, password rules, temporary password, authenticator app, TOTP, sessions, expiry date, privileged identity management, PIM, administration, mzinga-apps
 ---
 
-From Mzinga 2.6, four features protect the accounts of an instance:
+From Mzinga 2.6, these features protect the accounts of an instance:
 
 | Feature | What it does | After the upgrade |
 | --- | --- | --- |
 | [Second step at login](#second-step-at-login) | Asks for a code after the password | Each person can turn it on; an admin can require it for a role |
+| [Passwords](#passwords) | Rules for new passwords, and a new password at the next login | Rules on, for new passwords only |
 | [Accounts that expire](#accounts-that-expire) | Locks a user from a date and time on | No account has a date until an admin sets one |
 | [Sessions](#sessions) | Shows where a person is logged in, and ends it | Always on |
 | [Privileged identity management](#privileged-identity-management) | Asks for a code again for each administration change, and tells every administrator | Off |
