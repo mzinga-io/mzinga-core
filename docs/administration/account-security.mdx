@@ -16,6 +16,18 @@ From Mzinga 2.6, these features protect the accounts of an instance:
 | [Sessions](#sessions) | Shows where a person is logged in, and ends it | Always on |
 | [Privileged identity management](#privileged-identity-management) | Asks for a code again for each administration change, and tells every administrator | Off |
 
+## With single sign-on
+
+People who log in with an external provider, such as Zitadel, Keycloak or Entra ID, use the login of that provider. Some of these features then belong to the provider:
+
+| Feature | After a login with an external provider |
+| --- | --- |
+| Second step at login | The provider asks for it. Turn it on there |
+| Passwords | The rules of the provider count |
+| Accounts that expire | Works the same |
+| Sessions | Works the same, but the provider can let the person in again |
+| Privileged identity management | Works. The code for each change comes by email, so Mzinga needs a mail service |
+
 ## Second step at login
 
 People who log in with a password of Mzinga can add a code to it: from an **authenticator app** (Google Authenticator, Microsoft Authenticator or another one that knows [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238)), or **by email**. We recommend the app: an email to reset the password goes to the same mailbox, so codes by email protect less.
@@ -87,7 +99,7 @@ When it is on:
 
 Before you turn it on:
 
-- **Set up a mail service.** Without it nobody gets the emails, and administrators who log in with an external provider can't confirm a change, because their codes come by email.
+- **Set up a mail service.** Without it nobody gets the emails, and administrators who log in with an external provider can't confirm a change, because their codes come by email. This also counts where passwords of Mzinga are on next to the provider.
 - **Look for automations that administer.** API keys and AI assistants can't confirm, so they can't change users, roles, custom entities or the other things above any more, even with the role `admin`. This includes Terraform and scripts on the [management API](./overview.mdx#management-api). They still read, and work with content.
 - **Expect to wait between two changes.** A code works once, and an app shows a new one every 30 seconds. An import asks only once.
 
