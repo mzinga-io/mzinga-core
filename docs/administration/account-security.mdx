@@ -54,9 +54,11 @@ Good to know:
 
 For people who log in with a password of Mzinga. An external provider has its own rules.
 
-**What a new password needs:** 12 characters, with an uppercase letter, a lowercase letter and a number. Set other rules in the Helm chart with `passwordRules`, or with `PASSWORD_MIN_LENGTH` and `PASSWORD_REQUIRE`. Passwords from before go on working.
+**What a new password needs:** 12 characters, with an uppercase letter, a lowercase letter and a number, and not one of the last 12 passwords of the account. Set other rules in the Helm chart with `passwordRules`, or with `PASSWORD_MIN_LENGTH`, `PASSWORD_REQUIRE` and `PASSWORD_HISTORY`. The password that an account has at the upgrade goes on working.
 
 **A password for one login.** When you choose a password for somebody else, turn on **Must change the password at the next login** on the user. The login then asks for a new one, and you don't know the password that stays. Mzinga clears the setting by itself. Open sessions go on: [end them](#sessions) if somebody else may know the old password.
+
+**Passwords don't expire,** because regular changes lead to weaker ones: [NIST SP 800-63B, section 3.1.1.2](https://pages.nist.gov/800-63-4/sp800-63b.html#passwordver) says not to require them. When a policy of yours asks for it, set the days with `passwordRules.maxAgeDays` in the Helm chart, or with `PASSWORD_MAX_AGE_DAYS`. The login then asks for a new password, as above, and nobody is locked out. Scripts that log in with a password stop at that day: use an API client for them.
 
 A site with its own login form gets a `401` with `errors[0].data.newPassword`, and sends the login again with `newPassword`. See the [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#passwords).
 

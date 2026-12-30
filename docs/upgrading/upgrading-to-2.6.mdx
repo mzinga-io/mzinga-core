@@ -18,7 +18,7 @@ Most instances only need the new chart version. There is no data migration, nobo
 
 - **A logout ends the session.** Until 2.5 it only removed the cookie, and a copy of the token worked until it expired. A script that logs out and goes on with the same token gets no access any more.
 - **Starting a pipeline by hand needs the whole event.** `POST /api/pipelines/<id>/runs` answers `400` when the record is missing, for example `{"data":{"operation":"create","doc":{…}}}`. Until 2.5 the run started, and could send an empty record.
-- **New passwords have to keep rules:** 12 characters, with an uppercase letter, a lowercase letter and a number. Passwords from before go on working. Check scripts that create users, and `tenant.password` for a new installation. Other rules: [passwords](../administration/account-security.mdx#passwords).
+- **New passwords have to keep rules:** 12 characters, with an uppercase letter, a lowercase letter and a number, and not one of the last 12 passwords of the account. Passwords from before go on working. Check scripts that create users, and `tenant.password` for a new installation. Other rules: [passwords](../administration/account-security.mdx#passwords).
 - **An event subscription keeps its key** when an update doesn't send `key`. Until 2.5 it got a new random one.
 - **Queries on whether an ID exists work.** `where[id][exists]=true` found nothing until 2.5; now it finds every document. Check scripts that use it **to change or delete many documents**, because they now do so.
 
