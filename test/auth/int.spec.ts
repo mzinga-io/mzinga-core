@@ -644,6 +644,63 @@ describe('Auth', () => {
             expect(await attempts()).toBe(0)
           }
         })
+
+        describe('at the same moment', () => {
+          const post = (path: string, body: unknown) =>
+            fetch(`${apiUrl}/${slug}/${path}`, {
+              body: JSON.stringify(body),
+              headers: { 'Content-Type': 'application/json' },
+              method: 'post',
+            })
+          const together = async (count: number, tried: string) =>
+            (
+              await Promise.all(
+                Array.from({ length: count }, () =>
+                  post('login', { email: userEmail, password: tried }),
+                ),
+              )
+            ).map(({ status }) => status)
+          const stored = async () =>
+            (
+              await payload.find({
+                collection: slug,
+                showHiddenFields: true,
+                where: { email: { equals: userEmail } },
+              })
+            ).docs[0]
+          const store = async (data: Record<string, unknown>) =>
+            payload.update({ id: (await stored()).id, collection: slug, data })
+
+          it('should answer every login', async () => {
+            await store({ lockUntil: null, loginAttempts: 1 })
+            expect(await together(8, password)).toEqual(Array(8).fill(200))
+            expect((await stored()).loginAttempts).toBe(0)
+          })
+
+          it('should keep the number of attempts right', async () => {
+            await store({ lockUntil: null, loginAttempts: 0 })
+            const statuses = await together(8, 'bad')
+            // Those that arrive after the lock are refused as locked, and don't count
+            const counted = statuses.filter((status) => status === 401).length
+            expect(statuses.filter((status) => status >= 500)).toEqual([])
+            expect(counted).toBeGreaterThanOrEqual(2)
+
+            const { lockUntil, loginAttempts } = await stored()
+            expect(loginAttempts).toBeGreaterThanOrEqual(2)
+            expect(new Date(lockUntil as string).getTime()).toBeGreaterThan(Date.now())
+            expect((await together(1, password))[0]).not.toBe(200)
+          })
+
+          it('should start again after a lock that is over', async () => {
+            await store({ lockUntil: new Date(Date.now() - 1000), loginAttempts: 2 })
+            const statuses = await together(4, 'bad')
+            expect(statuses.filter((status) => status >= 500)).toEqual([])
+            expect(new Date((await stored()).lockUntil as string).getTime()).toBeGreaterThan(
+              Date.now(),
+            )
+            await store({ lockUntil: null, loginAttempts: 0 })
+          })
+        })
       })
     })
 
@@ -741,6 +798,35 @@ describe('Auth', () => {
       // expect(mailSpy).toHaveBeenCalled();
 
       expect(response.status).toBe(200)
+    })
+
+    it('should leave the other fields as they are on forgot-password', async () => {
+      const apiKey = uuid()
+      const account = await payload.create({
+        collection: slug,
+        data: { apiKey, email: 'key@example.test', enableAPIKey: true, password },
+      })
+      const me = async () =>
+        (
+          await fetch(`${apiUrl}/${slug}/me`, {
+            headers: { ...headers, Authorization: `${slug} API-Key ${apiKey}` },
+          })
+        ).json()
+      expect((await me()).user?.id).toBe(account.id)
+
+      const token = await payload.forgotPassword({
+        collection: slug,
+        data: { email: 'key@example.test' },
+        disableEmail: true,
+      })
+      expect((await me()).user?.id).toBe(account.id)
+
+      await payload.resetPassword({
+        collection: slug,
+        data: { password, token },
+        overrideAccess: true,
+      })
+      expect((await me()).user?.id).toBe(account.id)
     })
 
     it('should allow reset password', async () => {

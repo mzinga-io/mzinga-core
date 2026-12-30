@@ -123,6 +123,11 @@ async function login<TSlug extends keyof TypedCollections>(
 
     if (!authResult) {
       failure = { reason: 'wrong-password', user }
+
+      // First, so that the failed attempt is kept even though the login fails, and is counted on
+      // its own. The token is spent: the kill in `catch` and the commit in `finally` do nothing more.
+      if (shouldCommit) await commitTransaction(req, shouldCommit)
+
       if (maxLoginAttemptsEnabled) {
         await incrementLoginAttempts({
           collection: collectionConfig,
@@ -132,21 +137,10 @@ async function login<TSlug extends keyof TypedCollections>(
         })
       }
 
-      // Keep the failed attempt even though the login fails. The token is spent: the kill in
-      // `catch` and the commit in `finally` do nothing more.
-      if (shouldCommit) await commitTransaction(req, shouldCommit)
-
       throw new AuthenticationError(req.t)
     }
 
-    if (maxLoginAttemptsEnabled) {
-      await resetLoginAttempts({
-        collection: collectionConfig,
-        doc: user,
-        payload: req.payload,
-        req,
-      })
-    }
+    const account = user
 
     const fieldsToSign = getFieldsToSign({
       collectionConfig,
@@ -280,6 +274,31 @@ async function login<TSlug extends keyof TypedCollections>(
 
     if (collectionConfig.auth.removeTokenFromResponses) {
       delete result.token
+    }
+
+    // /////////////////////////////////////
+    // Start counting again
+    // /////////////////////////////////////
+
+    if (maxLoginAttemptsEnabled) {
+      // After the commit: several logins of one person at once would write the same record in
+      // their transactions, and only one of them could.
+      if (shouldCommit) await commitTransaction(req, shouldCommit)
+      try {
+        await resetLoginAttempts({
+          collection: collectionConfig,
+          doc: account,
+          payload: req.payload,
+          req,
+        })
+      } catch (resetError: unknown) {
+        // Still in a caller's transaction: that one can no longer be committed
+        if (req.transactionID) throw resetError
+        payload.logger.error({
+          err: resetError,
+          msg: 'The failed attempts were not set back to 0 after a login',
+        })
+      }
     }
 
     // /////////////////////////////////////
