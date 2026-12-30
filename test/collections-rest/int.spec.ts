@@ -841,6 +841,46 @@ describe('collections-rest', () => {
         expect(result.totalDocs).toEqual(1)
       })
 
+      it('exists - id', async () => {
+        const post = await createPost()
+        const { doc: custom } = await client.create({
+          data: { id: `exists-${randomBytes(6).toString('hex')}`, name: 'exists' },
+          slug: customIdSlug,
+        })
+        const { doc: numbered } = await client.create({
+          data: { id: Math.floor(Math.random() * 1_000_000), name: 'exists' },
+          slug: customIdNumberSlug,
+        })
+        for (const [collection, id] of [
+          [slug, post.id],
+          [customIdSlug, custom.id],
+          [customIdNumberSlug, numbered.id],
+        ] as const) {
+          const total = (await payload.find({ collection, limit: 1 })).totalDocs
+          const find = async (exists: unknown) =>
+            (
+              await client.find({
+                query: { and: [{ id: { exists } }, { id: { equals: id } }] } as any,
+                slug: collection,
+              })
+            ).result.totalDocs
+          // `true` in the address arrives as text, in the Local API as a boolean.
+          expect(await find(true)).toEqual(1)
+          expect(await find(false)).toEqual(0)
+          for (const [exists, expected] of [
+            [true, total],
+            [false, 0],
+          ] as const) {
+            const found = await payload.find({
+              collection,
+              limit: 1,
+              where: { id: { exists } },
+            })
+            expect(found.totalDocs).toEqual(expected)
+          }
+        }
+      })
+
       it('like', async () => {
         const post1 = await createPost({ title: 'prefix-value' })
 
