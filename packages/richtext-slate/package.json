@@ -27,10 +27,10 @@
   },
   "dependencies": {
     "@faceless-ui/modal": "3.0.2",
-    "i18next": "27.2.16",
+    "i18next": "27.2.17",
     "is-hotkey": "0.2.1",
-    "react-i18next": "18.0.4",
-    "slate": "0.148.3",
+    "react-i18next": "18.0.5",
+    "slate": "0.148.4",
     "slate-dom": "0.148.3",
     "slate-history": "0.148.1",
     "slate-hyperscript": "0.148.1",
