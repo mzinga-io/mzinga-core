@@ -56,7 +56,7 @@ For people who log in with a password of Mzinga. An external provider has its ow
 
 **What a new password needs:** 12 characters, with an uppercase letter, a lowercase letter and a number, and not one of the last 12 passwords of the account. Set other rules in the Helm chart with `passwordRules`, or with `PASSWORD_MIN_LENGTH`, `PASSWORD_REQUIRE` and `PASSWORD_HISTORY`. The password that an account has at the upgrade goes on working.
 
-**A password for one login.** When you choose a password for somebody else, turn on **Must change the password at the next login** on the user. The login then asks for a new one, and you don't know the password that stays. Mzinga clears the setting by itself. Open sessions go on: [end them](#sessions) if somebody else may know the old password.
+**A password for one login.** When you choose a password for somebody else, turn on **Must change the password at the next login** on the user. The login then asks for a new one, and you don't know the password that stays. Mzinga clears the setting by itself. The new password also ends the [sessions](#sessions) that are open (from 2.6.1).
 
 **Passwords don't expire,** because regular changes lead to weaker ones: [NIST SP 800-63B, section 3.1.1.2](https://pages.nist.gov/800-63-4/sp800-63b.html#passwordver) says not to require them. When a policy of yours asks for it, set the days with `passwordRules.maxAgeDays` in the Helm chart, or with `PASSWORD_MAX_AGE_DAYS`. The login then asks for a new password, as above, and nobody is locked out. Scripts that log in with a password stop at that day: use an API client for them.
 
@@ -77,7 +77,7 @@ An admin can set **Account expires** on a user, for example for a contractor. Fr
 
 - **An ended session is over with the next request,** on every instance. A logout ends the session, too.
 - **After the upgrade nobody has to log in again.** How an older login began isn't known.
-- **A new password doesn't end the other sessions.** End them on the page.
+- **A new password ends the other sessions** (from 2.6.1), whoever sets it. If you change your own password, the browser you do it in stays logged in. Connected assistants have to be connected again.
 - **API keys have no session.** Turn off the key, or give the account an expiry date.
 - **An external provider can let the person in again** after you ended a session. An expiry date prevents that.
 - **IP address and browser are personal data.** Mzinga keeps them until the session is over, and stores tokens only as hashes.
