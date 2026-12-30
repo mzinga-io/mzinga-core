@@ -41,6 +41,7 @@ export type HookOperationType =
   | 'login'
   | 'read'
   | 'refresh'
+  | 'restoreVersion'
   | 'update'
 
 type CreateOrUpdateOperation = Extract<HookOperationType, 'create' | 'update'>

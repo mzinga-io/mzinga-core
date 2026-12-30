@@ -237,6 +237,29 @@ describe('Auth', () => {
         expect(data.user.apiKey).toStrictEqual(apiKey)
       })
 
+      it('should give each login and each renewal a token of its own', async () => {
+        const login = async () => {
+          const response = await fetch(`${apiUrl}/${slug}/login`, {
+            body: JSON.stringify({ email, password }),
+            headers,
+            method: 'post',
+          })
+          return (await response.json()).token as string
+        }
+        const renew = async () => {
+          const response = await fetch(`${apiUrl}/${slug}/refresh-token`, {
+            headers: { Authorization: `JWT ${token}` },
+            method: 'post',
+          })
+          return (await response.json()).refreshedToken as string
+        }
+
+        const tokens = await Promise.all([login(), login(), login(), renew(), renew(), renew()])
+
+        expect(tokens.every(Boolean)).toBe(true)
+        expect(new Set(tokens).size).toBe(tokens.length)
+      })
+
       it('should refresh a token and reset its expiration', async () => {
         const response = await fetch(`${apiUrl}/${slug}/refresh-token`, {
           headers: {
