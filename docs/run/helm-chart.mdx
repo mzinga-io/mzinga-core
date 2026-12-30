@@ -89,6 +89,8 @@ The chart README covers, among others:
 - **Exposure and hostnames:** Ingress (default) or Gateway API routes, and the hostname of each workload.
 - **File storage:** local volume (default), Amazon S3, Azure Blob Storage or Google Cloud Storage, with workload identity.
 - **Access control and single sign-on:** roles, API keys, and login through Zitadel or another OpenID Connect provider.
+- **Account security** (with apps 2.6): `privilegedIdentityManagement.enabled: true` asks administrators for a code before each change. Off by default. See [Account security](../administration/account-security.mdx).
+- **AI assistants** (with apps 2.6): `mcp.enabled: true` lets [AI assistants](../administration/ai-assistants.mdx) work in the backoffice with a person's account. Off by default.
 - **Event delivery:** webhooks, event subscriptions and the outbox.
 - **Availability:** replicas and autoscaling per tier, disruption budgets and topology spread.
 - **Scheduled tasks:** where the scheduler loop runs.
