@@ -29,10 +29,10 @@ tenant:
 Then install the chart:
 
 ```bash
-helm install mzinga mzingaio/mzinga --version 2.6.0 -f values.yaml
+helm install mzinga mzingaio/mzinga --version 2.7.0 -f values.yaml
 ```
 
-Pin the chart version, as above: each chart version ships one mzinga-apps release (its `appVersion`). The two versions can differ: chart 2.6.0 ships mzinga-apps 2.5.0. Mzinga 2.0 released core, apps and the chart together as 2.0.0; chart 1.0.0 is the last 0.x chart renumbered.
+Pin the chart version, as above: each chart version ships one mzinga-apps release (its `appVersion`). The two versions can differ: chart 2.7.0 ships mzinga-apps 2.6.0. Mzinga 2.0 released core, apps and the chart together as 2.0.0; chart 1.0.0 is the last 0.x chart renumbered.
 
 To keep the credentials out of your values file, create a Kubernetes Secret yourself and set `credentials.existingSecret` instead (see "Credentials" in the chart README).
 
@@ -89,6 +89,9 @@ The chart README covers, among others:
 - **Exposure and hostnames:** Ingress (default) or Gateway API routes, and the hostname of each workload.
 - **File storage:** local volume (default), Amazon S3, Azure Blob Storage or Google Cloud Storage, with workload identity.
 - **Access control and single sign-on:** roles, API keys, and login through Zitadel or another OpenID Connect provider.
+- **Account security** (with apps 2.6): `privilegedIdentityManagement.enabled: true` asks administrators for a code before each change. Off by default. See [Account security](../administration/account-security.mdx).
+- **Passwords** (with apps 2.6): `passwordRules` sets the length and what a new password needs; without it 12 characters, with an uppercase letter, a lowercase letter and a number, and not one of the last 12 passwords. Passwords don't expire unless you set `maxAgeDays`. On a new installation `tenant.password` has to keep the rules, too. See [Passwords](../administration/account-security.mdx#passwords).
+- **AI assistants** (with apps 2.6): `mcp.enabled: true` lets [AI assistants](../administration/ai-assistants.mdx) work in the backoffice with a person's account. Off by default.
 - **Event delivery:** webhooks, event subscriptions and the outbox.
 - **Availability:** replicas and autoscaling per tier, disruption budgets and topology spread.
 - **Scheduled tasks:** where the scheduler loop runs.

@@ -42,6 +42,12 @@ Every change to your data can be published as an event, so other systems react a
 
 In Mzinga Apps, admins add their own collections ([custom entities](../administration/custom-entities.mdx)), event subscriptions, roles, API clients and access rules while the instance runs, from the backoffice or the [management API](../administration/overview.mdx#management-api). Most changes apply within seconds on every instance, without a release or a restart, and every change is recorded in an audit log.
 
+From Mzinga 2.6, an [AI assistant](../administration/ai-assistants.mdx) such as Claude or ChatGPT can do this work too, with a person's own account and never with more rights.
+
+## Protected accounts
+
+Mzinga Apps has its own users, and works with an external identity provider through [OpenID Connect](../plugins/oidc.mdx). From 2.6, its own users can have a second step at login, passwords follow rules that you set, accounts can expire, and a page shows and ends open sessions. As an option, administrators confirm each change with a code. See [Account security](../administration/account-security.mdx).
+
 ## What is a Data API platform?
 
 A Data API platform takes care of the backend work every application needs around its data: storage, a consistent API, who may read or change what, validation, history, and notifying other systems when something changes. You define the data model; the platform provides the API and runs it.

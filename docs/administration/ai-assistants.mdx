@@ -1,0 +1,82 @@
+---
+title: AI assistants
+label: AI assistants
+order: 45
+desc: Let an AI assistant such as Claude, ChatGPT or the one in Visual Studio Code work in Mzinga through the Model Context Protocol (MCP).
+keywords: AI, assistant, MCP, Model Context Protocol, Claude, ChatGPT, VS Code, OAuth, administration, mzinga-apps
+---
+
+From Mzinga 2.6, an AI assistant can work in Mzinga for you. You ask in your own words, and it creates a draft, a role, a custom entity or a pipeline. It speaks the [Model Context Protocol](https://modelcontextprotocol.io) (MCP) with the backoffice.
+
+**It works with your account,** so it can never do more than you can.
+
+## Turn it on
+
+It is off by default. With the Helm chart:
+
+```yaml
+mcp:
+  enabled: true
+```
+
+Without the chart, set `MCP_BACKOFFICE_ENABLED=true` on the backoffice. Also check that:
+
+- the public https address of the backoffice is set (`MZINGA_PUBLIC_SERVER_URL`);
+- `/api/mcp`, `/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server` reach the backoffice;
+- the backoffice can open https addresses on the internet: it reads there how an assistant describes itself.
+
+An assistant that runs in the cloud can only reach a Mzinga that is on the internet, too.
+
+## Connect your assistant
+
+The address is that of your backoffice with `/api/mcp` at the end.
+
+- **Claude Code:** run the command below, start `claude`, type `/mcp`, choose **mzinga** and log in.
+
+  ```bash
+  claude mcp add --transport http mzinga https://admin.tenant.example.com/api/mcp
+  ```
+
+- **Visual Studio Code:** open the command palette, choose **MCP: Add Server**, then **HTTP**, and paste the address.
+- **Others:** look in the settings for connectors, tools or MCP servers. The assistant must support the sign-in with a [client ID metadata document](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration).
+
+Your browser opens Mzinga's own login page. Log in as always, and choose what the assistant may do. It never sees your password.
+
+| Choice | Allows |
+| --- | --- |
+| Only look | Read what you can read. The safest choice to start |
+| Look and change content | Also write drafts, upload files, publish and delete content |
+| Everything that you can do | Also administration, such as roles, users, custom entities and pipelines |
+
+## What you can ask
+
+- "Which stories about spring aren't published yet?"
+- "Create a collection for recipes with a name, minutes and a photo. Editors can write, everybody can read."
+- "Make a role for translators, who can only change stories."
+- "When a story is published, write a message in our Teams channel."
+- "Who changed the role of this user, and when?"
+
+The assistant sees every collection that you see, also a custom entity that was made a minute ago.
+
+## How it stays safe
+
+- **Administration needs a preview.** The assistant first asks Mzinga what a change would do, and can only apply exactly that change. Whether it also asks you depends on the assistant, so read before you agree.
+- **New things start harmless:** a pipeline is disabled, a custom entity is a draft.
+- **Secrets never go through the chat.** For a password or a key, the assistant gives you the address of a page in Mzinga. See [Connect a system](./pipelines.mdx#connect-a-system-step-by-step).
+- **Everything is in the [audit log](./overview.mdx#audit-log),** with your name and that of the assistant.
+- **What it reads leaves Mzinga.** The company behind the assistant gets it. Check first whether you may use it with personal data.
+- **A text that it reads can try to mislead it.** Give it no more rights than the work needs.
+
+## Disconnect it
+
+Delete it in **Admin > Connected assistants**; its access ends at once. Administrators see those of everybody. A new password disconnects all your assistants, and one that isn't used for 30 days ends by itself.
+
+## Automations
+
+A program without a person uses an [API client](./overview.mdx#calling-the-apis), with `Authorization: api-clients API-Key [API_KEY]`. **Access through MCP** on the API client says what it may do: none, read, content or administration. It is *none* until an administrator changes it.
+
+This also helps developers of a site: an assistant with the roles of the site and the level *read* knows the structure of the API that the site can use.
+
+With [privileged identity management](./account-security.mdx#privileged-identity-management) turned on, assistants and API clients can't administer.
+
+All tools and settings are in the [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#mcp-server-for-ai-assistants).

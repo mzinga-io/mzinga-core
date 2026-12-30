@@ -317,12 +317,28 @@ Passwords and keys never go into a pipeline. Create a **Pipeline credential** an
 - **Secrets can't be read back.** They are stored in a Kubernetes Secret, not in the database, and no API returns them.
 - **Each credential names its servers.** It isn't sent anywhere else, and when you add a server or change the address, you enter the secret again.
 - **Saving a secret restarts Kestra,** which takes about a minute. Events that arrive in the meantime wait.
+- **A credential can wait for its secret** (from 2.6). Somebody prepares it, for example an [AI assistant](./ai-assistants.mdx), and a person types the secret later. A pipeline that uses it can't be turned on before.
+
+### Connect a system step by step
+
+From 2.6, **Connect a system** above the list of credentials guides you through Jira, Azure DevOps, GitHub, GitLab (gitlab.com), Microsoft Teams and Slack. You don't need to know which type of credential the system wants:
+
+1. Choose the system and answer simple questions, such as the address where you open Jira.
+2. Follow the steps on the page. It shows every click in the other system too, and has one box for each thing to bring back.
+3. Click **Test and save**. Mzinga signs in to the system first, and says what to correct if that fails. The test for sending to Teams writes a short message to the channel; the others only read.
+
+If the backoffice can't reach the system, **Save it anyway** skips the test. If you aren't an administrator of the other system, the page has a text that you can send to one.
+
+**On your own server, or with settings of your own,** choose **Another system and manual setup**. In the form, choose the system under **System**, for example **GitLab, on your own server**: it sets the type and says what to enter. Under **Address of the system**, enter the address of your server, such as `https://gitlab.example.com`. A **Work tool** step with this credential can then leave its own address empty.
+
+- **A server that is only in your own network:** Kestra refuses private addresses until whoever installed Mzinga allows them (`kestra.http.deniedAddresses` in the chart, and the network policies).
+- **Jira on your own server:** the operation that searches for issues only works in the cloud. Use the step **API call** for a search.
 
 ## See what happened
 
 From 2.4, the form of a pipeline lists its **Runs**. **Details** shows each step with its result and what went wrong. You can also:
 
-- **Run now:** start a run by hand.
+- **Run now:** start a run by hand. From 2.6, the event has to be complete, with its record; the form offers a sample.
 - **Run again:** repeat a run with the same data and the pipeline as it is now, for example after you corrected it.
 - **Stop** a run. A call that is under way ends first.
 
