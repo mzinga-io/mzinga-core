@@ -329,6 +329,11 @@ From 2.6, **Connect a system** above the list of credentials guides you through 
 
 If the backoffice can't reach the system, **Save it anyway** skips the test. If you aren't an administrator of the other system, the page has a text that you can send to one.
 
+**On your own server, or with settings of your own,** choose **Another system and manual setup**. In the form, choose the system under **System**, for example **GitLab, on your own server**: it sets the type and says what to enter. Under **Address of the system**, enter the address of your server, such as `https://gitlab.example.com`. A **Work tool** step with this credential can then leave its own address empty.
+
+- **A server that is only in your own network:** Kestra refuses private addresses until whoever installed Mzinga allows them (`kestra.http.deniedAddresses` in the chart, and the network policies).
+- **Jira on your own server:** the operation that searches for issues only works in the cloud. Use the step **API call** for a search.
+
 ## See what happened
 
 From 2.4, the form of a pipeline lists its **Runs**. **Details** shows each step with its result and what went wrong. You can also:

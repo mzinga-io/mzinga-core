@@ -31,9 +31,9 @@ Good to know:
 
 ### Before you ask people to use it
 
-- **Decide on `MZINGA_SECRETS_KEY` first.** It encrypts the secrets of the apps, and the signing secrets of [event subscriptions](./events.mdx). Without it Mzinga makes a key from its server secret, and after a new server secret the apps don't work any more.
-  - **Nothing stored yet?** Set the key now.
-  - **Event subscriptions already sign their deliveries, or people already use an app, without this key?** Don't add it: Mzinga couldn't read what it stored before, and those deliveries and apps would stop working. Keep the server secret as it is.
+- **Set `MZINGA_SECRETS_KEY`.** It encrypts the secrets of the apps, and the signing secrets of [event subscriptions](./events.mdx). Without it Mzinga makes a key from its server secret, and after a new server secret the apps don't work any more.
+  - **Best before the first person uses an app.** You can also add the key later: from 2.6, Mzinga still reads what it stored before, as long as the server secret stays the same.
+  - **Up to 2.5, don't add it** when event subscriptions already sign their deliveries without it: those deliveries would stop. Upgrade first.
 - **Codes by email need a mail service** (`SENDGRID_API_KEY`). Without one, Mzinga offers only the app.
 - **A site with its own login form** has to ask for the code. `POST /api/users/login` answers `401`, with `errors[0].data.secondStep`, when the password alone isn't enough. The [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#second-step-at-login) describes every answer. Nothing changes for people without a second step.
 

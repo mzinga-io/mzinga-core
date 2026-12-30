@@ -23,7 +23,7 @@ Most instances only need the new chart version. There is no data migration, nobo
 
 ## Before people turn on the second step
 
-- **Check `MZINGA_SECRETS_KEY`.** Set it before the first person uses an app, but don't add it when event subscriptions already sign their deliveries without it. See [why](../administration/account-security.mdx#before-you-ask-people-to-use-it).
+- **Set `MZINGA_SECRETS_KEY`,** best before the first person uses an app. If event subscriptions already sign their deliveries without it, add it only after the upgrade: 2.6 still reads what was stored before. See [why](../administration/account-security.mdx#before-you-ask-people-to-use-it).
 - **Sites with their own login form** need a field for the code before their users turn it on.
 
 ## Personal data
