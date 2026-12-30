@@ -417,6 +417,46 @@ describe('Versions', () => {
         })
         expect(latestDraft.blocksField).toHaveLength(0)
       })
+
+      it('should run beforeOperation hooks, which can refuse the restore', async () => {
+        const post = await payload.create({
+          collection: draftCollectionSlug,
+          data: { description: 'description', title: 'first' },
+        })
+        await payload.update({
+          id: post.id,
+          collection: draftCollectionSlug,
+          data: { title: 'second' },
+        })
+        const { docs } = await payload.findVersions({
+          collection: draftCollectionSlug,
+          sort: 'createdAt',
+          where: { parent: { equals: post.id } },
+        })
+        const { beforeOperation } = payload.collections[draftCollectionSlug].config.hooks
+        const operations: string[] = []
+        const refuse = ({ operation }) => {
+          operations.push(operation)
+          if (operation === 'restoreVersion') throw new Error('Not now')
+        }
+        beforeOperation.push(refuse)
+
+        try {
+          await expect(
+            payload.restoreVersion({ id: docs[0].id, collection: draftCollectionSlug }),
+          ).rejects.toThrow('Not now')
+        } finally {
+          beforeOperation.splice(beforeOperation.indexOf(refuse), 1)
+        }
+
+        expect(operations).toEqual(['restoreVersion'])
+        const unchanged = await payload.findByID({
+          id: post.id,
+          collection: draftCollectionSlug,
+          draft: true,
+        })
+        expect(unchanged.title).toBe('second')
+      })
     })
 
     describe('Update', () => {
