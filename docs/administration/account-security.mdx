@@ -37,6 +37,16 @@ Good to know:
 - **Codes by email need a mail service** (`SENDGRID_API_KEY`). Without one, Mzinga offers only the app.
 - **A site with its own login form** has to ask for the code. `POST /api/users/login` answers `401`, with `errors[0].data.secondStep`, when the password alone isn't enough. The [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#second-step-at-login) describes every answer. Nothing changes for people without a second step.
 
+## Passwords
+
+For people who log in with a password of Mzinga. An external provider has its own rules.
+
+**What a new password needs:** 12 characters, with an uppercase letter, a lowercase letter and a number. Set other rules in the Helm chart with `passwordRules`, or with `PASSWORD_MIN_LENGTH` and `PASSWORD_REQUIRE`. Passwords from before go on working.
+
+**A password for one login.** When you choose a password for somebody else, turn on **Must change the password at the next login** on the user. The login then asks for a new one, and you don't know the password that stays. Mzinga clears the setting by itself. Open sessions go on: [end them](#sessions) if somebody else may know the old password.
+
+A site with its own login form gets a `401` with `errors[0].data.newPassword`, and sends the login again with `newPassword`. See the [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#passwords).
+
 ## Accounts that expire
 
 An admin can set **Account expires** on a user, for example for a contractor. From that moment nothing works for this person: the login, the user's own API key, open sessions, the external provider and connected assistants.
