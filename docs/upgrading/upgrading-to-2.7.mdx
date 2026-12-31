@@ -1,0 +1,57 @@
+---
+title: Upgrading to Mzinga 2.7
+label: Upgrading to 2.7
+order: 18
+desc: What changes for volumes, custom entities and integrations when you upgrade a Mzinga instance from 2.6 to 2.7.
+keywords: upgrade, mzinga 2.7, non-root, container user, arm64, custom entities, removed fields, hidden fields, breaking changes
+---
+
+There is no data migration. Check two things before the upgrade: where your uploads are stored, and whether a site or an integration still reads a field that was removed from a custom entity. Coming from 2.5 or earlier? Read [Upgrading to Mzinga 2.6](./upgrading-to-2.6.mdx) first.
+
+## What is new
+
+- [Step-by-step connections](../administration/pipelines.mdx#connect-a-system-step-by-step) for HubSpot, Salesforce, Dynamics 365, ServiceNow and all of Microsoft Graph. You choose the name of each connection, so you can have several for the same system.
+- [Custom entities are checked](../administration/custom-entities.mdx#checks-when-you-save) when they are saved, with a list of every mistake.
+- [Smaller images](../run/container-images.mdx#what-is-inside) that run without root, for Intel, AMD and Arm processors.
+- The built-in roles have their label in every language.
+
+## Before the upgrade
+
+**1. Use chart 2.9.0 or later.** It sets the container user and the permissions of the volume. It refuses mzinga-apps images older than 2.7.0, unless you set `containerUser.runAsRoot: true`.
+
+**2. Look at your uploads.** Mzinga now runs as user 1000. With uploads in [cloud storage](../upload/overview.mdx), there is nothing to do. With uploads on a volume, user 1000 must be able to write there:
+
+| Volume | What to do |
+| --- | --- |
+| Azure Files, mounted with `uid=1000` and `gid=1000` | Nothing |
+| Block storage that supports `fsGroup` | Nothing. With many files, the first start takes longer |
+| NFS, or EFS without an access point | Set `containerUser.fixVolumeOwner: true`, or change the owner yourself |
+| Docker | Change the owner once: `docker run --rm -v [VOLUME]:/data alpine chown -R 1000:1000 /data` |
+
+If user 1000 can't write, Mzinga starts and existing files open, but uploads fail. The log names the folder.
+
+**3. List the removed fields that still have data.** They are no longer in the answers of the API ([why](../administration/custom-entities.mdx#removed-and-hidden-fields)). Run this with the 2.7 image and the settings of your instance. It changes nothing:
+
+```bash
+MZINGA_CONFIG_PATH=dist/mzinga.config.js node dist/scripts/listRemovedFields.js
+```
+
+If a site or an integration reads one of them, add the field to the definition again, or keep the old answers for a while with `customEntities.returnRemovedFields: true` in the chart.
+
+**4. List the mistakes in your custom entities.** They keep working, but have to be corrected the next time somebody saves them:
+
+```bash
+MZINGA_CONFIG_PATH=dist/mzinga.config.js node dist/scripts/checkCustomEntities.js
+```
+
+Both commands exit with `1` when they find something.
+
+## What works differently
+
+- **Removed and hidden fields are not in the answers any more:** REST, GraphQL, exports, events, versions, real-time messages and AI assistants. A filter on such a field gets `400`. The data stays in the database.
+- **A custom entity with a mistake can't be saved.** The answer is `400` with every mistake. Check scripts that create definitions. A relationship needs its collection to exist first.
+- **The images have no `npm`, `bash` or `curl`.** Use `node`, `sh` and `wget` in scripts that run something inside the containers.
+
+## Going back to 2.6
+
+Install the previous chart version. Removed and hidden fields are then in the answers again.

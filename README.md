@@ -33,6 +33,8 @@ With Mzinga Apps, [pipelines](https://docs.mzinga.io/administration/pipelines) m
 
 From Mzinga Apps 2.6, [AI assistants](https://docs.mzinga.io/administration/ai-assistants) can do this work through the Model Context Protocol, with a person's own account, and [accounts are better protected](https://docs.mzinga.io/administration/account-security): a second step at login, password rules, expiry dates, sessions that can be ended, and confirmation of each administration change.
 
+From Mzinga Apps 2.7, HubSpot, Salesforce, Dynamics 365 and ServiceNow are [connected step by step](https://docs.mzinga.io/administration/pipelines), custom entities are checked in full when they are saved, and the container images run without root, on amd64 and arm64.
+
 See [Collections registered at runtime](https://docs.mzinga.io/collections/live-collections) and [Custom entities](https://docs.mzinga.io/administration/custom-entities).
 
 ## Packages
