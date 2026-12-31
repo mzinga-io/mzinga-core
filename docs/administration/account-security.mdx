@@ -84,7 +84,7 @@ An admin can set **Account expires** on a user, for example for a contractor. Fr
 
 ## Privileged identity management
 
-Privileged identity management (PIM) protects what administrators can do, even when somebody else gets hold of an open login. It is a part of what is also called privileged access management (PAM): Mzinga doesn't store passwords of other systems or record sessions. It is off by default. With the Helm chart:
+Privileged identity management (PIM) protects what administrators can do, even when somebody else gets hold of an open login. It is a part of what is also called privileged access management (PAM): Mzinga doesn't manage the administrator accounts of other systems, and doesn't record what happens in a session on a screen. It is off by default. With the Helm chart:
 
 ```yaml
 privilegedIdentityManagement:
