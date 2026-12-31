@@ -321,11 +321,16 @@ Passwords and keys never go into a pipeline. Create a **Pipeline credential** an
 
 ### Connect a system step by step
 
-From 2.6, **Connect a system** above the list of credentials guides you through Jira, Azure DevOps, GitHub, GitLab (gitlab.com), Microsoft Teams and Slack. You don't need to know which type of credential the system wants:
+From 2.6, **Connect a system** above the list of credentials guides you through Jira, Azure DevOps, GitHub, GitLab (gitlab.com), Microsoft Teams and Slack. From 2.7 also through HubSpot, Salesforce, Dynamics 365, ServiceNow and Microsoft Graph, for example to send email. You don't need to know which type of credential the system wants:
 
-1. Choose the system and answer simple questions, such as the address where you open Jira.
+1. Choose the system and answer simple questions, such as the address where you open Jira. From 2.7 you can name the connection, for example `jira-sales` and `jira-support`, and have several for the same system.
 2. Follow the steps on the page. It shows every click in the other system too, and has one box for each thing to bring back.
 3. Click **Test and save**. Mzinga signs in to the system first, and says what to correct if that fails. The test for sending to Teams writes a short message to the channel; the others only read.
+
+<Banner type="warning">
+  The guides for HubSpot, Salesforce, Dynamics 365 and ServiceNow follow the documentation of the
+  providers. They were tested with stand-ins, not yet with real accounts.
+</Banner>
 
 If the backoffice can't reach the system, **Save it anyway** skips the test. If you aren't an administrator of the other system, the page has a text that you can send to one.
 
