@@ -8,7 +8,7 @@ keywords: docker compose, local, try, development, mzinga-apps
 
 The [mzinga-apps](https://github.com/mzinga-io/mzinga-apps) repository includes a `docker-compose.yml` that starts Mzinga together with the services it uses. It is meant for trying Mzinga and for local development, not for production.
 
-You need Docker and Git. The Mzinga image is published for `linux/amd64` only, so Apple Silicon machines run it emulated and it starts more slowly.
+You need Docker and Git.
 
 1. Clone the repository and create your `.env` file from the template:
 
@@ -27,6 +27,14 @@ You need Docker and Git. The Mzinga image is published for `linux/amd64` only, s
    | `DRIVER_OPTS_TYPE`    | `none`                                                                      |
    | `DRIVER_OPTS_OPTIONS` | `bind`                                                                      |
 
+   The file starts an older version of Mzinga unless you choose one. For Mzinga 2.7, add this line:
+
+   ```bash
+   MZINGA_IMAGE=ghcr.io/mzinga-io/mzinga-backoffice:2.7.0
+   ```
+
+   On Apple Silicon or an Arm machine, also add `MZINGA_PLATFORM=linux/arm64`. Without it, or with a version before 2.7, Docker emulates the image and it starts more slowly.
+
 3. Create the data folder (the path you set in `DRIVER_OPTS_DEVICE`) and start the stack:
 
    ```bash
@@ -40,5 +48,7 @@ You need Docker and Git. The Mzinga image is published for `linux/amd64` only, s
   If `DRIVER_OPTS_DEVICE` points to `/tmp`, your data is deleted when Docker or your machine
   restarts. Use it only for throwaway tests.
 </Banner>
+
+From 2.7, Mzinga runs as user 1000. If uploads fail on Linux, give that user the folder `mzinga` inside your data folder: `sudo chown -R 1000:1000 ~/mzinga-data/mzinga`.
 
 The [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#running-with-docker-compose) has the details, including how to run the app with `npm run dev` against your own MongoDB.
