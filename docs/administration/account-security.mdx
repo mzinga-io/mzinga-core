@@ -3,7 +3,7 @@ title: Account security
 label: Account security
 order: 14
 desc: Protect the accounts of a Mzinga instance with a second step at login, password rules, expiry dates, a page of sessions and privileged identity management.
-keywords: security, MFA, 2FA, two-factor, second step, password rules, temporary password, authenticator app, TOTP, sessions, expiry date, privileged identity management, PIM, administration, mzinga-apps
+keywords: security, MFA, 2FA, two-factor, second step, password rules, temporary password, authenticator app, TOTP, sessions, expiry date, privileged identity management, PIM, privileged access management, PAM, administration, mzinga-apps
 ---
 
 From Mzinga 2.6, these features protect the accounts of an instance:
@@ -84,7 +84,7 @@ An admin can set **Account expires** on a user, for example for a contractor. Fr
 
 ## Privileged identity management
 
-This protects what administrators can do, even when somebody else gets hold of an open login. It is off by default. With the Helm chart:
+Privileged identity management (PIM) protects what administrators can do, even when somebody else gets hold of an open login. It is a part of what is also called privileged access management (PAM): Mzinga doesn't store passwords of other systems or record sessions. It is off by default. With the Helm chart:
 
 ```yaml
 privilegedIdentityManagement:
