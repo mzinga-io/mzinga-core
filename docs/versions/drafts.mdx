@@ -51,6 +51,12 @@ If you enable drafts on a collection or global, the `create` and `update` operat
 
 **Required fields**
 
+<Banner type="warning">
+  An update keeps the `_status` of the document unless you send another one. To save a draft of a
+  **published** document, send `_status: 'draft'` together with `draft=true`: without it, the change
+  is published. The admin panel and the [SDK](../rest-api/sdk.mdx) do this for you.
+</Banner>
+
 If `draft` is enabled while creating or updating a document, all fields are considered as not required, so that you can save drafts that are incomplete.
 
 ##### Reading drafts vs. published documents

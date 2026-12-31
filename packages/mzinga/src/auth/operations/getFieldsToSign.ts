@@ -1,4 +1,6 @@
 /* eslint-disable no-param-reassign */
+import crypto from 'crypto'
+
 import type { User } from '..'
 import type { CollectionConfig } from '../../collections/config/types'
 import type { Field, TabAsField } from '../../fields/config/types'
@@ -113,6 +115,8 @@ export const getFieldsToSign = (args: {
     id: user.id,
     collection: collectionConfig.slug,
     email,
+    // Without it, two logins of a user in the same second get the same token.
+    jti: crypto.randomUUID(),
   }
 
   traverseFields({

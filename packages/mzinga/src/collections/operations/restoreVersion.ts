@@ -28,20 +28,39 @@ export type Arguments = {
   showHiddenFields?: boolean
 }
 
-async function restoreVersion<T extends TypeWithID = any>(args: Arguments): Promise<T> {
-  const {
-    id,
-    collection: { config: collectionConfig },
-    depth,
-    overrideAccess = false,
-    req,
-    req: { fallbackLocale, locale, payload, t },
-    showHiddenFields,
-  } = args
+async function restoreVersion<T extends TypeWithID = any>(incomingArgs: Arguments): Promise<T> {
+  let args = incomingArgs
+  const { req } = args
 
   let shouldCommit: TransactionToken | false = false
   try {
     shouldCommit = await initTransaction(req)
+
+    // /////////////////////////////////////
+    // beforeOperation - Collection
+    // /////////////////////////////////////
+
+    await args.collection.config.hooks.beforeOperation.reduce(async (priorHook, hook) => {
+      await priorHook
+
+      args =
+        (await hook({
+          args,
+          collection: args.collection.config,
+          context: req.context,
+          operation: 'restoreVersion',
+          req,
+        })) || args
+    }, Promise.resolve())
+
+    const {
+      id,
+      collection: { config: collectionConfig },
+      depth,
+      overrideAccess = false,
+      req: { fallbackLocale, locale, payload, t },
+      showHiddenFields,
+    } = args
 
     if (!id) {
       throw new APIError('Missing ID of version to restore.', httpStatus.BAD_REQUEST)

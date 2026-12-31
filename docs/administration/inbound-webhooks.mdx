@@ -23,6 +23,7 @@ Things to know:
 - Header values are visible to whoever can edit the webhook in the tool: give the API client only the `integration` role and only the entities it writes.
 - Coming from 0.x, where integrations sent `Authorization: users API-Key <key>`: at the first start, Mzinga apps 2.0 copies each enabled user key to an API client `user:<email>` with the same roles and the same key, so only the header changes (see [API clients](https://github.com/mzinga-io/mzinga-apps#api-clients-application-credentials)).
 - Write access for `integration` comes only from the entity's `accessByRoles`; access rules can narrow it further.
+- To do something with each new document, such as sending it on, start a [pipeline](./pipelines.mdx) on the entity's events.
 
 ## GitLab (one document per event)
 

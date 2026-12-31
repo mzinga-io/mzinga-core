@@ -13,10 +13,10 @@ Mzinga 2.0 releases the core packages (`mzinga` and `@mzinga/*`), the applicatio
 | Line | Status | What it receives |
 |---|---|---|
 | **2.x** | Current | New features, bug fixes and security fixes. |
-| **1.x** | Maintenance | **Security fixes only.** No new features and no other bug fixes. Plan the upgrade to 2.x. |
-| **0.x** (mzinga-apps and chart) | End of life | **No updates of any kind**, security fixes included. Upgrade to 1.0.0, then to 2.x. |
+| **1.x** | End of support since 22 December 2026 | **No updates of any kind**, security fixes included. Upgrade to 2.x. |
+| **0.x** (mzinga-apps and chart) | End of life | **No updates of any kind**, security fixes included. Upgrade to 2.x. |
 
-Security fixes for 1.x ship as a new 1.x patch release of the affected packages, images or chart. See each repository's `SECURITY.md` for how to report a vulnerability.
+Security fixes ship as a new 2.x release of the affected packages, images or chart. The 1.x and 0.x packages, images and charts stay available, but they are no longer checked or fixed. See each repository's `SECURITY.md` for how to report a vulnerability.
 
 ## Which version you run
 
@@ -42,3 +42,11 @@ Mzinga 2.0 has breaking changes. Start from 1.0.0, or from any 0.x release: apps
 - **You develop on the packages** (`mzinga` 1.x in your own project): follow [Migrating to Mzinga 2.0](./migrating-to-2.0.mdx).
 
 Back up the database before upgrading: the 2.0 migrations change data, and going back to 1.x means restoring the backup.
+
+## Within 2.x
+
+A newer 2.x version needs no changes to your configuration. Three upgrades are worth reading about first:
+
+- **From 2.4 or earlier to 2.5:** Mzinga converts the stories, and sites show a story only in its published languages. See [Upgrading to Mzinga 2.5](./upgrading-to-2.5.mdx).
+- **From 2.5 to 2.6:** a logout ends the session, and a few API calls work differently. See [Upgrading to Mzinga 2.6](./upgrading-to-2.6.mdx).
+- **From 2.6 to 2.7:** Mzinga no longer runs as root, and removed fields of custom entities are no longer in the answers of the API. See [Upgrading to Mzinga 2.7](./upgrading-to-2.7.mdx).

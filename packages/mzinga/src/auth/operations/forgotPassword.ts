@@ -9,6 +9,7 @@ import { APIError } from '../../errors'
 import { commitTransaction } from '../../utilities/commitTransaction'
 import { initTransaction } from '../../utilities/initTransaction'
 import { killTransaction } from '../../utilities/killTransaction'
+import { runAuthEventHooks } from '../runAuthEventHooks'
 
 export type Arguments = {
   collection: Collection
@@ -89,13 +90,14 @@ async function forgotPassword(incomingArgs: Arguments): Promise<null | string> {
 
     if (!user) return null
 
-    user.resetPasswordToken = token
-    user.resetPasswordExpiration = new Date(expiration || Date.now() + 3600000).toISOString() // 1 hour
-
+    // Only the fields of the reset: `user` has the values as they are stored
     user = await payload.update({
       id: user.id,
       collection: collectionConfig.slug,
-      data: user,
+      data: {
+        resetPasswordExpiration: new Date(expiration || Date.now() + 3600000).toISOString(), // 1 hour
+        resetPasswordToken: token,
+      },
       req,
     })
 
@@ -146,6 +148,17 @@ async function forgotPassword(incomingArgs: Arguments): Promise<null | string> {
       await priorHook
       await hook({ args, collection: args.collection?.config, context: req.context })
     }, Promise.resolve())
+
+    // /////////////////////////////////////
+    // afterAuthEvent - Collection
+    // /////////////////////////////////////
+
+    await runAuthEventHooks({
+      collection: collectionConfig,
+      event: 'passwordResetRequested',
+      req,
+      user,
+    })
 
     // /////////////////////////////////////
     // afterOperation - Collection

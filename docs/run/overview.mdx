@@ -62,6 +62,7 @@ Other features are configured with their own groups of variables, each described
 - [File storage](https://github.com/mzinga-io/mzinga-apps#file-storage): local disk, Amazon S3 (or an S3-compatible service), Azure Blob Storage or Google Cloud Storage, with signed download URLs.
 - [Webhooks and event subscriptions](https://github.com/mzinga-io/mzinga-apps#webhook-notifications-in-mzinga): notify other systems when content changes, with guaranteed delivery through an outbox (see also [Events](../administration/events.mdx)).
 - [Receiving webhooks](../administration/inbound-webhooks.mdx): let other tools push their events into custom entities.
+- [Pipelines](../administration/pipelines.mdx): move and transform data between Mzinga and other systems, with Kestra.
 
 <Banner type="warning">
   Variables whose name starts with `MZINGA_PUBLIC_` (or `PAYLOAD_PUBLIC_`) are also sent to the browser. Never put

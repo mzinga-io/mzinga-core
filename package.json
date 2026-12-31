@@ -32,12 +32,13 @@
     "test:e2e:debug": "cross-env PWDEBUG=1 DISABLE_LOGGING=true playwright test",
     "test:e2e:headed": "cross-env DISABLE_LOGGING=true playwright test --headed",
     "test:int": "cross-env DISABLE_LOGGING=true jest --forceExit --detectOpenHandles",
-    "test:types": "tsc -p test/generated-types/tsconfig.json && tsc -p test/generated-types/tsconfig.untyped.json && tsc6 -p test/generated-types/tsconfig.json && tsc6 -p test/generated-types/tsconfig.untyped.json",
+    "test:types": "tsc -p test/generated-types/tsconfig.json && tsc -p test/generated-types/tsconfig.untyped.json && tsc6 -p test/generated-types/tsconfig.json && tsc6 -p test/generated-types/tsconfig.untyped.json && tsc -p test/sdk/tsconfig.json && tsc6 -p test/sdk/tsconfig.json",
     "translateNewKeys": "pnpm --filter mzinga run translateNewKeys",
     "version:all": "pnpm --filter \"./packages/**\" version"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1194.0",
+    "@apidevtools/swagger-parser": "^13.1.1",
+    "@aws-sdk/client-s3": "^3.1197.0",
     "@eslint/compat": "2.1.1",
     "@mzinga/eslint-config": "workspace:*",
     "@playwright/test": "1.66.1",
@@ -64,7 +65,7 @@
     "chalk-template": "1.1.3",
     "concat-stream": "^2.0.0",
     "conventional-changelog": "8.1.3",
-    "conventional-changelog-conventionalcommits": "10.4.1",
+    "conventional-changelog-conventionalcommits": "10.4.3",
     "conventional-changelog-preset-loader": "6.0.1",
     "copyfiles": "2.4.1",
     "cross-env": "10.1.0",
@@ -75,14 +76,14 @@
     "fs-extra": "10.1.0",
     "get-port": "7.2.0",
     "get-stream": "9.0.1",
-    "glob": "15.0.9",
+    "glob": "15.0.17",
     "graphql-request": "7.4.0",
     "husky": "9.1.7",
     "jest": "30.5.2",
     "jest-environment-jsdom": "30.5.2",
     "jose": "^6.3.1",
     "jwt-decode": "4.0.0",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "minimist": "1.2.8",
     "mongodb-memory-server": "^12",
     "nodemon": "3.1.14",
@@ -91,16 +92,16 @@
     "prompts": "2.4.2",
     "qs": "6.17.2",
     "read-stream": "^2.1.1",
-    "rimraf": "6.1.5",
+    "rimraf": "6.1.6",
     "semver": "^7.8.6",
     "shelljs": "0.10.0",
     "simple-git": "^4.3.0",
-    "slate": "0.148.0",
+    "slate": "0.148.4",
     "tempfile": "^6.0.1",
     "ts-node": "10.9.2",
     "turbo": "^2.11.17",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript-eslint": "8.76.0"
+    "typescript-eslint": "8.77.0"
   },
   "peerDependencies": {
     "react": "19.3.1",
@@ -181,7 +182,7 @@
     ]
   },
   "dependencies": {
-    "ajv": "8.20.0"
+    "ajv": "8.21.0"
   },
   "resolutions": {
     "typescript": "npm:@typescript/typescript6@6.0.2"

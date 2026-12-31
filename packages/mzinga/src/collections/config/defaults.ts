@@ -23,6 +23,7 @@ export const defaults = {
   endpoints: [],
   fields: [],
   hooks: {
+    afterAuthEvent: [],
     afterChange: [],
     afterDelete: [],
     afterForgotPassword: [],

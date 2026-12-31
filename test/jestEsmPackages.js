@@ -31,6 +31,8 @@ const esmPackages = [
   'is-alphabetical',
   'is-decimal',
   'is-hexadecimal',
+  // OpenAPI validation in the tests of @mzinga/openapi
+  '@apidevtools/[^/]+',
   // upload crop
   'react-image-crop',
 ]

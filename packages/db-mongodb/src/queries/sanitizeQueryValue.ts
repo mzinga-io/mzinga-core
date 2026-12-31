@@ -93,6 +93,11 @@ export const sanitizeQueryValue = ({
   let formattedValue = val
   let formattedOperator = operator
 
+  // Every document has an ID: `true` or `false` is the question, not an ID.
+  if (path === '_id' && operator === 'exists') {
+    return { operator, val: val === 'true' || val === true }
+  }
+
   // Disregard invalid _ids
   if (path === '_id' && typeof val === 'string' && val.split(',').length === 1) {
     if (!hasCustomID) {

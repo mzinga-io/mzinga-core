@@ -3,22 +3,25 @@ title: Administration
 label: Overview
 order: 10
 desc: How to administer a running Mzinga instance from the backoffice and the management API.
-keywords: administration, backoffice, admin panel, management API, API clients, roles, audit log, OpenAPI, mzinga-apps
+keywords: administration, backoffice, admin panel, management API, API clients, roles, audit log, sessions, AI assistants, OpenAPI, mzinga-apps
 ---
 
-A running Mzinga instance ([mzinga-apps](https://github.com/mzinga-io/mzinga-apps)) is configured while it runs, without a new release. You can do it in two ways, and both act on the same data:
+A running Mzinga instance ([mzinga-apps](https://github.com/mzinga-io/mzinga-apps)) is configured while it runs, without a new release. There are three ways, and all act on the same data:
 
 - **The backoffice** (the admin panel): the **Admin** group holds the administration collections. Admins use it by hand.
 - **The APIs**, for scripts, pipelines, Terraform and GitOps: the REST API of each collection and the **management API** at `/api/management/v1`.
+- **An AI assistant** (from 2.6), with your own account: you say what you need, and it does the work. See [AI assistants](./ai-assistants.mdx).
 
 | What | Backoffice | API |
 | --- | --- | --- |
-| [Custom entities](./custom-entities.mdx): your own collections | Admin > Custom Entities | `/api/customEntities` |
+| [Custom entities](./custom-entities.mdx): your own collections | Admin > Custom Entities | `/api/management/v1/entities` (from apps 2.1), `/api/customEntities` |
 | [Event subscriptions](./events.mdx): HTTP and RabbitMQ events | Admin > Event Subscriptions | `/api/management/v1/event-subscriptions` |
 | Event deliveries and replays | The subscription's edit page | `/api/management/v1/deliveries` |
 | Roles | Admin > Roles | `/api/roles`, read-only list at `/api/management/v1/roles` |
 | API clients (application credentials) | Admin > API clients | `/api/api-clients` |
 | Access rules (restrictions without a release) | Admin > Access rules | `/api/access-rules` |
+| Sessions (from 2.6) | Your account > Sessions | `/api/users/sessions` |
+| Connected AI assistants (from 2.6) | Admin > Connected assistants | |
 | Permissions matrix | Access control > Permissions | `GET /api/admin/permissions` |
 | Audit log | Admin > Audit log | `GET /api/management/v1/audit-log` |
 | Running instances and restarts | Dashboard, **Restart instance** | `GET /api/management/v1/instances`, `POST /api/management/v1/instances/restart` |
@@ -37,6 +40,8 @@ curl -H "Authorization: api-clients API-Key [API_KEY]" \
 ```
 
 Rotating a key can keep the previous one working for a grace period (`{"graceHours": 24}`, up to 168). You can also revoke a key, suspend a client (`enabled: false`) or set an expiry date (`expiresAt`).
+
+With [privileged identity management](./account-security.mdx#privileged-identity-management) turned on, API clients can't administer: each change needs a person with a code.
 
 ## Management API
 
@@ -61,14 +66,44 @@ Users and API clients have one or more roles. Built-in roles are created at star
 
 Admins add custom roles in **Admin > Roles** or with `POST /api/roles`, with capabilities such as opening the backoffice, writing content or reading the audit log. Custom entities grant access per role (see [Custom entities](./custom-entities.mdx#access)). Changes apply without a restart.
 
+From 2.6, a role can ask for a [second step at login](./account-security.mdx#second-step-at-login).
+
 ## Audit log
 
-Mzinga records every change to administration data: custom entity definitions, event subscriptions, roles, API clients, access rules, restarts, secret rotations, replays and more. Each entry has the actor, the origin, the correlation ID and the changed fields, with secrets redacted. Nobody can change or delete entries, admins included.
+Mzinga records:
 
-Read it in **Admin > Audit log** or with `GET /api/management/v1/audit-log` (filters `action`, `collection`, `documentId`, `actor`, `outcome`, `correlationId`, `since`, `until`). Entries are kept for `AUDIT_LOG_RETENTION_DAYS` days (default 365).
+- **Administration:** changes to custom entity definitions, event subscriptions, roles, API clients and access rules, restarts, secret rotations, replays and more, with the old and new values. Secrets are redacted.
+- **Content** (from 2.4): who created, changed or deleted a record of any collection, custom entities included, with the names of the changed fields but not their values.
+- **Accounts** (from 2.4): logins, failed logins, logouts, changed and reset passwords. From 2.6 also ended sessions, and wrong codes for an administration change.
+- **AI assistants** (from 2.6): what they change is recorded with the person and the name of the assistant.
+- **Reads** (from 2.4, off by default): what users and API clients read. Turn it on with `AUDIT_LOG_READS=true`, or `auditLog.reads` in the Helm chart. Opening one page of the backoffice reads several collections, so expect many entries.
+
+Each entry has the actor, the origin and the correlation ID. Nobody can change or delete entries, admins included.
+
+Read it in **Admin > Audit log**. From 2.4 you can filter it there by collection, by operation, and for administration only. Or use `GET /api/management/v1/audit-log` (filters `action`, `collection`, `documentId`, `actor`, `outcome`, `correlationId`, `since`, `until` and, from 2.4, `administration`). Entries are kept for `AUDIT_LOG_RETENTION_DAYS` days (default 365).
+
+### Send it to a SIEM
+
+From 2.4, Mzinga can also write each entry to standard output, as one JSON object on one line. A log aggregator collects them with the other logs and sends them to a SIEM. It is off by default:
+
+```yaml
+auditLog:
+  stdout: true
+```
+
+Without the Helm chart, set `AUDIT_LOG_STDOUT=true`. `"type": "mzinga.audit"` tells these lines apart from the others. They contain names or email addresses of users, so limit who can read them in the aggregator. The database keeps every entry as well, and is the complete record.
 
 ## Restarts
 
 Most changes apply on every instance without a restart. The few that need one (see [Custom entities](./custom-entities.mdx#changes-that-need-a-restart)) are listed on the dashboard, with a **Restart now** button. `POST /api/management/v1/instances/restart` does the same: it replaces the pods one at a time, so with two or more replicas there is no downtime. It needs Kubernetes and the Helm chart's restart permission (`restart.enabled`, on by default). Restarts are never automatic.
 
 The full list of settings for each feature is in the [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#readme).
+
+## Help pages
+
+From Mzinga 2.5, the backoffice has a help page for everything in **Admin**, for custom entities and for pipelines. The link is above each list and at the top of each form. The pages are in English and need no login.
+
+- **Custom entities:** the syntax of a definition, every type of field, and which changes need a restart.
+- **Access rules:** how to write a filter, with its effect on sample documents.
+- **Pipelines and credentials:** every option, how to sign in to each system step by step, and whole samples such as the automatic translation.
+- **AI assistants** (from 2.6): how to connect one, what to ask, and how to stay safe.

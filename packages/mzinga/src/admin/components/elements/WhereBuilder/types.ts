@@ -44,7 +44,12 @@ export type UPDATE = {
   value?: unknown
 }
 
-export type Action = ADD | REMOVE | UPDATE
+export type SET = {
+  conditions: Where[]
+  type: 'set'
+}
+
+export type Action = ADD | REMOVE | SET | UPDATE
 
 export type State = {
   or: Where[]

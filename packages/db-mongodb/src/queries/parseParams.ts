@@ -4,22 +4,21 @@ import type { QueryFilter } from 'mongoose'
 import type { Payload } from 'mzinga'
 import type { Field, Operator, Where } from 'mzinga/types'
 
-import deepmerge from 'deepmerge'
 import { validOperators } from 'mzinga/types'
-import { combineMerge } from 'mzinga/utilities'
 
 import { buildAndOrConditions } from './buildAndOrConditions'
 import { buildSearchParam } from './buildSearchParams'
 
-// deepmerge copies every object it meets into a plain one by default. That strips the
-// prototype from BSON values such as ObjectId (bson 7 keeps `_bsontype` there), and the
-// driver then sends them as subdocuments that match nothing. Only merge plain objects
-// and arrays; anything else is kept as is.
-const isMergeableObject = (value: unknown): boolean => {
-  if (Array.isArray(value)) return true
-  if (value === null || typeof value !== 'object') return false
-  const prototype = Object.getPrototypeOf(value)
-  return prototype === Object.prototype || prototype === null
+/**
+ * One query in which every condition counts. Conditions stay side by side as
+ * long as they use different keys; two on the same path, or two lists such as
+ * `$or`, would replace each other there and are joined with `$and`.
+ */
+const joinConditions = (conditions: Record<string, unknown>[]): QueryFilter<any> => {
+  const keys = conditions.flatMap((condition) => Object.keys(condition))
+  return new Set(keys).size === keys.length
+    ? Object.assign({}, ...conditions)
+    : { $and: conditions }
 }
 
 export async function parseParams({
@@ -37,7 +36,7 @@ export async function parseParams({
   payload: Payload
   where: Where
 }): Promise<Record<string, unknown>> {
-  let result = {} as QueryFilter<any>
+  const conditions: Record<string, unknown>[] = []
 
   if (typeof where === 'object') {
     // We need to determine if the whereKey is an AND, OR, or a schema path
@@ -58,7 +57,7 @@ export async function parseParams({
           payload,
           where: condition,
         })
-        if (builtConditions.length > 0) result[conditionOperator] = builtConditions
+        if (builtConditions.length > 0) conditions.push({ [conditionOperator]: builtConditions })
       } else {
         // It's a path - and there can be multiple comparisons on a single path.
         // For example - title like 'test' and title not equal to 'tester'
@@ -79,15 +78,9 @@ export async function parseParams({
               })
 
               if (searchParam?.value && searchParam?.path) {
-                result = {
-                  ...result,
-                  [searchParam.path]: searchParam.value,
-                }
-              } else if (typeof searchParam?.value === 'object') {
-                result = deepmerge(result, searchParam.value, {
-                  arrayMerge: combineMerge,
-                  isMergeableObject,
-                })
+                conditions.push({ [searchParam.path]: searchParam.value })
+              } else if (searchParam?.value && typeof searchParam.value === 'object') {
+                conditions.push(searchParam.value as Record<string, unknown>)
               }
             }
           }
@@ -96,5 +89,5 @@ export async function parseParams({
     }
   }
 
-  return result
+  return joinConditions(conditions)
 }

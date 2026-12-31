@@ -1,0 +1,108 @@
+---
+title: Account security
+label: Account security
+order: 14
+desc: Protect the accounts of a Mzinga instance with a second step at login, password rules, expiry dates, a page of sessions and privileged identity management.
+keywords: security, MFA, 2FA, two-factor, second step, password rules, temporary password, authenticator app, TOTP, sessions, expiry date, privileged identity management, PIM, privileged access management, PAM, administration, mzinga-apps
+---
+
+From Mzinga 2.6, these features protect the accounts of an instance:
+
+| Feature | What it does | After the upgrade |
+| --- | --- | --- |
+| [Second step at login](#second-step-at-login) | Asks for a code after the password | Each person can turn it on; an admin can require it for a role |
+| [Passwords](#passwords) | Rules for new passwords, and a new password at the next login | Rules on, for new passwords only |
+| [Accounts that expire](#accounts-that-expire) | Locks a user from a date and time on | No account has a date until an admin sets one |
+| [Sessions](#sessions) | Shows where a person is logged in, and ends it | Always on |
+| [Privileged identity management](#privileged-identity-management) | Asks for a code again for each administration change, and tells every administrator | Off |
+
+## With single sign-on
+
+People who log in with an external provider, such as Zitadel, Keycloak or Entra ID, use the login of that provider. Some of these features then belong to the provider:
+
+| Feature | After a login with an external provider |
+| --- | --- |
+| Second step at login | The provider asks for it. Turn it on there |
+| Passwords | The rules of the provider count |
+| Accounts that expire | Works the same |
+| Sessions | Works the same, but the provider can let the person in again |
+| Privileged identity management | Works. The code for each change comes by email, so Mzinga needs a mail service |
+
+## Second step at login
+
+People who log in with a password of Mzinga can add a code to it: from an **authenticator app** (Google Authenticator, Microsoft Authenticator or another one that knows [RFC 6238](https://www.rfc-editor.org/rfc/rfc6238)), or **by email**. We recommend the app: an email to reset the password goes to the same mailbox, so codes by email protect less.
+
+- **For yourself:** turn it on in your own account. You get ten **recovery codes**, each good once. Keep them where you can reach them without your phone.
+- **For a role:** an admin turns on **Needs a second step at login** in **Admin > Roles**. Who has none yet sets it up at the next login.
+- **For somebody who lost everything:** an admin turns it off on the form of that user.
+
+Good to know:
+
+- After five wrong codes, the account waits for 15 minutes.
+- Logins with an external provider, such as Zitadel or Keycloak, don't change: the provider has its own second step.
+- API clients have no second step.
+
+### Before you ask people to use it
+
+- **Set `MZINGA_SECRETS_KEY`.** It encrypts the secrets of the apps, and the signing secrets of [event subscriptions](./events.mdx). Without it Mzinga makes a key from its server secret, and after a new server secret the apps don't work any more.
+  - **Best before the first person uses an app.** You can also add the key later: from 2.6, Mzinga still reads what it stored before, as long as the server secret stays the same.
+  - **Up to 2.5, don't add it** when event subscriptions already sign their deliveries without it: those deliveries would stop. Upgrade first.
+- **Codes by email need a mail service** (`SENDGRID_API_KEY`). Without one, Mzinga offers only the app.
+- **A site with its own login form** has to ask for the code. `POST /api/users/login` answers `401`, with `errors[0].data.secondStep`, when the password alone isn't enough. The [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#second-step-at-login) describes every answer. Nothing changes for people without a second step.
+
+## Passwords
+
+For people who log in with a password of Mzinga. An external provider has its own rules.
+
+**What a new password needs:** 12 characters, with an uppercase letter, a lowercase letter and a number, and not one of the last 12 passwords of the account. Set other rules in the Helm chart with `passwordRules`, or with `PASSWORD_MIN_LENGTH`, `PASSWORD_REQUIRE` and `PASSWORD_HISTORY`. The password that an account has at the upgrade goes on working.
+
+**A password for one login.** When you choose a password for somebody else, turn on **Must change the password at the next login** on the user. The login then asks for a new one, and you don't know the password that stays. Mzinga clears the setting by itself. The new password also ends the [sessions](#sessions) that are open (from 2.6.1).
+
+**Passwords don't expire,** because regular changes lead to weaker ones: [NIST SP 800-63B, section 3.1.1.2](https://pages.nist.gov/800-63-4/sp800-63b.html#passwordver) says not to require them. When a policy of yours asks for it, set the days with `passwordRules.maxAgeDays` in the Helm chart, or with `PASSWORD_MAX_AGE_DAYS`. The login then asks for a new password, as above, and nobody is locked out. Scripts that log in with a password stop at that day: use an API client for them.
+
+A site with its own login form gets a `401` with `errors[0].data.newPassword`, and sends the login again with `newPassword`. See the [mzinga-apps README](https://github.com/mzinga-io/mzinga-apps#passwords).
+
+## Accounts that expire
+
+An admin can set **Account expires** on a user, for example for a contractor. From that moment nothing works for this person: the login, the user's own API key, open sessions, the external provider and connected assistants.
+
+- **Nothing is deleted.** A later date, or none, lets the person in again with the same password, second step and API key.
+- **To lock somebody at once,** set the date to now.
+- **Nobody can set the date of the own account,** so the last admin can't be locked out by mistake.
+- **API clients aren't affected,** also those that the person made. They have an expiry date of their own.
+
+## Sessions
+
+**Your account > Sessions** shows every place where you are logged in: how you got in, since when, the IP address, the browser, and when it was last used. It also lists the [AI assistants](./ai-assistants.mdx) that you connected. You can end one session or all of them. Administrators can do the same for everybody.
+
+- **An ended session is over with the next request,** on every instance. A logout ends the session, too.
+- **After the upgrade nobody has to log in again.** How an older login began isn't known.
+- **A new password ends the other sessions** (from 2.6.1), whoever sets it. If you change your own password, the browser you do it in stays logged in. Connected assistants have to be connected again.
+- **API keys have no session.** Turn off the key, or give the account an expiry date.
+- **An external provider can let the person in again** after you ended a session. An expiry date prevents that.
+- **IP address and browser are personal data.** Mzinga keeps them until the session is over, and stores tokens only as hashes.
+
+## Privileged identity management
+
+Privileged identity management (PIM) protects what administrators can do, even when somebody else gets hold of an open login. It is a part of what is also called privileged access management (PAM): Mzinga doesn't manage the administrator accounts of other systems, and doesn't record what happens in a session on a screen. It is off by default. With the Helm chart:
+
+```yaml
+privilegedIdentityManagement:
+  enabled: true
+```
+
+Without the chart, set `PRIVILEGED_IDENTITY_MANAGEMENT_ENABLED=true` for **every** Mzinga process, the API included. A process without the setting doesn't ask.
+
+When it is on:
+
+- **The role `admin` needs a second step at login.**
+- **Each administration change asks for a new code:** users, roles, access rules, API clients, custom entities, event subscriptions, pipelines and their credentials, scheduled tasks, database indexes, the sessions or second step of others, and a restart. Work with content doesn't ask.
+- **Every administrator gets an email** after each change: who, what, when and from where. It names the changed fields, not their values. The message is also kept in **Communications**.
+
+Before you turn it on:
+
+- **Set up a mail service.** Without it nobody gets the emails, and administrators who log in with an external provider can't confirm a change, because their codes come by email. This also counts where passwords of Mzinga are on next to the provider.
+- **Look for automations that administer.** API keys and AI assistants can't confirm, so they can't change users, roles, custom entities or the other things above any more, even with the role `admin`. This includes Terraform and scripts on the [management API](./overview.mdx#management-api). They still read, and work with content.
+- **Expect to wait between two changes.** A code works once, and an app shows a new one every 30 seconds. An import asks only once.
+
+If the last administrator loses the phone and the recovery codes, turn the setting off, let them set up a new second step, and turn it on again.

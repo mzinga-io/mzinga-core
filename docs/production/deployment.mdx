@@ -89,6 +89,16 @@ Mzinga comes with a robust set of built-in anti-abuse measures, such as locking 
 login attempts, request rate limiting, GraphQL query complexity limits, max `depth` settings, and
 more. [Click here to learn more](./preventing-abuse.mdx).
 
+##### Caches and CDNs
+
+From Mzinga 2.2.1, answers to logged-in callers have the header `Cache-Control: private, no-cache`, for the REST and GraphQL APIs and for uploaded files. A CDN or a reverse proxy must not store them; the caller's own browser may, but checks with the server before it uses its copy. Answers to anonymous callers have no such header, so you can cache them.
+
+If a CDN or proxy in front of Mzinga caches API answers:
+
+- **Bypass the cache for requests with an `Authorization` header or a cookie.** Otherwise a logged-in caller can get a copy that was stored for an anonymous one.
+- **Let it follow the `Cache-Control` header of the answer.** Don't use a rule that ignores it.
+- **Set the header yourself** in [custom endpoints](../rest-api/overview.mdx#custom-endpoints) that need another value. Endpoints with `root: true` don't authenticate the caller, so they don't get it.
+
 ## MongoDB
 
 Mzinga can be used with any MongoDB compatible database including AWS DocumentDB or Azure Cosmos DB.
@@ -118,6 +128,13 @@ Cluster), M2, and M5
 Limitations](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/?_ga=2.176267877.1329169847.1677683154-860992573.1647438381#operational-limitations).
 
 </Banner>
+
+##### On Kubernetes
+
+Use a managed service, or MongoDB run by an operator such as the
+[Percona Operator for MongoDB](https://docs.percona.com/percona-operator-for-mongodb/). The MongoDB and RabbitMQ that the
+Mzinga Helm chart can install are designed for minimal setups, testing and small volumes: see
+[Helm chart](../run/helm-chart.mdx#mongodb-and-rabbitmq).
 
 ##### DocumentDB
 

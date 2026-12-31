@@ -1,0 +1,49 @@
+---
+title: Publishing by language
+label: Publishing by language
+order: 60
+desc: Publish each language of a story or a custom entity on its own, and keep the other languages as drafts.
+keywords: publish, languages, localization, translation, draft, stories, custom entities, locale
+---
+
+From Mzinga 2.5, each language of a story is published on its own. A story can be on your site in English while its Italian text is still a draft.
+
+**A story is on the site only in the languages it is published in.** In the others, lists leave it out and its address answers `404`, so nobody lands on an empty page. As a related document of another story, only its ID is there.
+
+## In the backoffice
+
+Choose the language at the top of the form. The sidebar shows the state of each language: published, changed since then, draft or empty.
+
+| Action | What happens |
+| --- | --- |
+| **Publish Italian** (the language you chose) | Its texts are published. Changes in the other languages stay a draft |
+| **Publish all languages** | Every language with a title is published |
+| Take a language off the site, in the sidebar | Its text stays as a draft. Taking off the last language unpublishes the story |
+
+**Shared content** has no language: the blocks of a story and their order, images, dates. It is the same everywhere, and is published with the next language, whichever that is.
+
+When a single text is missing in a published language, readers see the one of the default language.
+
+## In a custom entity
+
+A [custom entity](./custom-entities.mdx) works in this way only when its definition asks for it. It needs drafts and at least one field with languages:
+
+```json
+{ "custom": { "publishByLanguage": true } }
+```
+
+Without this setting, nothing changes for your entities.
+
+## With the API
+
+| Request | Effect |
+| --- | --- |
+| `PATCH /api/stories/<id>?locale=it` with `"_status": "published"` | Publishes Italian |
+| The same with `&publish=all` | Publishes every language with a title |
+| The same with `&publish=remove` | Takes Italian off the site |
+| `"_status": "draft"` without `draft=true` | Unpublishes every language |
+| `GET /api/stories/<id>/languages` | The state of each language, for logged-in users who may see versions |
+
+`publishedLanguages` in each document says where it is published.
+
+A [pipeline](./pipelines.mdx#translate-documents) can write the draft of a translation whenever the original changes. A person then reads and publishes it.

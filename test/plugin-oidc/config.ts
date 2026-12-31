@@ -1,6 +1,6 @@
 import { OIDCStrategyPlugin } from '../../packages/plugin-oidc/src'
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults'
-import { knownClientID, postsSlug, usersSlug } from './shared'
+import { authEvents, knownClientID, postsSlug, usersSlug } from './shared'
 
 // The issuer, audience and redirect URI come from the environment, set by the
 // test before the config loads (see int.spec.ts).
@@ -11,6 +11,13 @@ export default buildConfigWithDefaults({
   collections: [
     {
       slug: usersSlug,
+      hooks: {
+        afterAuthEvent: [
+          ({ event, method, reason, req, user }) => {
+            authEvents.push({ caller: req.user?.email, event, method, reason, user: user?.email })
+          },
+        ],
+      },
       auth: {
         useAPIKey: true,
       },

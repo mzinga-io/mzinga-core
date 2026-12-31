@@ -4,26 +4,27 @@ import type { MzingaRequest } from '../../../express/types'
 
 type Args = {
   collection: SanitizedCollectionConfig
-  doc: TypeWithID & Record<string, unknown>
+  doc: Record<string, unknown> & TypeWithID
   payload: Payload
   req: MzingaRequest
 }
 
+/** One write without hooks, like the counting itself: see `incrementLoginAttempts`. */
 export const resetLoginAttempts = async ({
   collection,
   doc,
   payload,
   req,
 }: Args): Promise<void> => {
-  if (!('lockUntil' in doc && typeof doc.lockUntil === 'string') || doc.loginAttempts === 0) return
-  await payload.update({
+  // Also without a lock: failed attempts before a successful login must not count towards the next one
+  if (typeof doc.lockUntil !== 'string' && !(Number(doc.loginAttempts) > 0)) return
+  await payload.db.updateOne({
     id: doc.id,
     collection: collection.slug,
     data: {
       lockUntil: null,
       loginAttempts: 0,
     },
-    overrideAccess: true,
     req,
   })
 }

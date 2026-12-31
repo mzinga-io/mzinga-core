@@ -30,6 +30,14 @@ Tags:
 
 The images need a MongoDB database and the environment variables described in [Run Mzinga](./overview.mdx#configuration).
 
+## What is inside
+
+From 2.7:
+
+- **Processors:** each version is published for `linux/amd64` and `linux/arm64` under the same tag. Docker and Kubernetes pull the right one, also on Apple Silicon and Arm servers. Older versions are for `linux/amd64` only.
+- **User:** the containers run as user and group `1000`, not as root. With uploads on a volume, that user must be able to write there: see [Upgrading to Mzinga 2.7](../upgrading/upgrading-to-2.7.mdx#before-the-upgrade).
+- **Contents:** Alpine Linux, `node`, the server and the packages it needs. There is no `npm`, `bash` or `curl`: use `sh` and `wget` for a look inside.
+
 ## Legacy registry
 
 Earlier releases were published only to the registry below. For compatibility, every build is still pushed there too:

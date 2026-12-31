@@ -29,6 +29,12 @@ You are not limited to a schema fixed at build time. New collections can be adde
    - **GraphQL:** queries and mutations that follow the schema;
    - **real-time updates** to Socket.IO clients, filtered by each client's access (with Mzinga Apps' real-time mode).
 
+With Mzinga Apps, [pipelines](https://docs.mzinga.io/administration/pipelines) move data and files between these collections and other systems without code: work tools such as Jira and GitHub, business systems such as Salesforce and ServiceNow, cloud storage, data lakes, translation, AI models and any HTTP API.
+
+From Mzinga Apps 2.6, [AI assistants](https://docs.mzinga.io/administration/ai-assistants) can do this work through the Model Context Protocol, with a person's own account, and [accounts are better protected](https://docs.mzinga.io/administration/account-security): a second step at login, password rules, expiry dates, sessions that can be ended, and confirmation of each administration change.
+
+From Mzinga Apps 2.7, HubSpot, Salesforce, Dynamics 365 and ServiceNow are [connected step by step](https://docs.mzinga.io/administration/pipelines), custom entities are checked in full when they are saved, and the container images run without root, on amd64 and arm64.
+
 See [Collections registered at runtime](https://docs.mzinga.io/collections/live-collections) and [Custom entities](https://docs.mzinga.io/administration/custom-entities).
 
 ## Packages
@@ -39,6 +45,8 @@ See [Collections registered at runtime](https://docs.mzinga.io/collections/live-
 | [`@mzinga/db-mongodb`](./packages/db-mongodb) | MongoDB adapter (MongoDB is the only supported database) |
 | [`@mzinga/bundler-webpack`](./packages/bundler-webpack) | Webpack bundler for the admin panel |
 | [`@mzinga/richtext-slate`](./packages/richtext-slate) | Slate rich text editor |
+| [`@mzinga/openapi`](./packages/openapi) | OpenAPI description of the REST API, for each caller |
+| [`@mzinga/sdk`](./packages/sdk) | TypeScript client for the REST API, with types generated from your instance |
 | [`@mzinga/plugin-oidc`](./packages/plugin-oidc) | OpenID Connect login and bearer tokens (Zitadel, Keycloak and other providers) |
 | [`@mzinga/plugin-cloud-storage`](./packages/plugin-cloud-storage) | Uploads on Amazon S3, Azure Blob Storage or Google Cloud Storage, with signed URLs |
 | [`@mzinga/plugin-export-collections`](./packages/plugin-export-collections) | Export collection lists as CSV or JSON from the admin panel |
@@ -59,9 +67,9 @@ The packages stay public on npm, so you can extend Mzinga or build your own appl
 | Line | Status |
 |---|---|
 | **2.x** | Current: features, bug fixes and security fixes |
-| **1.x** | Security fixes only |
+| **1.x** | End of support (22 December 2026): no updates, security fixes included. Upgrade to 2.x |
 
-Mzinga 2.0 released core, apps and the Helm chart together as 2.0.0. mzinga-apps and the chart 0.x receive no updates; apps 1.0.0 is apps 0.31.1 renumbered, so moving from 0.x to 1.0.0 changes nothing. See [Versions and support](./docs/upgrading/versions-and-support.mdx).
+Mzinga 2.0 released core, apps and the Helm chart together as 2.0.0. mzinga-apps and the chart 0.x receive no updates either; they can upgrade straight to 2.x. See [Versions and support](./docs/upgrading/versions-and-support.mdx).
 
 **Upgrading to 2.0.** Mzinga 2.0 has breaking changes (Node.js 22.12, Express 5, mongoose 9, React 19, `MZINGA_*` environment variables and more):
 

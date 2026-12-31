@@ -29,10 +29,10 @@ tenant:
 Then install the chart:
 
 ```bash
-helm install mzinga mzingaio/mzinga --version 2.0.3 -f values.yaml
+helm install mzinga mzingaio/mzinga --version 2.9.0 -f values.yaml
 ```
 
-Pin the chart version, as above: each chart version ships one mzinga-apps release (its `appVersion`). The two versions can differ in the last number: chart 2.0.3 ships mzinga-apps 2.0.1. Mzinga 2.0 released core, apps and the chart together as 2.0.0; chart 1.0.0 is the last 0.x chart renumbered.
+Pin the chart version, as above: each chart version ships one mzinga-apps release (its `appVersion`). The two versions can differ: chart 2.9.0 ships mzinga-apps 2.7.0. Mzinga 2.0 released core, apps and the chart together as 2.0.0; chart 1.0.0 is the last 0.x chart renumbered.
 
 To keep the credentials out of your values file, create a Kubernetes Secret yourself and set `credentials.existingSecret` instead (see "Credentials" in the chart README).
 
@@ -58,15 +58,64 @@ backoffice:
     repository: mzinga-io/mzinga-backoffice
 ```
 
+## MongoDB and RabbitMQ
+
+Mzinga needs a MongoDB replica set, and RabbitMQ if you publish events to it. We recommend a **managed service** (for example MongoDB Atlas), or MongoDB and RabbitMQ **run by an operator** in your cluster, such as the [Percona Operator for MongoDB](https://docs.percona.com/percona-operator-for-mongodb/) and the [RabbitMQ Cluster Operator](https://www.rabbitmq.com/kubernetes/operator/operator-overview). They take care of upgrades, scaling, backups and recovery.
+
+Connect the chart to them with `database.serviceURI` and `database.secretRef`, or with a complete connection string in a Secret (`database.uriSecret`).
+
+From chart 2.3, the chart can also install a MongoDB replica set of three members and a single RabbitMQ, each with its own persistent volumes:
+
+```yaml
+mongodb:
+  enabled: true
+rabbitmq:
+  enabled: true
+```
+
+<Banner type="warning">
+  The MongoDB and RabbitMQ installed by the chart are designed for minimal setups, testing and small
+  volumes. For anything else, use a managed service or an operator.
+</Banner>
+
+They come with Kubernetes NetworkPolicies that let only Mzinga connect to them. We recommend a cluster whose network plugin enforces NetworkPolicies, but it isn't required: without it, everything works the same and the policies have no effect.
+
+Both are off by default. The chart README describes the credentials, the daily backup and how to restore it.
+
 ## What to configure next
 
 The chart README covers, among others:
 
 - **Exposure and hostnames:** Ingress (default) or Gateway API routes, and the hostname of each workload.
 - **File storage:** local volume (default), Amazon S3, Azure Blob Storage or Google Cloud Storage, with workload identity.
+- **No shared volume** (from chart 2.8): when every file is in cloud storage, `persistence.enabled: false` runs Mzinga without the tenant volume, so the cluster needs no ReadWriteMany storage for it. On an existing instance, migrate the files first: see "Running without the tenant volume" in the chart README.
+- **Container user** (from chart 2.9): Mzinga runs as user 1000, not as root. With uploads on a volume, that user must be able to write there; `containerUser.fixVolumeOwner: true` changes the owner for you. See [Upgrading to Mzinga 2.7](../upgrading/upgrading-to-2.7.mdx).
 - **Access control and single sign-on:** roles, API keys, and login through Zitadel or another OpenID Connect provider.
+- **Account security** (with apps 2.6): `privilegedIdentityManagement.enabled: true` asks administrators for a code before each change. Off by default. See [Account security](../administration/account-security.mdx).
+- **Passwords** (with apps 2.6): `passwordRules` sets the length and what a new password needs; without it 12 characters, with an uppercase letter, a lowercase letter and a number, and not one of the last 12 passwords. Passwords don't expire unless you set `maxAgeDays`. On a new installation `tenant.password` has to keep the rules, too. See [Passwords](../administration/account-security.mdx#passwords).
+- **AI assistants** (with apps 2.6): `mcp.enabled: true` lets [AI assistants](../administration/ai-assistants.mdx) work in the backoffice with a person's account. Off by default.
 - **Event delivery:** webhooks, event subscriptions and the outbox.
 - **Availability:** replicas and autoscaling per tier, disruption budgets and topology spread.
 - **Scheduled tasks:** where the scheduler loop runs.
+- **Pipelines** (from chart 2.4): `kestra.enabled: true` installs Kestra, which runs the [pipelines](../administration/pipelines.mdx), and a PostgreSQL for its data. Off by default.
+- **Outbox relay** (from chart 2.1): `relay.mode: dedicated` delivers events from a Deployment of its own instead of the api and backoffice pods.
+
+## Monitoring
+
+From chart 2.1, every Mzinga pod serves Prometheus metrics at `/metrics` on port 8888. They stay inside the cluster: `exposure.publicMetrics` is now `false` by default.
+
+If you use the [Prometheus Operator](https://prometheus-operator.dev/), the chart can create the scrape configuration and the alerts:
+
+```yaml
+monitoring:
+  labels:
+    release: kube-prometheus-stack # what your Prometheus selects
+  podMonitor:
+    enabled: true
+  alerts:
+    enabled: true
+```
+
+The alerts report events that Mzinga gave up delivering (`MzingaEventsDead`) and events that wait too long (`MzingaEventsDelayed`). See [Events](../administration/events.mdx#delivery) for how to follow and replay deliveries.
 
 Read [Production](../production/deployment.mdx) for general advice on running Mzinga in production.

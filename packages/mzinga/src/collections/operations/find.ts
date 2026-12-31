@@ -242,7 +242,7 @@ async function find<T extends TypeWithID & Record<string, unknown>>(
                 findMany: true,
                 query: fullWhere,
                 req,
-              })) || doc
+              })) || docRef
           }, Promise.resolve())
 
           return docRef

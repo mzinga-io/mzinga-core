@@ -7,10 +7,13 @@ const AppendTextHook = ({ doc }) => ({
   text: `${doc.text}!`,
 })
 
+// Returns nothing: the document stays as the previous hooks left it.
+const ReturnNothingHook = () => undefined
+
 const ChainingHooks: CollectionConfig = {
   slug: chainingHooksSlug,
   hooks: {
-    afterRead: [AppendTextHook, AppendTextHook],
+    afterRead: [AppendTextHook, AppendTextHook, ReturnNothingHook],
   },
   fields: [
     {

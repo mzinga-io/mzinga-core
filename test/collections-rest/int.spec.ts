@@ -841,6 +841,46 @@ describe('collections-rest', () => {
         expect(result.totalDocs).toEqual(1)
       })
 
+      it('exists - id', async () => {
+        const post = await createPost()
+        const { doc: custom } = await client.create({
+          data: { id: `exists-${randomBytes(6).toString('hex')}`, name: 'exists' },
+          slug: customIdSlug,
+        })
+        const { doc: numbered } = await client.create({
+          data: { id: Math.floor(Math.random() * 1_000_000), name: 'exists' },
+          slug: customIdNumberSlug,
+        })
+        for (const [collection, id] of [
+          [slug, post.id],
+          [customIdSlug, custom.id],
+          [customIdNumberSlug, numbered.id],
+        ] as const) {
+          const total = (await payload.find({ collection, limit: 1 })).totalDocs
+          const find = async (exists: unknown) =>
+            (
+              await client.find({
+                query: { and: [{ id: { exists } }, { id: { equals: id } }] } as any,
+                slug: collection,
+              })
+            ).result.totalDocs
+          // `true` in the address arrives as text, in the Local API as a boolean.
+          expect(await find(true)).toEqual(1)
+          expect(await find(false)).toEqual(0)
+          for (const [exists, expected] of [
+            [true, total],
+            [false, 0],
+          ] as const) {
+            const found = await payload.find({
+              collection,
+              limit: 1,
+              where: { id: { exists } },
+            })
+            expect(found.totalDocs).toEqual(expected)
+          }
+        }
+      })
+
       it('like', async () => {
         const post1 = await createPost({ title: 'prefix-value' })
 
@@ -1045,6 +1085,47 @@ describe('collections-rest', () => {
           expect(result.docs).toHaveLength(expectedDocs.length)
           expect(result.docs).toEqual(expect.arrayContaining(expectedDocs))
         })
+
+        it('several operators on one field', async () => {
+          const post3 = await createPost({ number: 3 })
+          const between = await client.find<Post>({
+            query: { number: { greater_than: 1, less_than: 3 } },
+          })
+          expect(between.result.docs).toEqual([post2])
+
+          const without = await client.find<Post>({
+            query: { number: { greater_than_equal: 2, not_equals: 2 } },
+          })
+          expect(without.result.docs).toEqual([post3])
+        })
+      })
+
+      it('a relationship next to "or", and two "or"-like conditions', async () => {
+        const one = await payload.create({ collection: relationSlug, data: { name: 'one' } })
+        const two = await payload.create({ collection: relationSlug, data: { name: 'two' } })
+        const mine = await createPost({ title: 'a', relationField: one.id })
+        await createPost({ title: 'a', relationField: two.id })
+        await createPost({ title: 'c', relationField: one.id })
+        const or = [{ title: { equals: 'a' } }, { title: { equals: 'b' } }]
+
+        for (const query of [
+          { or, relationField: { equals: one.id } },
+          { relationField: { equals: one.id }, or },
+          { relationField: { equals: one.id, not_equals: two.id }, or },
+        ]) {
+          const { result } = await client.find<Post>({ query })
+          expect(result.docs.map(({ id }) => id)).toEqual([mine.id])
+        }
+      })
+
+      it('"like" next to "and"', async () => {
+        const mine = await createPost({ title: 'red blue', number: 5 })
+        await createPost({ title: 'red blue', number: 6 })
+        await createPost({ title: 'red', number: 5 })
+        const { result } = await client.find<Post>({
+          query: { title: { like: 'blue red' }, and: [{ number: { equals: 5 } }] },
+        })
+        expect(result.docs.map(({ id }) => id)).toEqual([mine.id])
       })
 
       if (['mongoose'].includes(process.env.PAYLOAD_DATABASE)) {
