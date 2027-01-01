@@ -47,7 +47,7 @@
     "url-loader": "4.1.1",
     "webpack": "5.114.4",
     "webpack-bundle-analyzer": "^5.4.3",
-    "webpack-cli": "^7.3.3",
+    "webpack-cli": "^8.0.0",
     "webpack-dev-middleware": "8.9.1",
     "webpack-hot-middleware": "^2.26.1",
     "ajv": "^8.21.0"
